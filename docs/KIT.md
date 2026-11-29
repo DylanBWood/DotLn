@@ -1747,11 +1747,13 @@ figure.
 - The day's tokens are likewise the least the day is known to have used, and
   a session with no count takes nothing from what another measured.
 - At or above the figure, by the estimate or by that least amount, the line
-  tells the executor to finish the step in hand, write the standing and end
-  the turn. It is advisory and refuses nothing.
+  says that the figure is reached. That is for the operator to read: the
+  line tells the session to go on with its order, so no turn ends for it,
+  and it refuses nothing.
 
 The standing is `docs/evidence/WO-NNN/standing.md`, which the executor
-writes at a stop and replaces at the next. It holds:
+writes whenever it stops with its order unfinished, and replaces at the
+next stop. It holds:
 
 - the steps of the execution plan done;
 - the step in hand and its state;
@@ -1766,7 +1768,8 @@ counted against its phase's bound
 
 Decisions:
 [what the day's line shows where a count or a price is missing](evidence/WO-276/decisions.md#wo-276-d131--the-repair-of-ver-002-ten-findings-in-code-each-closed-as-the-class-it-names),
-[the day's figure, the standing and worked time](evidence/WO-276/decisions.md#wo-276-d098--part-p-begins-on-checkpoint-45-the-bound-reads-worked-time-from-the-phases-journals-the-days-figure-is-advisory-and-the-standing-is-a-file-of-its-own-with-the-parts-consumer-map-and-its-two-gates).
+[the day's figure, the standing and worked time](evidence/WO-276/decisions.md#wo-276-d098--part-p-begins-on-checkpoint-45-the-bound-reads-worked-time-from-the-phases-journals-the-days-figure-is-advisory-and-the-standing-is-a-file-of-its-own-with-the-parts-consumer-map-and-its-two-gates),
+[a reached figure ends no turn](evidence/WO-297/decisions.md#wo-297-d002--a-reached-daily-figure-ends-no-turn).
 
 ### A pass takes no starter update
 

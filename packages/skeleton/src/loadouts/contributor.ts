@@ -909,7 +909,7 @@ const insertedRules: readonly SharedRule[] = [
     id: "standing-file",
     layer: "platform",
     roles: ["executor"],
-    text: "When a prompt's facts say the day's figure is reached, or you stop with the order unfinished, finish the step in hand, write `docs/evidence/WO-NNN/standing.md` and end the turn: the steps of the execution plan done, the step in hand and its state, what comes next, and what is undecided. Replace the file at the next stop. The figure is advisory and refuses nothing; the next session's briefing names the file while it exists and the phase's completion (`implementation-ready`, or `repair-complete` in a repair) removes it, so it is never committed and never part of the handoff.",
+    text: "A day's figure in a prompt's facts ends no turn. When you stop with the order unfinished, finish the step in hand, write `docs/evidence/WO-NNN/standing.md` and end the turn: the steps of the execution plan done, the step in hand and its state, what comes next, and what is undecided. Replace the file at the next stop. The figure is advisory and refuses nothing; the next session's briefing names the file while it exists and the phase's completion (`implementation-ready`, or `repair-complete` in a repair) removes it, so it is never committed and never part of the handoff.",
   },
 ];
 /** Every shared rule, in the order a root holds them: the operator's

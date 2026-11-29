@@ -22772,7 +22772,7 @@ test("WO-276 criterion K3 (the order's known issue): with a fragment that adds a
   }
 });
 
-test("WO-276 criterion P2: a prompt's facts carry the day's use beside a declared figure, the stopping advisory at or above it and unknown for a dollar estimate no price can make; with no figure they are the facts printed before", () => {
+test("WO-276 criterion P2: a prompt's facts carry the day's use beside a declared figure, at or above it that it is reached and ends no turn, and unknown for a dollar estimate no price can make; with no figure they are the facts printed before", () => {
   const root = fixture();
   try {
     beginHarnessSession(root, "synthetic-session", "executor");
@@ -22855,11 +22855,12 @@ test("WO-276 criterion P2: a prompt's facts carry the day's use beside a declare
       /^Day's use \(\d{4}-\d{2}-\d{2}, local calendar day\): 1650 tokens of a daily figure of 2000000 tokens\.$/u,
     );
     assert.deepEqual(others(below), others(before));
-    // At or above it: the stopping advisory.
+    // At or above it: the line says that the figure is reached and ends no
+    // turn.
     declare({ daily: { tokens: 1650 } });
     assert.match(
       day(facts())[0],
-      /1650 tokens of a daily figure of 1650 tokens\. The daily figure is reached: finish the step in hand, write the standing and end the turn\. This is advisory and refuses nothing\.$/u,
+      /1650 tokens of a daily figure of 1650 tokens\. The daily figure is reached\. It is stated for the operator and ends no turn: go on with the order\.$/u,
     );
     // A dollar figure and a day no price can estimate: the tokens, and
     // unknown for the estimate.

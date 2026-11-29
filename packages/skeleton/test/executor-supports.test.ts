@@ -307,16 +307,37 @@ test("WO-276 criterion O3: the planner's emitted root, and no other role's, says
       assert.ok(!root.contents.includes("Layout section"), root.path);
 });
 
-test("WO-276 criterion P4: the executor's emitted root, and no other role's, carries the stopping rule and the standing file's four parts", () => {
-  const sentence =
-    "When a prompt's facts say the day's figure is reached, or you stop with the order unfinished, finish the step in hand, write `docs/evidence/WO-NNN/standing.md` and end the turn: the steps of the execution plan done, the step in hand and its state, what comes next, and what is undecided.";
+test("WO-276 criterion P4: the executor's emitted root, and no other role's, carries the stopping rule, which ends no turn at a day's figure, and the standing file's four parts", () => {
+  // The rule speaks of a day's figure without ending a turn for it, and a
+  // stop with the order unfinished still writes the standing file. These
+  // are phrases, not the whole rule, so a later rewrite of the rule that
+  // keeps both holds them too.
+  const figure = "A day's figure";
+  const stop =
+    "finish the step in hand, write `docs/evidence/WO-NNN/standing.md` and end the turn";
+  const parts = [
+    "the steps of the execution plan done, the step in hand and its state, what comes next,",
+    "what is undecided",
+  ];
   const emitted = emittedSkillRoots(false);
   const executors = emitted.filter((file) =>
     file.path.endsWith("dotln-executor/SKILL.md"),
   );
   assert.ok(executors.length >= 2, "both skill directories hold the root");
   for (const root of executors) {
-    assert.ok(root.contents.includes(sentence), root.path);
+    assert.ok(root.contents.includes(figure), root.path);
+    // No sentence that names a day's figure ends a turn for it, however
+    // the rest of the rule is worded.
+    for (const sentence of root.contents.split(/(?<=[.!?])\s+/u))
+      if (/day's figure/iu.test(sentence))
+        assert.doesNotMatch(
+          sentence,
+          /\bends? (?:the|your|a) turn\b/iu,
+          `${root.path}: ${sentence}`,
+        );
+    assert.ok(root.contents.includes(stop), root.path);
+    for (const part of parts)
+      assert.ok(root.contents.includes(part), `${root.path}: ${part}`);
     assert.ok(
       root.contents.includes(
         "the phase's completion (`implementation-ready`, or `repair-complete` in a repair) removes it, so it is never committed and never part of the handoff.",
@@ -324,9 +345,12 @@ test("WO-276 criterion P4: the executor's emitted root, and no other role's, car
       root.path,
     );
   }
-  for (const root of emitted)
+  for (const root of emitted) {
     if (!executors.includes(root))
       assert.ok(!root.contents.includes("standing.md"), root.path);
+    // No role's root reads a reached figure as a reason to stop.
+    assert.ok(!root.contents.includes("figure is reached"), root.path);
+  }
 });
 
 // The records equal the committed rule-by-role table. The table's own script

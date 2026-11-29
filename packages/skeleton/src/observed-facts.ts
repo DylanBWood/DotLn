@@ -304,9 +304,8 @@ export interface DailyUse {
  * whose sessions ran a model with no declared price, attest no model or hold
  * no count, the estimate reads `unknown` beside the day's tokens, with what
  * the priced sessions alone come to where that is known. At or above a
- * figure, by the estimate or by that least amount, the line says to finish
- * the step in hand, write the standing and end the turn. It is advisory and
- * refuses nothing. */
+ * figure, by the estimate or by that least amount, the line says that the
+ * figure is reached. It informs the operator: no role ends a turn for it. */
 export function renderDailyUse(figure: DailyFigure, use: DailyUse): string {
   const tokens = `${use.partial ? "at least " : ""}${use.totalTokens} tokens${use.partial ? " (an observation of the day holds no count)" : ""}`;
   const dollars = (amount: number) => `$${amount.toFixed(2)}`;
@@ -338,7 +337,7 @@ export function renderDailyUse(figure: DailyFigure, use: DailyUse): string {
       reached ||= use.estimateUsd >= figure.usd;
     }
   }
-  return `Day's use (${use.day}, local calendar day): ${parts.join("; ")}.${reached ? " The daily figure is reached: finish the step in hand, write the standing and end the turn. This is advisory and refuses nothing." : ""}`;
+  return `Day's use (${use.day}, local calendar day): ${parts.join("; ")}.${reached ? " The daily figure is reached. It is stated for the operator and ends no turn: go on with the order." : ""}`;
 }
 
 function prose(text: string) {
