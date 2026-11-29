@@ -100,8 +100,11 @@ yet.
   the exit answer for the same run.
 
 **The room's signatures.** Each seat signed the digest of one manifest of
-this pull request's files, or put on record why it did not. The manifest
-is `data-is-the-record-2026-11-25-manifest.md` and the signatures are in
+this pull request's files, or put on record why it did not. At the first
+manifest one seat refused over a rule of WO-293 that was wrong. The rule
+was corrected and that order judged again, and the seats were asked to sign
+a second manifest. The manifest is
+`data-is-the-record-2026-11-25-manifest.md` and the signatures are in
 `data-is-the-record-2026-11-25-signatures.md`, both beside this document
 and both written after it.
 
@@ -211,7 +214,7 @@ none held code, configuration, an address or a credential.
 
 ### His return on 2026-11-28
 
-He returned at 21:37Z and sent nine messages. Paraphrased: he had come back
+He returned at 21:37Z and sent nine messages that day. Paraphrased: he had come back
 after four days to no progress, and could not have been clearer about what
 he wanted; the pass reported itself incomplete over twenty workers although
 he had told it to continue until it was complete; he would not come back to
@@ -226,6 +229,16 @@ and sixth messages corrected it. Its answer to what the pass would leave
 binds this document: one pull request, merged once, that holds the
 architecture as one page and the queue in its final text.
 
+He wrote twice more at 01:52Z on the 29th, to ask what was happening and
+whether the session would ever end. The session answered that it ends that
+night with three things left: one pass of fixes by the four authors, one
+read of those fixes, and then the refutation, the gates, the signatures and
+the pull request. It said that anything a later read still found, short of
+a wrong order, would be written on its order as a known issue and would
+start nothing. That answer bound the rest of the pass. It gave about two
+hours from 01:54Z. The signatures then showed one clause of WO-293 wrong
+([the room](#the-room)), and correcting it took the pass past that time.
+
 | Message | Journal row | Bytes | SHA-256 |
 | --- | --- | --- | --- |
 | He asks whether the session is serious | 2026-11-28T21:37:23.346Z | 23 | `5a807bd755e3bc471a404e55ad5291cf599fcc47f1906768e8534b3124699783` |
@@ -237,6 +250,8 @@ architecture as one page and the queue in its final text.
 | He will not return until it is complete, and the room is to decide | 2026-11-28T21:53:03.233Z | 227 | `cae55946a79d2bd2327ab968b76a6181f3df3e5d723eacb5574fec7758b16377` |
 | What the pass leaves at its end | 2026-11-28T21:59:40.145Z | 72 | `fff2b402568c6fdd23cdfbb3876856c3fb766588ed4ee0993dc93c6e40ece4a0` |
 | Why the room is in its eighth round | 2026-11-28T23:39:04.913Z | 43 | `215edfb85c059f011289b1808fe47b3d847b1c96fa103ce7df10f7427d600bbb` |
+| He asks what is happening | 2026-11-29T01:52:22.590Z | 26 | `a37e2789f223381003ea82acc8bdca3d3c6b402a28896bd532f179a7023a48f0` |
+| He asks whether this planning session will ever end, on its fourth day | 2026-11-29T01:52:38.806Z | 93 | `fecafc68e88379ef0caa19fc61b61fa9bc2b392af2951f7d4b3df00f5bdd04d2` |
 
 Each capture was written and compared with the journal's digest before the
 message was used, as on the 25th. The journal's other rows from the 28th on
@@ -530,6 +545,33 @@ shaped the plan:
 - Two seats would withdraw WO-244 and retire WO-096. All ten stay parked,
   and the first page says so.
 
+**The signatures showed one order wrong.** The room's last act was for
+each seat to sign the digest of one manifest of the final files, or to put
+on record why it did not. Opus, Fable and Astra signed the first manifest.
+Sol did not, over one rule of WO-293. A failed judgment records the level
+the bound's stop had when it was made, and the order had a drive read the
+level from there. So when a drive had stopped in an instance and the owner
+set the stop to off, which is one of the three ways on that the order
+itself prints, nothing changed for that drive.
+
+The chair checked the block against the order, its own assumptions and
+[the page](../../product/14-how-work-runs.md#3-what-ends-an-order), and
+Sol was right. The rule dates from the fix pass. The second read, the last
+corrections, the judgment and three signatures passed it.
+
+WO-293 now has a drive read the level as its root has it when it routes. A
+recorded hold is still released only by an accepted ceiling. Two rows of
+its fifth criterion pin the rule in both directions, and the chair probed
+`main`'s route on both inputs to show that each fails at the base.
+
+The kit admits a changed criterion on a judged order only under a judgment
+of its own. The ledger therefore registers the correction as a pass of
+2026-11-29, and a refuter judged that one order again
+([the judgment](#the-judgment-of-the-correction)). A second manifest lists
+the files as they then stood. The signature record,
+`data-is-the-record-2026-11-25-signatures.md`, holds both digests and each
+seat's answer to each.
+
 **Where the papers are.** The chair's briefs and rulings and each seat's
 own summary are in the five records above. The orders are under
 `docs/work-orders/`, and the 23 drafts are in
@@ -789,7 +831,7 @@ A part that added cost without the gain is put to him for removal.
 | [WO-297](../../work-orders/WO-297-a-days-figure-that-is-reached-ends-no-turn.md) | Filed on the 25th. Amended on the 28th: it waits on no order, and a second stop of its document gate at the console task's memory limit is WO-299's trigger | 4 |
 | [WO-298](../../work-orders/WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md) | Filed on the 25th in reserve. Amended: second in the sequence, with no condition | 5 |
 | [WO-294](../../work-orders/WO-294-main-works-on-an-orders-worktree-whatever-its-configuration-holds-and-a-drive-starts-from-a-checkout-off-main.md) | Re-screened on the 25th. Amended: third, and it waits on no order | 7 |
-| [WO-293](../../work-orders/WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md) | Rewritten by the Opus seat as the count and the hold. Its file keeps its name | 7 |
+| [WO-293](../../work-orders/WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md) | Rewritten by the Opus seat as the count and the hold. Its file keeps its name. Corrected at the signatures on the Sol seat's text: a drive reads the stop's level as its root has it when it routes | 7 |
 | [WO-291](../../work-orders/WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md) | Re-screened on the 25th. Amended: fifth, and the first order carried by `drive:` | 10 |
 | [WO-289](../../work-orders/WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md) | Rewritten by the Fable seat against `main`. Its file keeps its name | 5 |
 | [WO-335](../../work-orders/WO-335-a-prompt-reports-that-its-session-had-recorded-no-end-to-the-turn-before-it.md) | Filed. Split from WO-289 | 1 |
@@ -1347,8 +1389,9 @@ is filed, and the planning check admits the subject.
 Its 29 findings are all known issues, and each is on the catalog row of
 the order it names with what reopens it, since the receipt finds the orders
 frozen. One repeats an issue WO-294's row already carried. No order was
-changed after the judgment. Six bear on what the operator may want to
-decide:
+changed between this judgment and the signatures, which then showed one
+rule wrong ([the judgment of the correction](#the-judgment-of-the-correction)).
+Six bear on what the operator may want to decide:
 
 - **WO-297.** As on the 25th: after this order a day's figure informs and
   ends nothing, and an owner who set one to stop spend has no setting that
@@ -1369,6 +1412,45 @@ decide:
   who reads it on the order's status and can withdraw it.
 - **WO-318 and WO-307.** Their criteria name no command or suite. Each
   order's Preflight names them.
+
+### The judgment of the correction
+
+At the signatures the Sol seat showed one rule of WO-293 wrong
+([the room](#the-room)), and the correction changes that order's fifth
+criterion. The kit refuses a changed criterion on a judged order unless a
+hold's disposition or an amendment the operator authorized binds the new
+text, and it allows one judgment a pass. The order had no hold and the
+operator had authorized no amendment, and the session invented neither.
+The ledger registers the correction as a pass of 2026-11-29, with this
+document as its record, and that pass has a judgment of its own.
+
+A fresh `dotln-worker`, launched the same way from the canonical prompt at
+commit `2b820621c`, judged WO-293 alone, and the receipt carries the other
+28 verdicts by hash. The host reported Opus 5.5 and read back no effort.
+It ran on 2026-11-29 from 03:37Z to 03:44Z and read the prompt alone.
+
+It found the order aligned with findings and held nothing.
+[Its receipt](../refutations/2026-11-29-planning-d8d392a395a083be-074.md)
+is filed, and the planning check admits the subject.
+
+Its nine findings are known issues, and each is on WO-293's catalog row
+with what reopens it. The first widens an issue the judgment before it had
+found. Three bear on what the operator may want to decide:
+
+- **The level has two sources.** The fold decides a hold from the level a
+  judgment recorded, and a drive now reads the level its root has when it
+  routes. So setting the stop to off lets a stopped drive go on and does
+  not release an order already held, which needs an accepted ceiling. The
+  level that status prints is the recorded one. This is the correction as
+  the room made it, and the refuter records it as a risk and not as a
+  fault.
+- **At off, a drive has no bound on judgments.** The order replaces the
+  drive's two bounds by kind with the one count, so an owner who sets the
+  stop to off has removed the bound and not restored the old one.
+- **The hold counts failures, not a failure to converge.** Three judgments
+  that each return something different hold an order as one defect returned
+  three times does. Reading what was returned is WO-319's, eleventh in the
+  queue.
 
 ## Process cost
 
@@ -1410,27 +1492,28 @@ clauses adopted after its signature. WO-318 is the order for that route.
 
 ### The session of 2026-11-28
 
-`node scripts/harness.mjs usage` for the session, read at 03:18Z on
-2026-11-29: 458,554,824 tokens for the dispatch (source
-`claude-transcript-message-usage`, scope dispatch) and 935 steps. Less the
-192,798,028 read on the 25th, the session of the 28th had used about 265.8
-million tokens by then, 5 h 41 min after the operator's return at 21:37Z.
+`node scripts/harness.mjs usage` for the session, read at 03:46Z on
+2026-11-29: 480,323,769 tokens for the dispatch (source
+`claude-transcript-message-usage`, scope dispatch) and 997 steps. Less the
+192,798,028 read on the 25th, the session of the 28th had used about 287.5
+million tokens by then, 6 h 9 min after the operator's return at 21:37Z.
 Its cost in money is unknown, since that counter is unavailable.
 
-**Workers.** The kit counts forty uses for the dispatch against a cap of
-twenty: sixteen launches and twenty-four re-tasks. Twenty were the 25th's.
-The 28th's twenty were three launches (the two criteria reads through the
-review helper, and the refuter) and seventeen re-tasks of the two Claude
-seats, for five rounds and three passes of fixes. The two Codex seats ran
-as fourteen direct launches that no hook counts, seven each, and reported
-3.4 million tokens between them. The four signatures follow this section,
-and their cost is in the signature record.
+**Workers.** The kit counts 43 uses for the dispatch against a cap of
+twenty: seventeen launches and 26 re-tasks. The session of the 25th
+stopped at twenty of them. Those since his return were the two criteria
+reads through the review helper, the two refuters, and the re-tasks of the
+two Claude seats for five rounds, three passes of fixes and the first
+signatures. The two Codex seats ran as sixteen direct launches that no hook counts,
+eight each, and reported 3.6 million tokens between them. The second
+signatures follow this section, and their cost is in the signature record.
 
 **The cap.** The session lifted the worker cap in its working tree on the
-operator's word of the 28th, three times in all, and restored it before
-each gate and before publishing. It was never committed. The hook counts
-the kit's own review launches, so the second criteria read could not start
-under the cap either. WO-318 is the order for the route this needed.
+operator's word of the 28th, each time it launched or re-tasked a worker,
+and restored it before each receipt, each gate and the publication. It was
+never committed. The hook counts the kit's own review launches, so the
+second criteria read could not start under the cap either. WO-318 is the
+order for the route this needed.
 
 **Where it went without need.**
 
@@ -1442,6 +1525,12 @@ under the cap either. WO-318 is the order for the route this needed.
   the second read, and the ruling was written as a new rule where it
   should have been `main`'s. Most of the second read's findings were on
   that text.
+- A rule of that same text was still wrong: a drive read the stop's level
+  from a judgment's record. The second read, the last corrections, the
+  judgment and three signatures passed it, and the fourth seat found it at
+  the signatures. Correcting it took a second judgment of that order, a
+  second manifest and a second request for signatures, and took the pass
+  past the time the operator had been given.
 - The helper refused all three review reports of this pass over a note in
   a table's cell, so no round was recorded and no second round could
   recheck a first.
@@ -1488,39 +1577,4 @@ them.
 
 ### The final plan
 
-Run on 2026-11-29 at commit `4aefd11be`, which holds the receipt, the
-catalog rows and everything in this document but this section and the cost
-of the session of the 28th:
-
-- `npm run plan -- check` passes. The receipt binds the judged subject, and
-  each of the twelve recorded rules matches a row of the session's journal.
-- `npm run test:docs`: 29 of 29 tasks pass in 0 h 3 min, from 03:13Z to
-  03:16Z. The console's document task passed inside the run.
-- `node scripts/terms.mjs branch`: 79 changed files screened and no line
-  found in either mode.
-- `npm run format:check` passes. It reads code only.
-  `node scripts/docs-check.mjs` passes on the documents, and its screen
-  finds no run of words shared with the 813 captures.
-  `node scripts/check-publication.mjs` passes, with the new page's seven
-  headings indexed and the engineer's contents lock refreshed.
-- The index prints two advisories on criteria. One is WO-244's, as before.
-  The other is on WO-317's second criterion, for the figure 200 ms, which
-  is the value a fixture sets in an instance's file and not a time a case
-  must hit.
-- The planning check prints 69 preflight advisories, 45 on eleven of the
-  filed orders and 24 on parked or held ones: an order's plan names a file
-  that a suite's declared sources hold, and its Preflight does not name
-  that suite. They name ten suites. As on the 25th they print only once
-  the check passes, so they were read after the receipt, and the Preflight
-  fields stand as judged. Each order's handoff makes the complete run,
-  which runs every suite.
-
-What was not run: no case of any order, since none exists yet. Every
-"fails at the base" in an order is its author's reading of the source or a
-probe the author made, and each order's first step runs them before any
-source changes. Nothing has read the orders since the corrections that
-followed the second criteria read.
-
-These lines were written after those runs. The planning check, the format
-check and the document check were run once more on the commit that holds
-them.
+Not yet run at this commit.
