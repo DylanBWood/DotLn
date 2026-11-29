@@ -100,7 +100,7 @@ files any of the rest by saying so, since the texts exist.
 `judgment-bound` (WO-293), `record-input` (WO-300) and `finding-ground`
 (WO-301). Each refuses in core
 and advises in an instance, and its owner sets it in the `stops` section of
-`dotln.config.json`.
+`dotln.config.json`. Section 3 says what the bound does to a drive.
 
 **From the merge:** no new program reads prose for a fact, and no new order
 asks one to.
@@ -178,10 +178,13 @@ the bound, which is a stop named `judgment-bound`. In core the stop refuses:
 the event that records the third failed judgment records the order held, a
 drive stops on it, and nobody is asked. In an instance the stop advises
 unless its owner sets it to refuse: an attended order goes on with the
-advisory, and a drive stops there and says how to go on, as a drive stops
-today in every root, because an advisory needs a reader and a drive has
-none. Set to off, the count is still recorded and nothing stops. The owner
-releases a held order by recording a ceiling above the count it has reached.
+advisory, and a drive stops there while a repair is still to come and says
+how to go on, because an advisory needs a reader and a drive has none.
+Today a drive stops in every root at three failed verifications or at two
+failed final reviews, and this makes it three failed judgments of either
+kind. Set to off, the count is still recorded and nothing stops. The owner
+releases a held order, or lets a stopped drive go on, by recording a
+ceiling above the count it has reached.
 
 **At the second failed judgment**, a fresh planner worker and a fresh refuter
 judge each returned criterion: its method stands and the repair is named, or

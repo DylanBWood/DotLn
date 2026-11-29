@@ -15,9 +15,11 @@ a held order by raising its ceiling with `accept-overrun`, which the kit
 already has. One stop row is added, `judgment-bound`, class `bound`: it
 holds in core, advises in an instance, and its owner sets it in the
 `stops` section of `dotln.config.json`. The drive's two separate counts
-become this one: a drive stops at the third failed judgment in every root,
-as `main`'s drive stops today, unless the owner has set the stop to `off`,
-and at `advise` it names the three ways on. Assigned at activation under the standing opt-out default.
+become this one. `main` stops a drive at three failed verifications or at
+two failed final reviews; this order stops it at three failed judgments of
+either kind, in every root and while a repair is still to come, unless the
+owner has set the stop to `off`, and at `advise` it names the three ways
+on. Assigned at activation under the standing opt-out default.
 **Cost:** deletes at the base the drive's two counts and their two stop
 reasons, `verification-bound` and `final-review-bound`
 (`scripts/lib/drive-route.mjs:123-146`, 24 lines), the clauses "three
@@ -220,23 +222,39 @@ of WO-319 reads a record and not a report.
     names the current hold. An acceptance that names an earlier hold of the
     same activation leaves the order held. The new ceiling is an absolute
     count, kept for the rest of the activation.
+  - At `advise`, where nothing is held, the acceptance names the judgment
+    that reached the ceiling. The fold keeps the new ceiling, and the order
+    stays in `needs-fix`.
   - Example: WO-288, held at a count of 16 with a ceiling of 3, is admitted
     one more failed judgment by `--ceiling 17`.
 - **The drive.**
   - `routeOrder` stops on `held` with reason `held`. Its `next` is the
     `accept-overrun failedJudgments` line with the next ceiling filled in.
-  - At `advise`, where the fold's count has reached the ceiling that the
-    last judgment recorded, `routeOrder` stops with reason
+  - Only while a repair is still to come, in `needs-fix` and `repairing`,
+    as `main`'s bound does (`scripts/lib/drive-route.mjs:123-145`), the
+    route counts the failed `VerificationCompleted` and failed
+    `FinalReviewCompleted` events since the activation, whatever fields
+    they carry, as `main` counts them. It compares that count with the
+    ceiling the fold keeps: 3, or the last value the owner accepted. It
+    takes the level from the last judgment's event where that event carries
+    one, and otherwise the root's current level of `judgment-bound`, which
+    its caller reads as it reads the stop table's other levels.
+  - Where the count has reached the ceiling and the order is not held, at
+    `refuse` or `advise`, `routeOrder` stops with reason
     `judgment-bound`. Its `next` names the three ways on: an attended
     `resume: fix`, typed by the owner in the order's worktree; a raised
     ceiling, with `accept-overrun failedJudgments`; or the stop set to off,
     with `"stops": {"judgment-bound": "off"}` in `dotln.config.json`. An
-    advisory needs a reader, and a drive has none. This is the bound
-    `main`'s drive keeps today in every root.
+    advisory needs a reader, and a drive has none. An order of a log
+    written before this order, in `needs-fix` with three failed
+    verifications, therefore stops as it does on `main`.
+  - An acceptance raises the ceiling the route reads, so a stopped drive
+    goes on after it, at `advise` as at `refuse`.
   - At `off`, the drive routes `fix`.
-  - The route reads the count, the ceiling and the level from the fold and
-    from the last judgment's event, and keeps no count of its own.
-    `scripts/lib/drive-route.mjs:123-146` is deleted.
+  - In every other phase the route goes on as it does today: an order
+    carried past the bound by hand routes `verify`, `final-review` or
+    `release-close` (`scripts/test-drive.mjs:1242-1255`, `:1270-1277`).
+  - `scripts/lib/drive-route.mjs:123-146` is replaced by this one count.
   - `finishedPhases` gains `held` for `verify` and for `final-review`, so a
     judgment that holds the order is a finished attempt.
 - **The status.**
@@ -293,7 +311,7 @@ Rejected:
   the second gives the re-cut of WO-319 its occasion.
 - _A drive that routes `fix` at `advise`._ It differs on who reads the
   advisory. An attended session has a reader and a drive has none, and
-  `main`'s drive stops at this bound today in every root
+  `main`'s drive stops at its repair bound today in every root
   (`scripts/lib/drive-route.mjs:123-146`). Sol's round-7 block asked that
   the two routes agree at `advise`; the chair ruled, after the criteria
   review of 2026-11-28, that a drive stops.
@@ -316,12 +334,16 @@ reproduce a failure that run names.
      root, as `scripts/test-verification-review.mjs:28-60` does. It declares
      criterion 1 only.
    - Write the cases of criteria 1 to 4 and 6 there. Change the two drive
-     cases of the Observed gap as criterion 5 says. Change the case
+     cases of the Observed gap as criterion 5 says. In the case at
+     `scripts/test-drive.mjs:1237`, the assertions of `verification-bound`
+     and `final-review-bound` (`:1256-1269`) give way to criterion 5's
+     rows, and its assertions that an order carried past the bound routes
+     normally (`:1242-1255`, `:1270-1277`) stay as they are. Change the case
      `WO-287 criterion D1` (`scripts/test-harness.mjs:21370-21400`), which
      loops over every phase, so that for a phase with no legal action it
      expects `legal actions: none`, as the prompt hook writes it
      (`packages/skeleton/src/harness-host.ts:1586`) and
-     `lifecycleRefusalReason` reads it (`scripts/lib/drive-diagnostics.mjs:478`).
+     `lifecycleRefusalReason` reads it (`scripts/lib/drive-diagnostics.mjs:484-496`).
      For every other phase the case asserts what it asserts today. Write criterion 7's case
      beside `WO-276 criterion P4` (`packages/skeleton/test/executor-supports.test.ts:310`).
    - Run each case alone and record its failing output in the decisions.
@@ -462,6 +484,7 @@ cases; the write-backs.
    | A log held at 3, released with ceiling 4 and held again at 4, then an acceptance whose `hold` names the first hold | the fold gives phase `held` |
    | A log of sixteen failed judgments held at 16, then the real acceptance with the same actor flags and `--ceiling 17` | `npm run resume -- status --json` gives phase `needs-fix` |
    | The same | `judgments.ceiling` is 17 |
+   | At the root's level `advise`, three failed verifications, then the real acceptance with the same actor flags and `--ceiling 4` | `npm run resume -- status --json` gives `route.action` `fix` |
 
    Control:
    - Rows 1, 4 and 5 fail at the base, which refuses the metric with its
@@ -471,6 +494,9 @@ cases; the write-backs.
    - Row 2 fails at the base for the right reason: the base's usage line
      names neither number, and the case asserts both. Its planted fault, a
      command that admits any ceiling, fails it.
+   - Row 6 fails at the base, where the fold refuses the metric; that shows
+     only that it is absent. Its planted fault, a route that takes the
+     ceiling from the last judgment's event and not from the fold, fails it.
    - Every row types the actor flags the command requires (`parseActor`,
      `scripts/resume.mjs:752-776`), so the call reaches the ceiling's
      check and not the actor's refusal.
@@ -481,32 +507,55 @@ cases; the write-backs.
      real `accept-overrun` route before it varies the ceiling alone, and
      runs each row and each plant.
 
-5. **The drive stops at the third failed judgment in every root unless the
-   stop is off, and keeps no count of its own.**
-   - Supported input: `routeOrder` given a state and events, and the drive
-     loop given a recording transport.
+5. **The drive stops at the third failed judgment in every root while a
+   repair is still to come, unless the stop is off, counting the events as
+   `main` counts them.**
+   - Supported input: `routeOrder` given a state and events as the case at
+     `scripts/test-drive.mjs:1237` builds them, failed completions with no
+     `judgment` field unless a row says so, and the drive loop given a
+     recording transport.
    - Command: `node scripts/harness.mjs bounded -- node --test --test-name-pattern "WO-293 criterion 5" scripts/test-drive.mjs`.
 
    | Given | Then |
    | --- | --- |
    | Phase `held` | `stop.reason` is `held` |
    | Phase `held` | `stop.next` holds `accept-overrun failedJudgments` |
-   | Phase `needs-fix` with three failed verifications, the last at level `advise` | `stop.reason` is `judgment-bound` |
+   | Phase `needs-fix`, three failed verifications written before this order, the root's level `advise` | `stop.reason` is `judgment-bound` |
    | The same | `stop.next` holds `resume: fix` |
    | The same | `stop.next` holds `accept-overrun failedJudgments` |
    | The same | `stop.next` holds `"judgment-bound": "off"` |
-   | Phase `needs-fix` with three failed verifications, the last at level `off` | `action` is `fix` |
+   | The same, at the root's level `refuse` | `stop.reason` is `judgment-bound` |
+   | Phase `repairing`, three failed verifications, `advise` | `stop.reason` is `judgment-bound` |
+   | Phase `needs-fix`, one failed verification and two failed final reviews, `advise` | `stop.reason` is `judgment-bound` |
+   | Phase `needs-fix`, two failed final reviews and no other failure, `advise` | `action` is `fix` |
+   | Phase `needs-fix`, three failed verifications, the fold's ceiling 4 after an acceptance, `advise` | `action` is `fix` |
+   | Phase `needs-fix`, three failed verifications, the last at level `off` | `action` is `fix` |
+   | Phase `ready-to-verify`, three failed verifications | `action` is `verify` |
+   | Phase `verifying`, three failed verifications | `action` is `verify` |
+   | Phase `verified`, three failed verifications | `action` is `final-review` |
+   | Phase `final-review`, three failed verifications | `action` is `final-review` |
+   | Phase `closed`, merged, three failed verifications | `action` is `release-close` |
    | A `verify` attempt after which the order is `held` | the drive's record holds `incomplete.verify` 0 |
 
-   Control: every row fails at the base.
-   - Row 1 gives `dispatch-refused` (Astra's and Sol's probes;
-     `phaseAction`, `scripts/lib/drive-route.mjs:22-30`), and row 2 gives
-     that refusal's next step.
-   - Rows 3 to 7 give `verification-bound` and its next step
-     (`:123-136`), which the case at `scripts/test-drive.mjs:1237`
-     asserts: a different reason, a next step that names none of the three
-     ways on, and a stop where row 7 routes `fix`.
-   - Row 8 counts an incomplete attempt (`finishedPhases`, `:197-205`).
+   Control:
+   - Rows 1 and 2 fail at the base, which gives `dispatch-refused` (Astra's
+     and Sol's probes; `phaseAction`, `scripts/lib/drive-route.mjs:22-30`)
+     and that refusal's next step.
+   - Rows 3 to 8 fail at the base, which gives `verification-bound` and a
+     next step that names none of the three ways on (`:123-136`; the case
+     at `scripts/test-drive.mjs:1256-1269`). Rows 11 and 12 fail there
+     too, since the base stops where they route `fix`.
+   - Row 9 fails at the base, which gives `final-review-bound`
+     (`:136-145`).
+   - Row 10 fails at the base, which stops with `final-review-bound`. It is
+     the one change this order makes to the bound: two failed final reviews
+     alone no longer stop a drive, and a third failed judgment of either
+     kind does.
+   - Rows 13 to 17 hold at the base and stay, as `scripts/test-drive.mjs:1242-1255`
+     and `:1270-1277` assert them. Their planted fault, a stop in every
+     phase, fails each.
+   - Row 18 fails at the base, which counts an incomplete attempt
+     (`finishedPhases`, `:197-205`).
    - This was checked at the base by probe and by reading.
 
 6. **The status shows the count.**
@@ -558,17 +607,24 @@ The order's complete review run and its document evidence are those that
 - `docs/KIT.md`: its account of an order that will not finish.
 - The release's Read before upgrading says:
   - an order is held at its third failed judgment in core;
-  - an instance is advised and goes on unless its owner sets the stop to
-    `refuse`;
+  - in an instance an attended session is advised and goes on, and a
+    drive stops at the third failed judgment, unless the owner sets the
+    stop to `off`;
+  - a drive stops at three failed judgments of either kind, where `main`
+    stopped it at three failed verifications or two failed final reviews;
   - the owner releases a hold with `accept-overrun failedJudgments`.
 
 **Known issues and carry-ins:**
 
 - **At `advise` the two routes differ.** An attended session goes on with
   the advisory, and a drive stops with `judgment-bound`, as `main`'s drive
-  stops at this bound today in every root. Reopen: an instance's owner
+  stops at its repair bound today in every root. Reopen: an instance's owner
   reports a drive stopped there that he wanted carried on, and the stop at
   `off` does not serve him.
+- **Two failed final reviews alone no longer stop a drive.** `main` stops
+  at two (`scripts/lib/drive-route.mjs:136-145`); this order counts both
+  kinds together and stops at three. Reopen: an order's third final review
+  is run where the second already showed it could not pass.
 - **An order already past three failures is held only at its next failed
   judgment.** Reopen: an order active when this ships fails twice more
   without being held.
@@ -595,4 +651,5 @@ The order's complete review run and its document evidence are those that
 **Operator-review assumptions:**
 - In core a hold is the lifecycle's, and it asks nobody.
 - Raising the ceiling is the owner's alone, with his capture.
-- In an instance the stop advises unless he sets it to `refuse`.
+- In an instance the stop advises an attended session and stops a drive,
+  unless he sets it to `off` or to `refuse`.

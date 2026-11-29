@@ -78,7 +78,15 @@ or of what the operator had read.
   below to the message's context, with the time the hook observed the
   message. That time is the hook's own clock, read once as it builds the
   context, and it is printed as the journal prints `recordedAt`: UTC, in
-  the form `YYYY-MM-DDTHH:MM:SS.sssZ`.
+  the form `YYYY-MM-DDTHH:MM:SS.sssZ`. The preceding prompt is the last
+  row the prompt hook journaled for this session before the message,
+  whatever its `source`: the operator's prompt, a host's task
+  notification or a worker's hand-back. WO-289 passes over the last two
+  when it asks whether the operator has written since a dispatch. This
+  order counts them, because the hook journals each as a prompt the
+  session was given (`recordOperatorMessage`, lines 1819 to 1835) and a
+  Stop row names no prompt (lines 7619 to 7628), so the journal shows a
+  turn's recorded end and never whose prompt the turn answered.
 
   ```text
   DotLn: at hook observation time <time>, this session had no recorded Stop after its preceding prompt.
@@ -125,7 +133,7 @@ Rejected:
 `node scripts/harness.mjs bounded -- node --test --test-name-pattern`.
 
 1. The controls, before any source changes. Write the cases of criterion
-   1 and run each alone. The first two rows fail at the base, and each
+   1 and run each alone. Rows 1, 2 and 12 fail at the base, and each
    other row is shown failing under its named fault. A row that does
    neither goes back to planning with its output, and the order stops.
 2. `harness-host.ts`, the prompt hook's context.
@@ -155,12 +163,17 @@ Rejected:
    | the journal of row 1 with a line that is not JSON after its last prompt row | the context holds no such line |
    | the journal of row 1, and the transcript's file is missing | the context holds no such line |
    | the journal of row 1, and the transcript holds a line that is not JSON after the row of that prompt | the context holds no such line |
+   | the journal holds an operator's prompt row, a Stop row after it, and after that the row of a host's task notification with no Stop row after it; the transcript holds no interrupt after the notification; and the message being observed is the operator's | the context holds the Design's line |
 
-   Control: rows 1 and 2 fail at the base, where the hook gives a message
-   no line that names a time (checked: `harness-host.ts:7448` is the one
-   context it adds to an operator's message, for a question). Rows 3 to
-   11 hold at the base, and each fails under the fault that adds the line
-   to every message. Three fail under a nearer fault as well: row 4
+   Control: rows 1, 2 and 12 fail at the base, where the hook gives a
+   message no line that names a time (checked: `harness-host.ts:7448` is
+   the one context it adds to an operator's message, for a question).
+   Row 12 decides which row is the preceding prompt. It also fails under
+   the fault that passes over the host's rows when it looks for that
+   prompt: the fault finds the Stop row after the operator's prompt and
+   gives no line. Rows 3 to 11 hold at the base, and each fails under the
+   fault that adds the line to every message. Three of them fail under a
+   nearer fault as well: row 4
    under the fault that reads the first form of an interrupt alone, and
    rows 9 and 11 under the fault that decides from what the kit's readers
    return, which pass over the line. The executor's first step plants

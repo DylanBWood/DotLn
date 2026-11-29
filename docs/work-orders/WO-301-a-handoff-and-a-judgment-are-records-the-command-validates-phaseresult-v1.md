@@ -1,5 +1,25 @@
 # WO-301 — A handoff and a judgment are records the command validates: PhaseResult v1 (version assigned at activation)
 
+<!-- dotln-dependencies:start -->
+[
+  {
+    "workOrderId": "WO-293",
+    "relation": "satisfied-by-close",
+    "reason": "the judgment field, the retry rule and the returned field of the completion events, whose source this order changes, and the stop its criterion 5 fixture sets"
+  },
+  {
+    "workOrderId": "WO-300",
+    "relation": "satisfied-by-close",
+    "reason": "the prepared review request that criterion 1 runs"
+  },
+  {
+    "workOrderId": "WO-319",
+    "relation": "satisfied-by-close",
+    "reason": "the re-cut request that criterion 1 runs, and the re-cut check of repair-complete that criterion 5's fixture sets aside"
+  }
+]
+<!-- dotln-dependencies:end -->
+
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).
 **Effort:** executor xhigh; verifier xhigh; reviewer high.
@@ -57,7 +77,7 @@ five-field change-review schema and validator take 133 lines,
 `packages/skeleton/src/change-review-protocol.ts:199-366`), about 75 lines
 for the commands', the drive's and target filing's reads of the record and
 the refusal of a changed accepted record, about 9 lines of one stop row,
-and about fifteen cases in one new test file. Net, about 275 lines fewer
+and about fifteen cases in one new test file. Net, about 270 lines fewer
 than the base. It adds no command and no event type; the one
 record type is the one the room's plan named.
 `packages/skeleton/src/loadouts/contributor.ts` is a registered evidence
@@ -71,9 +91,11 @@ first (ignored captures SHA-256
 `47fbefe63a99813bfad080b5dfdbd6293846f906250496ed778670a5864f2ad5`). The
 room of that day placed this record second of its three moves, and the
 room of 2026-11-28 files it because it deletes more than it adds.
-**Depends on:** none. It needs nothing of WO-300 or of any order contract;
-its validator follows the pattern of `validateChangeReviewResult`, and it
-reads an order's declared criteria through the reader that exists today.
+**Depends on:** WO-293, WO-300 and WO-319, as the block above types them.
+Its criteria are read at a commit that holds all three. It needs no order
+contract: its validator follows the pattern of `validateChangeReviewResult`,
+and it reads an order's declared criteria through the reader that exists
+today.
 **Recommended placement:** twelfth, after WO-293, WO-300 and WO-319. Its
 start commit holds all three, and its fixtures and controls are written
 for that commit.
@@ -361,7 +383,7 @@ write-backs.
    | A valid `fail` record whose only blocking finding, F1, has the ground `{"suite": "resume"}`, and a report whose block holds F1 with a `regression` basis | the event's `returned.findings[0].basis` is `{"suite": "resume"}` |
    | After row 2's `verification-result pass` was recorded, the same command again with the same record | it exits 0 and appends nothing |
    | After row 2's `verification-result pass` was recorded, the same command again with the same report and a record of other bytes | refused, naming the accepted `resultHash` |
-   | Two failed verifications recorded under this order, the second's record holding F1, then `npm run worker -- review --kind criteria --host claude --order WO-999 --recut --prepare` | the printed request assigns F1 with the second report's id |
+   | Two failed verifications recorded under this order, the second's record and its report's findings block each holding the blocking finding F1 with the ground `{"suite": "resume"}`, then `npm run worker -- review --kind criteria --host claude --order WO-999 --recut --prepare` | the printed request assigns F1 with the second report's id |
 
    Control: the order starts at a commit that holds WO-293, WO-300 and
    WO-319, and each row is read there.
@@ -377,8 +399,9 @@ write-backs.
      and adopts the retry.
    - Rows 4, 6 and 8 hold there. Their planted faults decide something: a
      `returned` written without `report` fails row 4, a retry that appends
-     again fails row 6, and a `returned` whose findings carry `ground` in
-     place of `basis` fails row 8.
+     again fails row 6, and a `returned` whose findings carry no `id`, which
+     leaves the re-cut request nothing to assign, fails row 8. F1 names no
+     criterion, so WO-319 assigns it under its own key.
    - This was checked by reading; the executor's first step runs each row
      and each plant at the start commit.
 

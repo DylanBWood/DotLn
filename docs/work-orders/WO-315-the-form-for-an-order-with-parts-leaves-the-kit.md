@@ -61,9 +61,10 @@ form of order that no order uses.
 
 **Design (scope discipline):**
 
-- **The option leaves.** A review or a record launched with `--part` is
-  refused with that command's usage, and neither usage names it any
-  longer. The brief has one form.
+- **The option leaves.** A review launched with `--part` is refused with
+  the review usage, and no file of the helper names the option any
+  longer, in whichever form WO-300 left the record command. The brief has
+  one form.
 - **The sentence leaves.** The executor's root loses it, and no root
   gains one.
 - **The guide text leaves.** Product 07's section and its line, and the
@@ -101,7 +102,7 @@ the commit this order starts from):** A step's check is one case run under
    `scripts/test-review-worker.mjs:2401-2450`, as they stand then, are
    deleted with the code.
 2. The review helper: the option, its checks, the brief's two sentences
-   and the option's name in both usages, the review's and the record's.
+   and the option's name wherever a file of the helper still holds it.
 3. `contributor.ts`: the sentence.
 4. `node scripts/harness.mjs emit`, `npm run sync`, `npm run meta`, and
    the rule table's rebuild where the sentence is a row of it.
@@ -112,7 +113,11 @@ without the sentence; the two cases; the write-backs.
 
 **Acceptance criteria (all required)**
 
-1. The review helper has no option for a part. Command:
+1. The review helper has no option for a part. Rows 1 and 2 judge the
+   `review` command, where a part is selected. Row 3 judges the helper
+   whole and names no form of the `record` command: WO-300 replaces that
+   command's form with `record --request <id> --from <slot>` and refuses
+   a call in the form `main` has, before this order can start. Command:
    `npm test -- --only plan-refutation`, cases of
    `scripts/test-review-worker.mjs`.
 
@@ -120,15 +125,20 @@ without the sentence; the two cases; the write-backs.
    | --- | --- |
    | a review of a fixture order launched with `--part C` | the helper refuses it with the review usage |
    | the review usage, `REVIEW_USAGE` | it does not hold `--part` |
-   | a record of a returned text for a fixture order, launched with `--part C` | the helper refuses it with the record usage |
-   | the record usage, `RECORD_USAGE` | it does not hold `--part` |
+   | the files under `scripts/` that are not test files | none holds `--part` |
 
-   Control: the four rows fail at the base (checked on `main`:
-   `review-worker.mjs:90` admits the option for both commands, line 71
-   names it in the review usage and line 2310 in the record usage, and
-   the case at `test-review-worker.mjs:2403` builds a brief with it).
-   Rows 3 and 4 also fail under the fault that removes the option's name
-   from the review usage alone.
+   Control: the three rows fail at the base. Rows 1 and 2 were checked on
+   `main`: `review-worker.mjs:90` admits the option, line 71 names it in
+   the review usage, and the case at `test-review-worker.mjs:2403` builds
+   a brief with it. WO-300 as filed keeps the selection of a part at
+   `review` (its section "Public routes and authority", the first item),
+   so both still fail at the commit this order starts from. Row 3 fails on
+   `main`, where `scripts/lib/review-worker.mjs` holds the option on six
+   lines (71, 90, 125, 130, 833 and 2310) and no other file under
+   `scripts/` but the test file holds it, and it fails after WO-300 for
+   as long as row 2 does. Row 3 also fails under a fault that rows 1 and
+   2 pass: the option taken out of the parser and the review usage, and
+   its name left in any other text of the helper.
 
 2. No root tells a role about parts. Command:
    `npm test -- --only skeleton`, a case of
@@ -150,8 +160,9 @@ bytes before and after; the handoff's complete run, review run and
 document gate.
 
 **Write-back duty:** `docs/product/07-execution-guide.md`, the section
-"The queue form" and line 4262 removed; `docs/KIT.md`, the bullet at line
-2502 removed. The release's Read before upgrading says that `--part` is
+"The queue form" and line 4262 removed, and its copy of the review usage
+loses the option; `docs/KIT.md`, the bullet at line 2502 and the row for
+`--part` in its options table (line 2406) removed. The release's Read before upgrading says that `--part` is
 gone and that no order has parts.
 
 **Known issues and carry-ins:**

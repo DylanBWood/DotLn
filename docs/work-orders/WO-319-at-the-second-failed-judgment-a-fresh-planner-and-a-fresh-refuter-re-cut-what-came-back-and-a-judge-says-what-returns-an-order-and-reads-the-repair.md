@@ -59,10 +59,12 @@ blocking." (`:413`, 105 bytes); the second sentence of product 07's screen
 reviewer's step (`:1152`) the words "Otherwise finish substantive fixes;",
 replaced by the rule of WO-287-D091 that a blocking defect the reviewer's
 own reading reproduces fails the review and goes to a repair dispatch, one
-bounded edit excepted (167 bytes more); and WO-296's design, never built:
+bounded edit excepted (167 bytes more), and in its next step (`:1153`) the
+free fix "If it fails, fix, format and start a fresh complete run.",
+reconciled with that rule (99 bytes more); and WO-296's design, never built:
 one command of three steps, one feature and nineteen numbered items. It
 adds one shared sentence of 511 bytes that states the five grounds in both
-roots, so the verifier's root is 20 bytes larger and the reviewer's 602;
+roots, so the verifier's root is 20 bytes larger and the reviewer's 701;
 WO-301, which follows, takes more than 1,000 bytes out of each. It adds,
 by estimate, about 40 lines for one flag `--recut` on `npm run worker --
 review --kind criteria --order WO-NNN`, which prepares WO-300's re-cut
@@ -232,9 +234,10 @@ reproduces what came back and judges what the repair reaches.
   The program compares bytes and records. Whether a replacement keeps the
   promise is the refuter's judgment, made against the original order, the
   actual finding and its source reports.
-- **`repair-complete` after the second failure** reads one planner round
-  and the refuter round over it, both of this order and this activation and
-  both recorded after the second failure, the refuter's judgment of each key
+- **`repair-complete` after the second failure** reads the latest planner
+  round of this order and activation and the refuter round over that
+  planner round, both recorded after the second failure, so that a later
+  pair takes the place of one whose refuter returned a key, the refuter's judgment of each key
   being in its `recut[]` (WO-300). It is admitted when every assigned key
   has one of three outcomes:
   - a `stands` answer the refuter admitted;
@@ -280,6 +283,10 @@ reproduces what came back and judges what the repair reaches.
     case that fails without it. Remove any scratch repository still in the
     worktree; prepare release surfaces and run `npm run format`." This is
     WO-287-D091's rule.
+  - Reviewer, `:1153`: "If it fails, fix, format and start a fresh complete
+    run." becomes "If it fails, the review fails on it, unless its fix is
+    the one bounded edit the step before allows; after that edit, format and
+    start a fresh complete run."
   - The shared sentence, one constant in `contributor.ts`:
 
     ```text
@@ -347,6 +354,14 @@ reproduce a failure that run names.
    alone at the start commit, record its failing output, and plant each
    fault the controls name. A case whose control says it fails there and
    that passes goes back to planning with its output, and the order stops.
+   Change the existing case of `scripts/test-off-ramps.mjs` in which WO-102
+   fails `VER-002`, runs `fix` and records `repair-complete` (`:2146-2169`):
+   its subject is the gate index's advisory, not the re-cut, so before that
+   `repair-complete` it writes `{"version": 1, "stops": {"judgment-bound": "off"}}`
+   as the fixture's `dotln.config.json`, and removes it after the
+   assertion at `:2169`, which stays. The fixture is a core root, where the
+   stop refuses (`scripts/lib/config.mjs:1442-1449`), and `npm test --
+   --only resume` runs the case (`scripts/test-resume.sh:29`).
 2. **The briefing.** `repairBriefing`. Check:
    criterion 2.
 3. **The planner worker's flag.** `scripts/lib/review-worker.mjs`, which
@@ -383,11 +398,12 @@ line; the verify briefing's sentence; the roots' sentences and product
    | No re-cut rounds, with `"stops": {"judgment-bound": "advise"}` | `repair-complete` records, and its output holds `judgment-bound` |
    | A planner round answering `stands` for each assigned key, and a refuter round over it whose `recut[]` admits each, at core's level | `repair-complete` records |
    | One failed judgment only, at core's level | `repair-complete` records |
-   | The refuter's `recut[]` returns criterion 1's `stands` and admits the other keys | `repair-complete` is refused, naming criterion 1 |
+   | The refuter's `recut[]` returns criterion 1's `stands` and admits the other keys | `repair-complete` is refused, naming criterion 1 and `--recut` |
    | The refuter admits a `re-evidence` answer for criterion 1 that no `amend-order --recut` has bound | `repair-complete` is refused, naming criterion 1 and `amend-order --recut` |
    | The owner's waiver of criterion 1 recorded after the second failure, and the other keys' `stands` admitted | `repair-complete` records |
    | Both rounds recorded before the second failure | `repair-complete` is refused, naming the planner round |
    | Both rounds naming another order | `repair-complete` is refused, naming the planner round |
+   | A first pair whose refuter returned criterion 1, then a second planner round and a refuter round over it that admits each key | `repair-complete` records |
 
    Control: rows 1, 2, 5, 6, 8 and 9 fail at the base, which records the
    handoff and asks nothing of the count (`scripts/resume.mjs:2369-2399`);
@@ -396,7 +412,8 @@ line; the verify briefing's sentence; the roots' sentences and product
    refuses whatever the rounds say fails rows 3 and 7, and a check that asks
    at every failure fails row 4. The planted fault of a check that admits
    once any planner round and any refuter round exist fails rows 5, 6, 8
-   and 9. Checked at the base by reading; the
+   and 9. Row 10 holds at the base; its planted fault, a check that reads
+   the first pair and not the latest, fails it. Checked at the base by reading; the
    executor's first step runs each row and each plant.
 
 2. **The fix briefing names both failed reports and the two commands.**
@@ -504,18 +521,21 @@ line; the verify briefing's sentence; the roots' sentences and product
    | The emitted `dotln-reviewer` root under `.claude/skills` | holds `what the last verification named as unread` |
    | The emitted `dotln-reviewer` root under `.claude/skills` | holds `a fix in review is at most one bounded edit` |
    | The emitted `dotln-reviewer` root under `.agents/skills` | does not hold `Review the full subject diff and complete numbered verification sequence` |
+   | The emitted `dotln-reviewer` root under `.claude/skills` | does not hold `Otherwise finish substantive fixes` |
+   | The emitted `dotln-reviewer` root under `.claude/skills` | does not hold `If it fails, fix, format and start a fresh complete run` |
    | The briefing of `npm run resume -- verify` for an order that has a failed judgment behind it | holds `after a repair, follow product 07's re-verification paragraph` |
 
    Control: every row fails at the base, where no root holds the new
    sentences and both hold the old ones (`contributor.ts:382`, `:408`,
-   `:1152`; `.claude/skills/dotln-verifier/SKILL.md:67`), and the verify briefing
+   `:1152`, `:1153`; `.claude/skills/dotln-verifier/SKILL.md:67`), and the verify briefing
    holds no such clause (`verifySentence`, `scripts/resume.mjs:1483`).
    The roots' rows are checked by the case above; the briefing's row runs
    as criterion 1, `"WO-319 criterion 6"`. Checked at the base by
    reading.
 
-**Preflight:** `npm test -- --only resume`,
-`npm test -- --only plan-refutation`, `npm test -- --only skeleton`.
+**Preflight:** `npm test -- --only resume`, which runs the changed case of
+`scripts/test-off-ramps.mjs`, `npm test -- --only plan-refutation`,
+`npm test -- --only skeleton`.
 
 **Evidence gate:** under `docs/evidence/WO-319/`: the decisions, with each
 control's failing output at the start commit and each planted fault's; the
@@ -555,7 +575,7 @@ reviewer now hold the five grounds.
   (`packages/skeleton/src/plan-refutation-protocol.ts:754-755`). Reopen: an
   admitted amendment is found by a later judgment to have weakened its
   criterion's observable.
-- **The reviewer's root grows by 602 bytes until WO-301.** Reopen: it is
+- **The reviewer's root grows by 701 bytes until WO-301.** Reopen: it is
   over its cold-start ceiling at this order's handoff.
 
 **Non-goals:** the count and the hold, which are WO-293's; the records of

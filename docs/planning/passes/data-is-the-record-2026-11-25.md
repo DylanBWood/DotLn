@@ -77,7 +77,7 @@ WO-297, WO-298 and WO-316.
 | Four of those drafts would let a merged plan run further while you are away. They are not filed, because a merge stays yours: through an absence they yield one pull request and one more order verified behind it | Say so. The room did not propose that anything merge without you |
 | Ten orders stay parked. Two of the four seats would withdraw WO-244 and retire WO-096, WO-183 and WO-014 | Say which |
 | WO-300 and WO-301 are minor releases, by one sentence this pull request adds to the roadmap, so `v2.0.0` stays the rung you named | Strike the sentence, and both wait for `v2.0.0` |
-| Four new stops: `contribution-signoff`, `judgment-bound`, `record-input` and `finding-ground`. Each refuses in core and advises in an instance | One line each in `dotln.config.json` |
+| Four new stops: `contribution-signoff`, `judgment-bound`, `record-input` and `finding-ground`. Each refuses in core and advises in an instance, where the bound still stops a drive | One line each in `dotln.config.json` |
 
 **What it costs.** By its authors' estimates the queue deletes about 1,010
 lines and adds about 1,130 to 1,170. Nothing here is built or measured
@@ -758,7 +758,7 @@ Each of these reaches him decided, with how he undoes it.
 | The ten parked orders | Parked in place. Two seats would withdraw WO-244 and retire WO-096, WO-183 and WO-014 | He says which, and a pass moves the file |
 | WO-288's Parts A and C | Declined on `main` | He asks for either |
 | WO-300 and WO-301 as minor releases | One sentence added to the roadmap | He strikes it before merging, and both wait for `v2.0.0` |
-| Four stops | Refuse in core, advise in an instance. A drive stops at the third failed judgment in every root, as it does today | One line each in `dotln.config.json` |
+| Four stops | Refuse in core, advise in an instance. A drive stops at the third failed judgment in every root while a repair is still to come; today it stops at three failed verifications or two failed final reviews | One line each in `dotln.config.json` |
 | WO-290's feature | Off | One line of `dotln.config.json` |
 
 What stays his alone: a merge; a setting; a pause, a stop or a
@@ -960,6 +960,18 @@ recorded against it. He reads them here in one place, his merge adopts
 them, and he strikes any by removing its entry and the text it names
 before he merges.
 
+The sequence's rule also restates two directions of earlier passes, which
+this block cannot hold because their messages are in other sessions'
+journals. That the operator is not asked to work a criterion out is his
+direction of 2026-11-23 (ignored captures SHA-256
+`0c80efbd379f8ab2ec03fe24a966d335faed0e8d35fc2b3cd9eb5770d075a270`,
+`1873874c50d48842066af140d3a18d11680c5ebf45b325b63574bd07615eb4f7` and
+`002461b05862d9020f0b43e0437564256a3d7454b6674e16b9a6ae5598a81631`,
+recorded by [that pass](the-kit-keeps-working-2026-11-23.md)). The queue
+form, which this pass retires, he allowed on 2026-11-16 (ignored capture
+SHA-256
+`1c7d296020603d7dc0479c9533fb8089137cf2543d83534624da4a8e1f713a9c`).
+
 <!-- dotln-rules-recorded:start -->
 
 ```json
@@ -1073,6 +1085,16 @@ before he merges.
       "recordedAt": "2026-11-25T15:11:05.155Z"
     },
     "captureDigest": "sha256:ac612d6106656aec19520cb6a7e7a1d133256488e4d99546a1fa2dd9403efdca"
+  },
+  {
+    "rule": "A merge, a setting, a pause, a stop, a cancellation, the release of a held order and a change to an order that has started are the owner's alone. Each other choice reaches him already made, with its reason and how he reverses it.",
+    "document": "docs/product/14-how-work-runs.md",
+    "section": "4. How the queue runs",
+    "message": {
+      "sessionKey": "f155824ca9c43d6eb52982a9302b72091e9bed39f00da922f414f6baad14ebca",
+      "recordedAt": "2026-11-28T21:53:03.233Z"
+    },
+    "captureDigest": "sha256:cae55946a79d2bd2327ab968b76a6181f3df3e5d723eacb5574fec7758b16377"
   }
 ]
 ```
@@ -1190,7 +1212,7 @@ against the code or the text it names before it was acted on.
 | WO-301 left the executor's instructions teaching the report form that no command would read | WO-301 rewrites the executor's and the verifier's sentences as well, and its last criterion has a row for each |
 | WO-293's new phase with no next action would fail an existing case that prints every phase's actions | Its first step names the change to that case: a phase with no legal action prints none, as the hook writes it |
 | WO-293's fourth criterion typed a command without the flags the command requires | The commands carry the actor's flags, and the control says the call then reaches the ceiling's check |
-| WO-293 removed the bound a drive has on `main` in every root, so a driven order in an instance could go on failing | Ruled by the chair: a drive stops at the third failed judgment in every root, as it does today, and an attended order in an instance goes on with the advisory. WO-293's fifth criterion, its Design and its known issues say so |
+| WO-293 removed the bound a drive has on `main` in every root, so a driven order in an instance could go on failing | Ruled by the chair: a drive stops at the third failed judgment in every root, where today it stops at three failed verifications or two failed final reviews, and an attended order in an instance goes on with the advisory. WO-293's fifth criterion, its Design and its known issues say so |
 | WO-293: an ambiguous antecedent in three rows, two lists of the same actions in different orders, and a stale mention of WO-292 | The rows name their fixture, the Design lists the actions in the order status gives them, and the mention is gone |
 | WO-319: no row observed the verifier's and the reviewer's briefing it changes, and two orders each claimed the place directly after WO-300 | WO-319 no longer claims that briefing, which WO-301 changes. WO-319 is eleventh and WO-301 twelfth |
 | A register row for a reviewer's rule, that a final review which finds a blocking defect hands it to a repair, was closed on WO-301, which does not deliver the rule | WO-319 carries the rule in the reviewer's step, with a row, and the register row names WO-319 |
@@ -1215,6 +1237,38 @@ against the code or the text it names before it was acted on.
 | WO-296, now an umbrella record, still carries its old lines on what it depends on and where it is placed | Left. Its head says that the text below is its last committed form and that WO-319 binds where they differ |
 | The receipt on file judged the plan of the 25th, and this document's last sections were not yet written | Both were so at that commit, by the order of the work: the refutation follows the criteria review |
 | No committed text showed the room closing as its own rule requires | The manifest and the signature record close it |
+
+**The second read** was of the fixes alone: the same command with
+`--since` the tree the first read saw and the dispatch's capture, on
+2026-11-29 from 02:17Z to 02:36Z, as two batches. To launch it the session
+had to lift the worker cap in its working tree again, since the hook counts
+the kit's own review launches and a planning dispatch has no route to
+record the operator's acceptance. One row of its table of items carried a
+note, and the helper refused to record this report too.
+
+It found no blocker and eighteen things. Ten showed an order wrong as
+filed, most of them in text written during the fix pass, and their authors
+corrected those clauses once more. Nothing has read the orders since: each
+correction was checked by its author against the code it cites, and by the
+chair against the finding.
+
+| Finding | What was done |
+| --- | --- |
+| The drive's stop in WO-293, which the chair had ruled an hour before, was written as a new rule and not as `main`'s: it missed failures recorded before the order, could not be cleared by the acceptance it names, and stopped a drive at every later phase | The stop is `main`'s with one count. It applies only while a repair is still to come, counts failed completions whatever fields they carry, and reads the ceiling from the fold, so the owner's acceptance lets a stopped drive go on. The one change from today has a row of its own: two failed final reviews alone no longer stop a drive, and three failed judgments of either kind do. Opus probed `main`'s route on every input of the criterion, and each control matched |
+| WO-293's text for the release's Read before upgrading still said an instance's driven order goes on | It says that a drive stops, and what changed in the bound |
+| WO-319's refusal of a repair's handoff after a second failed judgment breaks an existing case of the `resume` suite, which the order did not name | Its first step names the case and the one line of configuration the case gains |
+| WO-319 added the rule that a final review hands a blocking defect to a repair and left the reviewer's next step, which says to fix it | The next step becomes the review failing on that run, one bounded edit excepted, and a row shows the old sentence gone. The reviewer's instructions grow by about 700 bytes until WO-301 takes more than 1,000 out, which the order's known issues say |
+| WO-319 did not say which planner round is read when a refuter returns the first | The latest planner round and the refuter's round over it are read, with a row for a first pair returned and a second admitted |
+| A row of WO-301's first criterion left its input open, and its planted fault did not reach what the row observes | The finding has a stated ground, in the record and in the report, and the planted fault removes its id, which reaches the request |
+| WO-301 said it depends on nothing while its criteria need WO-293, WO-300 and WO-319 at its start | It types the three as dependencies met at their close |
+| WO-315's two new rows were written against `main`'s form of the record command, which WO-300 replaces before WO-315 can start | One row that names no form of the record command took their place: no file under `scripts/` that is not a test holds the option. Its author also named two guide sites the write-back had missed, and the chair added them in its words |
+| WO-335 did not say whether a host's notice counts as the prompt before a message | The prompt before a message is the last row the prompt hook journaled, whatever its source, and a row decides it |
+| WO-300 tested one of the three documented old calls of the record command | The chair added a row for each of the other two, with the same refusal. Astra reads them at signature |
+| WO-298's new sixth row did not say the state of the order's own branch, and its planted faults did not reach it | The row states both branches and expects `awaiting-merge`. The planner wrote that row during the fix pass |
+| The sequence's rule had dropped the captures of the two earlier directions it still restates | They are named under Rules recorded, and the block has a twelfth entry for the operator's word that the room is to decide |
+| The page, the first page and WO-293 said a drive stops at the third failed judgment as it does today, where today it also stops at two failed final reviews | Each says what `main` does and what changes |
+| The page said each of the four stops advises in an instance, where the bound still stops a drive | It points to the section that says so, and the first page says it |
+| Two citations in WO-293 and one figure in WO-301 had drifted by a few lines | Corrected |
 
 ## The refutation
 

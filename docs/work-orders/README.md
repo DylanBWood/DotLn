@@ -247,8 +247,8 @@ None.
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: WO-300: not-control-closed.
+- Dependencies: typed; blocked on WO-293, WO-300, WO-319.
+- References: WO-293: satisfied-by-close (unmet) — the judgment field, the retry rule and the returned field of the completion events, whose source this order changes, and the stop its criterion 5 fixture sets; WO-300: satisfied-by-close (unmet) — the prepared review request that criterion 1 runs; WO-319: satisfied-by-close (unmet) — the re-cut request that criterion 1 runs, and the re-cut check of repair-complete that criterion 5's fixture sets aside.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.

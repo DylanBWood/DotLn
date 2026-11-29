@@ -246,16 +246,16 @@ the cases; the emitted bundle and the features page; the write-backs.
    | the order's branch was pushed, and the log holds one `PullRequestOpened` event that is no draft | the route stops as `awaiting-merge` |
    | a main checkout with no `origin`, and no remote-tracking ref for the order's branch | the route stops as `awaiting-merge` |
    | no remote-tracking ref for the order's branch, whose tip is an ancestor of `origin/main`, read with no events | the route stops as `awaiting-merge` |
-   | a registered target order whose target branch is merged into the target's base and pushed, with no log of target publications | the route's stop is not `awaiting-publish` |
+   | a registered target order whose own branch was pushed and is not merged, whose target branch is merged into the target's base and pushed, and which has no log of target publications | the route stops as `awaiting-merge` |
 
    Control: the first two rows fail at the base, which stops as
    `awaiting-merge`. The other four pass there and must still pass; each
    fails under the planted fault that the route stops as
    `awaiting-publish` whenever the order is closed and not merged, and the
-   sixth also under one that asks the log alone. The fifth and the sixth
-   are what the existing case of a merged target branch asserts
-   (`scripts/test-drive.mjs:2127-2181`), and that case's text is
-   unchanged.
+   sixth also under one that asks the log alone. The fifth is what the
+   existing case of a merged target branch asserts when it is read with
+   no events (`scripts/test-drive.mjs:2178-2181`), and that case's text is
+   unchanged. The sixth is a new case beside it.
 
 2. The emitted roots carry the reviewer's sentence and the router's stop.
    Command: `npm test -- --only harness-fixtures`, the case of
