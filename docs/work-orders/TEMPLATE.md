@@ -19,15 +19,29 @@ values. Name a dated acceptance when adding cost without a removal.
 **Objective:** Observable result.
 **Observed gap (dated YYYY-MM-DD):** Evidence of the current behavior.
 **Design (scope discipline):** Chosen approach, alternatives and reasons.
+Until WO-319 is released, the design carries the block "What returns this
+order, and what is read again", word for word as an order filed by the pass
+of 2026-11-25 has it.
 **Deliverables:** Bounded changed surfaces.
 **Acceptance criteria (all required)**
 
-1. One behavior and the command that shows it on the uncommitted candidate.
-   A second behavior is a second criterion. A claim about every member of
-   a set names the members or the check that fails closed on one it cannot
-   place. A result that a host, a tool or an account decides names its
-   fallback evidence. No existing case is held unchanged: name the
-   behaviors that must still hold.
+1. One behavior where its user meets it, and the command that shows it on
+   the uncommitted candidate. A second behavior is a second criterion. It
+   takes one of three forms (docs/product/14-how-work-runs.md, section 2):
+   scenarios, as below; an invariant held by construction, with its one
+   choke point and the check that bans the raw call; or a list frozen at a
+   named revision, built from a source independent of the code. Supported
+   input: what a kit writer produces or the command's contract admits.
+
+   | Given (one input) | Then (one observable) |
+   | --- | --- |
+   | The input, with the command as it is typed | The literal the case asserts |
+
+   Control: what fails at the base, or under which planted fault, the
+   commit it was run at and its output, or "the executor's first step". A
+   control reaches the observation it names. A result that a host, a tool
+   or an account decides names its fallback evidence. No existing case is
+   held unchanged: name the behaviors that must still hold.
 2. Write-backs land in affected product docs and
    docs/evidence/WO-NNN/decisions.md; refresh the decisions index.
 3. Required gates green and git diff --check clean.

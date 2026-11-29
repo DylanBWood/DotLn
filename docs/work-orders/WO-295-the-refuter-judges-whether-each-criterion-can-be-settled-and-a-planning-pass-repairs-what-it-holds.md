@@ -5,7 +5,7 @@
   {
     "workOrderId": "WO-293",
     "relation": "satisfied-by-close",
-    "reason": "the sixth defect class, `open-set`, which a finding on a criterion may name"
+    "reason": "as filed on 2026-11-23 this order named a sixth defect class of WO-293, `open-set`, which that order as rewritten does not deliver; this order is parked, and a pass that reopens it files its rewrite in its place"
   }
 ]
 <!-- dotln-dependencies:end -->

@@ -4032,6 +4032,7 @@ None.
 - [WO-280] — superseded by WO-288
 - [WO-285] — superseded by WO-287
 - [WO-286] — superseded by WO-287
+- [WO-296] — superseded by WO-319
 
 ### WO-033
 
@@ -4695,6 +4696,22 @@ None.
 - Track: delivery
 - Authority: [docs/work-orders/WO-286-the-authors-rules-are-a-loadout-an-instance-chooses.md](WO-286-the-authors-rules-are-a-loadout-an-instance-chooses.md)
 
+### WO-296
+
+[WO-296 — A criterion returned twice is re-cut by a planner and judged by a refuter, and the operator adjudicates none (version assigned at activation)](WO-296-a-criterion-returned-twice-is-re-cut-by-a-planner-and-judged-by-a-refuter-and-the-operator-adjudicates-none.md)
+
+- State: superseded.
+- Application target: unassigned.
+- Dependencies: typed; activation not applicable.
+- References: WO-319: superseded (non-blocking) by WO-319 — 2026-11-28 planning merge: this order's obligations are carried by WO-319..
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: machinery
+- Authority: [docs/work-orders/WO-296-a-criterion-returned-twice-is-re-cut-by-a-planner-and-judged-by-a-refuter-and-the-operator-adjudicates-none.md](WO-296-a-criterion-returned-twice-is-re-cut-by-a-planner-and-judged-by-a-refuter-and-the-operator-adjudicates-none.md)
+
 ## Historical
 
 ### WO-001
@@ -4789,3 +4806,4 @@ See [the human planning map](../planning/work-order-map.md) for recommendation, 
 [WO-280]: WO-280-the-discovery-timeout-is-found-and-fixed.md
 [WO-285]: WO-285-in-an-instance-the-kits-hooks-and-gate-advise-and-go-on.md
 [WO-286]: WO-286-the-authors-rules-are-a-loadout-an-instance-chooses.md
+[WO-296]: WO-296-a-criterion-returned-twice-is-re-cut-by-a-planner-and-judged-by-a-refuter-and-the-operator-adjudicates-none.md
