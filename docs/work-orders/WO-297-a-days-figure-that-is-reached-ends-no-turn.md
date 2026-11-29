@@ -30,10 +30,10 @@ The room the operator convened on 2026-11-25 placed it ahead of that
 order's close, so that it ships whatever becomes of the order
 ([the room's plan](../planning/passes/data-is-the-record-2026-11-25.md#the-rooms-plan)).
 **Depends on:** none.
-**Recommended placement:** first. It shares one rule of
-`contributor.ts` with WO-288, whose worktree holds a larger rewrite of
-that rule; WO-288's integration takes its own text there, as its
-direction says.
+**Recommended placement:** first. It waits on no order. WO-288's worktree
+holds a larger rewrite of the one rule of `contributor.ts` this order
+edits; if that order is ever integrated, its direction says whose text
+stands.
 
 **Objective:** A session in a root that declares a daily figure is told,
 once the figure is reached, that it is reached and that no turn ends for
@@ -103,38 +103,16 @@ standing file is as it was.
   A day's figure in a prompt's facts ends no turn. When you stop with the order unfinished, finish the step in hand,
   ```
 
-- **What returns this order.** This is the rule the room of 2026-11-25
-  signed, stated here as a trial
-  ([the room's plan](../planning/passes/data-is-the-record-2026-11-25.md#4-what-returns-an-order-what-is-read-again-and-when-it-stops)).
-  A criterion is met when its named evidence holds at the tree's identity
-  and no ground below applies. The order returns to repair on:
-  - a scenario below or a required suite failing at that identity,
-    reproduced alone where possible and under the recorded concurrency and
-    limits where the failure depends on them;
-  - a retained reproduction of an earlier blocking finding that still
-    shows a violation;
-  - on supported input, in what this order adds or alters, a
-    counterexample to an invariant a criterion states, a wrong result
-    accepted or a record lost or misfiled;
+- **What returns this order, and what is read again.** These are the rules of section 3, What ends an order, of `docs/product/14-how-work-runs.md`. The order carries them in its own text until the verifier's and the reviewer's instructions say the same (WO-319). A criterion is met when its named evidence holds at the tree's identity and no ground below applies. The order returns to repair on:
+  - a scenario below or a required suite failing at that identity, reproduced alone where possible and under the recorded concurrency and limits where the failure depends on them;
+  - a kept reproduction of an earlier blocking finding that still shows its violation;
+  - on supported input, in what this order adds or alters, a counterexample to an invariant a criterion states, a wrong result accepted or a record lost or misfiled;
   - a regression against `main` on supported input;
-  - a breach of the clean-room floor or of an authority or credential
-    boundary.
+  - a breach of the clean-room floor or of an authority or credential boundary.
 
-  Supported input is what a kit writer produces or a documented command's
-  contract admits, and a faithful fixture of either counts whoever typed
-  it. Where a command takes free text, that is text a writer actually
-  produced or a form its contract names. A reproduction is judged by its
-  input and its observed result, whoever found it.
+  Supported input is what a kit writer produces or a documented command's contract admits, and a faithful fixture of either counts whoever typed it. A refusal that names its remedy returns nothing where the contract permits that refusal. A check that could not run neither passes nor returns, and counts as no failed judgment. Anything else is recorded as a follow-up with what reopens it.
 
-  A refusal that names its remedy returns nothing where the contract
-  permits that refusal. Wording returns the order only where a criterion
-  requires an emitted text. Anything else is recorded as a follow-up with
-  its reopening condition.
-
-  A check that did not run neither passes nor returns. The judge gets it
-  run through the host's permission flow; where only the owner can supply
-  what it needs, the judge states that block once with the line that
-  clears it, and waits.
+  The first verification attacks the whole change. After a repair, the verifier reproduces the blockers, judges again what the repair reaches and widens its read where that reach is uncertain. The final review judges the integration, the release surfaces and what the verification named as unread. Every new code identity still gets the full product gate.
 
 Rejected:
 
@@ -242,10 +220,10 @@ at the figure only if the recorded episode showed one do so.
 **Known issues and carry-ins:**
 
 - No criterion observes a session going on at the figure, since that is a model's choice and no command on the candidate settles it. The re-cut of WO-289 carries an observed continuation and an honored pause. Reopen: an instance on this release reports a turn ended at the day's line.
-- WO-288's worktree rewrites the whole executor rule this order edits. If that order closes, its text replaces this one at its integration. If it parks, this order's text stands.
+- WO-288's worktree rewrites the whole executor rule this order edits. That order is held. If the operator authorizes its one attempt and it passes, its text replaces this one at its integration where this order's cases still pass, as its direction says of a port. Otherwise this order's text stands.
 - The criteria and the Design's rule on what returns the order are written in the form the room of 2026-11-25 agreed, as a trial judged over the next five deliveries. Reopen: this order is returned on a reading of a criterion, or its first step finds a control that does not fail.
 - The paired first round costs four reviewer launches on a change of two sentences. The rule in force asks it of every order until fifteen such rounds are read.
-- On `main` the console's document task was stopped at its memory limit in two full document gates of two on 2026-11-24, and passed alone. If this order's document gate is stopped there and stops again on a second run, the order holds at that point and WO-288's attended attempt goes first, since its Part E removes the stop. The executor does not raise `memory.gateShare`: that setting is the owner's. Reopen: WO-288 is held, and the console fix is then filed alone and placed first.
+- On `main` the console's document task was stopped at its memory limit in two full document gates of two on 2026-11-24. It passed alone, and inside two full runs on 2026-11-25. If this order's document gate is stopped there and stops again on the next run, that is WO-299's trigger: the executor writes the standing with both stops, WO-299 takes the next slot, and this order's document gate is run again on WO-299's release. The executor does not raise `memory.gateShare`: that setting is the owner's. Reopen: the gate is stopped on the same task after WO-299's release.
 
 **Non-goals:** the executor's other reasons to end a turn; the Stop hook's
 line; what a session does while a worker or a gate runs; the rule

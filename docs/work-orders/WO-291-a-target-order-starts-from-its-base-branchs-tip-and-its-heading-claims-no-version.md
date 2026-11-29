@@ -39,9 +39,10 @@ read both against the code. The pass of 2026-11-25 re-screened the criteria
 to the form the room agreed
 ([the room's plan](../planning/passes/data-is-the-record-2026-11-25.md#the-rooms-plan)).
 **Depends on:** none.
-**Recommended placement:** after WO-297 and WO-288's one bounded attempt.
-It depends on neither. Every target order an instance starts meets the
-first half.
+**Recommended placement:** fifth, after WO-293. It waits on no order. It
+is the first order carried by `drive: WO-291` once WO-294 is released,
+since no drive has yet run in this repository. Every target order an
+instance starts meets the first half.
 
 **Objective:** An instance's planner writes which repository an order
 changes and nothing about commits. When the order starts, its worktree
@@ -52,7 +53,7 @@ target order's heading says nothing that will never happen, and a session
 that changed an order's judged bytes is told which line and how to put it
 right.
 
-**Observed gap (dated 2026-11-23 at `main` `bc761ad9c`, v1.4.0):**
+**Observed gap (dated 2026-11-23 at `main` `bc761ad9c`, v1.4.0; the code is unchanged at `77b5fc11e`, the base this order's controls are judged at):**
 
 - The base is written into the order.
   `scripts/lib/work-order-repository.mjs` admits one form of the line,
@@ -147,38 +148,16 @@ right.
 - **The refusal of changed bytes names its routes.** It prints the order's
   path and the first changed line, and says: restore the judged line, or
   record the operator's authorization and run `npm run plan -- amend-order`.
-- **What returns this order.** This is the rule the room of 2026-11-25
-  signed, stated here as a trial
-  ([the room's plan](../planning/passes/data-is-the-record-2026-11-25.md#4-what-returns-an-order-what-is-read-again-and-when-it-stops)).
-  A criterion is met when its named evidence holds at the tree's identity
-  and no ground below applies. The order returns to repair on:
-  - a scenario below or a required suite failing at that identity,
-    reproduced alone where possible and under the recorded concurrency and
-    limits where the failure depends on them;
-  - a retained reproduction of an earlier blocking finding that still
-    shows a violation;
-  - on supported input, in what this order adds or alters, a
-    counterexample to an invariant a criterion states, a wrong result
-    accepted or a record lost or misfiled;
+- **What returns this order, and what is read again.** These are the rules of section 3, What ends an order, of `docs/product/14-how-work-runs.md`. The order carries them in its own text until the verifier's and the reviewer's instructions say the same (WO-319). A criterion is met when its named evidence holds at the tree's identity and no ground below applies. The order returns to repair on:
+  - a scenario below or a required suite failing at that identity, reproduced alone where possible and under the recorded concurrency and limits where the failure depends on them;
+  - a kept reproduction of an earlier blocking finding that still shows its violation;
+  - on supported input, in what this order adds or alters, a counterexample to an invariant a criterion states, a wrong result accepted or a record lost or misfiled;
   - a regression against `main` on supported input;
-  - a breach of the clean-room floor or of an authority or credential
-    boundary.
+  - a breach of the clean-room floor or of an authority or credential boundary.
 
-  Supported input is what a kit writer produces or a documented command's
-  contract admits, and a faithful fixture of either counts whoever typed
-  it. Where a command takes free text, that is text a writer actually
-  produced or a form its contract names. A reproduction is judged by its
-  input and its observed result, whoever found it.
+  Supported input is what a kit writer produces or a documented command's contract admits, and a faithful fixture of either counts whoever typed it. A refusal that names its remedy returns nothing where the contract permits that refusal. A check that could not run neither passes nor returns, and counts as no failed judgment. Anything else is recorded as a follow-up with what reopens it.
 
-  A refusal that names its remedy returns nothing where the contract
-  permits that refusal. Wording returns the order only where a criterion
-  requires an emitted text. Anything else is recorded as a follow-up with
-  its reopening condition.
-
-  A check that did not run neither passes nor returns. The judge gets it
-  run through the host's permission flow; where only the owner can supply
-  what it needs, the judge states that block once with the line that
-  clears it, and waits.
+  The first verification attacks the whole change. After a repair, the verifier reproduces the blockers, judges again what the repair reaches and widens its read where that reach is uncertain. The final review judges the integration, the release surfaces and what the verification named as unread. Every new code identity still gets the full product gate.
 - **How the criteria read.** Each criterion is one behavior with its supported input, its command and
   its scenarios, and its control says what fails at the base. The unpinned
   line is `**Repository:** <id>` and the pinned line is

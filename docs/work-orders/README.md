@@ -5,16 +5,25 @@
 ## Proposed order
 
 - [ ] [WO-297] — A day's figure that is reached ends no turn · **queued**
-- [ ] [WO-288] — Core's own tooling lands as one order · **queued**
-- [ ] [WO-291] — A target order starts from its base branch's tip, and its heading claims no version · **queued**
-- [ ] [WO-294] — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main · **queued**
-- [ ] [WO-289] — A session is told to go on, and ends its turn only for what the operator must do · **queued**
-- [ ] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **queued**
-- [ ] [WO-292] — A driven target phase can run its order's checks, and a drive a guard stopped says so · **queued**
-- [ ] [WO-293] — A verification ends: a repair's verification reads the repair, and a criterion returned twice names its ways out · **queued**
-- [ ] [WO-295] — The refuter judges whether each criterion can be settled, and a planning pass repairs what it holds · **queued**
-- [ ] [WO-296] — A criterion returned twice is re-cut by a planner and judged by a refuter, and the operator adjudicates none · **queued**
 - [ ] [WO-298] — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off · **queued**
+- [ ] [WO-294] — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main · **queued**
+- [ ] [WO-293] — The third failed judgment of an activation holds the order · **queued**
+- [ ] [WO-291] — A target order starts from its base branch's tip, and its heading claims no version · **queued**
+- [ ] [WO-289] — A session is told to go on, and a turn that ends with work owed is recorded · **queued**
+- [ ] [WO-335] — A prompt reports that its session had recorded no end to the turn before it · **queued**
+- [ ] [WO-292] — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read · **queued**
+- [ ] [WO-316] — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds · **queued**
+- [ ] [WO-300] — A worker's result is one whole validated record · **queued**
+- [ ] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **queued**
+- [ ] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **queued**
+- [ ] [WO-318] — A planning dispatch keeps an accepted worker cap · **queued**
+- [ ] [WO-307] — A read of gate evidence starts nothing · **queued**
+- [ ] [WO-299] — The status command reads a long gate record a tree at a time · **queued**
+- [ ] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **queued**
+- [ ] [WO-317] — An instance sets the time limits that a hook, a worker launch and a drive apply · **queued**
+- [ ] [WO-315] — The form for an order with parts leaves the kit · **queued**
+- [ ] [WO-288] — Core's own tooling lands as one order · **queued**
+- [ ] [WO-295] — The refuter judges whether each criterion can be settled, and a planning pass repairs what it holds · **queued**
 - [ ] [WO-244] — Paired planning passes and the synthesis pass · **queued**
 - [ ] [WO-083] — The real run from the operator's instance · **queued**
 - [ ] [WO-207] — An instance's kit updates: rollback, extension point and build channel · **queued**
@@ -62,26 +71,9 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-297-a-days-figure-that-is-reached-ends-no-turn.md](WO-297-a-days-figure-that-is-reached-ends-no-turn.md)
 
-### WO-288
+### WO-298
 
-[WO-288 — Core's own tooling lands as one order: the critic the kit launches and what its critics find, the review helper, the discovery timeout and every time limit outside the gate path, under one activation, one verification, one final review and one release (version assigned at activation)](WO-288-cores-own-tooling-lands-as-one-order.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: typed; dependency-ready.
-- References: WO-284: satisfied-by-close (met) — the table of time limits and the instance's file, which Part D extends to every other limit; WO-287: satisfied-by-close (met) — the table of stops, to which Parts A and B add the two stops they introduce.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor max; verifier xhigh; reviewer xhigh.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-288-cores-own-tooling-lands-as-one-order.md](WO-288-cores-own-tooling-lands-as-one-order.md)
-
-### WO-291
-
-[WO-291 — A target order starts from its base branch's tip, and its heading claims no version (version assigned at activation)](WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md)
+[WO-298 — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off (version assigned at activation)](WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md)
 
 - State: draft.
 - Application target: unassigned.
@@ -94,7 +86,7 @@ None.
 - Effort: executor xhigh; verifier xhigh; reviewer high.
 - Track: delivery
 - Review ladder: paired
-- Authority: [docs/work-orders/WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md](WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md)
+- Authority: [docs/work-orders/WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md](WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md)
 
 ### WO-294
 
@@ -113,14 +105,48 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-294-main-works-on-an-orders-worktree-whatever-its-configuration-holds-and-a-drive-starts-from-a-checkout-off-main.md](WO-294-main-works-on-an-orders-worktree-whatever-its-configuration-holds-and-a-drive-starts-from-a-checkout-off-main.md)
 
-### WO-289
+### WO-293
 
-[WO-289 — A session is told to go on, and ends its turn only for what the operator must do (version assigned at activation)](WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md)
+[WO-293 — The third failed judgment of an activation holds the order (version assigned at activation)](WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md)
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-288.
-- References: WO-288: satisfied-by-close (unmet) — its Part F rewrites the executor's sentence on ending a turn and the day's line, and its Part A the sentence on answering the operator, which this order's steps are written against.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md](WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md)
+
+### WO-291
+
+[WO-291 — A target order starts from its base branch's tip, and its heading claims no version (version assigned at activation)](WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md](WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md)
+
+### WO-289
+
+[WO-289 — A session is told to go on, and a turn that ends with work owed is recorded (version assigned at activation)](WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -130,31 +156,31 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md](WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md)
 
-### WO-290
+### WO-335
 
-[WO-290 — A turn that leaves a dispatch unfinished goes on once (version assigned at activation)](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
+[WO-335 — A prompt reports that its session had recorded no end to the turn before it (version assigned at activation)](WO-335-a-prompt-reports-that-its-session-had-recorded-no-end-to-the-turn-before-it.md)
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-288, WO-289.
-- References: WO-288: satisfied-by-close (unmet) — its Part F has the Stop hook's line name a dispatch that has not recorded its completion, which this order's decision reads; WO-289: satisfied-by-close (unmet) — the author's rule on when a turn ends, as that order rewrites it, whose two courses the reason given to the session repeats.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
 - Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Effort: executor high; verifier high; reviewer high.
 - Track: delivery
 - Review ladder: paired
-- Authority: [docs/work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
+- Authority: [docs/work-orders/WO-335-a-prompt-reports-that-its-session-had-recorded-no-end-to-the-turn-before-it.md](WO-335-a-prompt-reports-that-its-session-had-recorded-no-end-to-the-turn-before-it.md)
 
 ### WO-292
 
-[WO-292 — A driven target phase can run its order's checks, and a drive a guard stopped says so (version assigned at activation)](WO-292-a-driven-target-phase-can-run-its-orders-checks-and-a-drive-a-guard-stopped-says-so.md)
+[WO-292 — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read (version assigned at activation)](WO-292-a-driven-target-phase-can-run-its-orders-checks-and-a-drive-a-guard-stopped-says-so.md)
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-288.
-- References: WO-288: satisfied-by-close (unmet) — its Part F changes the drive's stops and the router's list of them, to which this order adds one.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -164,14 +190,48 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-292-a-driven-target-phase-can-run-its-orders-checks-and-a-drive-a-guard-stopped-says-so.md](WO-292-a-driven-target-phase-can-run-its-orders-checks-and-a-drive-a-guard-stopped-says-so.md)
 
-### WO-293
+### WO-316
 
-[WO-293 — A verification ends: a repair's verification reads the repair, and a criterion returned twice names its ways out (version assigned at activation)](WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md)
+[WO-316 — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds (version assigned at activation)](WO-316-a-prepared-releases-decision-has-a-title-an-update-that-cannot-finish-names-what-is-in-its-way-and-the-follow-ups-command-says-what-a-request-holds.md)
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-288.
-- References: WO-288: satisfied-by-close (unmet) — its Part A and its frame change the verifier's and the reviewer's roots, which this order's steps are written against.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-316-a-prepared-releases-decision-has-a-title-an-update-that-cannot-finish-names-what-is-in-its-way-and-the-follow-ups-command-says-what-a-request-holds.md](WO-316-a-prepared-releases-decision-has-a-title-an-update-that-cannot-finish-names-what-is-in-its-way-and-the-follow-ups-command-says-what-a-request-holds.md)
+
+### WO-300
+
+[WO-300 — A worker's result is one whole validated record (version assigned at activation)](WO-300-a-workers-result-is-one-whole-validated-record.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. Each role states the model and effort it actually ran.
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-300-a-workers-result-is-one-whole-validated-record.md](WO-300-a-workers-result-is-one-whole-validated-record.md)
+
+### WO-319
+
+[WO-319 — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair (version assigned at activation)](WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: typed; blocked on WO-293, WO-300.
+- References: WO-293: satisfied-by-close (unmet) — the count of failed judgments, whose second this order acts on, and the stop row judgment-bound it shares; WO-300: satisfied-by-close (unmet) — a review worker's whole validated result with its request id, and the recut field and its validation, which WO-300 delivers and this order uses.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -179,7 +239,144 @@ None.
 - Effort: executor xhigh; verifier xhigh; reviewer high.
 - Track: machinery
 - Review ladder: paired
-- Authority: [docs/work-orders/WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md](WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md)
+- Authority: [docs/work-orders/WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md](WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md)
+
+### WO-301
+
+[WO-301 — A handoff and a judgment are records the command validates: PhaseResult v1 (version assigned at activation)](WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: WO-300: not-control-closed.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Inherited ledger duty: discharge with this order's decisions file when recorded and its row in [the decisions index](../lineage/decisions-index.md); no lifecycle ledger append.
+- Authority: [docs/work-orders/WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md](WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md)
+
+### WO-318
+
+[WO-318 — A planning dispatch keeps an accepted worker cap (version assigned at activation)](WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: Each role may use any capable model. Each role records the model and effort used for its run.
+- Effort: executor xhigh, verifier xhigh, reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md](WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md)
+
+### WO-307
+
+[WO-307 — A read of gate evidence starts nothing (version assigned at activation)](WO-307-a-read-of-gate-evidence-starts-nothing.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: Each role may use any capable model. Each role records the model and effort used for its run.
+- Effort: executor xhigh, verifier xhigh, reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-307-a-read-of-gate-evidence-starts-nothing.md](WO-307-a-read-of-gate-evidence-starts-nothing.md)
+
+### WO-299
+
+[WO-299 — The status command reads a long gate record a tree at a time (version assigned at activation)](WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md](WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md)
+
+### WO-290
+
+[WO-290 — A turn that leaves a dispatch unfinished goes on once (version assigned at activation)](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
+
+### WO-317
+
+[WO-317 — An instance sets the time limits that a hook, a worker launch and a drive apply (version assigned at activation)](WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md](WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md)
+
+### WO-315
+
+[WO-315 — The form for an order with parts leaves the kit (version assigned at activation)](WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor high; verifier high; reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md](WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md)
+
+### WO-288
+
+[WO-288 — Core's own tooling lands as one order: the critic the kit launches and what its critics find, the review helper, the discovery timeout and every time limit outside the gate path, under one activation, one verification, one final review and one release (version assigned at activation)](WO-288-cores-own-tooling-lands-as-one-order.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: typed; dependency-ready.
+- References: WO-284: satisfied-by-close (met) — the table of time limits and the instance's file, which Part D extends to every other limit; WO-287: satisfied-by-close (met) — the table of stops, to which Parts A and B add the two stops they introduce.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor max; verifier xhigh; reviewer xhigh.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-288-cores-own-tooling-lands-as-one-order.md](WO-288-cores-own-tooling-lands-as-one-order.md)
 
 ### WO-295
 
@@ -197,40 +394,6 @@ None.
 - Track: machinery
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md](WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md)
-
-### WO-296
-
-[WO-296 — A criterion returned twice is re-cut by a planner and judged by a refuter, and the operator adjudicates none (version assigned at activation)](WO-296-a-criterion-returned-twice-is-re-cut-by-a-planner-and-judged-by-a-refuter-and-the-operator-adjudicates-none.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: typed; blocked on WO-293, WO-295.
-- References: WO-293: satisfied-by-close (unmet) — the count of a criterion's returns and the fix briefing's line that names its routes, which this order's trigger and briefing line are written against; WO-295: satisfied-by-close (unmet) — the refuter's answer for one criterion, which is the judgment a re-cut is bound by.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-296-a-criterion-returned-twice-is-re-cut-by-a-planner-and-judged-by-a-refuter-and-the-operator-adjudicates-none.md](WO-296-a-criterion-returned-twice-is-re-cut-by-a-planner-and-judged-by-a-refuter-and-the-operator-adjudicates-none.md)
-
-### WO-298
-
-[WO-298 — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off (version assigned at activation)](WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: WO-288: not-control-closed.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md](WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md)
 
 ### WO-244
 
@@ -396,6 +559,15 @@ None.
 [WO-293]: WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md
 [WO-294]: WO-294-main-works-on-an-orders-worktree-whatever-its-configuration-holds-and-a-drive-starts-from-a-checkout-off-main.md
 [WO-295]: WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md
-[WO-296]: WO-296-a-criterion-returned-twice-is-re-cut-by-a-planner-and-judged-by-a-refuter-and-the-operator-adjudicates-none.md
 [WO-297]: WO-297-a-days-figure-that-is-reached-ends-no-turn.md
 [WO-298]: WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md
+[WO-299]: WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md
+[WO-300]: WO-300-a-workers-result-is-one-whole-validated-record.md
+[WO-301]: WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md
+[WO-307]: WO-307-a-read-of-gate-evidence-starts-nothing.md
+[WO-315]: WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md
+[WO-316]: WO-316-a-prepared-releases-decision-has-a-title-an-update-that-cannot-finish-names-what-is-in-its-way-and-the-follow-ups-command-says-what-a-request-holds.md
+[WO-317]: WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md
+[WO-318]: WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md
+[WO-319]: WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md
+[WO-335]: WO-335-a-prompt-reports-that-its-session-had-recorded-no-end-to-the-turn-before-it.md

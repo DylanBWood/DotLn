@@ -36,12 +36,14 @@ the criteria to the form the room agreed and moved the order ahead of the
 machinery orders
 ([the room's plan](../planning/passes/data-is-the-record-2026-11-25.md#the-rooms-plan)).
 **Depends on:** none.
-**Recommended placement:** after WO-288's one bounded attempt and ahead of
-the machinery orders. Each phase of a small order waits on the operator's
-next phrase until a drive can start in core, so this order frees his
-attention on every order after it. It follows WO-288 because both edit
-`scripts/lib/drive-route.mjs`. Until it lands, an order of core's that adds
-a configuration key is run by its phrases in its own worktree.
+**Recommended placement:** third, after WO-298 and ahead of the machinery
+orders. Each phase of a small order waits on the operator's next phrase
+until a drive can start in core, so this order frees his attention on
+every order after it. It waits on no order. WO-298 and WO-288's worktree
+edit `scripts/lib/drive-route.mjs` too, and that is integration: whichever
+merges second keeps both changes. Until this order lands, an order of
+core's that adds a configuration key is run by its phrases in its own
+worktree.
 
 **Objective:** The operator types `drive: WO-NNN` and the drive starts,
 whatever keys the order's own configuration has gained and whatever branch
@@ -49,7 +51,7 @@ the primary checkout is on. The integration that a final review runs from
 main works on the same order. A checkout still refuses an unknown key in
 its own configuration when its own commands load it.
 
-**Observed gap (dated 2026-11-23 at `main` `bc761ad9c`, v1.4.0):**
+**Observed gap (dated 2026-11-23 at `main` `bc761ad9c`, v1.4.0; the code is unchanged at `77b5fc11e`, the base this order's controls are judged at):**
 
 - Main's lookup of an order's worktrees loads that worktree's whole
   configuration with main's validator. `resolveOrderWorktrees` in
@@ -112,38 +114,16 @@ its own configuration when its own commands load it.
   drive's callers admit it, as the grant and the release close already do.
   The drive's record and the order's status are read and written where they
   are today.
-- **What returns this order.** This is the rule the room of 2026-11-25
-  signed, stated here as a trial
-  ([the room's plan](../planning/passes/data-is-the-record-2026-11-25.md#4-what-returns-an-order-what-is-read-again-and-when-it-stops)).
-  A criterion is met when its named evidence holds at the tree's identity
-  and no ground below applies. The order returns to repair on:
-  - a scenario below or a required suite failing at that identity,
-    reproduced alone where possible and under the recorded concurrency and
-    limits where the failure depends on them;
-  - a retained reproduction of an earlier blocking finding that still
-    shows a violation;
-  - on supported input, in what this order adds or alters, a
-    counterexample to an invariant a criterion states, a wrong result
-    accepted or a record lost or misfiled;
+- **What returns this order, and what is read again.** These are the rules of section 3, What ends an order, of `docs/product/14-how-work-runs.md`. The order carries them in its own text until the verifier's and the reviewer's instructions say the same (WO-319). A criterion is met when its named evidence holds at the tree's identity and no ground below applies. The order returns to repair on:
+  - a scenario below or a required suite failing at that identity, reproduced alone where possible and under the recorded concurrency and limits where the failure depends on them;
+  - a kept reproduction of an earlier blocking finding that still shows its violation;
+  - on supported input, in what this order adds or alters, a counterexample to an invariant a criterion states, a wrong result accepted or a record lost or misfiled;
   - a regression against `main` on supported input;
-  - a breach of the clean-room floor or of an authority or credential
-    boundary.
+  - a breach of the clean-room floor or of an authority or credential boundary.
 
-  Supported input is what a kit writer produces or a documented command's
-  contract admits, and a faithful fixture of either counts whoever typed
-  it. Where a command takes free text, that is text a writer actually
-  produced or a form its contract names. A reproduction is judged by its
-  input and its observed result, whoever found it.
+  Supported input is what a kit writer produces or a documented command's contract admits, and a faithful fixture of either counts whoever typed it. A refusal that names its remedy returns nothing where the contract permits that refusal. A check that could not run neither passes nor returns, and counts as no failed judgment. Anything else is recorded as a follow-up with what reopens it.
 
-  A refusal that names its remedy returns nothing where the contract
-  permits that refusal. Wording returns the order only where a criterion
-  requires an emitted text. Anything else is recorded as a follow-up with
-  its reopening condition.
-
-  A check that did not run neither passes nor returns. The judge gets it
-  run through the host's permission flow; where only the owner can supply
-  what it needs, the judge states that block once with the line that
-  clears it, and waits.
+  The first verification attacks the whole change. After a repair, the verifier reproduces the blockers, judges again what the repair reaches and widens its read where that reach is uncertain. The final review judges the integration, the release surfaces and what the verification named as unread. Every new code identity still gets the full product gate.
 - **How the criteria read.** Each criterion is one behavior with its
   supported input, its command and its scenarios, and its control says
   what fails at the base. The fixture of criteria 1 to 3 is an order
@@ -291,7 +271,7 @@ site moved and the command that showed it; the handoff.
 
 - Reading the roots alone assumes the order has not changed what a root means. An order that renames or reinterprets a root key would be driven and integrated from main on the older reading. Reopen: a drive or an integration run from main acts on a root value that the order's own commands read differently.
 - No criterion reads another checkout's configuration that does not parse. The reader refuses it with the file named, as `loadConfig` in `scripts/lib/config.mjs` refuses a configuration it cannot open. Reopen: status or a drive from main against such a worktree ends without naming the file.
-- WO-288 adds the key that shows this defect, and its one bounded attempt runs before this order, by its phrases in its own worktree and with that worktree's own integration script, as its direction says. Reopen: that route fails, and this order is then placed ahead of WO-288's final review.
+- WO-288 adds the key that shows this defect. That order is held, and its one attempt, if the operator authorizes it, runs by its phrases in its own worktree and with that worktree's own integration script, whether this order has landed or not. Reopen: after this order, status or a drive run from `main` against a worktree whose configuration holds a key `main` does not know still fails.
 - The criteria are written in the form the room of 2026-11-25 agreed, as a trial judged over the next five deliveries. What product 07 says of another checkout's configuration is a write-back and no criterion, since no command settles a document's prose. Reopen: this order is returned on a reading of a criterion.
 - A drive that stops on a thrown failure prints the failure's message and
   not its account (item 1 of WO-287-D086's follow-up,

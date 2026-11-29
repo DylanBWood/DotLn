@@ -1,16 +1,19 @@
 # WO-296 — A criterion returned twice is re-cut by a planner and judged by a refuter, and the operator adjudicates none (version assigned at activation)
 
+**Umbrella record (2026-11-28):** superseded whole by WO-319, which
+carries this order's obligation, the re-cut of a criterion returned twice
+by a planner and a refuter with the operator adjudicating none; not
+activatable. The text below is this order's last committed form, kept as
+the record of what WO-319 absorbed, and where the two differ WO-319's text
+binds.
+
 <!-- dotln-dependencies:start -->
 [
   {
-    "workOrderId": "WO-293",
-    "relation": "satisfied-by-close",
-    "reason": "the count of a criterion's returns and the fix briefing's line that names its routes, which this order's trigger and briefing line are written against"
-  },
-  {
-    "workOrderId": "WO-295",
-    "relation": "satisfied-by-close",
-    "reason": "the refuter's answer for one criterion, which is the judgment a re-cut is bound by"
+    "workOrderId": "WO-319",
+    "relation": "superseded",
+    "reason": "2026-11-28 planning merge: this order's obligations are carried by WO-319.",
+    "by": "WO-319"
   }
 ]
 <!-- dotln-dependencies:end -->

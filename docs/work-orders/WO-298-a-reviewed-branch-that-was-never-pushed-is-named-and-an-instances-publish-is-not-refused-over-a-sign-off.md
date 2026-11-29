@@ -35,15 +35,13 @@ of `FEEDBACK_SOURCE_PATHS` is edited. One complete review run at handoff.
 Wall-clock, tokens and steps are unknown until run.
 **Nomination provenance:** the operator's direction of 2026-11-19 on what
 his work instance met, built as Part F of WO-288 and unshipped while that
-order did not close. The room the operator convened on 2026-11-25 filed
-this port in reserve
+order did not close. The room the operator convened filed this port and
+placed it in the sequence without condition
 ([the room's plan](../planning/passes/data-is-the-record-2026-11-25.md#the-rooms-plan)).
-**Depends on:** none that the kit enforces. It is a reserve for WO-288,
-and no typed relation is met by an order being held, so the condition is
-in the placement below and the next pass moves it.
-**Recommended placement:** in reserve under Not now. It becomes the next
-order if WO-288 is held, and it is withdrawn as superseded once a release
-close has shipped WO-288's own Part F.
+**Depends on:** none.
+**Recommended placement:** second, after WO-297. It waits on no order. A
+root that names no author of its own cannot publish its commits until
+this lands.
 
 **Objective:** An operator whose order passed final review is told the
 truth about where its branch is: a branch that was never pushed is named
@@ -150,38 +148,16 @@ refused for a sign-off rule that is core's.
     root that names no author of its own is told so in one line, which
     holds `names no author of its own`, and has no commit judged.
   - `off`: nothing is judged and nothing is printed.
-- **What returns this order.** This is the rule the room of 2026-11-25
-  signed, stated here as a trial
-  ([the room's plan](../planning/passes/data-is-the-record-2026-11-25.md#4-what-returns-an-order-what-is-read-again-and-when-it-stops)).
-  A criterion is met when its named evidence holds at the tree's identity
-  and no ground below applies. The order returns to repair on:
-  - a scenario below or a required suite failing at that identity,
-    reproduced alone where possible and under the recorded concurrency and
-    limits where the failure depends on them;
-  - a retained reproduction of an earlier blocking finding that still
-    shows a violation;
-  - on supported input, in what this order adds or alters, a
-    counterexample to an invariant a criterion states, a wrong result
-    accepted or a record lost or misfiled;
+- **What returns this order, and what is read again.** These are the rules of section 3, What ends an order, of `docs/product/14-how-work-runs.md`. The order carries them in its own text until the verifier's and the reviewer's instructions say the same (WO-319). A criterion is met when its named evidence holds at the tree's identity and no ground below applies. The order returns to repair on:
+  - a scenario below or a required suite failing at that identity, reproduced alone where possible and under the recorded concurrency and limits where the failure depends on them;
+  - a kept reproduction of an earlier blocking finding that still shows its violation;
+  - on supported input, in what this order adds or alters, a counterexample to an invariant a criterion states, a wrong result accepted or a record lost or misfiled;
   - a regression against `main` on supported input;
-  - a breach of the clean-room floor or of an authority or credential
-    boundary.
+  - a breach of the clean-room floor or of an authority or credential boundary.
 
-  Supported input is what a kit writer produces or a documented command's
-  contract admits, and a faithful fixture of either counts whoever typed
-  it. Where a command takes free text, that is text a writer actually
-  produced or a form its contract names. A reproduction is judged by its
-  input and its observed result, whoever found it.
+  Supported input is what a kit writer produces or a documented command's contract admits, and a faithful fixture of either counts whoever typed it. A refusal that names its remedy returns nothing where the contract permits that refusal. A check that could not run neither passes nor returns, and counts as no failed judgment. Anything else is recorded as a follow-up with what reopens it.
 
-  A refusal that names its remedy returns nothing where the contract
-  permits that refusal. Wording returns the order only where a criterion
-  requires an emitted text. Anything else is recorded as a follow-up with
-  its reopening condition.
-
-  A check that did not run neither passes nor returns. The judge gets it
-  run through the host's permission flow; where only the owner can supply
-  what it needs, the judge states that block once with the line that
-  clears it, and waits.
+  The first verification attacks the whole change. After a repair, the verifier reproduces the blockers, judges again what the repair reaches and widens its read where that reach is uncertain. The final review judges the integration, the release surfaces and what the verification named as unread. Every new code identity still gets the full product gate.
 - **How the criteria read.** Each criterion is one behavior with its
   supported input, its command and its scenarios, and its control says
   what fails at the base.
@@ -332,7 +308,7 @@ and how an owner sets that stop to `refuse`.
 
 **Known issues and carry-ins:**
 
-- This order is a reserve. It starts only if WO-288 is held, and it is withdrawn as superseded once a release close has shipped that order's Part F. If WO-288's close is still in hand when a pass reads this entry, it stays under Not now.
+- This order ports behaviors WO-288's worktree also holds, and it runs whatever becomes of that order. Where WO-288 later integrates `main`, that order's text stands there only where this order's cases pass, as its direction says of a port. This order is withdrawn as superseded only if a release close has shipped WO-288's Part F before this order starts.
 - The route decides two states and leaves the rest as it finds them: a failed or slow ref read, a ref that stands at another commit than the branch's tip, a log that cannot be decoded, and a log whose only pull request is a draft or was opened for an earlier commit. WO-288's worktree holds code for several of those. Reopen: an operator is told to merge a branch that one of those states explains.
 - The request-file form of the target publish (`--target <request.json>`) writes its opened pull request to the request's own store and nothing to the log this route reads. An order with a registered target worktree that was published that way would read as never published. No writer of the kit was found that produces both together. Reopen: an order published with the request-file form is told its target was never published.
 - Both reads are of what the kit's own publish leaves in this clone. A branch pushed from another clone, or by a plain `git push` of a target's branch, reads as never published, and the account then names a publish that answers it is already there or pushes nothing new. Reopen: an operator reports that account for a branch that was published.
@@ -343,7 +319,7 @@ and how an owner sets that stop to `refuse`.
 **Non-goals:** any publication state beyond the two; a fetch; the
 request-file form of the target publish; the release
 preparation's decision title, the update's finish and the follow-ups
-command's usage, which are WO-288's criteria 37 to 39; the day's figure,
+command's usage, which are WO-316's; the day's figure,
 which is WO-297's; the publish command in a driven worker's lane; what the
 sign-off rule requires of a commit.
 
