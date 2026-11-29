@@ -1,0 +1,35 @@
+{
+  "measured": "the emitted executor roots, before and after node scripts/harness.mjs emit on WO-297's sources",
+  "roots": {
+    ".claude/skills/dotln-executor/SKILL.md": {
+      "before": {
+        "bytes": 43226,
+        "sha256": "2fbf430d0f6b8446bf3d2e4fe1a128c14a81213cd52c5df9e9a49a4c25ca7ce0",
+        "holdsFigureIsReached": true,
+        "holdsADaysFigure": false
+      },
+      "after": {
+        "bytes": 43222,
+        "sha256": "da36e0844ccc8b142473d7b8e86c2650629396a629924a66bc658e0e9773d36d",
+        "holdsFigureIsReached": false,
+        "holdsADaysFigure": true
+      },
+      "differenceBytes": -4
+    },
+    ".agents/skills/dotln-executor/SKILL.md": {
+      "before": {
+        "bytes": 43226,
+        "sha256": "2fbf430d0f6b8446bf3d2e4fe1a128c14a81213cd52c5df9e9a49a4c25ca7ce0",
+        "holdsFigureIsReached": true,
+        "holdsADaysFigure": false
+      },
+      "after": {
+        "bytes": 43222,
+        "sha256": "da36e0844ccc8b142473d7b8e86c2650629396a629924a66bc658e0e9773d36d",
+        "holdsFigureIsReached": false,
+        "holdsADaysFigure": true
+      },
+      "differenceBytes": -4
+    }
+  }
+}

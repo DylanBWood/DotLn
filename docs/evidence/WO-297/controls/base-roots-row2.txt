@@ -1,0 +1,18 @@
+bounded-start {"budgetBytes":3865470566,"physicalBytes":51539607552,"deadlineMs":900000,"timeLimitKey":"probe.command"}
+PROGRESS [bounded-probe] started
+FAIL .agents/skills/dotln-executor/SKILL.md: holds figure is reached
+pass .agents/skills/dotln-planner/SKILL.md
+pass .agents/skills/dotln-refuter/SKILL.md
+pass .agents/skills/dotln-release-close/SKILL.md
+pass .agents/skills/dotln-reviewer/SKILL.md
+pass .agents/skills/dotln-router/SKILL.md
+pass .agents/skills/dotln-verifier/SKILL.md
+FAIL .claude/skills/dotln-executor/SKILL.md: holds figure is reached
+pass .claude/skills/dotln-planner/SKILL.md
+pass .claude/skills/dotln-refuter/SKILL.md
+pass .claude/skills/dotln-release-close/SKILL.md
+pass .claude/skills/dotln-reviewer/SKILL.md
+pass .claude/skills/dotln-router/SKILL.md
+pass .claude/skills/dotln-verifier/SKILL.md
+14 role roots at 4c8ac38355fc42c98297fe0bee50d6c2d0686656; 2 hold figure is reached
+bounded-result {"name":"bounded-probe","durationMs":187,"slowestCases":[{"name":"bounded-probe","durationMs":187,"exitCode":1,"granularity":"task"}],"peakFootprintBytes":16484656,"peakRssBytes":58179584,"memoryBudgetBytes":3865470566,"footprintSource":"proc_pid_rusage.ri_phys_footprint","droppedOutputBytes":0,"startedAt":"2026-11-29T06:46:04.321Z","finishedAt":"2026-11-29T06:46:04.508Z","exitCode":1,"executed":true,"timeoutMs":900000,"timeLimitKey":"probe.command"}

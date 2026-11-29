@@ -4599,18 +4599,19 @@ Expected-data changes name their cause and provenance in decisions; consistency
 review traces changed contracts through their consumers with file-level source
 and generated evidence, including fixtures, manifests and installed guidance.
 
-- **The standing file.** An executor that stops with its order unfinished,
-  at the day's figure or for any other reason, finishes the step in hand and
-  writes `docs/evidence/WO-NNN/standing.md` before it ends the turn: the steps
-  of the execution plan done, the step in hand and its state, what comes
-  next, and what is undecided. It replaces the file at each stop. The
-  briefing of an active order names the file while it exists, as a repair's
-  does, and the phase's completion (`implementation-ready`, or
-  `repair-complete` in a repair) removes it and says so, so the file is never
-  committed and the handoff file is never edited for it. A day's figure
-  (`spend.daily` in the budgets) only adds the line that asks for the stop;
-  it refuses nothing
-  ([decision](../evidence/WO-276/decisions.md#wo-276-d098--part-p-begins-on-checkpoint-45-the-bound-reads-worked-time-from-the-phases-journals-the-days-figure-is-advisory-and-the-standing-is-a-file-of-its-own-with-the-parts-consumer-map-and-its-two-gates)).
+- **The standing file.** An executor that stops with its order unfinished
+  finishes the step in hand and writes `docs/evidence/WO-NNN/standing.md`
+  before it ends the turn: the steps of the execution plan done, the step in
+  hand and its state, what comes next, and what is undecided. It replaces
+  the file at each stop. The briefing of an active order names the file
+  while it exists, as a repair's does, and the phase's completion
+  (`implementation-ready`, or `repair-complete` in a repair) removes it and
+  says so, so the file is never committed and the handoff file is never
+  edited for it. A day's figure (`spend.daily` in the budgets) asks for no
+  stop: at or above it the prompt's facts say that the figure is reached,
+  which informs the operator, ends no turn and refuses nothing
+  ([the figure and the standing](../evidence/WO-276/decisions.md#wo-276-d098--part-p-begins-on-checkpoint-45-the-bound-reads-worked-time-from-the-phases-journals-the-days-figure-is-advisory-and-the-standing-is-a-file-of-its-own-with-the-parts-consumer-map-and-its-two-gates),
+  [a reached figure ends no turn](../evidence/WO-297/decisions.md#wo-297-d002--a-reached-daily-figure-ends-no-turn)).
 - **The handoff sequence (2026-10-07 pass, revised 2026-10-19).** Finish
   source edits, run `npm run format`, use `npm run sync` for stale
   publication, bookkeeping and installed-harness artifacts (a gate compiles a

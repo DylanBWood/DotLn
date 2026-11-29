@@ -1,0 +1,5 @@
+bounded-start {"budgetBytes":3865470566,"physicalBytes":51539607552,"deadlineMs":900000,"timeLimitKey":"probe.command"}
+PROGRESS [bounded-probe] started
+line: Day's use (2026-11-12, local calendar day): 1499999 tokens of a daily figure of 1500000 tokens.
+second row holds
+bounded-result {"name":"bounded-probe","durationMs":64,"slowestCases":[{"name":"bounded-probe","durationMs":64,"exitCode":0,"granularity":"task"}],"peakFootprintBytes":1311080,"peakRssBytes":1785856,"memoryBudgetBytes":3865470566,"footprintSource":"proc_pid_rusage.ri_phys_footprint","droppedOutputBytes":0,"startedAt":"2026-11-29T06:46:16.262Z","finishedAt":"2026-11-29T06:46:16.326Z","exitCode":0,"executed":true,"timeoutMs":900000,"timeLimitKey":"probe.command"}

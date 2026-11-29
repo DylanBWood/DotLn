@@ -1372,7 +1372,7 @@ test("VER-003 N1 prompt parser ignores ordinary prose, quoted envelopes and unsu
   }
 });
 
-test("WO-276 criterion P2: the day's line carries the use and the figure, the stopping advisory at or above the figure, and unknown for an estimate no declared price can make", (t) => {
+test("WO-276 criterion P2: the day's line carries the use and the figure, at or above the figure that it is reached and ends no turn, and unknown for an estimate no declared price can make", (t) => {
   const use = {
     day: "2026-11-12",
     totalTokens: 1_500_000,
@@ -1382,19 +1382,36 @@ test("WO-276 criterion P2: the day's line carries the use and the figure, the st
     unattested: false,
   };
   const head = "Day's use (2026-11-12, local calendar day): ";
+  // At or above a figure the line says that it is reached, for the
+  // operator, and tells no session to stop.
   const advisory =
-    " The daily figure is reached: finish the step in hand, write the standing and end the turn. This is advisory and refuses nothing.";
+    " The daily figure is reached. It is stated for the operator and ends no turn: go on with the order.";
   // Below the figure: the use and the figure, and no advisory.
   assert.equal(
     renderDailyUse({ tokens: 2_000_000, usd: null }, use),
     `${head}1500000 tokens of a daily figure of 2000000 tokens.`,
   );
-  // At the figure and above it: the advisory follows.
-  for (const tokens of [1_500_000, 1_000_000])
+  // At the figure and above it: the advisory follows, and no part of the
+  // line asks for the turn to end.
+  for (const tokens of [1_500_000, 1_000_000]) {
+    const line = renderDailyUse({ tokens }, use);
     assert.equal(
-      renderDailyUse({ tokens }, use),
+      line,
       `${head}1500000 tokens of a daily figure of ${tokens} tokens.${advisory}`,
     );
+    assert.doesNotMatch(line, /end the turn/u);
+  }
+  // The same figure with a day's use one token below it: the line says
+  // neither that the figure is reached nor anything of a turn.
+  const under = renderDailyUse(
+    { tokens: 1_500_000 },
+    { ...use, totalTokens: 1_499_999 },
+  );
+  assert.equal(
+    under,
+    `${head}1499999 tokens of a daily figure of 1500000 tokens.`,
+  );
+  assert.doesNotMatch(under, /The daily figure is reached|ends no turn/u);
   // Dollars at the instance's declared prices.
   assert.equal(
     renderDailyUse({ usd: 50 }, use),

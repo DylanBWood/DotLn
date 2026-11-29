@@ -63604,6 +63604,82 @@
           "at": "2026-11-29T00:46:59.866Z"
         }
       ]
+    },
+    {
+      "id": "FUP-0272bb45029d327c",
+      "key": "decision:docs/evidence/WO-297/decisions.md#wo-297-d005",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "f744be68f89c2ecdec3bbac5de909bfee628817a18979b6949cbdc0fe7f0bdfd",
+          "ref": "docs/evidence/WO-297/decisions.md#wo-297-d005--the-starter-episode-is-not-recorded-in-this-phase-the-export-refuses-this-tree",
+          "title": "WO-297-D005: Record one episode in the starter that release close refreshes for v1.4.1, with spend.daily set below the day's use: whether a dispatched session took its next authorized step after the…",
+          "summary": "{ \"id\": \"WO-297-D005\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: next; Evidence gate, the recorded episode\", \"decision\": \"Record the episode's absence, with the reason the kit gives. A starter updated to this tree is made by node scripts/launchpad.mjs export, which builds and emits from the commit and refuses a work tree that differs from HEAD in a build input; this tree's changes are build inputs and are uncommitted, since no branch commits before final review. The episode is therefore not run in this phase, and the release says nothing of a session going on at the figure. Two lines belong in the release's Read before upgrading, which the reviewer writes: that a reached daily figure no lon",
+          "missing": false
+        },
+        {
+          "hash": "3c24f7f97457dea49917056822763fb5df7ee836cafc69643891ff13aa0f6cc7",
+          "ref": "docs/evidence/WO-297/decisions.md#wo-297-d005--the-starter-episode-is-not-recorded-in-this-phase-the-export-refuses-this-tree",
+          "title": "WO-297-D005: Record one episode in the starter that release close refreshes for v1.4.1, with spend.daily set below the day's use: whether a dispatched session took its next authorized step after the…",
+          "summary": "{ \"id\": \"WO-297-D005\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: next; Evidence gate, the recorded episode\", \"decision\": \"Record the episode's absence. The order admits an absence with the host's reason; the host refused nothing here, so that condition is not met as written, and what is recorded instead is the kit's refusal and the executor's choice. The kit: a starter at this tree is made by node scripts/launchpad.mjs export, which builds and emits from the commit and refuses a work tree whose build inputs differ from HEAD; this tree's build inputs are uncommitted because no branch commits before final review. The choice: a route the export admits exists (clone this checkout into scratch, ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "WO-297 could not record the starter episode: the export refuses a tree whose build inputs are uncommitted, and the executor declined the scratch-clone route for its cost (WO-297-D005). The episode belongs in the starter that release close refreshes for v1.4.1.",
+          "reopenWhen": "Release close refreshes the starter at v1.4.1; or WO-289's re-cut takes up an observed continuation at the day's figure.",
+          "targets": [],
+          "at": "2026-11-29T07:05:11.163Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-109228962d0537ba",
+      "key": "decision:docs/evidence/WO-297/decisions.md#wo-297-d010",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "051ae5f82ededfe44ffcfda7527c1ac3056c449a5756c7a89c90ea9d753662bf",
+          "ref": "docs/evidence/WO-297/decisions.md#wo-297-d010--final-review-the-executor-root-cases-sentence-guard-is-narrower-than-its-comment-and-is-boarded",
+          "title": "WO-297-D010: Widen the sentence guard of the WO-276 criterion P4 case in packages/skeleton/test/executor-supports.test.ts to any wording that ends a turn, or narrow its comment to the forms it…",
+          "summary": "{ \"id\": \"WO-297-D010\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: final review; FINAL-001\", \"decision\": \"Board the round-2 note that the handoff recorded without a follow-up, and change nothing in this review. In the WO-276 criterion P4 case of packages/skeleton/test/executor-supports.test.ts, the guard over each sentence that names a day's figure rejects only the pattern /\\\\bends? (?:the|your|a) turn\\\\b/iu, while its comment says the guard holds 'however the rest of the rule is worded'. A rule saying that a day's figure 'ends its turn' would pass it. The case still meets criterion 3: it holds on the candidate, it fails on the Design's mutant 'ends the turn', and it holds on WO-288's emitted",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-67f72e7d19f33585",
+      "key": "decision:docs/evidence/WO-297/decisions.md#wo-297-d011",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "c24f6a362c9676cb0019ace00a24562ce02484978b7fd3bf99157a95ad3e0604",
+          "ref": "docs/evidence/WO-297/decisions.md#wo-297-d011--final-review-the-work-order-maps-wo-297-row-says-less-than-the-rule-does-and-is-boarded",
+          "title": "WO-297-D011: Reword the WO-297 row of docs/planning/work-order-map.md to say that the executor's rule no longer names the day's figure as a reason to end a turn, at the next planning pass that edits…",
+          "summary": "{ \"id\": \"WO-297-D011\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: final review; FINAL-001\", \"decision\": \"Board the round-2 consistency note that the handoff recorded without a follow-up. The WO-297 row of docs/planning/work-order-map.md says that the executor's rule on stopping 'no longer names the day's figure'. The rule as built opens \\\"A day's figure in a prompt's facts ends no turn.\\\", so it still names the figure, now as one that ends no turn. The order's own release classification says it exactly: the rule 'no longer names the day's figure as a reason to end a turn'. The map is a planning surface outside this order's declared surfaces, so the reviewer does not edit it; the imprecision ",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-f6686358b769fef3",
+      "key": "decision:docs/evidence/WO-297/decisions.md#wo-297-d012",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "bcb03341ad7e5cf7414af3942de0274fb9efa6473fed35e40c3f591e868d43f2",
+          "ref": "docs/evidence/WO-297/decisions.md#wo-297-d012--critical-errors-the-reviewed-branchs-publish-was-run-in-a-spelling-the-projects-allow-rule-does-not-cover-and-the-denial-was-repeated-and-reported-where-its-cause-could-be-read",
+          "title": "WO-297-D012: Critical, as the operator classified it, for the next planning session and before WO-298 is activated: give the publish one spelling in the role text and in the emitted allow list.…",
+          "summary": "{ \"id\": \"WO-297-D012\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: final review, typed in the order's worktree after the drive's stop and refused as a dispatch in phase closed; the operator's direction in that session to mark two errors critical\", \"kind\": \"correction\", \"misread\": \"The driven final review recorded its pass, committed the reviewed state and ran the publish as npm run --silent worktree -- publish WO-297 with the reviewed title and body, piped to tail. The host's automatic review denied that call and the drive ended the phase with the branch unpushed. The session the operator then opened in the worktree ran the same npm spelling, was denied the same way, and ended its turn by han",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }

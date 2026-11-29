@@ -214,7 +214,7 @@ Opens: "For a dispatch that describes an initiative, write or revise the workstr
 
 ## `standing-file`
 
-Opens: "When a prompt's facts say the day's figure is reached, or you stop with the order unfinished, finish the step  …" (580 bytes with its line end).
+Opens: "A day's figure in a prompt's facts ends no turn. …" (576 bytes with its line end).
 
 | Role | Reason |
 | --- | --- |

@@ -1,0 +1,33 @@
+bounded-start {"budgetBytes":3865470566,"physicalBytes":51539607552,"deadlineMs":900000,"timeLimitKey":"probe.command"}
+PROGRESS [bounded-probe] started
+✖ WO-276 criterion P2: a prompt's facts carry the day's use beside a declared figure, at or above it that it is reached and ends no turn, and unknown for a dollar estimate no price can make; with no figure they are the facts printed before (1466.818666ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1646.334166
+
+✖ failing tests:
+
+test at scripts/lib/test-shards.mjs:64:12
+✖ WO-276 criterion P2: a prompt's facts carry the day's use beside a declared figure, at or above it that it is reached and ends no turn, and unknown for a dollar estimate no price can make; with no figure they are the facts printed before (1466.818666ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /1650 tokens of a daily figure of 1650 tokens\. The daily figure is reached\. It is stated for the operator and ends no turn: go on with the order\.$/u. Input:
+  
+  "Day's use (2026-11-29, local calendar day): 1650 tokens of a daily figure of 1650 tokens. The daily figure is reached: finish the step in hand, write the standing and end the turn. This is advisory and refuses nothing."
+  
+      at TestContext.<anonymous> (file://<worktree>/scripts/test-harness.mjs:22861:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Day's use (2026-11-29, local calendar day): 1650 tokens of a daily figure of 1650 tokens. The daily figure is reached: finish the step in hand, write the standing and end the turn. This is advisory and refuses nothing.",
+    expected: /1650 tokens of a daily figure of 1650 tokens\. The daily figure is reached\. It is stated for the operator and ends no turn: go on with the order\.$/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+bounded-result {"name":"bounded-probe","durationMs":1704,"slowestCases":[{"name":"bounded-probe","durationMs":1704,"exitCode":1,"granularity":"task"}],"peakFootprintBytes":135101440,"peakRssBytes":274153472,"memoryBudgetBytes":3865470566,"footprintSource":"proc_pid_rusage.ri_phys_footprint","droppedOutputBytes":0,"startedAt":"2026-11-29T06:13:24.917Z","finishedAt":"2026-11-29T06:13:26.621Z","exitCode":1,"executed":true,"timeoutMs":900000,"timeLimitKey":"probe.command"}

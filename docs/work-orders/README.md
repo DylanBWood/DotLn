@@ -4,7 +4,7 @@
 
 ## Proposed order
 
-- [ ] [WO-297] — A day's figure that is reached ends no turn · **queued**
+- [x] [WO-297] — A day's figure that is reached ends no turn · **final-reviewed**
 - [ ] [WO-298] — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off · **queued**
 - [ ] [WO-294] — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main · **queued**
 - [ ] [WO-293] — The third failed judgment of an activation holds the order · **queued**
@@ -53,23 +53,6 @@ None.
 None.
 
 ## Open
-
-### WO-297
-
-[WO-297 — A day's figure that is reached ends no turn (version assigned at activation)](WO-297-a-days-figure-that-is-reached-ends-no-turn.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-297-a-days-figure-that-is-reached-ends-no-turn.md](WO-297-a-days-figure-that-is-reached-ends-no-turn.md)
 
 ### WO-298
 
