@@ -2673,6 +2673,13 @@ planning branch, since `main` requires one; the `:memo:` title rule applies.
 
 ### The queue form
 
+The form is retired on the merge of the planning pass of 2026-11-25: no
+pass files an order with parts, and what the operator combines is planned
+from its end as one design
+([how work runs](14-how-work-runs.md#4-how-the-queue-runs)). This section
+stays while WO-288, the last order in the form, is open; WO-315 removes it
+and the code that serves it once that order is closed or withdrawn.
+
 A pass may file several queued orders as the parts of one order, under
 one activation, one verification, one final review and one release. The
 operator made it a form a planner can choose on 2026-11-16

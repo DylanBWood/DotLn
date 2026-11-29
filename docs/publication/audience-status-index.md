@@ -350,3 +350,15 @@ as a current blocked verdict.
 | [Source shapes, not copied implementations](../product/11-proteino.md#source-shapes-not-copied-implementations)                                 | everyday-ai-user, software-engineer | deprecated |
 | [Candidate first evidence slice](../product/11-proteino.md#candidate-first-evidence-slice)                                                      | everyday-ai-user, software-engineer | deprecated |
 | [Unresolved product choices](../product/11-proteino.md#unresolved-product-choices)                                                              | everyday-ai-user, software-engineer | deprecated |
+
+## 14 — How work runs
+
+| Section | Audiences | Status |
+| --- | --- | --- |
+| [How work runs](../product/14-how-work-runs.md#how-work-runs) | software-engineer | specified |
+| [1. What programs read](../product/14-how-work-runs.md#1-what-programs-read) | software-engineer | planned |
+| [2. What a criterion is](../product/14-how-work-runs.md#2-what-a-criterion-is) | software-engineer | specified |
+| [3. What ends an order](../product/14-how-work-runs.md#3-what-ends-an-order) | software-engineer | planned |
+| [4. How the queue runs](../product/14-how-work-runs.md#4-how-the-queue-runs) | software-engineer | specified |
+| [5. How a pass ends, and how the process changes](../product/14-how-work-runs.md#5-how-a-pass-ends-and-how-the-process-changes) | software-engineer | planned |
+| [6. How each part is reversed](../product/14-how-work-runs.md#6-how-each-part-is-reversed) | software-engineer | specified |

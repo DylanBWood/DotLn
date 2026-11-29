@@ -627,7 +627,14 @@ other horizon orders stay unassigned until their own activations.
 Patch releases contain compatible corrections, documentation, and evidence
 improvements; minor releases add backwards-compatible application capability;
 breaking public contracts require the next major boundary unless an explicitly
-experimental surface says otherwise. `v1.0.0` took the major boundary by the
+experimental surface says otherwise. Below `v2.0.0` one case is ruled a minor
+release: a change to what a command takes from a session, where the same
+release ships the instructions that give the new form, a call in an old form
+is refused with the new form named, every record already accepted stays
+readable, and the release says so in its Read before upgrading
+([how work runs](14-how-work-runs.md#1-what-programs-read), proposed by the
+planning pass of 2026-11-25 and adopted by the merge of its pull request).
+`v1.0.0` took the major boundary by the
 operator's naming; by its content it was classified a minor release
 ([decision](../evidence/WO-276/decisions.md#wo-276-d073--this-orders-release-is-v100-and-the-roadmaps-teammate-ready-rung-is-v200-on-the-operators-word)). Historical tags and manifests
 are immutable. Never move a tag to make the past resemble the present; issue a
