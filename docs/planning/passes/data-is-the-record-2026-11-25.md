@@ -1577,4 +1577,48 @@ them.
 
 ### The final plan
 
-Not yet run at this commit.
+Run on 2026-11-29 at commit `1c72d9124`, which holds the corrected WO-293,
+both receipts of that day, the catalog rows and everything in this document
+but this section:
+
+- `npm run plan -- check` passes. The receipt of the correction binds the
+  judged subject and carries the other verdicts, and each of the twelve
+  recorded rules matches a row of the session's journal.
+- `npm run test:docs`: 29 of 29 tasks pass in 0 h 3 min, from 03:48Z to
+  03:51Z. The console's document task passed inside the run.
+- `node scripts/terms.mjs branch`: 81 changed files screened and no line
+  found in either mode.
+- `npm run format:check` passes. It reads code only.
+  `node scripts/docs-check.mjs` passes on the documents, and its screen
+  finds no run of words shared with the captures.
+  `node scripts/check-publication.mjs` passes, with the new page's seven
+  headings indexed and the engineer's contents lock refreshed.
+  `npm run work-orders -- index --check` finds both generated files
+  current.
+- The index prints two advisories on criteria. One is WO-244's, as before.
+  The other is on WO-317's second criterion, for the figure 200 ms, which
+  is the value a fixture sets in an instance's file and not a time a case
+  must hit.
+- The planning check prints 69 preflight advisories, 45 on eleven of the
+  filed orders and 24 on parked or held ones: an order's plan names a file
+  that a suite's declared sources hold, and its Preflight does not name
+  that suite. They name ten suites. As on the 25th they print only once
+  the check passes, so they were read after the receipts, and the Preflight
+  fields stand as judged. Each order's handoff makes the complete run,
+  which runs every suite.
+
+The same gates had passed at `4aefd11be`, before the signatures, on the
+plan as it then stood.
+
+What was not run: no case of any order, since none exists yet. Every
+"fails at the base" in an order is its author's reading of the source or a
+probe the author made, and each order's first step runs them before any
+source changes. The chair probed `main`'s route on the inputs of the two
+rows the correction wrote, and each failed as its control says. The
+criteria review did not read those two rows: the four seats and the
+refuter did.
+
+These lines were written after those runs. The planning check, the format
+check and the document check were run once more on the commit that holds
+them, and the runs on the published head are in the pull request's
+description.
