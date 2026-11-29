@@ -99,6 +99,12 @@ yet.
   while exiting for the run that failed. WO-307 makes the printed row and
   the exit answer for the same run.
 
+**The room's signatures.** Each seat signed the digest of one manifest of
+this pull request's files, or put on record why it did not. The manifest
+is `data-is-the-record-2026-11-25-manifest.md` and the signatures are in
+`data-is-the-record-2026-11-25-signatures.md`, both beside this document
+and both written after it.
+
 ## Dispatch and capture
 
 The operator opened this pass with a `planning:` dispatch on 2026-11-25 at
@@ -1404,7 +1410,44 @@ clauses adopted after its signature. WO-318 is the order for that route.
 
 ### The session of 2026-11-28
 
-Not yet read at this commit.
+`node scripts/harness.mjs usage` for the session, read at 03:18Z on
+2026-11-29: 458,554,824 tokens for the dispatch (source
+`claude-transcript-message-usage`, scope dispatch) and 935 steps. Less the
+192,798,028 read on the 25th, the session of the 28th had used about 265.8
+million tokens by then, 5 h 41 min after the operator's return at 21:37Z.
+Its cost in money is unknown, since that counter is unavailable.
+
+**Workers.** The kit counts forty uses for the dispatch against a cap of
+twenty: sixteen launches and twenty-four re-tasks. Twenty were the 25th's.
+The 28th's twenty were three launches (the two criteria reads through the
+review helper, and the refuter) and seventeen re-tasks of the two Claude
+seats, for five rounds and three passes of fixes. The two Codex seats ran
+as fourteen direct launches that no hook counts, seven each, and reported
+3.4 million tokens between them. The four signatures follow this section,
+and their cost is in the signature record.
+
+**The cap.** The session lifted the worker cap in its working tree on the
+operator's word of the 28th, three times in all, and restored it before
+each gate and before publishing. It was never committed. The hook counts
+the kit's own review launches, so the second criteria read could not start
+under the cap either. WO-318 is the order for the route this needed.
+
+**Where it went without need.**
+
+- Rounds 6 to 8 drafted and attacked 37 orders, about 180,000 words, and
+  23 of the orders were then not filed. The room could not see what the
+  drafts added until each author counted its own lines in round 8. The
+  chair should have asked for that count with the drafts.
+- The chair ruled on the drive's stop during the fix pass, an hour before
+  the second read, and the ruling was written as a new rule where it
+  should have been `main`'s. Most of the second read's findings were on
+  that text.
+- The helper refused all three review reports of this pass over a note in
+  a table's cell, so no round was recorded and no second round could
+  recheck a first.
+- The session's first answer on the operator's return misread him.
+- The chair rewrote the sequence's rule long, and cut it again when a
+  reviewer found the document over its accepted size.
 
 ## Validation
 
@@ -1445,4 +1488,39 @@ them.
 
 ### The final plan
 
-Not yet run at this commit.
+Run on 2026-11-29 at commit `4aefd11be`, which holds the receipt, the
+catalog rows and everything in this document but this section and the cost
+of the session of the 28th:
+
+- `npm run plan -- check` passes. The receipt binds the judged subject, and
+  each of the twelve recorded rules matches a row of the session's journal.
+- `npm run test:docs`: 29 of 29 tasks pass in 0 h 3 min, from 03:13Z to
+  03:16Z. The console's document task passed inside the run.
+- `node scripts/terms.mjs branch`: 79 changed files screened and no line
+  found in either mode.
+- `npm run format:check` passes. It reads code only.
+  `node scripts/docs-check.mjs` passes on the documents, and its screen
+  finds no run of words shared with the 813 captures.
+  `node scripts/check-publication.mjs` passes, with the new page's seven
+  headings indexed and the engineer's contents lock refreshed.
+- The index prints two advisories on criteria. One is WO-244's, as before.
+  The other is on WO-317's second criterion, for the figure 200 ms, which
+  is the value a fixture sets in an instance's file and not a time a case
+  must hit.
+- The planning check prints 69 preflight advisories, 45 on eleven of the
+  filed orders and 24 on parked or held ones: an order's plan names a file
+  that a suite's declared sources hold, and its Preflight does not name
+  that suite. They name ten suites. As on the 25th they print only once
+  the check passes, so they were read after the receipt, and the Preflight
+  fields stand as judged. Each order's handoff makes the complete run,
+  which runs every suite.
+
+What was not run: no case of any order, since none exists yet. Every
+"fails at the base" in an order is its author's reading of the source or a
+probe the author made, and each order's first step runs them before any
+source changes. Nothing has read the orders since the corrections that
+followed the second criteria read.
+
+These lines were written after those runs. The planning check, the format
+check and the document check were run once more on the commit that holds
+them.
