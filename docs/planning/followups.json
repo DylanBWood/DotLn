@@ -63665,6 +63665,21 @@
         }
       ],
       "dispositions": []
+    },
+    {
+      "id": "FUP-f6686358b769fef3",
+      "key": "decision:docs/evidence/WO-297/decisions.md#wo-297-d012",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "bcb03341ad7e5cf7414af3942de0274fb9efa6473fed35e40c3f591e868d43f2",
+          "ref": "docs/evidence/WO-297/decisions.md#wo-297-d012--critical-errors-the-reviewed-branchs-publish-was-run-in-a-spelling-the-projects-allow-rule-does-not-cover-and-the-denial-was-repeated-and-reported-where-its-cause-could-be-read",
+          "title": "WO-297-D012: Critical, as the operator classified it, for the next planning session and before WO-298 is activated: give the publish one spelling in the role text and in the emitted allow list.…",
+          "summary": "{ \"id\": \"WO-297-D012\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: final review, typed in the order's worktree after the drive's stop and refused as a dispatch in phase closed; the operator's direction in that session to mark two errors critical\", \"kind\": \"correction\", \"misread\": \"The driven final review recorded its pass, committed the reviewed state and ran the publish as npm run --silent worktree -- publish WO-297 with the reviewed title and body, piped to tail. The host's automatic review denied that call and the drive ended the phase with the branch unpushed. The session the operator then opened in the worktree ran the same npm spelling, was denied the same way, and ended its turn by han",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }

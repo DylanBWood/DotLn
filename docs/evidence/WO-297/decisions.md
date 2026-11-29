@@ -425,3 +425,52 @@
   "reopenWhen": "A planning pass edits the map's WO-297 row, or a reader of the map takes the rule to say nothing of the day's figure."
 }
 ```
+
+## WO-297-D012 — Critical errors: the reviewed branch's publish was run in a spelling the project's allow rule does not cover, and the denial was repeated and reported where its cause could be read
+
+Two critical errors, as the operator classified them, for the next planning session.
+
+```json
+{
+  "id": "WO-297-D012",
+  "date": "2026-11-29",
+  "dispatch": "resume: final review, typed in the order's worktree after the drive's stop and refused as a dispatch in phase closed; the operator's direction in that session to mark two errors critical",
+  "kind": "correction",
+  "misread": "The driven final review recorded its pass, committed the reviewed state and ran the publish as npm run --silent worktree -- publish WO-297 with the reviewed title and body, piped to tail. The host's automatic review denied that call and the drive ended the phase with the branch unpushed. The session the operator then opened in the worktree ran the same npm spelling, was denied the same way, and ended its turn by handing the operator the command to type and a change of permission mode. When the operator objected, it gave the same account again in plainer words. Neither session read .claude/settings.json, whose allow list names the publish as node scripts/worktree.mjs publish. The second session took the denial for a decision the operator had still to make, where the operator's own rule already allowed the act in another spelling.",
+  "meant": "The publish of a reviewed order branch is an act the operator approved in advance: the project's emitted settings allow it in the direct form, and the final-review phrase authorizes the push and the pull request. A session whose state-changing command the host denies reads the project's permission rules for the spelling they allow before it reports a block, and it answers an operator's objection by checking the cause, not by restating its account.",
+  "changed": "Run as node scripts/worktree.mjs publish WO-297 with the same title and body, the publish pushed wo-297 and opened pull request 299 at the reviewed commit dc524a50e, between the operator's messages of 16:53:45Z and 16:54:36Z. Nothing returns the time between the review's pass at 15:01 UTC and that publish. No source, role text or setting changes here: the role texts are compiled source and the review of this tree has passed, so the cause goes to the follow-up. The code identity read 3ebffa84b74446d28cebb72dbd38cac27018335325f1c261e89e999e789e5b68 before this record was written, the identity FINAL-001 judged.",
+  "decision": "Record two critical errors, as the operator classified them, for review at the next planning session. First, the reviewed branch's publish was denied because it was run in a spelling no allow rule covers: the reviewer's role text tells the session to run npm run worktree -- publish, and the emitted allow list admits node scripts/worktree.mjs publish alone. That the allow rule is why the direct form ran is this session's inference, on this evidence: the rule matches that form and not the other, and that form ran with no prompt and no denial after two denials of the other. Second, the failure was repeated where its cause could be read: two sessions made the same denied call, and the second answered the operator's objections twice with the same account, and with work handed to the operator, before it read the settings. The operator states that no earlier publish was denied; how earlier reviews spelled theirs was not read and is unknown here. What this session did so that the order is not held: it published in the allowed form. What it could not do within this order: change the role text or the emitted allow list, which is the follow-up below.",
+  "evidence": [
+    "The operator's messages in ignored intake, paraphrased here: SHA-256 8b2c767eb1483502e8edf9be6caac831372b2de90eb87a3ae914a5702fe39f33 (the objections, the classification of the denied publish as a critical error and of its repetition as a second)",
+    "node scripts/drive.mjs why WO-297: attempt 2, resume: final review as reviewer, started 2026-11-29 14:46 UTC and ended 0 h 16 min in when the host's automatic review denied a shell command the phase worker made; recorded, as the drive saw it: the phase's completion, the order at phase closed; next step printed: type resume: final review in a session in the order's worktree",
+    "The driven worker's stream kept beside the drive's record, row 1523 of 1535, the one publish command in it: npm run --silent worktree -- publish WO-297 with the reviewed title and --body-file docs/final-reviews/WO-297/PR.md, piped to tail",
+    "This session, before the publish: git ls-remote --heads origin showed main at 4c8ac38355fc and no wo-297; gh pr list --head wo-297 --state all returned an empty list; the worktree was clean and three commits ahead of origin/main",
+    "This session's first publish, npm run --silent worktree -- publish WO-297 with the same title and body and no pipe: denied by the host's automatic permission classifier, which the host named as the cause",
+    ".claude/settings.json, permissions.allow, three rules: node scripts/launchpad.mjs update --publish, node scripts/refute-plan.mjs publish and node scripts/worktree.mjs publish; packages/compiler/src/harness.ts is the one compiled source that holds the direct spelling",
+    ".claude/skills/dotln-reviewer/SKILL.md, the rule on criterion lines: on pass, 'run `npm run worktree -- publish <id> --title <reviewed-title> --body-file <contained-committed-PR.md>`'; packages/skeleton/src/loadouts/contributor.ts holds that text once; package.json maps worktree to node scripts/worktree.mjs",
+    "This session's second publish, node scripts/worktree.mjs publish WO-297 with the same title and body: every surface check passed and it printed that it pushed wo-297 and opened pull request 299; gh pr view 299 read OPEN, head wo-297 at dc524a50e, base main",
+    "docs/work-orders/WO-298, Design: 'A publish that a stop or the host declines is not tried again, in that form or another: say what declined it, in its own words, and the publish command for the operator to run, then end the turn', and its two printed commands in the npm spelling",
+    "The session hook at the operator's phrase: resume: final review is not a legal dispatch in phase closed, legal actions release-close, next and activate; after it the guard named the session's role unknown and refused a write to the host's scratch folder, and node scripts/harness.mjs usage printed that token measurement requires an active role and dispatch start"
+  ],
+  "rejected": [
+    {
+      "option": "Change the reviewer's role text in this session so that it names the direct form",
+      "reason": "It is compiled source: the edit would change the code identity of a tree whose review has passed and whose branch is published. The follow-up carries it."
+    },
+    {
+      "option": "Add the npm spelling to the allow list in .claude/settings.json by hand",
+      "reason": "The file is emitted from the compiler's source, and a permission rule is its owner's to set; a session changes one only when its owner asks."
+    },
+    {
+      "option": "Reword WO-298's sentence on a declined publish here",
+      "reason": "The order is planning's record and outside this order's surfaces; the follow-up names the conflict so that planning settles it before that order is activated."
+    },
+    {
+      "option": "Leave the denial with the operator a second time and wait",
+      "reason": "That was the second error. The allowed form stood in the project's own settings and the phrase authorized the act."
+    }
+  ],
+  "followup": "Critical, as the operator classified it, for the next planning session and before WO-298 is activated: give the publish one spelling in the role text and in the emitted allow list. Either the reviewer's rule in packages/skeleton/src/loadouts/contributor.ts, with docs/KIT.md and docs/PLAYBOOK.md which spell it the same way, names node scripts/worktree.mjs publish, or the allow list packages/compiler/src/harness.ts emits admits the npm form as well; a case pins that each publish command a role text names matches an emitted allow rule. Say in the reviewer's root what a session does when the host denies an act the operator approved in advance: it reads the allow rules for the approved spelling before it reports a block. Reconcile WO-298 with that: its Design has the reviewer never try a declined publish again in any form and hand the operator the command, and its awaiting-publish stop prints the command in the npm spelling, where on 2026-11-29 the other form was the approved one and the handing over was what the operator classified as an error. Decide also what the drive's account names as the next step after a denied publish, since resume: final review is refused as a dispatch once the order is closed and leaves the session with no role, briefing, usage reading or outside-write grant. Check: a driven final review of a fixture order publishes with no denial, and the emitted reviewer root and allow list name the same command.",
+  "reopenWhen": "The next planning session disposes this follow-up, or the host again denies a session's publish of a reviewed branch."
+}
+```
