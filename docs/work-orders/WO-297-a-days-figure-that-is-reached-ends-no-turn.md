@@ -1,4 +1,4 @@
-# WO-297 — A day's figure that is reached ends no turn (version assigned at activation)
+# WO-297 — A day's figure that is reached ends no turn (v1.4.1)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).
