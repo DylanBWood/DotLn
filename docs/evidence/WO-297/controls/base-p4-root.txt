@@ -1,0 +1,30 @@
+bounded-start {"budgetBytes":3865470566,"physicalBytes":51539607552,"deadlineMs":900000,"timeLimitKey":"probe.command"}
+PROGRESS [bounded-probe] started
+✖ WO-276 criterion P4: the executor's emitted root, and no other role's, carries the stopping rule, which ends no turn at a day's figure, and the standing file's four parts (28.983958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.116792
+
+✖ failing tests:
+
+test at packages/skeleton/dist/test/executor-supports.test.js:204:1
+✖ WO-276 criterion P4: the executor's emitted root, and no other role's, carries the stopping rule, which ends no turn at a day's figure, and the standing file's four parts (28.983958ms)
+  AssertionError [ERR_ASSERTION]: .claude/skills/dotln-executor/SKILL.md
+      at TestContext.<anonymous> (file://<worktree>/packages/skeleton/dist/test/executor-supports.test.js:219:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+bounded-result {"name":"bounded-probe","durationMs":155,"slowestCases":[{"name":"bounded-probe","durationMs":155,"exitCode":1,"granularity":"task"}],"peakFootprintBytes":46930256,"peakRssBytes":137379840,"memoryBudgetBytes":3865470566,"footprintSource":"proc_pid_rusage.ri_phys_footprint","droppedOutputBytes":0,"startedAt":"2026-11-29T06:13:32.606Z","finishedAt":"2026-11-29T06:13:32.761Z","exitCode":1,"executed":true,"timeoutMs":900000,"timeLimitKey":"probe.command"}

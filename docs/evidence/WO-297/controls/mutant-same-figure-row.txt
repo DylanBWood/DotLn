@@ -1,0 +1,24 @@
+bounded-start {"budgetBytes":3865470566,"physicalBytes":51539607552,"deadlineMs":900000,"timeLimitKey":"probe.command"}
+PROGRESS [bounded-probe] started
+line: Day's use (2026-11-12, local calendar day): 1499999 tokens of a daily figure of 1500000 tokens. The daily figure is reached. It is stated for the operator and ends no turn: go on with the order.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ "Day's use (2026-11-12, local calendar day): 1499999 tokens of a daily figure of 1500000 tokens. The daily figure is reached. It is stated for the operator and ends no turn: go on with the order."
+- "Day's use (2026-11-12, local calendar day): 1499999 tokens of a daily figure of 1500000 tokens."
+
+    at file:///private<scratch>/controls/same-figure-row.mjs:15:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: "Day's use (2026-11-12, local calendar day): 1499999 tokens of a daily figure of 1500000 tokens. The daily figure is reached. It is stated for the operator and ends no turn: go on with the order.",
+  expected: "Day's use (2026-11-12, local calendar day): 1499999 tokens of a daily figure of 1500000 tokens.",
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.9.0
+bounded-result {"name":"bounded-probe","durationMs":65,"slowestCases":[{"name":"bounded-probe","durationMs":65,"exitCode":1,"granularity":"task"}],"peakFootprintBytes":1311080,"peakRssBytes":1785856,"memoryBudgetBytes":3865470566,"footprintSource":"proc_pid_rusage.ri_phys_footprint","droppedOutputBytes":0,"startedAt":"2026-11-29T06:46:14.833Z","finishedAt":"2026-11-29T06:46:14.898Z","exitCode":1,"executed":true,"timeoutMs":900000,"timeLimitKey":"probe.command"}

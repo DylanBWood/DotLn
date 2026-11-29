@@ -1,0 +1,12 @@
+bounded-start {"budgetBytes":3865470566,"physicalBytes":51539607552,"deadlineMs":900000,"timeLimitKey":"probe.command"}
+PROGRESS [bounded-probe] started
+✔ WO-276 criterion P2: the day's line carries the use and the figure, at or above the figure that it is reached and ends no turn, and unknown for an estimate no declared price can make (47.54525ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.795834
+bounded-result {"name":"bounded-probe","durationMs":182,"slowestCases":[{"name":"bounded-probe","durationMs":182,"exitCode":0,"granularity":"task"}],"peakFootprintBytes":46143320,"peakRssBytes":133070848,"memoryBudgetBytes":3865470566,"footprintSource":"proc_pid_rusage.ri_phys_footprint","droppedOutputBytes":0,"startedAt":"2026-11-29T06:14:08.332Z","finishedAt":"2026-11-29T06:14:08.514Z","exitCode":0,"executed":true,"timeoutMs":900000,"timeLimitKey":"probe.command"}

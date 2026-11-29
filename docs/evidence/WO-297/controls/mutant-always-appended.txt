@@ -1,0 +1,35 @@
+bounded-start {"budgetBytes":3865470566,"physicalBytes":51539607552,"deadlineMs":900000,"timeLimitKey":"probe.command"}
+PROGRESS [bounded-probe] started
+✖ WO-276 criterion P2: the day's line carries the use and the figure, at or above the figure that it is reached and ends no turn, and unknown for an estimate no declared price can make (1.125708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.33075
+
+✖ failing tests:
+
+test at scripts/lib/test-shards.mjs:64:12
+✖ WO-276 criterion P2: the day's line carries the use and the figure, at or above the figure that it is reached and ends no turn, and unknown for an estimate no declared price can make (1.125708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "Day's use (2026-11-12, local calendar day): 1500000 tokens of a daily figure of 2000000 tokens. The daily figure is reached. It is stated for the operator and ends no turn: go on with the order."
+  - "Day's use (2026-11-12, local calendar day): 1500000 tokens of a daily figure of 2000000 tokens."
+  
+      at TestContext.<anonymous> (file://<worktree>/scripts/test-observed-facts.mjs:1390:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Day's use (2026-11-12, local calendar day): 1500000 tokens of a daily figure of 2000000 tokens. The daily figure is reached. It is stated for the operator and ends no turn: go on with the order.",
+    expected: "Day's use (2026-11-12, local calendar day): 1500000 tokens of a daily figure of 2000000 tokens.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+bounded-result {"name":"bounded-probe","durationMs":139,"slowestCases":[{"name":"bounded-probe","durationMs":139,"exitCode":1,"granularity":"task"}],"peakFootprintBytes":45995792,"peakRssBytes":132595712,"memoryBudgetBytes":3865470566,"footprintSource":"proc_pid_rusage.ri_phys_footprint","droppedOutputBytes":0,"startedAt":"2026-11-29T06:14:35.525Z","finishedAt":"2026-11-29T06:14:35.664Z","exitCode":1,"executed":true,"timeoutMs":900000,"timeLimitKey":"probe.command"}

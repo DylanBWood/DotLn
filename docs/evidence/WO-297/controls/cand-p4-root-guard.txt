@@ -1,0 +1,12 @@
+bounded-start {"budgetBytes":3865470566,"physicalBytes":51539607552,"deadlineMs":900000,"timeLimitKey":"probe.command"}
+PROGRESS [bounded-probe] started
+✔ WO-276 criterion P4: the executor's emitted root, and no other role's, carries the stopping rule, which ends no turn at a day's figure, and the standing file's four parts (30.494208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.780458
+bounded-result {"name":"bounded-probe","durationMs":160,"slowestCases":[{"name":"bounded-probe","durationMs":160,"exitCode":0,"granularity":"task"}],"peakFootprintBytes":46635248,"peakRssBytes":137150464,"memoryBudgetBytes":3865470566,"footprintSource":"proc_pid_rusage.ri_phys_footprint","droppedOutputBytes":0,"startedAt":"2026-11-29T06:46:32.522Z","finishedAt":"2026-11-29T06:46:32.682Z","exitCode":0,"executed":true,"timeoutMs":900000,"timeLimitKey":"probe.command"}
