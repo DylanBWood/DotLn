@@ -528,9 +528,9 @@ shaped the plan:
 own summary are in the five records above. The orders are under
 `docs/work-orders/`, and the 23 drafts are in
 [the archive](archive/data-is-the-record-2026-11-25/README.md). The seats'
-whole papers of rounds 5 to 9 and of the last fixes, 147 files, are kept in
+whole papers of rounds 5 to 9 and of the fixes after them, 178 files, are kept in
 the ignored planning lane with a list of each file's size and SHA-256. The
-list's own SHA-256 is `6a295dd68e1d72403bb4e0153e5b89f0aaca9527cdd70ff834be07dfd3768846`.
+list's own SHA-256 is `be6a3206be37f15997392d6d6328618b1b87fd95217527ae1fbe398dfa9e7629`.
 
 ### His directives of 2026-11-25, and the room's assessment
 
@@ -1320,7 +1320,49 @@ bear on what the operator decides:
 
 ### The judgment of the final plan
 
-Not yet made at this commit.
+The kit allows one judgment a pass, unless the evidence the refuter is
+shown has changed, and a pass is a dated heading of the ledger. The work of
+the 28th is a second pass over a new subject, and the ledger registers it
+under that date with this document as its record. Its judgment is the
+second this document holds.
+
+One judgment was made, by a fresh `dotln-worker` launched as
+`npm run worker -- show default` prints, from the canonical prompt of
+`npm run plan -- refute` at commit `bc801c7fe`. The host reported Opus 5.5
+and read back no effort. It ran on 2026-11-29 from 02:53Z to 03:08Z and
+read the prompt alone.
+
+It judged the eighteen orders this pass files or changes and carried the
+rest. It found one aligned and seventeen aligned with findings, none
+misaligned, and it held nothing.
+[Its receipt](../refutations/2026-11-29-planning-2288dfff658d42e5-073.md)
+is filed, and the planning check admits the subject.
+
+Its 29 findings are all known issues, and each is on the catalog row of
+the order it names with what reopens it, since the receipt finds the orders
+frozen. One repeats an issue WO-294's row already carried. No order was
+changed after the judgment. Six bear on what the operator may want to
+decide:
+
+- **WO-297.** As on the 25th: after this order a day's figure informs and
+  ends nothing, and an owner who set one to stop spend has no setting that
+  keeps that. Whether a figure should be able to end work is his to say.
+- **WO-298.** Its one sentence takes the reviewer's instructions about 121
+  bytes over the size accepted for them, two orders before WO-301 takes
+  more than 1,000 bytes out. The standing route would raise that ceiling
+  for good. The executor measures it at handoff.
+- **WO-300.** At about sixty rows in six criteria it is the largest order
+  in the queue, and likely the first the hold applies to, before the
+  re-cut exists. If its first verification fails, a pass splits it.
+- **WO-319.** One stop governs both the re-cut at the second failed
+  judgment and the hold at the third, so lowering one lowers the other.
+  And nothing but the worker cap bounds how many times a repairing session
+  asks for a re-cut.
+- **WO-319 again.** Whether a re-cut criterion proves the same promise is
+  a refuter worker's judgment alone. A weaker one binds without the owner,
+  who reads it on the order's status and can withdraw it.
+- **WO-318 and WO-307.** Their criteria name no command or suite. Each
+  order's Preflight names them.
 
 ## Process cost
 
