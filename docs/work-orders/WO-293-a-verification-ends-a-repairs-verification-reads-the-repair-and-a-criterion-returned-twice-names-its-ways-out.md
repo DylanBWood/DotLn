@@ -159,8 +159,9 @@ of WO-319 reads a record and not a report.
   - `n` is the fold's count plus one. `level` is the `judgment-bound` row's
     level, read once through `resolveStopLevels`
     (`packages/skeleton/src/stops.mjs:956`) when the judgment is recorded,
-    so that every later reader decides from the record and not from a
-    configuration that may since have changed.
+    so that every later reader but the drive decides from the record and
+    not from a configuration that may since have changed. The drive reads
+    the root's level as it is when it routes, as its bullet below says.
   - A passing judgment carries no such field.
 - **What came back.**
   - The same failed completion carries
@@ -236,9 +237,11 @@ of WO-319 reads a record and not a report.
     `FinalReviewCompleted` events since the activation, whatever fields
     they carry, as `main` counts them. It compares that count with the
     ceiling the fold keeps: 3, or the last value the owner accepted. It
-    takes the level from the last judgment's event where that event carries
-    one, and otherwise the root's current level of `judgment-bound`, which
-    its caller reads as it reads the stop table's other levels.
+    uses the root's current level of `judgment-bound`, which its caller
+    reads as it reads the stop table's other levels, and not the level a
+    judgment's event recorded. A stop the owner sets to `off` after a
+    drive has stopped therefore lets that drive go on. A recorded hold is
+    not released by the level: it needs the owner's accepted ceiling.
   - Where the count has reached the ceiling and the order is not held, at
     `refuse` or `advise`, `routeOrder` stops with reason
     `judgment-bound`. Its `next` names the three ways on: an attended
@@ -529,13 +532,14 @@ cases; the write-backs.
    | Phase `needs-fix`, one failed verification and two failed final reviews, `advise` | `stop.reason` is `judgment-bound` |
    | Phase `needs-fix`, two failed final reviews and no other failure, `advise` | `action` is `fix` |
    | Phase `needs-fix`, three failed verifications, the fold's ceiling 4 after an acceptance, `advise` | `action` is `fix` |
-   | Phase `needs-fix`, three failed verifications, the last at level `off` | `action` is `fix` |
+   | Phase `needs-fix`, three failed verifications, the last recorded at level `advise`, the root's level now `off` | `action` is `fix` |
    | Phase `ready-to-verify`, three failed verifications | `action` is `verify` |
    | Phase `verifying`, three failed verifications | `action` is `verify` |
    | Phase `verified`, three failed verifications | `action` is `final-review` |
    | Phase `final-review`, three failed verifications | `action` is `final-review` |
    | Phase `closed`, merged, three failed verifications | `action` is `release-close` |
    | A `verify` attempt after which the order is `held` | the drive's record holds `incomplete.verify` 0 |
+   | Phase `needs-fix`, three failed verifications, the last recorded at level `off`, the root's level now `advise` | `stop.reason` is `judgment-bound` |
 
    Control:
    - Rows 1 and 2 fail at the base, which gives `dispatch-refused` (Astra's
@@ -544,7 +548,10 @@ cases; the write-backs.
    - Rows 3 to 8 fail at the base, which gives `verification-bound` and a
      next step that names none of the three ways on (`:123-136`; the case
      at `scripts/test-drive.mjs:1256-1269`). Rows 11 and 12 fail there
-     too, since the base stops where they route `fix`.
+     too, since the base stops where they route `fix`, and row 19, since
+     the base's reason is `verification-bound`. The planted fault of rows
+     12 and 19, a route that takes the level from the last judgment's
+     event, fails each.
    - Row 9 fails at the base, which gives `final-review-bound`
      (`:136-145`).
    - Row 10 fails at the base, which stops with `final-review-bound`. It is

@@ -40,6 +40,22 @@ are now declared above. The [decision record](../evidence/WO-084/decisions.md)
 records the legacy ledger write-back; `node scripts/lineage.mjs index` generates
 the index and `index --check` enforces this rule in `npm run test:docs`.
 
+## 2026-11-29 — Planning pass: a drive reads the bound's level as its root has it when it routes, a correction of WO-293 that the room's signatures showed (WO-293 amended); registration only; the record is the planning document
+
+Dispatch: the `planning:` dispatch of 2026-11-25 and the operator's return
+on 2026-11-28, both below. No message of his opened this pass. At the
+room's signatures on 2026-11-29 the GPT-6.2 Sol seat did not sign. WO-293
+had a drive take the level of the stop `judgment-bound` from the last
+judgment's event, so the way on that the same order prints for a stopped
+drive, the stop set to off, changed nothing for it, against
+[how work runs](../product/14-how-work-runs.md#3-what-ends-an-order). The
+correction changes one criterion of an order the pass below had judged,
+which the kit admits only under a judgment of its own, so it is registered
+as this pass and that one order is judged again. Record:
+[the planning document](../planning/passes/data-is-the-record-2026-11-25.md),
+which is the document of the two passes below, since all three are on one
+branch.
+
 ## 2026-11-28 — Planning pass: the room reopened and finished, with one page on how work runs and one queue in which nothing waits on WO-288 (WO-299 to WO-301, WO-307, WO-315 to WO-319 and WO-335 filed; WO-289, WO-290, WO-292 and WO-293 rewritten); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-11-25 below, which its session
