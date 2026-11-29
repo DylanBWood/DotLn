@@ -83,9 +83,12 @@ print one line of it.
 - **The meter keeps what it reads.** `collectMeta` takes its rows through
   the scan and keeps of each row the fields the meter reads. Which fields
   those are is established at step 1 from the meter's own reads; WO-288's
-  worktree drops four fields of gate detail and reduces a timeline to one
-  flag (`meterGateRow` in that worktree's `scripts/lib/meta.mjs`), and
-  that is the starting point.
+  worktree drops four fields of gate detail and keeps of each task in a
+  timeline its `executed` field alone (`meterGateRow` in that worktree's
+  `scripts/lib/meta.mjs`), and that is the starting point. The reduced
+  row keeps a timeline's count of executed tasks, which the base's meter
+  reads where a gate's row holds no `freshSuites`
+  (`scripts/lib/meta.mjs:2076-2086`).
 - **The whole reader stays** for the callers that need a gate's detail,
   and returns what it returns today.
 - **What is printed does not change.** Every figure the meter takes from
@@ -125,10 +128,14 @@ failure that run names.
 1. The controls, before any source changes.
    - Record the event that fired the trigger: the two stops from the
      gate's own record, or the instance's evidence.
-   - Build the fixture record of criterion 1 with `recordGateChecks`, run
-     the base's `collectMeta` and `metaHealth` over it, and freeze what
-     they return in `docs/evidence/WO-299/meter-base.json`. Record the
-     base's exit and message for criterion 4's damaged record.
+   - Build the fixture record of criterion 1 with `recordGateChecks`. Run
+     the base's `collectMeta` and `metaHealth` over it, and again over the
+     same root with its archive directory removed, and freeze what they
+     return for each of the two roots in
+     `docs/evidence/WO-299/meter-base.json`.
+   - Record the base's exit and error output for criterion 4's damaged
+     record, and show there that the output is `error: ` followed by the
+     message `readGateChecks` throws for that root in the same run.
    - Write the case of criterion 2 against `collectMeta` and show it
      failing at the base. Write the cases of criterion 3 so that each
      takes the reader under test as an argument, and run them at the base
@@ -154,7 +161,12 @@ figures; the cases; the recorded peaks.
    writer wrote, in a root with a budgets file. The fixture holds rows in
    two trees' archives whose recorded times interleave, a legacy archive,
    and a hot index that repeats one archived row, and gives every field
-   the meter reads a value that changes a figure. Command:
+   the meter reads a value that changes a figure. One order's last
+   executed `npm test` row with exit 0, the row whose tasks the meter
+   counts (`scripts/lib/meta.mjs:2023-2027` and `:2062-2086`), holds no
+   `freshSuites` and a timeline of four tasks of which three were
+   executed, so that a timeline cut to one flag, or to its length,
+   changes a figure. Command:
    `npm test -- --only process-debt`, cases of
    `scripts/test-process-debt.mjs` beside its existing `collectMeta`
    cases.
@@ -163,7 +175,7 @@ figures; the cases; the recorded peaks.
    | --- | --- |
    | `collectMeta` over the fixture record | each figure it takes from the gate record equals the frozen one |
    | `metaHealth` over that result | the line equals the frozen one |
-   | `collectMeta` over the same root with no archive directory | each such figure equals the one frozen for that root |
+   | `collectMeta` over the same root with its archive directory removed | each such figure equals the one step 1 froze for that second root |
 
    Control: the rows hold at the base, where the list was frozen. Each
    fails under the fault that drops one field from the reduced row, one
@@ -196,28 +208,37 @@ figures; the cases; the recorded peaks.
 
 3. The scan holds one archive at a time and loses no row. The case takes
    the reader under test as an argument. Supported input: a record the
-   kit's own writer wrote, changed by that writer's own moves while the
-   scan runs. Command: `npm test -- --only runner-fixtures`, a case of
+   kit's own writer wrote. Rows 1, 2, 4 and 5 leave it unchanged while the
+   scan runs. Row 3 changes it by the writer's own move: a call of
+   `recordGateChecks` that evicts a hot row into its tree's archive
+   (`gate-evidence.mjs:1225-1257`). No row names an archive by its place
+   in the directory, whose order is the file system's (line 1133): the
+   archive read first is the one whose row the scan hands on first.
+   Command: `npm test -- --only runner-fixtures`, a case of
    `scripts/test-runner.test.mjs`, where WO-288's worktree holds a case of
    this kind (line 6734 there).
 
    | Given | Then |
    | --- | --- |
-   | a record of three trees' archives; while the first archive's first row is being handed on, the case appends a row to the third archive | the appended row is handed on |
+   | a record of three trees' archives, with each read of an archive file observed, at the moment the scan hands on the first row it took from an archive | one archive file has been read and the two others have not |
    | a row held in an archive and in the hot index | it is handed on once |
-   | a hot row that the case moves into an archive the scan has already read, after the scan has read the hot index | it is handed on once |
+   | a hot row that the writer evicts into the archive the scan read first, after the scan has read the hot index and that archive | it is handed on once |
    | the rows handed on for the fixture of criterion 1, sorted by recorded time | they equal what `readGateChecks` returns for it |
    | a file in the archive directory whose name is no archive's | no row of it is handed on |
 
    Control: row 1 fails at the base for the reason this order exists: the
-   whole reader, adapted as a scan, has read every archive before it hands
-   on any row (checked: `gate-evidence.mjs:1137-1140`), so the appended row
-   is never seen. Rows 2 to 5 hold at the base with the adapted reader.
-   Row 2 fails under the fault that does not deduplicate; row 3 under the
-   fault that reads the hot index last, where Sol's in-memory run of round
-   7 returned no row; row 4 under the fault that skips the legacy archive;
-   row 5 under the fault that reads every file. The executor's first step
-   plants each.
+   whole reader, adapted as a scan, has read all three archive files
+   before it hands on any row (checked: `gate-evidence.mjs:1137-1140`).
+   The case observes the reads in the way step 1 settles for criterion 2.
+   Row 1 does not ask that a row recorded after the scan began is handed
+   on: a row the writer moves into an archive was in the hot index the
+   scan read first, and a row new to the record reaches an archive only
+   when later rows push it out of the hot index's 256 (line 1106). Rows 2
+   to 5 hold at the base with the adapted reader. Row 2 fails under the
+   fault that does not deduplicate; row 3 under the fault that reads the
+   hot index last, where Sol's in-memory run of round 7 returned no row;
+   row 4 under the fault that skips the legacy archive; row 5 under the
+   fault that reads every file. The executor's first step plants each.
 
 4. The status command ends as it did on a record it cannot read.
    Supported input: a fixture root with a budgets file whose gate record
@@ -227,11 +248,17 @@ figures; the cases; the recorded peaks.
    | Given | Then |
    | --- | --- |
    | `node scripts/resume.mjs status` in that root | its exit is the one step 1 recorded at the base |
-   | the same command | its message is the one step 1 recorded at the base |
+   | the same command | its error output is `error: ` followed by the message `readGateChecks` throws for that root in the same run of the case |
 
-   Control: both rows hold at the base and fail under the fault that
-   passes over a damaged archive, planted in the scan where the meter's
-   read reaches it.
+   Control: both rows hold at the base (checked: `collectMeta` calls the
+   reader outside any `try`, `scripts/lib/meta.mjs:1893`, and the command
+   writes `error: ` with the thrown message and sets exit 1,
+   `scripts/resume.mjs:3629-3633`), and fail under the fault that passes
+   over a damaged archive, planted in the scan where the meter's read
+   reaches it. Row 2 takes the message from the whole reader in the same
+   run and saves no literal: the reader adds no text of its own for a
+   file that is not JSON (`gate-evidence.mjs:1115-1120`), so the message
+   is the runtime's and differs between versions of Node.
 
 **Preflight:** `npm test -- --only process-debt`,
 `npm test -- --only runner-fixtures`, `npm test -- --only console-docs`.

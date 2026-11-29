@@ -62553,6 +62553,16 @@
             "WO-301"
           ],
           "at": "2026-11-29T00:57:06.761Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-293 as rewritten is the count and the hold. This rule of the reviewer's role is carried by WO-319, which rewrites the reviewer's step: a blocking defect that the reviewer's own reading reproduces fails the review and goes to a repair dispatch, one bounded edit with its case excepted. WO-301 also refuses a result that passes while it holds a blocking finding. The criteria review of 2026-11-29 found that WO-301 alone did not deliver the rule. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "WO-319 is withdrawn, or closes without it.",
+          "targets": [
+            "WO-319"
+          ],
+          "at": "2026-11-29T02:06:10.580Z"
         }
       ]
     },

@@ -36,7 +36,15 @@
 
 **Preflight:** The executor uses a cold fixture without carried runtime, a fixture with recorded current and older checks, and a fake clock or controlled child for waits. The executor runs the rows independently against both public entries where applicable.
 
-The executor selects the status and producer cases with `node scripts/harness.mjs bounded -- node --test --test-name-pattern '^WO-307 evidence' scripts/test-process-debt.mjs` and uses the same selector in `scripts/test-harness.mjs` for the wait cases. The executor records effects at the producer boundary so the trace detects a reservation created and released in one invocation.
+For the base npm controls, the executor equips the fixtures so runtime preparation succeeds and the child reaches the wait or the intended refusal. The executor completes the passing run after the child’s first active-run read. The executor also runs `node scripts/harness.mjs evidence --wait --timeout 3` on its own copy of the passing fixture. The registered target fixture sets `DOTLN_LAUNCHPAD` to its distinct launchpad root.
+
+For the implementation cases, the executor selects the status and producer cases with `node scripts/harness.mjs bounded -- node --test --test-name-pattern '^WO-307 evidence' scripts/test-process-debt.mjs` and uses the same selector in `scripts/test-harness.mjs` for the wait cases. The executor records effects at the producer boundary so the trace detects a reservation created and released in one invocation.
+
+**Execution plan:**
+
+1. The executor records the activation-base commit in the first decision and runs every control that can run on that base, one case at a time, before any source changes. The executor runs the npm controls in criterion 2 rows 1 and 8 and criterion 3 rows 5 and 7. For criterion 2 rows 2 and 3, the executor runs `node scripts/harness.mjs evidence --wait --timeout 3` with only A active at entry. The executor records the timeout while B remains active in row 2 and the printed B row with A’s exit `1` in row 3. The executor keeps the commands, outputs and traces. If a control fails to show its named failure, including when the base already meets the row’s acceptance observable, the executor records the output in a decision and in the order’s standing file, ends the dispatch without a handoff and returns the order for amendment.
+2. The executor implements the observer, wait, producer and guard changes in the Design. When each path is ready, the executor runs the clean cases first and then the controls that plant faults in that path. The executor retains both outputs for the handoff.
+3. The executor runs the Evidence gate.
 
 **Acceptance criteria (all required)**
 
@@ -58,14 +66,14 @@ The executor selects the status and producer cases with `node scripts/harness.mj
 
    | Input | Observable | Control |
    | --- | --- | --- |
-   | `evidence --wait --timeout 3` observes a passing run that completes. | The waiter exits `0`. | The npm base failure is inferred from its parent marking another run before the read. The executor exercises the existing successful direct arm separately. |
+   | The executor invokes `npm run harness -- evidence --wait --timeout 3` while a passing run completes. | The waiter exits `0`. | The executor runs that command at the base and records exit `2` after the passing run completes while the wrapper’s own reservation remains active (`scripts/harness-entry.mjs:12`, `scripts/harness.mjs:287`). |
    | Run B starts after entry and remains active when selected run A ends. | The waiter returns A while B is still active. | The base probe found that the waiter followed all active markers. |
    | Run A fails and a later passing row belongs to run B at the same tree. | The waiter’s printed result names A. | The base probe found that the waiter printed B’s row. |
    | A passing companion row follows run A’s failure at the same tree. | The waiter exits `1`. | The plant uses the companion’s exit. |
    | The selected logical gate has wrapper lineage with a child outcome. | The printed run ID identifies the selected logical gate. | The plant treats wrapper and child as unrelated gates. |
    | The selected run has an outcome without a uniquely attributable writer row. | The waiter exits `2`. | The plant chooses the latest row by time alone. |
    | The selected run remains active at timeout. | The waiter exits `2`. | The plant reports a pass from the marker. |
-   | The npm waiter observes an existing passing run. | The new reservation trace is empty. | A new reservation at the base is inferred from reservation preceding the child wait. |
+   | The npm waiter observes an existing passing run. | The new reservation trace is empty. | The executor runs the npm wait command from row 1 at the base and traces the wrapper’s new reservation before the child wait and its release after the child exits (`scripts/harness-entry.mjs:12`, `scripts/harness-entry.mjs:38`). |
 
 3. The producer forms keep their checks, and a call that is refused prepares nothing first.
 
@@ -75,9 +83,9 @@ The executor selects the status and producer cases with `node scripts/harness.mj
    | The executor calls `evidence --run` on a producer fixture. | The check IDs are `["git diff --check","npm test"]`. | The plant routes `--run` to the diff-only producer. |
    | The executor calls `evidence --fail` on a producer fixture. | The check IDs are `["git diff --check"]`. | The plant drops diff-only selection for `--fail`. |
    | The executor calls `evidence --run --fail` on a producer fixture. | The check IDs are `["git diff --check"]`. | The plant drops diff-only selection for `--run --fail`. |
-   | The executor calls `npm run harness -- evidence --unknown`. | The setup trace is empty. | The npm base is inferred to prepare the runtime before the parser refuses the flag. |
+   | The executor calls `npm run harness -- evidence --unknown`. | The setup trace is empty. | The executor runs the command at the base and traces runtime preparation before the child refuses the unknown flag (`scripts/harness-entry.mjs:17`, `scripts/harness.mjs:346`). |
    | The executor calls `evidence --run --wait`. | The setup trace is empty. | The plant classifies the call on the first flag alone. |
-   | The executor calls `evidence --run` in a registered target worktree. | The setup trace is empty. | The npm base is inferred to prepare the runtime before the target refusal. |
+   | The executor calls `evidence --run` in a registered target worktree. | The setup trace is empty. | For the npm control, the executor runs the base’s bare `npm run harness -- evidence` in that fixture and traces runtime preparation before the child refuses the target scope (`scripts/harness-entry.mjs:17`, `scripts/harness.mjs:354`). For the direct entry, the plant reserves a run before the target check. |
 
 4. During a live gate the guard admits the status read and refuses a producer call, and a stop request takes the existing route.
 

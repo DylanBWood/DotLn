@@ -7,14 +7,14 @@
 **Release classification:** minor. This order extends `worker-cap` admission to an accepted planning-dispatch ceiling. Core defaults to `refuse` and instances default to `advise`. The release classification is assigned at activation under the standing opt-out default.  
 **Judged base:** `77b5fc11e`.  
 **Cost:** The order replaces the two-line orderless fallback. It adds an estimated 85–105 production lines by using the existing acceptance, counter and dispatch journal. The planning and re-entry flags replace a one-pass edit to standing budgets and a counter rebuilt by hand (`scripts/lib/dispatch-bound.mjs:142`, `docs/control/budgets.json:3`).  
-**Nomination provenance:** The nomination comes from the 2026-11-25 planning pass’s record of worker-cap usage (`docs/planning/passes/data-is-the-record-2026-11-25.md:804`).  
+**Nomination provenance:** The nomination comes from the 2026-11-25 planning pass’s record of worker-cap usage ([The session of 2026-11-25](../planning/passes/data-is-the-record-2026-11-25.md#the-session-of-2026-11-25)).  
 **Depends on:** none.  
 **Recommended placement:** This order follows WO-301 in the cut and precedes the next planning dispatch that needs a higher accepted cap.  
 **Architecture:** §5 How a pass ends and how the process changes.
 
 **Objective:** The owner’s accepted higher `subagentCap` reaches admission through the native hook and the helper for the original planning dispatch, including its authorized re-entry.
 
-**Observed gap (dated 2026-11-28 at `main` `77b5fc11e`, v1.4.0):** On November 25 the pass reached its twenty-use cap with an independent read still outstanding. The current dispatch fold returns the configured cap for a planner without an order, and `accept-overrun` selects a legal work-order phase. In an in-memory probe, the existing fold returned `20` for a planner journal with a supplied synthetic acceptance of `23` (`docs/planning/passes/data-is-the-record-2026-11-25.md:804`, `scripts/lib/dispatch-bound.mjs:131`, `scripts/resume.mjs:2602`).
+**Observed gap (dated 2026-11-28 at `main` `77b5fc11e`, v1.4.0):** On November 25 the pass reached its twenty-use cap with an independent read still outstanding. The current dispatch fold returns the configured cap for a planner without an order, and `accept-overrun` selects a legal work-order phase. In an in-memory probe, the existing fold returned `20` for a planner journal with a supplied synthetic acceptance of `23` ([The session of 2026-11-25](../planning/passes/data-is-the-record-2026-11-25.md#the-session-of-2026-11-25), `scripts/lib/dispatch-bound.mjs:131`, `scripts/resume.mjs:2602`).
 
 **Design (scope discipline):**
 
@@ -34,7 +34,9 @@
 
   The first verification attacks the whole change. After a repair, the verifier reproduces the blockers, judges again what the repair reaches and widens its read where that reach is uncertain. The final review judges the integration, the release surfaces and what the verification named as unread. Every new code identity still gets the full product gate.
 
-**Preflight:** The executor uses a fixture with an admitted planning dispatch, `worker-cap: refuse` and twenty charged uses. The executor prepares the synthetic capture through the host adapter and records the acceptance with this command.
+**Preflight:** The executor uses a fixture with an admitted planning dispatch, `worker-cap: refuse` and twenty charged uses. For the two base controls, the executor equips independent copies with the base runtime and dispatch fold, sets `subagentCap` to `20`, and binds each session as a planner without a work order. The executor seeds a synthetic `DispatchBoundAccepted` directly in each fixture’s dispatch journal for `subagentCap` at ceiling `23`, scoped to the fixture branch and original dispatch boundary. The executor gives the native `PreToolUse` hook a fresh `Agent` invocation and runs the helper as a Codex session with the fixture’s `CODEX_THREAD_ID` and a counted fixture launcher (`scripts/test-harness.mjs:4833`, `scripts/test-review-worker.mjs:433`, `scripts/test-review-worker.mjs:1233`).
+
+Once the planning acceptance and re-entry routes are built, the executor prepares the synthetic capture through the host adapter and records the acceptance with this command.
 
 ```sh
 npm run resume -- accept-overrun subagentCap --planning --ceiling 23 --reason 'Review the remaining criteria' --capture "$capture" --capture-hash "$capture_hash" --harness claude-code --harness-version unknown --model unknown --effort unknown --source terminal
@@ -42,14 +44,20 @@ npm run resume -- accept-overrun subagentCap --planning --ceiling 23 --reason 'R
 
 The executor re-enters with `npm run plan -- start fixture --resume` and reads the scoped usage with `node scripts/harness.mjs usage planner-fixture`. The executor selects one `WO-318 planning cap` case at a time with `node scripts/harness.mjs bounded -- node --test --test-name-pattern '^WO-318 planning cap' scripts/test-dispatch-bound.mjs`.
 
+**Execution plan:**
+
+1. The executor records the activation-base commit in the first decision and runs every control that can run on that base, one case at a time, before any source changes. The executor runs criterion 1 rows 1 and 2 using the seeded fixture and the existing hook and helper admission paths. The executor keeps the commands, outputs and traces. If a control fails to show its named failure, including when the base already meets the row’s acceptance observable, the executor records the output in a decision and in the order’s standing file, ends the dispatch without a handoff and returns the order for amendment.
+2. The executor implements the planning binding, acceptance, re-entry and admission changes in the Design. When each path is ready, the executor runs the clean cases first and then the controls that plant faults in that path. The executor retains both outputs for the handoff.
+3. The executor runs the Evidence gate.
+
 **Acceptance criteria (all required)**
 
 1. The native hook and the helper admit launches up to the accepted ceiling for the original planning dispatch, and keep its count across an authorized re-entry.
 
    | Input | Observable | Control |
    | --- | --- | --- |
-   | The native hook sees launch 21 under accepted ceiling `23`. | The hook admits launch 21. | The base refusal is inferred from the shared fold returning `20`. The executor exercises the actual refusing hook. |
-   | The helper sees launch 21 under accepted ceiling `23`. | The helper launcher is called once. | The base refusal is inferred from the shared fold returning `20`. The executor exercises the helper’s existing refusing admission. |
+   | The native hook sees launch 21 under accepted ceiling `23`. | The hook admits launch 21. | The executor sends launch 21 through the native hook on the seeded base fixture and records `DOTLN_SUBAGENT_CAP_REFUSED` with count `20` and cap `20`. |
+   | The helper sees launch 21 under accepted ceiling `23`. | The helper launcher is called once. | The executor runs `npm run worker -- review --kind criteria --host codex --subject planning` on the seeded base fixture and records `DOTLN_SUBAGENT_CAP_REFUSED` with count `20`, cap `20` and zero calls to the launcher. |
    | The dispatch re-enters with authorization before launch 21. | Usage reports `20` before launch. | The plant resets the counter on reattachment. |
    | The helper sees launch 24 under accepted ceiling `23`. | The helper launcher is called zero times. | The plant treats a finite acceptance as unlimited. |
    | The owner accepts `unlimited` for the open dispatch. | The effective cap is `null`. | The plant ignores accepted unlimited. |

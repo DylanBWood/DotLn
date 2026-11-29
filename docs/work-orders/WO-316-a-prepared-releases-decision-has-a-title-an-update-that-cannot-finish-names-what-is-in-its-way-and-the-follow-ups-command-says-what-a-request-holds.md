@@ -40,12 +40,19 @@ request must hold.
 
 **Observed gap (dated 2026-11-28 at `main` `77b5fc11e`, v1.4.0):**
 
-- `appendDecision` in `scripts/lib/release-preparation.mjs` (lines 92 to
+- `appendDecision` in `scripts/lib/release-preparation.mjs` (lines 93 to
   101) writes the decision's heading as `## <id>` with no title, where an
-  authored decision's heading is `## <id> — <title>`. The decision it
-  writes for a version collision gives as a reason "A version collision
-  is recorded once, as this decision (WO-086)" (line 377), an order an
-  instance does not hold.
+  authored decision's heading is `## <id> — <title>`. The preparation
+  appends a decision in two cases (lines 349 to 395). The first is the
+  common one: it assigns a target to an order whose heading reads
+  `(version assigned at activation)`, as this order's own heading does,
+  and that decision gives as a reason "The tag is the record and the
+  roadmap's release history is generated from tags (WO-086)" (line 360).
+  The second is a version collision, whose decision gives as a reason "A
+  version collision is recorded once, as this decision (WO-086)" (line
+  377). Both cite an order an instance does not hold. It appends none
+  for a collision under `--integration` (lines 383 to 385) and none
+  where the target is current (line 311).
 - `update --finish` in `scripts/launchpad.mjs` refuses a checkout that is
   not clean with "update --finish requires a clean tree; checkout is
   dirty" (lines 3464 to 3467) and names no path. It has read them: the
@@ -65,9 +72,10 @@ request must hold.
 **Design (scope discipline):**
 
 - **The decision has a title.** `appendDecision` takes a title and writes
-  `## <id> — <title>`. The collision's title says what was retimed. No
-  reason the preparation writes cites an order other than the one it
-  prepares.
+  `## <id> — <title>`. The assignment's title says which target was
+  assigned, and the collision's title says what was retimed. No reason
+  the preparation writes, in either decision, cites an order other than
+  the one it prepares.
 - **The refusal names the paths.** The message keeps its opening and adds
   each path that `git status --porcelain --untracked-files=all` lists,
   and one sentence on what to do: commit, move or remove them, then run
@@ -104,7 +112,7 @@ failure that run names.
    under its named fault. A row that does neither goes back to planning
    with its output, and the order stops.
 2. `scripts/lib/release-preparation.mjs`: `appendDecision` and its
-   callers; the collision's reason.
+   caller; the assignment's reason and the collision's reason.
 3. `scripts/launchpad.mjs`: the refusal of `update --finish`.
 4. `scripts/refute-plan.mjs`: the usage.
 5. `npm run sync` and `npm run meta` where step 1 found an edition
@@ -115,23 +123,33 @@ the cases; the write-backs.
 
 **Acceptance criteria (all required)**
 
-1. The decision a local preparation writes has a title and cites no other
-   order. Supported input: `npm run release -- prepare --local` in a
-   fixture root whose target version collides with a published one, which
-   is where the preparation appends a decision. Command:
+1. Each decision a local preparation writes has a title and cites no
+   other order. Supported input: `npm run release -- prepare --local` in
+   two fixture roots, one for each case in which the preparation appends
+   a decision: a root whose order's heading holds
+   `(version assigned at activation)`, and a root whose target version
+   collides with a published one. Command:
    `npm test -- --only release-preparation`, cases of
-   `scripts/test-release-preparation.mjs`.
+   `scripts/test-release-preparation.mjs`, beside the existing cases
+   whose names open
+   `a placeholder heading is assigned the next version` and
+   `release preparation records a collision once`.
 
    | Given | Then |
    | --- | --- |
-   | the decision the preparation appends | its heading matches `## <id> — ` followed by at least one word |
-   | the same decision's JSON | no `reason` holds `WO-` and digits other than the prepared order's own id |
-   | a preparation that appends no decision | the decisions file's bytes are unchanged |
+   | the decision appended where the heading holds the placeholder | its heading matches `## <id> — ` followed by at least one word |
+   | that assignment decision's JSON | no `reason` holds `WO-` and digits other than the prepared order's own id |
+   | the decision appended where the target collides | its heading matches `## <id> — ` followed by at least one word |
+   | that collision decision's JSON | no `reason` holds `WO-` and digits other than the prepared order's own id |
+   | a preparation whose target is current | the decisions file's bytes are unchanged |
 
-   Control: rows 1 and 2 fail at the base (checked:
-   `release-preparation.mjs:92-101` writes `## <id>` alone, and line 377
-   holds `(WO-086)`). Row 3 holds at the base and fails where a decision
-   is always appended.
+   Control: rows 1 to 4 fail at the base (checked:
+   `release-preparation.mjs:93-101` writes `## <id>` alone for both, line
+   360 holds `(WO-086)` in the assignment's reason and line 377 holds it
+   in the collision's). Rows 1 and 2 also fail under the fault that
+   titles and cleans the collision's decision alone, and rows 3 and 4
+   under the fault that does so for the assignment's alone. Row 5 holds
+   at the base (line 311) and fails where a decision is always appended.
 
 2. An update that cannot finish names what is in its way. Supported
    input: `node scripts/launchpad.mjs update --finish` on `main` of a
@@ -184,7 +202,7 @@ release's Read before upgrading names the three messages.
 
 **Known issues and carry-ins:**
 
-- The preparation's other generated text was not read for order numbers of core's. Reopen: an instance's record holds another.
+- `scripts/lib/release-preparation.mjs` holds an order number of core's on four lines at the base: two comments (lines 106 and 244) and the two reasons this order changes (lines 360 and 377). What other modules write into an instance's record was not read for order numbers of core's. Reopen: an instance's record holds another.
 - WO-288's worktree holds these three changes. Where that order integrates `main` after this one, its text stands only where this order's cases pass, as its direction says of a port.
 - A decision writer and a release's publication record are decided and not filed (section 1 of `docs/product/14-how-work-runs.md`). If either is filed, it may replace `appendDecision`, and the title then moves with it.
 

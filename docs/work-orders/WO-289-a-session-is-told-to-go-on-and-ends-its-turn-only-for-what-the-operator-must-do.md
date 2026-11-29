@@ -94,7 +94,13 @@ an idle session.
   7649), and `pruneCompletedHarnessSession` decides from the session's
   `expectedEvent` and `startingEventCount` whether the completion is
   recorded (8604 to 8611). The operator's messages are journaled with
-  their class (`recordOperatorMessage`, 1793 to 1836).
+  their class (`recordOperatorMessage`, 1793 to 1836). The same function
+  journals a host's task notification and a worker's hand-back as rows
+  of the same event, `OperatorMessageObserved`, under the sources
+  `host-task-notification` and `host-agent-handback` (1822 to 1830), each
+  with a class read from its form as an operator's message has: where no
+  prefix opens it, `question` or `unclassified`
+  (`packages/compiler/src/harness.ts:151`).
 - No case pins the words "steering opportunity" or "turn boundary" (a
   search of `scripts/` and of the packages' tests, 2026-11-28).
 
@@ -134,7 +140,11 @@ an idle session.
   dispatch whose expected event the order's log does not hold;
   `tasksRunning`, the count the path already folds; and `operatorSince`,
   the class of the last message of the operator's that the journal holds
-  since the dispatch began, or null. Where the first is true, the second
+  since the dispatch began, or null. A journaled message is the
+  operator's unless its `source` is `host-task-notification` or
+  `host-agent-handback`: those two are the host's, they are passed over
+  wherever they stand, and a dispatch that has only such rows since it
+  began has `operatorSince` null. Where the first is true, the second
   is 0 and the third is null or `question`, the hook's message gains the
   line below. The hook reads that a message was sent and its recorded
   class, and never what it said. It holds nothing back: the turn ends as
@@ -258,7 +268,9 @@ the emitted roots and the rule table; the write-backs.
    | a write during a live gate, `live-gate` at `refuse` | the refusal is byte for byte the base's |
    | a worker past the cap, `worker-cap` at `refuse` | the refusal is byte for byte the base's |
 
-   Control: row 1 holds at the base and guards the phrase. Rows 2 to 4
+   Control: row 1 holds at the base and fails under the fault that cuts
+   the advisory to the observation and drops the sentence `stopAdvisory`
+   appends (`stops.mjs:1017`). Rows 2 to 4
    fail at the base (checked: `stops.mjs:1011-1018` appends its sentence
    to the whole body, and the three bodies end as the Observed gap
    quotes). Rows 5 to 7 hold at the base and each fails where its body is
@@ -287,18 +299,30 @@ the emitted roots and the rule table; the write-backs.
    | the same state | the hook's message holds the Design's line with the order's id and the phrase |
    | the same state, with a message of class `question` journaled since the dispatch | the row holds `operatorSince: "question"` |
    | the same state, with a message of class `unclassified` journaled since the dispatch | the hook's message does not hold the line |
+   | the same state, with a host's task notification journaled since the dispatch, its source `host-task-notification` and its class `unclassified` | the row holds `operatorSince: null` |
+   | that state with the notification | the hook's message holds the line |
+   | the same state, with a worker's hand-back journaled since the dispatch, its source `host-agent-handback` and its class `unclassified` | the row holds `operatorSince: null` |
+   | the same state, with an operator's message of class `unclassified` journaled since the dispatch and a host's task notification journaled after it | the row holds `operatorSince: "unclassified"` |
    | the same state, with one task the journal witnessed still running | the row holds `tasksRunning: 1` |
    | that state with the task | the hook's message does not hold the line |
    | a dispatch whose expected event the log holds | the row holds `dispatchUnfinished: false` |
    | any of the states above | the hook's output holds no blocking decision |
 
-   Control: rows 1, 2, 3, 5 and 7 fail at the base (checked:
+   Control: rows 1, 2, 3, 5 to 9 and 11 fail at the base (checked:
    `harness-host.ts:7619-7629` writes none of the fields and
-   `:7661-7679` returns no such line). Rows 4 and 6 hold at the base,
-   where no line exists, and fail under the fault that prints the line
-   whenever the dispatch is unfinished. Row 8 holds at the base and fails
-   where the hook blocks. The fault that sets `dispatchUnfinished` true
-   always fails row 7.
+   `:7661-7679` returns no such line). Rows 5 to 7 also fail under the
+   fault that takes the last `OperatorMessageObserved` row whatever its
+   source: the prompt hook journals the host's two kinds of message as
+   such rows (`harness-host.ts:1822-1830`), so that fault records
+   `unclassified` after any background task ends and withholds the line.
+   Row 8 fails under the fault that records null wherever the last such
+   row is the host's. Rows 4 and 10 hold at the base, where no line
+   exists, and fail under the fault that prints the line whenever the
+   dispatch is unfinished. Row 12 holds at the base and fails where the
+   hook blocks. The fault that sets `dispatchUnfinished` true always
+   fails row 11. The rows of the two host sources are written by the
+   kit's prompt hook, `recordOperatorMessage`, from a prompt in the
+   host's envelope for each.
 
 **Preflight:** `npm test -- --only harness-fixtures`,
 `npm test -- --only process-debt`, `npm test -- --only skeleton`,

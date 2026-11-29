@@ -44,7 +44,14 @@ deletes from the roots the cost-line sentence (`costLine`,
 and criterion-line sentence (`:395`) and the findings-block sentence
 (`:420`), which one shared sentence of about 200 bytes replaces, so that
 by estimate the verifier's root and the reviewer's each shrink by more
-than 1,000 bytes. It adds, by estimate, about 250 lines in
+than 1,000 bytes; and it rewrites, shorter, the four other sentences that
+teach a form no command will read: the common rule's "validates
+report/attestation presence" (`:300`), the executor's `handoff.md`
+self-review line (`:367`) and its "complete the active order's
+handoff.md" (`:1134`), and the verifier's findings-block sentence
+(`:385`, its part after WO-319's), with the verifier's and final
+reviewer's briefing, which names `handoff.md` through `handoffLedgerPath`
+(`unmetBriefing`, `scripts/resume.mjs:1513-1525`). It adds, by estimate, about 250 lines in
 `scripts/lib/phase-result.mjs` for the schema and the validator (the
 five-field change-review schema and validator take 133 lines,
 `packages/skeleton/src/change-review-protocol.ts:199-366`), about 75 lines
@@ -67,8 +74,9 @@ room of 2026-11-28 files it because it deletes more than it adds.
 **Depends on:** none. It needs nothing of WO-300 or of any order contract;
 its validator follows the pattern of `validateChangeReviewResult`, and it
 reads an order's declared criteria through the reader that exists today.
-**Recommended placement:** directly after WO-300, as the records moves are
-ordered.
+**Recommended placement:** twelfth, after WO-293, WO-300 and WO-319. Its
+start commit holds all three, and its fixtures and controls are written
+for that commit.
 **Judged base:** `77b5fc11e`. The executor records in its first decision
 the commit that `worktree start` created the worktree from, read from the
 start command's own output, and re-runs every control there before any
@@ -120,7 +128,8 @@ and a later one never replaces an earlier one.
 - **Where a typed result fell into prose.** On 2026-11-25 a criteria read's
   JSON result held a Markdown table inside a string, nine cells of which
   carried a note after the disposition, and the round was lost
-  (`docs/planning/passes/data-is-the-record-2026-11-25.md:713`).
+  (`docs/planning/passes/data-is-the-record-2026-11-25.md`, under "The
+  reads of 2026-11-25").
 
 **Design (scope discipline):**
 
@@ -204,10 +213,15 @@ and a later one never replaces an earlier one.
   - each blocking finding's `ground`, and its `reproduction` as a contained
     file under the order's evidence directory, at the row `finding-ground`.
 - **What the commands do with it.**
-  - The completion event gains `resultPath`, `resultHash` and
-    `returned: {"criteria": [<id>, ...], "findings": [{"id", "ground"}, ...]}`.
-    Status and later readers read it from the event and need not open the
-    record.
+  - The completion event gains `resultPath` and `resultHash`, and fills
+    WO-293's `returned` from the record in WO-293's own shape:
+    `{"criteria": [<id>, ...], "findings": [{"id": "F<n>", "basis": <the finding's ground>}], "report": <the VER or FINAL id>}`.
+    WO-319's re-cut request reads its report ids and bases from it as
+    before. Status and later readers read it from the event and need not
+    open the record.
+  - WO-293's adoption of an identical retry compares the record's digest
+    with the accepted `resultHash`, in place of the report's digest, which
+    no command reads any longer.
   - `final-review-result` takes `findingCounts` from the record's findings.
   - The gate claims stay `criterionGateClaims` over the order's declared
     texts (`scripts/lib/handoff-ledger.mjs:266-280`), the reader that
@@ -220,10 +234,39 @@ and a later one never replaces an earlier one.
   - Target filing copies each record beside its report, checks that the
     copy hashes to the event's `resultHash`, and a replay of the target's
     records reads that copy.
+- **Which text stands where WO-293 and WO-319 have edited the same
+  places.** This order lands after both.
+  - In `verification-result` and `final-review-result`, WO-293's `judgment`
+    field, its hold, its retry rule and the shape of `returned` stand; this
+    order changes only where `returned` and the retry's digest come from.
+  - In `repair-complete`, WO-319's re-cut check stands; this order changes
+    only what the handoff reads.
+  - In the verifier's rule on findings (`contributor.ts:385`), WO-319's
+    shared sentence stands; this order rewrites the sentence after it.
+  - In the verify briefing, WO-319's sentence after a repair stands; this
+    order replaces `costLineBriefing`.
 - **The briefings and the roots.**
   - The briefings of `verify`, `final-review`, `next` and `fix` print the
     record's path and fields in place of `costLineBriefing` and the line
     forms (`scripts/resume.mjs:1725-1737`).
+  - `unmetBriefing` names the handoff record's path in place of
+    `handoff.md`.
+  - Four sentences are rewritten:
+    - `contributor.ts:300`, "validates report/attestation presence, and
+      reads one judgment per declared criterion", becomes "validates the
+      phase's PhaseResult record, which judges each declared criterion
+      once";
+    - `:367`, "Add handoff.md line `self-review: found N; fixed N; recorded
+      N; rounds R; unreviewed M lines (<reason>)` with every round's counts
+      and reports.", becomes "Record every round's counts and reports in
+      your handoff record's `selfReview` field.";
+    - `:1134`, "complete the active order's handoff.md", becomes "write
+      the handoff record at the path your briefing prints";
+    - `:385`, "List findings in the report's findings block (product 07
+      §Verification review and attack): a fail needs a readable one, and a
+      blocking entry carries its `basis` and `reproduction`.", becomes
+      "List findings in your PhaseResult record's `findings`: a fail names
+      one, and a blocking entry carries its `ground` and `reproduction`."
   - The three root sentences become one shared sentence:
 
     ```text
@@ -314,14 +357,30 @@ write-backs.
    | A valid `fail` record that judges criterion 1 unmet, and a report that judges criterion 1 met and holds a blocking finding with a `regression` basis | the `VerificationCompleted` event holds `returned.criteria` `["1"]` |
    | A valid `pass` record, and a report with no attestation, cost or criterion line | `verification-result pass` records |
    | That record | the event holds the record's `resultPath` and `resultHash` |
+   | Row 1's event | `returned.report` is `VER-001` |
+   | A valid `fail` record whose only blocking finding, F1, has the ground `{"suite": "resume"}`, and a report whose block holds F1 with a `regression` basis | the event's `returned.findings[0].basis` is `{"suite": "resume"}` |
+   | After row 2's `verification-result pass` was recorded, the same command again with the same record | it exits 0 and appends nothing |
+   | After row 2's `verification-result pass` was recorded, the same command again with the same report and a record of other bytes | refused, naming the accepted `resultHash` |
+   | Two failed verifications recorded under this order, the second's record holding F1, then `npm run worker -- review --kind criteria --host claude --order WO-999 --recut --prepare` | the printed request assigns F1 with the second report's id |
 
-   Control: every row fails at the base.
-   - Row 1: the base admits the report, reads no record, and writes no
-     `returned` field (`scripts/resume.mjs:2332-2341`).
-   - Row 2: the base refuses a report without exactly one actor header
-     (`requireReportActor`, `:893-897`).
-   - Row 3: the base writes no such fields.
-   - This was checked at the base by reading.
+   Control: the order starts at a commit that holds WO-293, WO-300 and
+   WO-319, and each row is read there.
+   - Row 1 fails there: WO-293 writes `returned` from the report, which
+     judges criterion 1 met, so `returned.criteria` is `[]`. At
+     `77b5fc11e` no `returned` is written at all
+     (`scripts/resume.mjs:2332-2341`).
+   - Row 2 fails there and at `77b5fc11e`: the command refuses a report
+     without exactly one actor header (`requireReportActor`, `:893-897`).
+   - Row 3 fails there, where no event holds such fields.
+   - Row 5 fails there, where the basis comes from the report's block.
+   - Row 7 fails there, where WO-293's retry compares the report's digest
+     and adopts the retry.
+   - Rows 4, 6 and 8 hold there. Their planted faults decide something: a
+     `returned` written without `report` fails row 4, a retry that appends
+     again fails row 6, and a `returned` whose findings carry `ground` in
+     place of `basis` fails row 8.
+   - This was checked by reading; the executor's first step runs each row
+     and each plant at the start commit.
 
 2. **Each fault of a record is refused by name, where today's report would
    be admitted.**
@@ -386,7 +445,11 @@ write-backs.
 5. **Each handoff has its own record, and an earlier one survives a
    repair.**
    - Supported input: the fixture order from activation, with handoff
-     records and no `handoff.md`.
+     records and no `handoff.md`. The fixture's `dotln.config.json` sets
+     `"stops": {"judgment-bound": "off"}`, so that the handoff after the
+     second failed verification asks for no re-cut (WO-319) and rows 5 to
+     7 reach the handoff's own checks. WO-319's re-cut is not this order's
+     subject.
    - Command: as criterion 1, `"WO-301 criterion 5"`.
 
    | Given | Then |
@@ -477,11 +540,18 @@ write-backs.
    | The emitted `dotln-verifier` root under `.claude/skills` | does not hold `Put exactly one physical` |
    | The emitted `dotln-reviewer` root under `.claude/skills` | does not hold `dotln-findings:start` |
    | The emitted `dotln-verifier` root under `.agents/skills` | does not hold `Put exactly one physical` |
+   | The emitted `dotln-executor` root under `.claude/skills` | does not hold `handoff.md` |
+   | The emitted `dotln-executor` root under `.agents/skills` | does not hold `self-review: found` |
+   | The emitted `dotln-verifier` root under `.claude/skills` | does not hold `findings block` |
+   | The emitted `dotln-verifier` root under `.claude/skills` | does not hold `report/attestation presence` |
+   | The briefing of `npm run resume -- verify` for an order whose executor recorded criterion 1 unmet | names `handoff-1.json` |
 
    Control: every row fails at the base.
-   - The briefing prints `costLineBriefing` (`scripts/resume.mjs:1725-1726`).
+   - The briefing prints `costLineBriefing` (`scripts/resume.mjs:1725-1726`),
+     and `unmetBriefing` names `handoff.md` (`:1513-1525`).
    - The roots hold the sentences (`.claude/skills/dotln-verifier/SKILL.md`,
-     lines 78 and 81; `contributor.ts:420`).
+     lines 78 and 81; `contributor.ts:300`, `:367`, `:385`, `:420`,
+     `:1134`; `.claude/skills/dotln-executor/SKILL.md`, lines 16 and 90).
    - This was checked at the base by reading.
 
 **Preflight:** `npm test -- --only resume`,

@@ -131,7 +131,9 @@ right.
   the host lane that the target close and the target publish use
   (`fetchIntoCheckout` in `scripts/lib/github-repository.mjs`), so the
   clone's own transport configuration and hooks run nothing, and it moves
-  no ref of the clone. The launchpad's own `git fetch origin main` is not
+  no ref of the clone. The start's base is the commit that fetch returns,
+  since the clone's remote-tracking ref still names the earlier tip. The
+  launchpad's own `git fetch origin main` is not
   the model: that is the kit's repository, and this is someone else's.
   Where the fetch fails, outlasts its limit or the clone has no remote,
   the start uses the tip the clone already holds and prints one advisory
@@ -181,8 +183,10 @@ Rejected:
 
 **Execution plan (the executor follows these steps in order; observed at
 `bc761ad9c`, 2026-11-23):** A step's check is one case run under
-`node scripts/harness.mjs bounded -- node --test --test-name-pattern`; no
-suite runs alone before the order's one complete run except to reproduce a
+`node scripts/harness.mjs bounded -- node --test --test-name-pattern`, or,
+where the case is a row of a shell fixture (steps 1, 6 and 7), that
+fixture's file run under the same wrapper, since a shell fixture's rows
+are not selected by name; no suite runs alone before the order's one complete run except to reproduce a
 failure that run names. Before step 1 the executor writes the cases of
 criteria 1 to 9 and runs each alone: every row whose control says it fails
 at the base fails there, and one that does not goes back to planning with
@@ -194,19 +198,22 @@ its output.
    `scripts/test-work-orders.sh`'s fixture, or a new case beside the
    reader's existing ones.
 2. `scripts/lib/target-worktrees.mjs`, `targetStartPlan`: for a declaration
-   with no commit, resolve the tip of the registered `baseBranch` in the
-   clone (the remote-tracking ref where the clone has an `origin`, the
-   local branch where it has none) and return it as `baseCommit`, with a
-   field that says it was resolved. Check: a case in
-   `scripts/test-target-worktree-start.mjs`.
+   with no commit, take as `baseCommit` the commit the start hands it,
+   which is the one step 4's fetch returned. Where the start hands it
+   none, because the fetch failed, outlasted its limit or the clone has no
+   `origin`, resolve the tip of the registered `baseBranch` in the clone:
+   the remote-tracking ref where the clone has an `origin`, the local
+   branch where it has none. Return it with a field that says it was
+   resolved. Check: a case in `scripts/test-target-worktree-start.mjs`.
 3. `packages/skeleton/src/time-limits.mjs`: one row for the start's fetch
    of a target clone, with its figure and what it bounds. Check: the
    table's own case.
 4. `scripts/worktree.mjs`, the `start` action: before `readStartAuthority`
    resolves a target plan, fetch the base branch from the clone's `origin`
-   through `fetchIntoCheckout`, with that row's figure as its limit; where
-   the fetch fails or outlasts the limit, print one advisory naming the
-   commit and its date and go on. Check: four cases in
+   through `fetchIntoCheckout`, with that row's figure as its limit, and
+   hand the commit it returns to `targetStartPlan`; where the fetch fails
+   or outlasts the limit, hand it none, print one advisory naming the
+   commit the start then uses and its date, and go on. Check: four cases in
    `scripts/test-target-worktree-start.mjs` (tip moved; fetch fails; fetch
    outlasts its limit; the clone's own upload program and hook run
    nothing).
@@ -312,7 +319,8 @@ refusal's words; the cases; the write-backs.
    | a member order activated from the pinned line | it shows the commit its activation recorded |
 
    Control: the first two rows fail at the base. The last two pass there
-   and must still pass.
+   and must still pass: each fails under a planted fault that gives a
+   pinned line the unpinned line's answer.
 
 5. A never-activated order is withdrawn with what its line declared.
    Command: `npm test -- --only resume`.
@@ -323,7 +331,8 @@ refusal's words; the cases; the write-backs.
    | a never-activated order with the pinned line, and the same command | the event holds the id and the commit |
 
    Control: the first row fails at the base. The second passes there and
-   must still pass.
+   must still pass: it fails under a planted fault that leaves the commit
+   out of every withdrawal event.
 
 6. A derived order against a repository is written with no version
    placeholder. Command: `npm test -- --only derived-orders`.
@@ -334,7 +343,8 @@ refusal's words; the cases; the write-backs.
    | a fixture target order whose heading has no placeholder, and `worktree start` (`npm test -- --only target-worktree`) | the start exits 0 and the control log holds its activation event |
 
    Control: the first row fails at the base. The second passes there and
-   must still pass.
+   must still pass: it fails under a planted fault that refuses a heading
+   with no placeholder.
 
 7. `release prepare` on a target order changes nothing and says so.
    Command: `npm test -- --only release-preparation`.

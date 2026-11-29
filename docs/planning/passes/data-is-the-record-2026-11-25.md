@@ -42,6 +42,8 @@ and the plan below replaces the first one whole.
 nothing else does. Its third failed judgment holds it, and nobody is asked
 (WO-293, fourth in the queue). Until that order is released you are the
 bound: after an order's third failed judgment, do not type `resume: fix`.
+In an instance the same count advises an attended order and stops a drive,
+unless its owner sets it otherwise.
 
 **WO-288 ends either way.** It is held. It gets one more attempt only if
 you paste [its direction](data-is-the-record-2026-11-25-wo-288-direction.md)
@@ -75,10 +77,10 @@ WO-297, WO-298 and WO-316.
 | Four of those drafts would let a merged plan run further while you are away. They are not filed, because a merge stays yours: through an absence they yield one pull request and one more order verified behind it | Say so. The room did not propose that anything merge without you |
 | Ten orders stay parked. Two of the four seats would withdraw WO-244 and retire WO-096, WO-183 and WO-014 | Say which |
 | WO-300 and WO-301 are minor releases, by one sentence this pull request adds to the roadmap, so `v2.0.0` stays the rung you named | Strike the sentence, and both wait for `v2.0.0` |
-| Three new stops: `judgment-bound`, `record-input` and `finding-ground`. Each refuses in core and advises in an instance | One line each in `dotln.config.json` |
+| Four new stops: `contribution-signoff`, `judgment-bound`, `record-input` and `finding-ground`. Each refuses in core and advises in an instance | One line each in `dotln.config.json` |
 
 **What it costs.** By its authors' estimates the queue deletes about 1,010
-lines and adds about 1,120 to 1,160. Nothing here is built or measured
+lines and adds about 1,130 to 1,170. Nothing here is built or measured
 yet.
 
 **Each seat asked for one line here.**
@@ -646,7 +648,7 @@ measurement.
 | Order | Deletes | Adds | Net |
 | --- | --- | --- | --- |
 | WO-297, WO-298, WO-294, WO-291 | filed on 2026-11-25, before the room counted lines | not counted | not counted |
-| WO-293 | 24 | about 123, with one stop row | about +100 |
+| WO-293 | 24 | about 129, with one stop row | about +105 |
 | WO-289 | 138 bytes of the executor's root | about 25 | about +25 |
 | WO-335 | none | about 25 | about +25 |
 | WO-292 | one sentence of the kit guide | about 40 | about +40 |
@@ -656,7 +658,7 @@ measurement.
 | WO-301 | about 600 | about 334, with one record type and one stop row | about -270 |
 | WO-318 | 2 | 85 to 105, with two flags | +83 to +103 |
 | WO-307 | 18 | 90 to 110, with two flags | +72 to +92 |
-| The ten that were counted | about 1,010 | about 1,120 to 1,160 | about +110 to +150 |
+| The ten that were counted | about 1,010 | about 1,130 to 1,170 | about +120 to +160 |
 
 The four on triggers add about 60 (WO-299), 40 (WO-290) and 230 (WO-317)
 lines if their events occur, and WO-315 deletes about 75. As drafted, the
@@ -668,7 +670,7 @@ lines if their events occur, and WO-315 deletes about 75. As drafted, the
 | --- | --- | --- |
 | Record types | One new, `PhaseResult` v1, and one that replaces another, `ReviewResult` v2 | About twelve, `ExecutionGrant` v1 among them |
 | Commands | None. About eight flags on commands that exist | The drafts name their own |
-| Stops | Three: `judgment-bound`, `record-input`, `finding-ground`, each with a level its owner sets | One |
+| Stops | Four: `contribution-signoff`, `judgment-bound`, `record-input`, `finding-ground`, each with a level its owner sets | One |
 | Features | One, off by default and on a trigger (WO-290) | None |
 
 **The other measures.**
@@ -756,7 +758,7 @@ Each of these reaches him decided, with how he undoes it.
 | The ten parked orders | Parked in place. Two seats would withdraw WO-244 and retire WO-096, WO-183 and WO-014 | He says which, and a pass moves the file |
 | WO-288's Parts A and C | Declined on `main` | He asks for either |
 | WO-300 and WO-301 as minor releases | One sentence added to the roadmap | He strikes it before merging, and both wait for `v2.0.0` |
-| Three stops | Refuse in core, advise in an instance | One line each in `dotln.config.json` |
+| Four stops | Refuse in core, advise in an instance. A drive stops at the third failed judgment in every root, as it does today | One line each in `dotln.config.json` |
 | WO-290's feature | Off | One line of `dotln.config.json` |
 
 What stays his alone: a merge; a setting; a pause, a stop or a
@@ -797,7 +799,7 @@ A part that added cost without the gain is put to him for removal.
 | [WO-317](../../work-orders/WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md) | Filed on a trigger, by the Fable seat | 3 |
 | [WO-315](../../work-orders/WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md) | Filed on a trigger, by the Fable seat | 2 |
 | [WO-296](../../work-orders/WO-296-a-criterion-returned-twice-is-re-cut-by-a-planner-and-judged-by-a-refuter-and-the-operator-adjudicates-none.md) | Made an umbrella record under WO-319 | none of its own |
-| [WO-295](../../work-orders/WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md) | Parked as it was filed on 2026-11-23. Its rewrite is a draft | unchanged |
+| [WO-295](../../work-orders/WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md) | Parked as filed on 2026-11-23, with the reason of its typed dependency made true: the rewritten WO-293 does not deliver the defect class it named. Its rewrite is a draft | unchanged |
 
 Every filed order carries the same block on what returns it and what is
 read again, word for word. WO-288's text changes only on the operator's
@@ -810,7 +812,7 @@ besides. The chair traced each item after the last fixes.
 
 | What the earlier text held | What became of it |
 | --- | --- |
-| A final review that finds a blocking defect fails on it (WO-287-D091) | Carried by WO-301: the completion command refuses a result that passes while it holds a blocking finding. The register row is moved to that order |
+| A final review that finds a blocking defect fails on it and hands it to a repair (WO-287-D091) | Carried by WO-319, which rewrites the reviewer's step to say so, one bounded edit excepted. WO-301 also refuses a result that passes while it holds a blocking finding. The register row is moved to WO-319: the chair first moved it to WO-301, and the criteria review showed that order alone does not deliver the rule |
 | A sixth defect class, `open-set`, by which a criterion could leave the loop unmet | Declined. That order's own text called it the shortest way out of a long loop, and the form of a criterion now makes a set a frozen list at filing. Reopen: an order filed in the form is returned twice on a member its list did not hold |
 | An advisory when a pass is recorded by a session that met a guard's refusal | Declined. By the grounds, a check that could not run neither passes nor returns, and WO-301's record names what ran. Reopen: a verification passes while a check it names was refused, and nobody saw it |
 | Seven more phrases for the index's advisory on criteria | Declined. The advisory reads words, and the form and the criteria review read the criterion. Reopen: the criteria review passes a criterion that is then returned on wording a phrase would have named |
@@ -837,9 +839,12 @@ texts of twelve of the fourteen changed. Two batches were then applied:
   whose rewrite no longer carries them: two allocated, one settled, three
   declined and four deferred, each with a reopening that can occur while
   WO-288 is held.
+- One at revision
+  `b3c0bd1383274a11db62c88c97a08859c5c08915c5679590ce3df14a57f83d59`, which
+  moves the row for WO-287-D091 to WO-319 after the criteria review.
 
 The register now holds 1,866 rows, 329 of them deferred, and none is
-untriaged. Both batches are kept in the ignored planning lane. This pass
+untriaged. The three batches are kept in the ignored planning lane. This pass
 did not read the other deferred rows by class.
 
 ## Red tags
@@ -924,6 +929,10 @@ reverses it.
   the ten parked orders, and Decided and not filed, which points to the
   archive.
 - **The marked list** has 29 lines, one for each open order.
+
+The document is 17,988 bytes, under the 18,028 accepted for it on
+2026-11-16. It stood at 18,406 when the session of the 25th closed, which
+that session did not see.
 
 On the 25th one line was added under Focus that links the page of what the
 operator wants. It stands.
@@ -1147,7 +1156,65 @@ something runs.
 
 ### The reads of the final plan
 
-Not yet run at this commit.
+**The first read** was of everything the branch changes. The kit's review
+helper ran it on 2026-11-29 from 01:11Z to 01:51Z
+(`npm run worker -- review --kind criteria --host claude --subject planning`,
+with 22 captures of the operator's messages), as four batches over 66
+documents, on fresh workers that had no part in the room. The host reported
+claude-opus-5-5 at xhigh. The host refused the workers every shell command,
+so they read with the read and search tools and ran no probe.
+
+**The helper recorded no report, as on the 25th.** Four rows of one
+batch's table of items carried a note after the disposition, where the
+helper admits three bare words, and it refused the merged report. The four
+batch reports are in the ignored reviews lane. A round with no record
+cannot be rechecked as a second round, so the fixes were read with
+`--since`. WO-300 is the order that ends this, and it is tenth in the
+queue.
+
+Every batch answered each of the 22 messages as acted on or reviewed, and
+none as missing.
+
+The four batches returned 46 findings, which are the 34 rows below when
+the same finding from two batches is counted once. Three were blocking. Each was checked
+against the code or the text it names before it was acted on.
+
+| Finding | What was done |
+| --- | --- |
+| Blocking, from all four batches. The working tree held the session's own lifting of the worker cap, which the page this pass writes says a planning pull request must not carry | The file was never committed. It was restored before the second read and before this pull request was published |
+| Blocking. WO-301's fifth criterion built a log of two failed verifications and a repair, which WO-319, placed before it, refuses until a re-cut exists. The order had been written for the base and not for where it starts | WO-301 is written for where it starts, twelfth, after WO-293 and WO-319. Its fixture sets the bound's stop to off so that the rows reach their own checks, and the order says which text stands where the three edit the same place |
+| Blocking. WO-316's first criterion covered the decision a version collision writes and missed the one an unassigned target writes, which every order filed here meets first | The criterion has two fixtures, the assigned target and the collision, and five rows, and the Observed gap and the Design name both decisions |
+| WO-293 and WO-301 gave the field for what a failed judgment returned two different shapes | One shape, WO-293's. WO-301 fills it from the record, and the check of a retried completion compares the record's digest |
+| WO-319's first and fourth criteria could be passed by a check that ignores what the refuter admitted | The Design says which rounds count, and the criteria have a row for each admission rule, with a planted fault that admits once any two rounds exist |
+| WO-319's third criterion read a request from a dry run, which WO-300 keeps a preview that creates none, and no case ran the refuter's request through the shipped command | The request is read from the prepared request, and a row runs the refuter's request through the kit's own command |
+| WO-301 left the executor's instructions teaching the report form that no command would read | WO-301 rewrites the executor's and the verifier's sentences as well, and its last criterion has a row for each |
+| WO-293's new phase with no next action would fail an existing case that prints every phase's actions | Its first step names the change to that case: a phase with no legal action prints none, as the hook writes it |
+| WO-293's fourth criterion typed a command without the flags the command requires | The commands carry the actor's flags, and the control says the call then reaches the ceiling's check |
+| WO-293 removed the bound a drive has on `main` in every root, so a driven order in an instance could go on failing | Ruled by the chair: a drive stops at the third failed judgment in every root, as it does today, and an attended order in an instance goes on with the advisory. WO-293's fifth criterion, its Design and its known issues say so |
+| WO-293: an ambiguous antecedent in three rows, two lists of the same actions in different orders, and a stale mention of WO-292 | The rows name their fixture, the Design lists the actions in the order status gives them, and the mention is gone |
+| WO-319: no row observed the verifier's and the reviewer's briefing it changes, and two orders each claimed the place directly after WO-300 | WO-319 no longer claims that briefing, which WO-301 changes. WO-319 is eleventh and WO-301 twelfth |
+| A register row for a reviewer's rule, that a final review which finds a blocking defect hands it to a repair, was closed on WO-301, which does not deliver the rule | WO-319 carries the rule in the reviewer's step, with a row, and the register row names WO-319 |
+| WO-299's third criterion had a control that does not fail when the gate's own writer moves a row | The row observes the reads: one archive's file is read and the two others are not when the first archive's row is handed on, and it names no archive by its place in the directory |
+| WO-299: a frozen message that is the runtime's own and varies by its version, and figures frozen for one root and compared in another | The expected message is taken from the whole reader in the same run, the first step freezes both roots, and the fixture's timeline has three of four tasks executed |
+| WO-317 cited the wrong sites for a hook's registered time, and the one registration derived from four others had no row | All four registration sites are cited and their four keys named, and a new row covers a raised child row. The prompt hook registers the larger of its own row and the sum of its children's limits with room, which no seat but its author has read: a known issue of that order |
+| WO-315 named one of the two usages that carry the option it removes | The criterion names both usages, with two rows each |
+| WO-289's fifth criterion did not say that a host's notice and a worker's hand-back are not the operator's messages, and WO-290's trigger reads that field | A journaled message is the operator's unless its source is the host's task notice or a worker's hand-back, with four rows. WO-290's rows read the field as WO-289 now writes it |
+| WO-335's criterion left three readings open: which interrupt, which unreadable journal, and the form of the time it prints | Both forms of interrupt have a row, an unreadable journal is defined with four rows, and the time has a source and a printed form |
+| A row of WO-289 held at the base with no planted fault | The row names its fault |
+| WO-307 and WO-318 had no step that runs their controls before any source changes, and several controls were inferred and not run. One row of WO-307 named neither public entry | Each has an execution plan whose first step runs every control that can run at the base before any source changes, and stops the order if one does not show its failure. The inferred controls are base runs, with the lines that show them, and the row names the npm entry |
+| WO-300 was classed a minor release under a rule that a call in an old form is refused with the new form named, and no row ran an old call. It also cited a stop row that does not exist | A row runs the documented old call and observes a refusal that names the two new commands. The stop is counted as new in the cost line and its citation corrected |
+| Three orders cited lines of this document that the rewrite had moved | Each now cites a heading |
+| WO-291's second step resolved the start from a ref its own fetch never moves, against its first criterion | The start uses the commit the fetch returns, and falls back to the ref only when the fetch fails. The planner wrote that step on the 25th |
+| WO-291's plan said each check is one named case, where three steps use shell fixtures whose rows cannot be selected | The plan says so |
+| Rows of WO-291's fourth to sixth criteria held at the base with no planted fault | Each names one |
+| WO-298 would have called a target branch never published when the target's base already held it and no log existed, against an existing case | A branch the base already holds was published, as for the order's own branch, with a sixth row |
+| WO-295's typed dependency named a defect class the rewritten WO-293 no longer delivers | Its reason says so. The order stays parked |
+| The page said the filed plan deletes about 1,015 lines and adds 960 to 995, where this document's table then summed to 1,010 and 1,120 to 1,160 | The page has this document's figures |
+| The page, the first page and the plan counted three new stops. WO-298 adds a fourth | All three say four and name it |
+| The sequence stood at 21,046 bytes against the 18,028 accepted for it | It is 17,988 bytes. The list of fourteen orders, which repeated the marked list, became one paragraph, and the rule's ten digests became a pointer to this document's block |
+| WO-296, now an umbrella record, still carries its old lines on what it depends on and where it is placed | Left. Its head says that the text below is its last committed form and that WO-319 binds where they differ |
+| The receipt on file judged the plan of the 25th, and this document's last sections were not yet written | Both were so at that commit, by the order of the work: the refutation follows the criteria review |
+| No committed text showed the room closing as its own rule requires | The manifest and the signature record close it |
 
 ## The refutation
 

@@ -17,11 +17,13 @@ the standing opt-out default.
 among them `timeout: 10000` twice in `scripts/lib/drive-route.mjs` (lines
 234 and 244), `timeout: 5_000` in
 `packages/skeleton/src/worker-transport.ts` (line 1270) and the hook
-registration's `timeout: 15` and `timeout: 30` in
-`packages/compiler/src/harness.ts` (lines 2119, 2129 and 1745). Adds 44
+registrations' times in `packages/compiler/src/harness.ts`: 600 and 15
+for `.claude/settings.json` (lines 1684 to 1693), 30 for
+`.codex/hooks.json` (line 1745) and 15 for a target worktree's worker
+(lines 2119 and 2129). Adds 44
 rows to a table that exists, read through a function that exists
 (`timeLimit`), one helper that wraps a child process's limit with its
-message, and about fourteen cases. Adds no command, no record type and no
+message, and about sixteen cases. Adds no command, no record type and no
 stop.
 By a search of 2026-11-28, 9 files of `main` outside the tests
 call a limit helper and 82 do in WO-288's worktree. This order's three
@@ -63,7 +65,20 @@ is told which limit it was. The kit's figures stay its defaults.
   (`packages/compiler/src/harness.ts:312`). The registration an emit
   writes gives each hook a fixed time: the emitted
   `.claude/settings.json` holds twelve `"timeout"` values, eleven of 15
-  and one of 600.
+  and one of 600, written at `harness.ts:1684-1693`. The emitted
+  `.codex/hooks.json` holds four of 30 (line 1745), and a target
+  worktree's worker gets 15 (lines 2119 and 2129).
+- The 600 is the prompt hook's, and it was reckoned from its children.
+  The comment at `harness.ts:1687-1688` gives the sum: a release close's
+  recovery has four children bounded at 120 seconds (line 251) and one
+  replay bounded at 30 (line 312), which is 510, and the other 90 are
+  left for the hook's own work. WO-288's table has a row for each of the
+  three (`hook.claude-prompt`, `hook.recovery-child` and
+  `hook.recovery-replay`, at lines 848 to 877 of that worktree's
+  `packages/skeleton/src/time-limits.mjs`), and that worktree writes the
+  registration from the first alone (`scripts/lib/harness.mjs:307`
+  there). An owner who raised a child's row past it would have the host
+  end the hook first, and the host names no row.
 - A child ended by one of those figures says nothing of a limit an owner
   could change: the sites pass `timeout` to the process call and report
   its generic failure.
@@ -90,7 +105,24 @@ is told which limit it was. The kit's figures stay its defaults.
   words `timeLimitMiss` already gives the gate's rows
   (`time-limits.mjs:529`).
 - **The registration follows the table.** The time an emit writes for a
-  hook in the host's registration is the row's figure in whole seconds.
+  hook in the host's registration is the row's figure in whole seconds:
+  `hook.claude-prompt` for the prompt hook of `.claude/settings.json`,
+  `hook.claude` for that file's other hooks, `hook.codex` for the hooks
+  of `.codex/hooks.json` and `hook.target-worker` for a target worktree's
+  worker.
+- **The prompt hook is not ended before its children.** The emit
+  registers for the prompt hook the larger of two figures: its own row's,
+  and the sum of the limits of the children it starts in turn with the
+  room the kit's own figures leave. The children are four of
+  `hook.recovery-child` (the calls at `harness.ts:254` and `:264` and
+  the two of the loop at lines 294 to 298) and one of
+  `hook.recovery-replay` (line 308). The room is the kit's figure for
+  `hook.claude-prompt` less the kit's five, 90 seconds at the frozen
+  list's figures. A child's row that is raised then raises
+  the registration with it, and the child's own limit, which names its
+  row, is the one reached. Where one of those rows is turned off, the
+  emit writes what the table gives a hook with no limit, the
+  `hook.unlimited` row's figure.
 - **What returns this order, and what is read again.** These are the rules of section 3, What ends an order, of `docs/product/14-how-work-runs.md`. The order carries them in its own text until the verifier's and the reviewer's instructions say the same (WO-319). A criterion is met when its named evidence holds at the tree's identity and no ground below applies. The order returns to repair on:
   - a scenario below or a required suite failing at that identity, reproduced alone where possible and under the recorded concurrency and limits where the failure depends on them;
   - a kept reproduction of an earlier blocking finding that still shows its violation;
@@ -173,17 +205,25 @@ registration's times; the cases; the write-backs.
    for the same reason and fails where a row is applied with enforcement
    turned off.
 
-3. The time an emit registers for a hook comes from the table. Command:
+3. The time an emit registers for a hook comes from the table. The four
+   registrations and the row of each are those the Design names.
+   Supported input: the limits file a root owns. Command:
    `npm test -- --only harness-fixtures`.
 
    | Given | Then |
    | --- | --- |
    | a fixture root with no limits file, after `node scripts/harness.mjs emit` | each hook's registered time equals its row's figure in whole seconds |
-   | the same root with a file that sets one hook's row to 45000, after an emit | that hook's registered time is 45 |
-   | the same file, after an emit | every other hook's registered time is unchanged |
+   | the same root with a file that sets `hook.claude` to 45000, after an emit | each hook of `.claude/settings.json` other than the prompt hook is registered at 45 |
+   | the same file, after an emit | the prompt hook's, the Codex hooks' and the target worker's registered times are unchanged |
+   | a file that sets `hook.claude-prompt` to 900000, after an emit | the prompt hook's registered time is 900 |
+   | a file that sets `hook.recovery-child` to 300000 and no other key, after an emit | the prompt hook's registered time is 1320: four of that figure, the replay's 30 and the room of 90 |
 
-   Control: row 2 fails at the base, where the registration's times are
-   figures in the source (checked: `harness.ts:2119`, `:2129`, `:1745`).
+   Control: rows 2, 4 and 5 fail at the base, where each registration's
+   time is a figure in the source (checked: 600 and 15 at
+   `harness.ts:1684-1693`, 30 at `:1745`, 15 at `:2119` and `:2129`).
+   Row 5 also fails under the fault that writes the prompt hook's
+   registration from its own row alone: the host would end the hook at
+   600 seconds while its children were allowed 1,230, and name no row.
    Row 1 is met at the base only by figures that happen to agree and
    fails under the fault that changes a row without its site. Row 3 holds
    at the base and fails where one row's figure is written to every hook.

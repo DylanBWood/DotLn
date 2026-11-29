@@ -385,7 +385,7 @@ None.
 - State: draft.
 - Application target: unassigned.
 - Dependencies: typed; blocked on WO-293.
-- References: WO-293: satisfied-by-close (unmet) — the sixth defect class, &#96;open-set&#96;, which a finding on a criterion may name.
+- References: WO-293: satisfied-by-close (unmet) — as filed on 2026-11-23 this order named a sixth defect class of WO-293, &#96;open-set&#96;, which that order as rewritten does not deliver; this order is parked, and a pass that reopens it files its rewrite in its place.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.

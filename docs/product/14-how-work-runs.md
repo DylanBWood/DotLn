@@ -39,9 +39,9 @@ new form named, and the release says so in its Read before upgrading.
 reader its census found: 37 orders that would add an estimated 1,700 to 2,200
 lines of machinery, each taking a slot on the one line and a sitting of the
 owner's. An order is filed only if it removes a failure that was observed, or
-saves the owner's attention, or deletes more than it adds. What is filed is
-about even: by its authors' estimates it deletes about 1,015 lines and adds
-960 to 995. The rest is decided here and not filed. Its drafted orders are
+saves the owner's attention, or deletes more than it adds. By its authors'
+estimates what is filed deletes about 1,010 lines and adds about 1,130 to
+1,170. The rest is decided here and not filed. Its drafted orders are
 kept as records, and the last column of the second table says what files each.
 
 Filed:
@@ -96,8 +96,9 @@ that delete more than they cost. It does not buy the full migration now,
 because that would be the same answer that slowed the line: more machinery. He
 files any of the rest by saying so, since the texts exist.
 
-**Stops.** The filed orders add three: `record-input` (WO-300),
-`finding-ground` (WO-301) and `judgment-bound` (WO-293). Each refuses in core
+**Stops.** The filed orders add four: `contribution-signoff` (WO-298),
+`judgment-bound` (WO-293), `record-input` (WO-300) and `finding-ground`
+(WO-301). Each refuses in core
 and advises in an instance, and its owner sets it in the `stops` section of
 `dotln.config.json`.
 
@@ -175,10 +176,12 @@ as unread.
 for one activation, and a pass between them resets nothing. The third reaches
 the bound, which is a stop named `judgment-bound`. In core the stop refuses:
 the event that records the third failed judgment records the order held, a
-drive stops on it, and nobody is asked. In an instance the stop advises and
-the work goes on, unless its owner sets it to refuse. Set to off, the count is
-still recorded. The owner releases a held order by recording a ceiling above
-the count it has reached.
+drive stops on it, and nobody is asked. In an instance the stop advises
+unless its owner sets it to refuse: an attended order goes on with the
+advisory, and a drive stops there and says how to go on, as a drive stops
+today in every root, because an advisory needs a reader and a drive has
+none. Set to off, the count is still recorded and nothing stops. The owner
+releases a held order by recording a ceiling above the count it has reached.
 
 **At the second failed judgment**, a fresh planner worker and a fresh refuter
 judge each returned criterion: its method stands and the repair is named, or

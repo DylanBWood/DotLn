@@ -14,7 +14,7 @@ Assigned at activation under the standing opt-out default.
 **Cost:** Removal line: deletes nothing from the source. It removes a
 correction the operator makes by hand, when a session answers a message
 he sent during a turn as though he had read the reply that followed.
-Adds one line of context under one condition and about eight cases. Adds
+Adds one line of context under one condition and about eleven cases. Adds
 no command, no record type and no stop. It is worth its addition because
 the operator asked for it by name and it costs one line.
 `packages/skeleton/src/harness-host.ts` is a registered evidence
@@ -55,8 +55,20 @@ or of what the operator had read.
   unprefixed question its two pathways (line 7448) and names no time.
 - The host does not run the Stop hook when the user interrupts, so a
   prompt row with no Stop row after it can also be an interrupted turn.
-  The transcript shows an interrupt as a user row
-  `[Request interrupted by user]` (`promptRoute`, lines 1772 to 1776).
+  The transcript shows an interrupt as a user row in one of two forms,
+  `[Request interrupted by user]` and
+  `[Request interrupted by user for tool use]` (`promptRoute`, line 1769).
+- Each journal row carries the time it was written as `recordedAt`, in
+  the form `toISOString` gives, UTC with milliseconds (line 1601). The
+  hook journals the message it is observing after it has built that
+  message's context (lines 8394 to 8408), so the journal it reads then
+  holds no row for it.
+- The kit's readers pass over a line that is not JSON. The journal's
+  reader also returns no row for a missing file and throws for one that
+  is not a regular file
+  (`packages/skeleton/src/dispatch-journal.mjs:63-79`). The transcript's
+  reader throws for a file that is missing or is not a regular file
+  (`packages/skeleton/src/observed-facts.ts:515-575`).
 
 **Design (scope discipline):**
 
@@ -64,7 +76,9 @@ or of what the operator had read.
   earlier prompt row of this session with no Stop row after it, and the
   transcript holds no interrupt after that prompt, the hook adds the line
   below to the message's context, with the time the hook observed the
-  message.
+  message. That time is the hook's own clock, read once as it builds the
+  context, and it is printed as the journal prints `recordedAt`: UTC, in
+  the form `YYYY-MM-DDTHH:MM:SS.sssZ`.
 
   ```text
   DotLn: at hook observation time <time>, this session had no recorded Stop after its preceding prompt.
@@ -78,7 +92,14 @@ or of what the operator had read.
   its own replies.
 - **Nothing where the record is not there.** A message that opens a turn,
   a message after an interrupt, a host's notification, and any message
-  where the journal or the transcript cannot be read get no line.
+  where the journal or the transcript cannot be read get no line. An
+  interrupt is a user row of the transcript in either of the two forms
+  the Observed gap names. A file cannot be read where it is missing,
+  where it is not a regular file, where the input names no transcript,
+  or where it holds a line that is not JSON after the row of the
+  preceding prompt. The kit's readers pass over such a line, and it
+  could be the Stop row or the interrupt's, so the hook does not decide
+  from the rows that are left.
 - **What returns this order, and what is read again.** These are the rules of section 3, What ends an order, of `docs/product/14-how-work-runs.md`. The order carries them in its own text until the verifier's and the reviewer's instructions say the same (WO-319). A criterion is met when its named evidence holds at the tree's identity and no ground below applies. The order returns to repair on:
   - a scenario below or a required suite failing at that identity, reproduced alone where possible and under the recorded concurrency and limits where the failure depends on them;
   - a kept reproduction of an earlier blocking finding that still shows its violation;
@@ -104,9 +125,9 @@ Rejected:
 `node scripts/harness.mjs bounded -- node --test --test-name-pattern`.
 
 1. The controls, before any source changes. Write the cases of criterion
-   1 and run each alone. The first row fails at the base, and each other
-   row is shown failing under its named fault. A row that does neither
-   goes back to planning with its output, and the order stops.
+   1 and run each alone. The first two rows fail at the base, and each
+   other row is shown failing under its named fault. A row that does
+   neither goes back to planning with its output, and the order stops.
 2. `harness-host.ts`, the prompt hook's context.
 3. `node scripts/harness.mjs emit`, `npm run sync`, `npm run meta`.
 4. Write-backs, then the handoff sequence of §Discipline.
@@ -123,20 +144,27 @@ Rejected:
 
    | Given | Then |
    | --- | --- |
-   | the journal holds an operator's prompt row of this session with no Stop row after it, and the transcript holds no interrupt after that prompt | the message's context holds the Design's line with the time the hook observed the message |
-   | the same journal, and the transcript holds an interrupt after that prompt | the context holds no such line |
+   | the journal holds an operator's prompt row of this session with no Stop row after it, and the transcript holds no interrupt after that prompt | the message's context holds the Design's line, with `<time>` in the form `YYYY-MM-DDTHH:MM:SS.sssZ` |
+   | the same state | that time is not before the case's clock read as it starts the hook, and not after its clock read as the hook returns |
+   | the same journal, and the transcript holds the user row `[Request interrupted by user]` after that prompt | the context holds no such line |
+   | the same journal, and the transcript holds the user row `[Request interrupted by user for tool use]` after that prompt | the context holds no such line |
    | the journal holds a Stop row after the session's last prompt row | the context holds no such line |
    | the journal holds no earlier prompt row of the session | the context holds no such line |
    | the message being observed is a host's task notification | the context holds no such line |
-   | the session's journal cannot be read | the context holds no such line |
-   | the host's transcript cannot be read | the context holds no such line |
+   | the session's journal file is missing | the context holds no such line |
+   | the journal of row 1 with a line that is not JSON after its last prompt row | the context holds no such line |
+   | the journal of row 1, and the transcript's file is missing | the context holds no such line |
+   | the journal of row 1, and the transcript holds a line that is not JSON after the row of that prompt | the context holds no such line |
 
-   Control: row 1 fails at the base, where the hook gives a message no
-   line that names a time (checked: `harness-host.ts:7448` is the one
-   context it adds to an operator's message, for a question). Rows 2 to 7
-   hold at the base and each fails under the fault that adds the line to
-   every message; the executor's first step plants it and records each
-   row failing.
+   Control: rows 1 and 2 fail at the base, where the hook gives a message
+   no line that names a time (checked: `harness-host.ts:7448` is the one
+   context it adds to an operator's message, for a question). Rows 3 to
+   11 hold at the base, and each fails under the fault that adds the line
+   to every message. Three fail under a nearer fault as well: row 4
+   under the fault that reads the first form of an interrupt alone, and
+   rows 9 and 11 under the fault that decides from what the kit's readers
+   return, which pass over the line. The executor's first step plants
+   each and records each row failing.
 
 **Preflight:** `npm test -- --only harness-fixtures`,
 `npm test -- --only skeleton`.

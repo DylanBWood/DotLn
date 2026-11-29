@@ -45,36 +45,19 @@ pointers and continuation command. Untouched items persist across passes.
 - **How work runs.** What programs read, what a criterion is, what ends an
   order, how the queue runs and how a planning pass ends are one page,
   [how work runs](../product/14-how-work-runs.md). It answers the
-  operator's five directives of 2026-11-25 (ignored captures SHA-256
-  `b9a31f665d619eb9bb50063fc1b8a5865d3d0a57dd35a5382896b97d2bb491b4`,
-  `ac612d6106656aec19520cb6a7e7a1d133256488e4d99546a1fa2dd9403efdca`,
-  `5a286da2e1643ff9e228cc05ee8f428511ef0b67d3f6cf515b64d5f4ddea24ca`,
-  `47fbefe63a99813bfad080b5dfdbd6293846f906250496ed778670a5864f2ad5` and
-  `08ecb020d862758e450e0ade019749da65b8795a4b6644fce927ab56ff389d48`) and
-  his word of 2026-11-28 that a pass he commissions finishes (ignored
-  captures SHA-256
-  `3ed5123742ecbe104c3663efeef61ac4e109380adb37571839a78446d8db9112` and
-  `cae55946a79d2bd2327ab968b76a6181f3df3e5d723eacb5574fec7758b16377`). In
-  short: a program takes a fact from a record, and no new one reads prose;
-  a criterion has a form and a control, and the criteria review reads
-  every order a pass files or changes before its refutation; five grounds
-  return an order, and its third failed judgment holds it; an order is one
-  design, and what the operator combines is planned from its end as one;
-  a pass does not close with its own subject deferred. The operator is not
-  asked to work a criterion out (operator direction, 2026-11-23, ignored
-  captures SHA-256
-  `0c80efbd379f8ab2ec03fe24a966d335faed0e8d35fc2b3cd9eb5770d075a270`,
-  `1873874c50d48842066af140d3a18d11680c5ebf45b325b63574bd07615eb4f7` and
-  `002461b05862d9020f0b43e0437564256a3d7454b6674e16b9a6ae5598a81631`), and
-  until WO-319 is released a change to a running order's criterion needs
-  his one recorded authorization, of a text the session wrote. The queue
-  form, which he made a planner's option on 2026-11-16 (ignored capture
-  SHA-256
-  `1c7d296020603d7dc0479c9533fb8089137cf2543d83534624da4a8e1f713a9c`), is
-  retired: no order is filed as parts, and WO-315 removes what served the
-  form once WO-288 is closed or withdrawn. What an instance is stopped on
-  is still filed by itself and placed ahead, never added to a running
-  order
+  operator's five directives of 2026-11-25 and his word of 2026-11-28,
+  whose captures and journal rows are in
+  [the pass's block](passes/data-is-the-record-2026-11-25.md#rules-recorded).
+  In short: no new program reads prose for a fact; a criterion has a form
+  and a control, and the criteria review reads every order a pass files or
+  changes before its refutation; five grounds return an order, and its
+  third failed judgment holds it; an order is one design and never parts,
+  and what the operator combines is planned from its end as one; a pass
+  does not close with its own subject deferred. The operator is not asked
+  to work a criterion out, and until WO-319 is released a change to a
+  running order's criterion needs his one recorded authorization, of a
+  text the session wrote. What an instance is stopped on is still filed by
+  itself and placed ahead, never added to a running order
   ([the 2026-11-23 pass](passes/the-kit-keeps-working-2026-11-23.md#why-a-session-stops-and-asks)).
 - **Placement.** The operator places an order by one sequence edit; the
   order of everything the operator did not place is the planner's.
@@ -181,73 +164,40 @@ pass reads before it weighs a new directive.
 WO-284 and WO-287 closed as v1.3.0 and v1.4.0 on 2026-11-17 and
 2026-11-18. WO-288 has been open since 2026-11-19, with fifteen
 verifications, of which the twelfth passed, and one final review, which
-failed. The order below is the one a room of four models signed, at the
-operator's call
-([the pass](passes/data-is-the-record-2026-11-25.md#the-rooms-plan)).
-Every order's standing is one of four, which
-[how work runs](../product/14-how-work-runs.md#4-how-the-queue-runs)
-defines. Nothing below waits on WO-288.
+failed. The order of the marked list below is the one a room of four
+models signed, at the operator's call
+([the pass](passes/data-is-the-record-2026-11-25.md#the-rooms-plan)), and
+[how work runs](../product/14-how-work-runs.md#4-how-the-queue-runs) says
+what each standing means. Nothing below waits on WO-288.
 
-In the sequence, each to its release before the next starts:
-
-1. WO-297: a day's figure that is reached ends no turn. First, because the
-   work instance's sessions meet it at every prompt.
-2. WO-298: a reviewed branch that was never pushed is named, and an
-   instance's publish is not refused over a sign-off. A root that names no
-   author of its own cannot publish its commits until this lands.
-3. WO-294: main works on an order's worktree whatever its configuration
-   holds, and a drive starts from a checkout off main. From its release
-   one `drive:` phrase carries an order's three phases.
-4. WO-293: failed judgments are counted, and the third holds the order.
-   Until its release nothing bounds an attended order but the operator
-   declining the next repair.
-5. WO-291: a target order starts from its base branch's tip. It is the
-   first order carried by `drive: WO-291`, since no drive has yet run in
-   this repository.
-6. WO-289: a session is told to go on, and a turn that ends with work owed
-   is recorded.
-7. WO-335: a prompt reports that its session had recorded no end to the
-   turn before it.
-8. WO-292: a target worktree's guards follow the launchpad's levels.
-9. WO-316: three faults an instance's operator met.
-10. WO-300: a worker's result is one whole validated record. Its release
-    ends the offer of WO-288's direction.
-11. WO-319: what a judge reads after a repair, and the re-cut at the second
-    failed judgment. It cannot be built without WO-300 and WO-293.
-12. WO-301: a handoff and a judgment are records the command validates.
-13. WO-318: a planning dispatch keeps an accepted worker cap.
-14. WO-307: a read of gate evidence starts nothing.
+The list's first fourteen lines, WO-297 to WO-307, run in that order, each
+to its release before the next starts. WO-297 and WO-298 are what the work
+instance meets. WO-294 lets one `drive:` phrase carry an order's phases,
+WO-293 bounds failed judgments, and WO-291 is the first order a drive
+carries. WO-319 follows WO-300 and WO-293, which it cannot be built
+without. [The map](work-order-map.md) has each order's reason.
 
 ## On a trigger
 
-Each of these is filed in full and waits for a recorded event. When the
-event is on record the order takes the next slot.
+Each is filed in full, and takes the next slot once its event is on record.
 
-- WO-299 (the status command reads a long gate record a tree at a time):
-  two consecutive stops of the document gate's `console-docs` task at its
-  recorded memory limit, or an instance's report, with its evidence, that
-  the plain status command was slow or stopped for memory.
-- WO-290 (a turn that leaves a dispatch unfinished goes on once): a Stop
-  row written after WO-289's release that holds `dispatchUnfinished: true`,
-  `tasksRunning: 0` and `operatorSince` null or `question`.
-- WO-317 (an instance sets the time limits that a hook, a worker launch
-  and a drive apply): WO-300 is released and WO-288 has no passing final
-  review, or WO-288's attempt has ended with the order held.
-- WO-315 (the form for an order with parts leaves the kit): WO-288 is
-  closed or withdrawn.
+- WO-299: two consecutive stops of the document gate's `console-docs` task
+  at its memory limit, or an instance's report, with evidence, that the
+  plain status command was slow or stopped for memory.
+- WO-290: a Stop row written after WO-289's release that holds
+  `dispatchUnfinished: true`, `tasksRunning: 0` and `operatorSince` null or
+  `question`.
+- WO-317: WO-300 is released and WO-288 has no passing final review, or
+  WO-288's attempt has ended with the order held.
+- WO-315: WO-288 is closed or withdrawn.
 
 ## Held
 
-WO-288 (core's own tooling lands as one order) has left the line and keeps
-its worktree. The operator may give it one attempt by pasting
+WO-288 has left the line and keeps its worktree. Until WO-300 is released
+the operator may give it one attempt, by pasting
 [its direction](passes/data-is-the-record-2026-11-25-wo-288-direction.md)
-into a session in that worktree: one repair qualification, one
-verification and, on a pass, one final review. It runs alongside another
-order only when he also says both are to run together, and its final
-review and release take the next free slot. The offer ends when WO-300 is
-released. What other orders needed from it is filed separately: WO-297,
-WO-298 and WO-316 are in the sequence, and WO-299, WO-317 and WO-315 wait
-on their triggers.
+into a session there. It runs beside another order only when he says both
+are to run, and its final review and release take the next free slot.
 
 ## Not now
 
@@ -256,14 +206,12 @@ reopens it, and a pass that reopens one cuts it again before it runs. The
 2026-11-09 pass read each of the first nine against the tree and the focus
 ([its document](passes/whole-plan-and-codebase-review-2026-11-09.md)).
 
-- WO-295 (the refuter judges whether each criterion can be settled): the
-  room ruled that the criteria review, which has the code, predicts each
-  control, and the Opus seat rewrote the order to say so. The rewrite
-  needs an order's contract, which is decided and not filed, so it is kept
-  as a draft in the pass's archive and this order stays as it was filed.
-  Reopen when an order written in the criterion form and passed by the
-  criteria review is still returned on a reading of a criterion; the pass
-  that reopens it files the draft's text in its place.
+- WO-295 (the refuter judges whether each criterion can be settled):
+  parked as filed. Its rewrite gives the prediction of each control to the
+  criteria review and needs an order's contract, so it is a draft in the
+  pass's archive. Reopen when an order written in the criterion form and
+  passed by the criteria review is still returned on a reading of a
+  criterion; the pass that reopens it files the draft's text in its place.
 - WO-244 (paired planning passes and the synthesis pass): moved down on
   the operator's word of 2026-11-09. It was activated on 2026-11-08 and
   parked the next day; its work is the commit `ca48dff28`, held by

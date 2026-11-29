@@ -13,7 +13,8 @@ filed after the pass of 2026-11-25 has parts, and this order removes what
 served them. A closed order's records are untouched. Assigned at
 activation under the standing opt-out default.
 **Cost:** Removal line: deletes the option and its checks in
-`scripts/lib/review-worker.mjs` (the usage at line 71, the option at 90,
+`scripts/lib/review-worker.mjs` (the review usage at line 71 and the
+record usage at line 2310, which both name it, the option at 90,
 the validation at 120 to 135, the field at 546, the two brief sentences at
 758 and 759, the refusal at 833), the cases that pin them
 (`scripts/test-review-worker.mjs:2401-2450`), one sentence of 479 bytes in
@@ -44,6 +45,10 @@ form of order that no order uses.
   that says "This launch reviews Part C of an order whose execution plan
   is divided into parts" (`scripts/lib/review-worker.mjs:90`, `:120-135`,
   `:758-759`). Cases pin it (`scripts/test-review-worker.mjs:2401-2450`).
+  The helper has two commands and two usages, and both name the option:
+  `review` (`REVIEW_USAGE`, line 71) and `record` (`RECORD_USAGE`, line
+  2310). Both read their arguments through one parser, which refuses with
+  the usage of the command that called it (lines 74 and 2559 to 2562).
 - The executor's root carries one sentence of 479 bytes that opens "For an
   order whose execution plan is divided into parts"
   (`contributor.ts:368`). The verifier's and the reviewer's roots do not.
@@ -56,8 +61,9 @@ form of order that no order uses.
 
 **Design (scope discipline):**
 
-- **The option leaves.** A review launched with `--part` is refused with
-  the helper's usage, which no longer names it. The brief has one form.
+- **The option leaves.** A review or a record launched with `--part` is
+  refused with that command's usage, and neither usage names it any
+  longer. The brief has one form.
 - **The sentence leaves.** The executor's root loses it, and no root
   gains one.
 - **The guide text leaves.** Product 07's section and its line, and the
@@ -94,8 +100,8 @@ the commit this order starts from):** A step's check is one case run under
    planning with its output, and the order stops. The cases at
    `scripts/test-review-worker.mjs:2401-2450`, as they stand then, are
    deleted with the code.
-2. The review helper: the option, its checks and the brief's two
-   sentences.
+2. The review helper: the option, its checks, the brief's two sentences
+   and the option's name in both usages, the review's and the record's.
 3. `contributor.ts`: the sentence.
 4. `node scripts/harness.mjs emit`, `npm run sync`, `npm run meta`, and
    the rule table's rebuild where the sentence is a row of it.
@@ -112,12 +118,17 @@ without the sentence; the two cases; the write-backs.
 
    | Given | Then |
    | --- | --- |
-   | a review of a fixture order launched with `--part C` | the helper refuses it with its usage |
-   | the helper's usage | it does not hold `--part` |
+   | a review of a fixture order launched with `--part C` | the helper refuses it with the review usage |
+   | the review usage, `REVIEW_USAGE` | it does not hold `--part` |
+   | a record of a returned text for a fixture order, launched with `--part C` | the helper refuses it with the record usage |
+   | the record usage, `RECORD_USAGE` | it does not hold `--part` |
 
-   Control: both rows fail at the base (checked on `main`:
-   `review-worker.mjs:90` admits the option, line 71 names it, and the
-   case at `test-review-worker.mjs:2403` builds a brief with it).
+   Control: the four rows fail at the base (checked on `main`:
+   `review-worker.mjs:90` admits the option for both commands, line 71
+   names it in the review usage and line 2310 in the record usage, and
+   the case at `test-review-worker.mjs:2403` builds a brief with it).
+   Rows 3 and 4 also fail under the fault that removes the option's name
+   from the review usage alone.
 
 2. No root tells a role about parts. Command:
    `npm test -- --only skeleton`, a case of

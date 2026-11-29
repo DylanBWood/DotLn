@@ -96,7 +96,12 @@ refused for a sign-off rule that is core's.
     own answers, bounded by the ten seconds the route's other local reads
     use.
   - A target order's target branch was never published when the order's
-    log of target publications holds no `PullRequestOpened` event. That
+    log of target publications holds no `PullRequestOpened` event and the
+    target's base does not already hold the reviewed change, which the
+    route reads today for the close (`targetMerged`,
+    `scripts/lib/drive-route.mjs:476`). A branch the base already holds
+    was published whatever its log holds, as for the order's own branch.
+    That
     log is `docs/control/local/target-publications/WO-NNN` in the main
     checkout; the target-worktree form of the publish writes it and reads
     it back when it answers that a commit is already published. That
@@ -190,7 +195,7 @@ its output.
    read of a target order's publication log through the store's reader
    and the log decoder that `scripts/lib/target-publish.mjs` reads it
    with, the stop `awaiting-publish` and its account.
-   - Check: the five cases of criterion 1 in `scripts/test-drive.mjs`. A
+   - Check: the six cases of criterion 1 in `scripts/test-drive.mjs`. A
      fixture's log is written by the store's own writer with the event the
      publish records, and its ref by a push to the fixture's origin;
      neither is typed into the file or the ref store by hand.
@@ -241,13 +246,16 @@ the cases; the emitted bundle and the features page; the write-backs.
    | the order's branch was pushed, and the log holds one `PullRequestOpened` event that is no draft | the route stops as `awaiting-merge` |
    | a main checkout with no `origin`, and no remote-tracking ref for the order's branch | the route stops as `awaiting-merge` |
    | no remote-tracking ref for the order's branch, whose tip is an ancestor of `origin/main`, read with no events | the route stops as `awaiting-merge` |
+   | a registered target order whose target branch is merged into the target's base and pushed, with no log of target publications | the route's stop is not `awaiting-publish` |
 
    Control: the first two rows fail at the base, which stops as
-   `awaiting-merge`. The other three pass there and must still pass; each
+   `awaiting-merge`. The other four pass there and must still pass; each
    fails under the planted fault that the route stops as
-   `awaiting-publish` whenever the order is closed and not merged. The
-   fifth is what the existing case that reads a merged branch with no
-   events asserts, and that case's text is unchanged.
+   `awaiting-publish` whenever the order is closed and not merged, and the
+   sixth also under one that asks the log alone. The fifth and the sixth
+   are what the existing case of a merged target branch asserts
+   (`scripts/test-drive.mjs:2127-2181`), and that case's text is
+   unchanged.
 
 2. The emitted roots carry the reviewer's sentence and the router's stop.
    Command: `npm test -- --only harness-fixtures`, the case of
