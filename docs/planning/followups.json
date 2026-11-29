@@ -61531,6 +61531,14 @@
           "reopenWhen": "The first planning pass after WO-284, WO-287 and WO-288 have closed.",
           "targets": [],
           "at": "2026-11-16T21:04:41.511Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "This pass folded three rules of the sequence into one and retired the queue form, so the list fell from sixteen rules to fourteen. The rules on stops, the override, time limits, whose rules and criticisms still bind WO-288, which is held. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "WO-288 is closed or withdrawn, or the sequence passes its accepted size.",
+          "targets": [],
+          "at": "2026-11-29T00:57:07.059Z"
         }
       ]
     },
@@ -61780,6 +61788,14 @@
           "reopenWhen": "The close file is ended for time at the default, or passes 1,350 s in core; or WO-288 closes.",
           "targets": [],
           "at": "2026-11-23T21:26:28.598Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read on 2026-11-23: the close file's latest pass took 868.7 s against a thirty-day median of 493.0 s, under the 1,350 s that reopens it. WO-288 is held, so the reading no longer waits on that order. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "The close file is ended for time at the default, or passes 1,350 s in core.",
+          "targets": [],
+          "at": "2026-11-29T00:57:07.208Z"
         }
       ]
     },
@@ -61880,6 +61896,14 @@
           "reopenWhen": "WO-288 lands without the dry run's brief carrying the sections, or a pass again reads the journal by hand to record a rule.",
           "targets": [],
           "at": "2026-11-23T21:26:29.019Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Its first and third items are WO-288's criteria 8 and 17, which serve core's own review helper and are held with that order. Its second, a command that prints a session's operator-message rows, was a named small item of WO-293 as filed on 2026-11-23 and is not carried by the rewrite: a pass reads those rows with a short script, and the check of a recorded rule reads the journal itself and refuses a wrong reference. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "A session launches a worker from a dry run's brief that lacks the sections the helper appends, or a pass files a rule or a capture row that names the wrong message.",
+          "targets": [],
+          "at": "2026-11-29T00:57:06.909Z"
         }
       ]
     },
@@ -62005,6 +62029,14 @@
           "reopenWhen": "A later dispatch records a conduct change as accepted without a check or a follow-up for one, or one of the five is shown already enforced. Or WO-288 closes.",
           "targets": [],
           "at": "2026-11-23T21:26:29.583Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Five conduct findings proposed as checks. The critic's record they were to be read with is Part A of WO-288, which this pass declines on main while that order is held. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "A later dispatch records a conduct change as accepted without a check or a follow-up for one, or one of the five is shown already enforced, or the operator asks for a critic of conduct on a cadence.",
+          "targets": [],
+          "at": "2026-11-29T00:57:07.353Z"
         }
       ]
     },
@@ -62231,6 +62263,14 @@
           "reopenWhen": "The next planning pass, or WO-288's activation, whichever comes first.",
           "targets": [],
           "at": "2026-11-18T10:55:45.949Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "The kit's own launch of the critic of conduct is Part A of WO-288, built in that order's worktree and held with it. This pass declines Part A on main, so the kit launches no critic there and makes no screened copy. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "The operator asks for a critic of conduct on a cadence, or WO-288's one attempt passes and its Part A lands.",
+          "targets": [],
+          "at": "2026-11-29T00:57:07.496Z"
         }
       ]
     },
@@ -62289,6 +62329,14 @@
             "WO-292"
           ],
           "at": "2026-11-23T21:26:30.152Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "The guide holds the statement at main 77b5fc11e: its section on a routed run's stop says the account never prints what a command was given, a reason the host printed or what a worker's command printed, and the account's own comment agrees (scripts/lib/drive-account.mjs:5-6). WO-292 as rewritten does not carry it and need not. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "An edit of that section of the guide drops the statement.",
+          "targets": [],
+          "at": "2026-11-29T00:57:06.607Z"
         }
       ]
     },
@@ -62495,6 +62543,16 @@
             "WO-293"
           ],
           "at": "2026-11-23T21:26:31.286Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-293 as rewritten is the count and the hold. This obligation is carried by WO-301: the completion command refuses a result whose verdict is pass and which holds a blocking finding, for a verification and a final review alike. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "WO-301 is withdrawn, or closes without it.",
+          "targets": [
+            "WO-301"
+          ],
+          "at": "2026-11-29T00:57:06.761Z"
         }
       ]
     },
@@ -62591,6 +62649,14 @@
           "reopenWhen": "WO-288 closes: the first pass after it reads Part E's measurements and files or declines with figures.",
           "targets": [],
           "at": "2026-11-23T21:26:33.249Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its thirty-day median was 2,386.8 s against a threshold of 360 s when it was last read. WO-288's Part E, which was to measure what the kit's own checks cost, is held with that order, and WO-293 and WO-319 bound and narrow the repair rounds where the runs went. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "The fifth release after the merge of the pass of 2026-11-25: the planner reads the complete run's median with the trial's measures and files or declines with figures.",
+          "targets": [],
+          "at": "2026-11-29T00:57:07.642Z"
         }
       ]
     },
@@ -62615,6 +62681,16 @@
           "reopenWhen": "A final review cannot re-derive a round it cites.",
           "targets": [],
           "at": "2026-11-23T21:26:32.548Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-300 binds a review's request to the exact tree it reviews before launch and files the result against that request, so a round takes no tree from the time of recording and a result has its source. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "WO-300 is withdrawn, or closes without it.",
+          "targets": [
+            "WO-300"
+          ],
+          "at": "2026-11-29T00:57:07.786Z"
         }
       ]
     },
@@ -62663,6 +62739,14 @@
           "reopenWhen": "WO-288 closes: the first pass after it reads Part A as merged and its rows by class.",
           "targets": [],
           "at": "2026-11-23T21:26:33.662Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Both change what Part A of WO-288 builds, and this pass declines Part A on main while that order is held. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "The operator asks for a critic of conduct on a cadence.",
+          "targets": [],
+          "at": "2026-11-29T00:57:07.931Z"
         }
       ]
     },
@@ -62869,6 +62953,13 @@
           "title": "A worker kind for research, or for a room, that a Claude session can launch on a Codex worker through the kit and that the hook counts.",
           "summary": "7. **A worker kind for research, or for a room, that a Claude session can launch on a Codex worker through the kit and that the hook counts.** This pass launched eight seat rounds and a probe directly, as WO-288's executor once did. Deferred. Reopen: the pass after WO-288's fate, or a second room.",
           "missing": false
+        },
+        {
+          "hash": "f65da804d72b3c36e3aef72e149abcc810a59b418ab7eb4a2cca40f3d116d2c1",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A worker kind for research, or for a room, that a Claude session can launch on a Codex worker through the kit and that the hook counts.",
+          "summary": "7. **A worker kind for research, or for a room, that a Claude session can launch on a Codex worker through the kit and that the hook counts.** Declined. The room ran on the Codex CLI directly and on two Claude seats the session resumed, and what it cost is in the pass's document. Reopen: the operator convenes a second room.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -62879,6 +62970,14 @@
           "reopenWhen": "The pass after WO-288's fate is known, or a second room.",
           "targets": [],
           "at": "2026-11-25T17:25:03.769Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "declined",
+          "reason": "The room ran on the Codex CLI directly and on two Claude seats the session resumed, and what it cost is in the pass's document. No worker kind is filed for it. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "The operator convenes a second room.",
+          "targets": [],
+          "at": "2026-11-29T00:46:58.741Z"
         }
       ]
     },
@@ -62893,6 +62992,13 @@
           "title": "A route to record the operator's acceptance of a worker cap in a planning dispatch.",
           "summary": "8. **A route to record the operator's acceptance of a worker cap in a planning dispatch.** The command that records one is legal only in an order's phases, so this pass ran inside the default cap with his acceptance in hand. Deferred. Reopen: a planning pass again meets its cap after he has lifted it.",
           "missing": false
+        },
+        {
+          "hash": "92d3746a08b7684e9947e0a0347b3bd9c48d60a9ccd4313f9a2a459b87c16c7a",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A route to record the operator's acceptance of a worker cap in a planning dispatch.",
+          "summary": "8. **A route to record the operator's acceptance of a worker cap in a planning dispatch.** Filed as WO-318.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -62903,6 +63009,16 @@
           "reopenWhen": "A planning pass again meets its cap after the operator has lifted it.",
           "targets": [],
           "at": "2026-11-25T17:25:03.894Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "Filed as WO-318: a planning dispatch keeps an accepted worker cap. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "WO-318 is withdrawn before it is released.",
+          "targets": [
+            "WO-318"
+          ],
+          "at": "2026-11-29T00:46:58.882Z"
         }
       ]
     },
@@ -62917,6 +63033,13 @@
           "title": "The console document task's memory stop, fixed alone.",
           "summary": "5. **The console document task's memory stop, fixed alone.** Part E of WO-288 removes it. Deferred. Reopen: WO-288 is held, or the stop holds a release in two document-gate runs.",
           "missing": false
+        },
+        {
+          "hash": "7f9a9881b6ab5d5507969fcf64b526cde44c2c481ac00d9395e5bf6752863fe6",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "The console document task's memory stop, fixed alone.",
+          "summary": "5. **The console document task's memory stop, fixed alone.** Filed as WO-299 on a trigger, with its subject corrected to the status command's read of the gate record.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -62927,6 +63050,16 @@
           "reopenWhen": "WO-288 is held, or the stop holds a release in two document-gate runs.",
           "targets": [],
           "at": "2026-11-25T17:25:03.516Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "Filed as WO-299 on a trigger, with its subject corrected to the status command's read of the gate record. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "WO-299 is withdrawn before it is released.",
+          "targets": [
+            "WO-299"
+          ],
+          "at": "2026-11-29T00:46:58.457Z"
         }
       ]
     },
@@ -62941,6 +63074,13 @@
           "title": "A standing second lane for orders with disjoint surfaces.",
           "summary": "10. **A standing second lane for orders with disjoint surfaces.** Deferred: his to elect. Reopen: his word.",
           "missing": false
+        },
+        {
+          "hash": "a8e9e03e409905da887e0a8b29447de41a891512eba478f3b2092cd899f68127",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A standing second lane for orders with disjoint surfaces.",
+          "summary": "10. **A standing second lane for orders with disjoint surfaces.** Declined: the line is serial, and two orders run side by side only when he says both are to. Reopen: his word.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -62951,6 +63091,14 @@
           "reopenWhen": "The operator's word.",
           "targets": [],
           "at": "2026-11-25T17:25:04.146Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "declined",
+          "reason": "The line is serial, and two orders run side by side only when the operator says both are to. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "The operator's word.",
+          "targets": [],
+          "at": "2026-11-29T00:46:59.165Z"
         }
       ]
     },
@@ -62965,6 +63113,13 @@
           "title": "One termination order.",
           "summary": "1. **One termination order.** The room's rule on what returns an order, what a verification after a repair reads and the bound at the second and third failed judgment, carried into the verifier's and the reviewer's text, the fix briefing's count of returns and a hold in the lifecycle, absorbing WO-293 and WO-296. Deferred: the role text it edits is rewritten by WO-288, so its base is unknown until that order closes or is held. Reopen: WO-288 closes or is held.",
           "missing": false
+        },
+        {
+          "hash": "c1dddf86486d4b06d0c2ba2d63d74bce9e625b3527c7943dff38ff69c2cc6219",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "One termination order.",
+          "summary": "1. **One termination order.** The room's rule on what returns an order, what a verification after a repair reads and the bound at the second and third failed judgment. Filed as two orders: WO-293, the count and the hold, and WO-319, the judge's instructions and the re-cut, which absorbs WO-296.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -62975,6 +63130,17 @@
           "reopenWhen": "WO-288 closes or is held.",
           "targets": [],
           "at": "2026-11-25T17:25:03.003Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "Filed as two orders: WO-293, the count of failed judgments and the hold at the third, and WO-319, the judge's instructions on what returns an order and what is read after a repair, with the re-cut at the second failed judgment. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "Either order is withdrawn before it is released.",
+          "targets": [
+            "WO-293",
+            "WO-319"
+          ],
+          "at": "2026-11-29T00:46:57.882Z"
         }
       ]
     },
@@ -62989,6 +63155,13 @@
           "title": "A review worker's result as one whole JSON payload, bound to its launch and tree",
           "summary": "3. **A review worker's result as one whole JSON payload, bound to its launch and tree**, with a missing, malformed or second result leaving the review incomplete. Deferred: it is written against the recorder as WO-288 leaves it. Reopen: WO-288 closes or is held.",
           "missing": false
+        },
+        {
+          "hash": "78bd91e87b52fa1ffc191571726604d668e1c3640aaa24d8ba0b0eba9deb8227",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A review worker's result as one whole JSON payload, bound to its launch and tree",
+          "summary": "3. **A review worker's result as one whole JSON payload, bound to its launch and tree**, with a missing, malformed or second result leaving the review incomplete. Filed as WO-300.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -62999,6 +63172,16 @@
           "reopenWhen": "WO-288 closes or is held.",
           "targets": [],
           "at": "2026-11-25T17:25:03.261Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "Filed as WO-300: a review worker's result is one whole validated record bound to its request, on both launch routes. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "WO-300 is withdrawn before it is released.",
+          "targets": [
+            "WO-300"
+          ],
+          "at": "2026-11-29T00:46:58.171Z"
         }
       ]
     },
@@ -63013,6 +63196,13 @@
           "title": "The refuter predicts each criterion's outcome before it sees the planner's",
           "summary": "2. **The refuter predicts each criterion's outcome before it sees the planner's**, as one change to the refuter's prompt in place of WO-295's order. Deferred with the first. Reopen: WO-288 closes or is held.",
           "missing": false
+        },
+        {
+          "hash": "677a373a91ce4548caa61bf7b991e4ad7f1619f743910ce64a6eae7fdf183134",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "The refuter predicts each criterion's outcome before it sees the planner's",
+          "summary": "2. **The refuter predicts each criterion's outcome before it sees the planner's**, as a mechanism. Decided and not filed: the room ruled that the criteria review, which has the code, predicts each control and that the refuter judges the disagreements, and the rewrite of WO-295 that says so is a draft in the pass's archive. Until it is filed the practice of section 2 of how work runs holds. Reopen: the order contract is filed, or of five orders filed after the merge two start with a control the planner recorded as failing that does not fail.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -63023,6 +63213,14 @@
           "reopenWhen": "WO-288 closes or is held.",
           "targets": [],
           "at": "2026-11-25T17:25:03.133Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "declined",
+          "reason": "Decided and not filed: the room ruled that the criteria review, which has the code, predicts each control and that the refuter judges the disagreements. The rewrite of WO-295 that says so is a draft in the pass's archive, and until it is filed the practice of section 2 of how work runs holds. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "The order contract is filed, or of five orders filed after the merge two start with a control the planner recorded as failing that does not fail.",
+          "targets": [],
+          "at": "2026-11-29T00:46:58.028Z"
         }
       ]
     },
@@ -63037,6 +63235,13 @@
           "title": "A grant for the operator's absence",
           "summary": "9. **A grant for the operator's absence**: named orders, the effects allowed, an expiry and a stop condition, with the merge kept his. Nothing could move in his four days away. Deferred: it is his to elect. Reopen: his word.",
           "missing": false
+        },
+        {
+          "hash": "a9d001f7b7a4d026130e738dd6d2bc4122522b9e69ca6a1001cddddefbdd457f",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A grant for the operator's absence",
+          "summary": "9. **A grant for the operator's absence**: named orders, the effects allowed, an expiry and a stop condition, with the merge kept his. Decided and not filed (the drafts WO-305, WO-340, WO-306 and WO-320): the merge stays his, so through an absence a grant yields one pull request and one more order verified behind it. Reopen: his word, or a wait for his merge that leaves a second merged order idle that could have run.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -63047,6 +63252,14 @@
           "reopenWhen": "The operator's word.",
           "targets": [],
           "at": "2026-11-25T17:25:04.020Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "declined",
+          "reason": "Decided and not filed: the merge stays the operator's, so through an absence a grant yields one pull request and one more order verified behind it. The drafts WO-305, WO-340, WO-306 and WO-320 are in the pass's archive. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "The operator's word, or a wait for his merge that leaves a second merged order idle that could have run.",
+          "targets": [],
+          "at": "2026-11-29T00:46:59.025Z"
         }
       ]
     },
@@ -63061,6 +63274,13 @@
           "title": "The retirement of the queue form's section and of WO-088.",
           "summary": "11. **The retirement of the queue form's section and of WO-088.** The room proposes both. Deferred: he made the form an option and placed that order. Reopen: his word.",
           "missing": false
+        },
+        {
+          "hash": "e5559e9ba36d8a617e505d8757a976c20ead3fe91522a4498aa6b31302b82c61",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "The retirement of the queue form's section and of WO-088.",
+          "summary": "11. **The retirement of the queue form's section and of WO-088.** The form is retired by this pass's merge: its rule left the sequence, product 07's section says so, and WO-315 removes the section and the code that serves it on its trigger. WO-088 stays parked. Reopen: his word that an order is to be filed with parts.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -63071,6 +63291,16 @@
           "reopenWhen": "The operator's word.",
           "targets": [],
           "at": "2026-11-25T17:25:04.273Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "The queue form is retired by this pass's merge: its rule left the sequence, product 07's section says so, and WO-315 removes the section and the code that serves it once WO-288 is closed or withdrawn. WO-088 stays parked. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "The operator's word that an order is to be filed with parts.",
+          "targets": [
+            "WO-315"
+          ],
+          "at": "2026-11-29T00:46:59.306Z"
         }
       ]
     },
@@ -63085,6 +63315,13 @@
           "title": "A verdict's facts given as JSON to the command that records them, and an order's fields and criteria as one JSON block between exact marker lines.",
           "summary": "4. **A verdict's facts given as JSON to the command that records them, and an order's fields and criteria as one JSON block between exact marker lines.** Deferred: each follows the move before it. Reopen: the third candidate has landed and its reader has returned no order.",
           "missing": false
+        },
+        {
+          "hash": "dcceeaddac207f06ed90b0da3f7862dad7887772c13d667b5c32cb3bdbcade9d",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A verdict's facts given as JSON to the command that records them, and an order's fields and criteria as one JSON block between exact marker lines.",
+          "summary": "4. **A verdict's facts given as JSON to the command that records them, and an order's fields and criteria as one JSON block between exact marker lines.** The first is filed as WO-301. The second became an order's contract as a file beside the order, which is decided and not filed (the drafts WO-302, WO-321, WO-322, WO-323 and WO-329). Reopen: an order written in the criterion form and read by the criteria review is still returned because its declaration was misread.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -63095,6 +63332,16 @@
           "reopenWhen": "The whole-worker-result order has landed and its reader has returned no order.",
           "targets": [],
           "at": "2026-11-25T17:25:03.388Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "The verdict's facts are filed as WO-301, a handoff and a judgment as records the command validates. An order's fields and criteria became an order's contract as a file beside the order, which is decided and not filed; its drafts are in the pass's archive. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "An order written in the criterion form and read by the criteria review is still returned because its declaration was misread.",
+          "targets": [
+            "WO-301"
+          ],
+          "at": "2026-11-29T00:46:58.316Z"
         }
       ]
     },
@@ -63133,6 +63380,13 @@
           "title": "The evidence command starting a gate when it is run without its wait.",
           "summary": "13. **The evidence command starting a gate when it is run without its wait.** Deferred: a default to change, in a file WO-288 edits. Reopen: WO-288 closes or is held.",
           "missing": false
+        },
+        {
+          "hash": "60fc826e99473bb2798753609ac95e43188ec974aed6867be71a6ed6f3945c5b",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "The evidence command starting a gate when it is run without its wait.",
+          "summary": "13. **The evidence command starting a gate when it is run without its wait.** Filed as WO-307, which adds a read that starts nothing and keeps the bare command a producer.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -63143,6 +63397,16 @@
           "reopenWhen": "WO-288 closes or is held.",
           "targets": [],
           "at": "2026-11-25T17:25:04.526Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "Filed as WO-307: a read of gate evidence starts nothing, and the bare command stays a producer. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "WO-307 is withdrawn before it is released.",
+          "targets": [
+            "WO-307"
+          ],
+          "at": "2026-11-29T00:46:59.447Z"
         }
       ]
     },
@@ -63157,6 +63421,13 @@
           "title": "The re-cuts of WO-289, WO-290 and WO-292.",
           "summary": "6. **The re-cuts of WO-289, WO-290 and WO-292.** WO-289 so that a session is observed to go on and to honor a pause, WO-290 held for a recurrence after it, WO-292 to the room's form of criterion. Deferred: all three are written against WO-288's unmerged text. Reopen: WO-288 closes or is held.",
           "missing": false
+        },
+        {
+          "hash": "bb3a484fc7434077f6dd39759d1d35543215be3c1b9dff65ce6f2ee2726f7bc4",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "The re-cuts of WO-289, WO-290 and WO-292.",
+          "summary": "6. **The re-cuts of WO-289, WO-290 and WO-292.** Done in this pass. Each is rewritten against `main`: WO-289 with the record of a turn that ends with work owed, WO-290 on a trigger, WO-292 in the room's form of criterion, and the line on a message sent during a turn as WO-335. Reopen: one of them is found written against text `main` does not hold.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -63167,6 +63438,160 @@
           "reopenWhen": "WO-288 closes or is held.",
           "targets": [],
           "at": "2026-11-25T17:25:03.643Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "Done in this pass: WO-289, WO-290 and WO-292 are each rewritten against main in the room's form of criterion, WO-290 waits on a recorded trigger, and the line on a message sent during a turn is WO-335. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "One of the three is found written against text main does not hold.",
+          "targets": [],
+          "at": "2026-11-29T00:46:58.599Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-eabb33163f91adef",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25::2b91212bc7e11e0aeef67c2a7a248e31f8025a8606de218ee3c66f599a035626",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "72a6f9f0c55ad9a3aa61397ae471035cf5e390175a1f81bb05083ff80fc72330",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A briefing that names each predecessor's evidence paths.",
+          "summary": "16. **A briefing that names each predecessor's evidence paths.** A note of the operator's from WO-288's criterion 40. Deferred. Reopen: an executor reports finding a predecessor's evidence by search, or the operator asks for it again.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "A note of the operator's from WO-288's criterion 40, boarded on main. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "An executor reports finding a predecessor's evidence by search, or the operator asks for it again.",
+          "targets": [],
+          "at": "2026-11-29T00:46:59.727Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-1ed59cfdcea32012",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25::2eeffb6e416604acc0575f828da894aa4390fbe9a50404512c940111e7f9da4e",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "e93fe8f0e3ad1d74b4637974d05d0ee85f4151a70134b49eff4874e0c0dad632",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A command that says whether a passing complete row stands at the current code identity.",
+          "summary": "15. **A command that says whether a passing complete row stands at the current code identity.** A note of the operator's from WO-288's criterion 40. WO-307's status read answers part of it: it says what the gate's record holds for the current tree and at what scope, and a complete gate claim still applies the lifecycle's rules on identity, suites and limits. Deferred. Reopen: after WO-307's release a session or the operator still cannot tell whether a passing complete row stands.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "A note of the operator's from WO-288's criterion 40, boarded on main. WO-307's status read answers part of it: what the gate's record holds for the current tree and at what scope. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "After WO-307's release a session or the operator still cannot tell whether a passing complete row stands.",
+          "targets": [],
+          "at": "2026-11-29T00:46:59.588Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-1c091635c8a551c9",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25::8a4b6627aeb9a9cdd61cc2e8ada107ba1a7b45616fef5df715abb61cccd67a82",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "8ba01975cee43b4ac68844efaaddf96bf6494ea33351ce240c166fd297f64b4d",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "The follow-up procedure's page in an instance.",
+          "summary": "19. **The follow-up procedure's page in an instance.** A note of the operator's from WO-288's criterion 40. Deferred. Reopen: an instance's operator asks how a follow-up is filed and the instance's documents do not say.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "A note of the operator's from WO-288's criterion 40, boarded on main. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "An instance's operator asks how a follow-up is filed and the instance's documents do not say.",
+          "targets": [],
+          "at": "2026-11-29T00:47:00.148Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-2381cb0d6b8e8af3",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25::8f10587044b544c7291ac16066fd026667976faad95f03c3262b1a04c778520a",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "60dbdc518d099f3d77505acc487a09698150e6f404ca8ad6ef4a01205383783d",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "An update preview that says where a refused local change already matches the incoming kit.",
+          "summary": "18. **An update preview that says where a refused local change already matches the incoming kit.** A note of the operator's from WO-288's criterion 40. Deferred. Reopen: an instance's update is refused over a local change that equals the incoming text.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "A note of the operator's from WO-288's criterion 40, boarded on main. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "An instance's update is refused over a local change that equals the incoming text.",
+          "targets": [],
+          "at": "2026-11-29T00:47:00.007Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-5c5f4b19b7990a9c",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25::e5372effc7dce145388d3745f9c6b718e5fe3d04b814015fb623a2f47771ad5b",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "2e14af8e00e377d4834814c48cb2e8ba201cfc15c6b97be0c7f3bf068fa01b10",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A refusal of a turn's end that leaves an order unfinished with no block only the operator can clear.",
+          "summary": "20. **A refusal of a turn's end that leaves an order unfinished with no block only the operator can clear.** A note of the operator's from WO-288's criterion 40. Allocated to WO-290, which waits on its trigger.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "A note of the operator's from WO-288's criterion 40, boarded on main. WO-290 is the order for it and waits on its recorded trigger. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "WO-290 is withdrawn before it is released.",
+          "targets": [
+            "WO-290"
+          ],
+          "at": "2026-11-29T00:47:00.290Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-d91aa73e3a883b98",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25::e617b40aa50f2d64f379ea6086314db3c181f43ba5d686e9ebb5e5bc7232f7bd",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "6d49249bbab4434406350511941f43d2ded1df360be7a009ac7756d997903f33",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-room-on-orders-that-do-not-end-recorded-2026-11-25",
+          "title": "A release's tag that carries its Read before upgrading.",
+          "summary": "17. **A release's tag that carries its Read before upgrading.** A note of the operator's from WO-288's criterion 40. Deferred. Reopen: an instance takes a release whose note it could read only on the Release page.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "A note of the operator's from WO-288's criterion 40, boarded on main. [the 2026-11-25 pass (docs/planning/passes/data-is-the-record-2026-11-25.md)]",
+          "reopenWhen": "An instance takes a release whose note it could read only on the Release page.",
+          "targets": [],
+          "at": "2026-11-29T00:46:59.866Z"
         }
       ]
     }

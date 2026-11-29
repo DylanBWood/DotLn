@@ -13,6 +13,8 @@ record and his captured messages of September to November 2026: 267 files
 of ignored intake, bound by the manifest with SHA-256
 `befbfc5ed4930873b83c39e9d4972e8eccf9656108ad8a506e26fd497e9b6e0b`
 ([how it was read](passes/data-is-the-record-2026-11-25.md#what-the-operator-wants)).
+His nine messages of 2026-11-28, on finding that pass unfinished, were read
+into it the same day.
 
 ## In five sentences
 
@@ -105,6 +107,13 @@ Claude, and it has to stay something he enjoys using in six months.
 - An order costs him a few phrases and a merge, and he does not have to
   wonder what the system did.
 - It should be fun, and it should feel lighter each month, not heavier.
+- A pass he commissioned and funded is finished when he returns. A default
+  limit does not end it, and it is not left waiting on a question to him:
+  it decides what it can decide for what he wants and for the platform,
+  and says what it decided and how he reverses it (his return on
+  2026-11-28, ignored captures SHA-256
+  `3ed5123742ecbe104c3663efeef61ac4e109380adb37571839a78446d8db9112` and
+  `cae55946a79d2bd2327ab968b76a6181f3df3e5d723eacb5574fec7758b16377`).
 
 ## How he reasons
 
@@ -135,13 +144,13 @@ pointing the kit at a task. He would still enjoy using it in six months.
 
 | Wish | First asked | Latest |
 | --- | --- | --- |
-| He supervises less, and work goes on without him | September | 25 November |
+| He supervises less, and work goes on without him | September | 28 November |
 | Orders and verifications end | late September | 25 November |
 | Sessions do not idle or hand work back | late October | 23 November |
 | The kit does not stop work that is not at risk | early November | 23 November |
 | No custom parsing; contracts for what code reads | 8 November | 25 November |
 | Documents and the register stop growing | September | November |
-| He is read correctly: no oscillation, no invented decisions | September | 25 November |
+| He is read correctly: no oscillation, no invented decisions | September | 28 November |
 
 ## Tensions he has not resolved, and how he has leaned
 
@@ -182,7 +191,7 @@ impossible to write in the form of a record or a command.
 | Machinery stopping work | Two removals, a reset order, stops demoted to advisories in an instance | Yes |
 | Gate time | A mechanism each time, over eight passes | Yes |
 | Sessions stopping to ask | Role sentences, then hooks | Still open |
-| Decisions handed back to him | A new rule each time, over eight passes | Yes |
+| Decisions handed back to him | A new rule each time, over eight passes; on 2026-11-25 a plan that left him a list of choices for his return | Yes, on 28 November |
 | Findings nobody acts on | A triage mechanism each time | Yes |
 | Documents that bloat | Size ceilings and checks | Yes |
 | Steps left to his hands | A mechanism for each step | Yes |
