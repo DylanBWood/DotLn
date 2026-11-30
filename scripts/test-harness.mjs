@@ -2989,6 +2989,22 @@ test("WO-254 every emitted role root carries the question's two pathways and the
       );
 });
 
+for (const [role, phrase] of [
+  ["reviewer", "A publish that a stop or the host declines is not tried again"],
+  ["router", "awaiting-publish"],
+]) {
+  test(`reviewed publication: emitted ${role} root`, () => {
+    const files = harnessInstallation().files;
+    for (const host of [".claude", ".agents"]) {
+      const path = `${host}/skills/dotln-${role}/SKILL.md`;
+      assert.ok(
+        files.find((file) => file.path === path)?.contents.includes(phrase),
+        `${path} must hold ${phrase}`,
+      );
+    }
+  });
+}
+
 test("WO-281 criterion 3: the final reviewer's root, as emit installs it on each host, says once and in the rule record's words that a changed standing passage its reader cannot follow returns to repair, and product 07 states the same clause", () => {
   const rule = sharedRuleText("document-kinds");
   // The clause is named here, so that a write-back which drops it from the

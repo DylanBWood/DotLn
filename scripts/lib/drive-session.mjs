@@ -29,6 +29,7 @@ import {
   fetchMergedBases,
   driveRecordPath,
   readDriveRecord,
+  refusalWithReason,
   routeOrder,
 } from "./drive-route.mjs";
 import {
@@ -47,10 +48,7 @@ import {
   phaseTimeLimit,
   processRunning,
 } from "./drive-transport.mjs";
-import {
-  refusalWithReason,
-  withoutAbsolutePaths,
-} from "./drive-diagnostics.mjs";
+import { withoutAbsolutePaths } from "./drive-diagnostics.mjs";
 import {
   hostStateRoot,
   taskLauncher,
@@ -328,6 +326,10 @@ export async function driveLoop({
           retained: result.retained ?? null,
         };
         stop = awaitingCloseStop(record.workOrder, record.awaitingClose).stop;
+      } else if (settled.route.stop?.reason === "awaiting-publish") {
+        // The phase recorded its pass before the denied publish. Keep the
+        // denial with the attempt and let status expose the publication stop.
+        stop = settled.route.stop;
       } else {
         // The kit's own reason for a refused dispatch goes with the stop, so
         // its reader is told why and not only that.

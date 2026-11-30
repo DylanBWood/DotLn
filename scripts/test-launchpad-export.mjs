@@ -549,6 +549,47 @@ test("WO-074 criterion 1: the scripts are byte-identical to UPSTREAM.md's commit
     "the upstream pointer list names a core document the kit does not carry",
   );
   assert.ok(!existsSync(join(kit, "docs/LEGAL.md")));
+  const publicationDecision = "docs/evidence/WO-298/decisions.md";
+  assert.ok(!existsSync(join(kit, publicationDecision)));
+  const publicationPointer = upstream
+    .split("\n")
+    .find((line) =>
+      line.includes(
+        `\`owner/launchpad@${commit.slice(0, 12)} ${publicationDecision}\``,
+      ),
+    );
+  assert.ok(
+    publicationPointer,
+    "the publication decision has a pinned pointer",
+  );
+  assert.doesNotMatch(publicationPointer, /absent at the pinned core commit/u);
+  assert.match(
+    git(source, ["show", `${commit}:${publicationDecision}`]).stdout,
+    /^## WO-298-D002\n\n## WO-298-D003$/mu,
+  );
+  for (const [path, href, count] of [
+    ["docs/KIT.md", "../UPSTREAM.md#upstream-pointers", 2],
+    [
+      "docs/product/07-execution-guide.md",
+      "../../UPSTREAM.md#upstream-pointers",
+      1,
+    ],
+  ]) {
+    const links = markdownLinks(readFileSync(join(kit, path), "utf8"));
+    assert.equal(
+      links.filter((link) => link.href === href).length,
+      count,
+      path,
+    );
+    assert.ok(
+      !links.some((link) => link.href.includes(publicationDecision.slice(5))),
+    );
+    assert.equal(
+      resolve(kit, dirname(path), href.split("#")[0]),
+      join(kit, "UPSTREAM.md"),
+    );
+  }
+  assert.match(upstream, /^## Upstream pointers$/mu);
   // A link to a moved record points where the record lives at the commit.
   const moved = new Map(
     JSON.parse(

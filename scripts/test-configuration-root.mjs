@@ -3581,6 +3581,35 @@ const instanceRoot = (root) => {
 };
 const stopsConfig = (root, value = {}) =>
   write(root, CONFIG_FILENAME, prettyJson({ version: 1, ...value }));
+
+for (const [kind, level] of [
+  ["core", "refuse"],
+  ["instance", "advise"],
+]) {
+  test(`reviewed publication: ${kind} lists the sign-off stop`, () => {
+    temporary("signoff-stop", (root) => {
+      stopsConfig(kind === "instance" ? instanceRoot(root) : root);
+      const result = spawnSync(
+        process.execPath,
+        [join(scriptRoot, "features.mjs"), "list"],
+        {
+          cwd: root,
+          env: { ...fixtureEnvironment, DOTLN_LAUNCHPAD: root },
+          encoding: "utf8",
+        },
+      );
+      assert.equal(result.status, 0, result.stderr);
+      const row = result.stdout
+        .split("\n")
+        .find((line) => line.startsWith("| contribution-signoff | "));
+      assert.ok(row, "the features list has no contribution-signoff row");
+      const fields = row.split(" | ");
+      assert.equal(fields[1], "record");
+      assert.equal(fields[4], level, row);
+    });
+  });
+}
+
 // What the configuration reader printed as advisories while `run` ran.
 const advisoriesOf = (run) => {
   const messages = [];

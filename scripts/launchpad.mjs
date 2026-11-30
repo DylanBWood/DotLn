@@ -44,6 +44,7 @@ import { formatDuration } from "./lib/duration.mjs";
 import { bootstrapWorktree } from "./bootstrap.mjs";
 import { moveIndex, referencePath } from "./lib/document-moves.mjs";
 import {
+  inlineSource,
   markdownFields,
   markdownLinks,
   markdownNodes,
@@ -810,6 +811,7 @@ const upstreamDocument = (
     "packages predicted. No other kit text was read from a work tree.",
     "Carried operating documents rebase their harness-security links to the instance's",
     "root `AI-HARNESS-SECURITY.md`; core-only section fragments are omitted there.",
+    "Links marked Core evidence in the source lead to Upstream pointers in this export.",
     "An update can retain locally modified files at their prior manifest hashes;",
     "its dated output lists those exceptions to this source commit.",
     "",
@@ -848,10 +850,10 @@ const upstreamDocument = (
   ].join("\n");
 };
 
-// The sanitized instance security record lives at the repository root and has
-// instance-owned headings. Rebase the carried documents' inline links only;
-// retain all other source bytes, including the marked goal-rule blocks.
-const kitDocumentBytes = (source) => {
+// Instance security and core evidence have different destinations in the
+// export. Pointer collection keeps the source evidence links to locate their
+// original paths at the pinned revision.
+const kitDocumentBytes = (source, { linkCoreEvidence = false } = {}) => {
   if (
     !KIT_FILES.documents.some(
       ([key, ...parts]) =>
@@ -864,14 +866,28 @@ const kitDocumentBytes = (source) => {
     posix.dirname(source.destination),
     "AI-HARNESS-SECURITY.md",
   );
-  return Buffer.from(
-    source.bytes
-      .toString("utf8")
-      .replace(
-        /\]\((?:\.\.\/)*AI-HARNESS-SECURITY\.md(?:#[^\s)]*)?\)/gu,
-        `](${security})`,
-      ),
+  const text = source.bytes
+    .toString("utf8")
+    .replace(
+      /\]\((?:\.\.\/)*AI-HARNESS-SECURITY\.md(?:#[^\s)]*)?\)/gu,
+      `](${security})`,
+    );
+  if (!linkCoreEvidence) return Buffer.from(text);
+  const pointer = posix.relative(posix.dirname(source.destination), UPSTREAM);
+  const links = [...markdownNodes(parseMarkdown(text))].filter(
+    (node) =>
+      node.type === "link" &&
+      node.title === "Core evidence" &&
+      node.url &&
+      !/^[a-z][a-z0-9+.-]*:|^[/#]/iu.test(node.url),
   );
+  let rewritten = text;
+  for (const node of links.reverse())
+    rewritten =
+      rewritten.slice(0, node.position.start.offset) +
+      `[${inlineSource(text, node)}](${pointer}#upstream-pointers)` +
+      rewritten.slice(node.position.end.offset);
+  return Buffer.from(rewritten);
 };
 
 /** Compare pinned files with the named commit's blobs, independent of index
@@ -1181,7 +1197,11 @@ export async function prepareKit({
   };
   for (const [, source] of sources)
     if (!source.input)
-      addKit(source.destination, kitDocumentBytes(source), source.mode);
+      addKit(
+        source.destination,
+        kitDocumentBytes(source, { linkCoreEvidence: true }),
+        source.mode,
+      );
   const bins = binTargets(sources);
   for (const [path, bytes] of runtime)
     addKit(path, bytes, bins.has(path) ? 0o755 : 0o644);

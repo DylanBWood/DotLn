@@ -1412,15 +1412,12 @@ test("planning and release-close reads run in a fresh exported instance", async 
       "start the seeded first instance order in its own worktree",
     );
     assert.equal(
-      (
-        firstStart.stdout.match(/Advisory: every commit on this branch/gmu) ??
-        []
-      ).length,
+      (firstStart.stdout.match(/names no author of its own/gmu) ?? []).length,
       1,
     );
     assert.match(
       firstStart.stdout,
-      /Signed-off-by trailer matching its author.*contributions.operatorAuthor.*reviewed change/u,
+      /Stop contribution-signoff advises in this root and the work goes on/u,
     );
     const instanceMain = kit;
     kit = `${kit}-wo001`;

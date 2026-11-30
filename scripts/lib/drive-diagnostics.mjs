@@ -514,11 +514,6 @@ export function lifecycleRefusalReason(text) {
   return null;
 }
 
-/** A refusal's sentence with the kit's reason for it, where one is kept:
- * the one place that composes what a stop's line and the account both say. */
-export const refusalWithReason = (refused, reason) =>
-  reason ? `${refused} The kit's reason: ${reason}` : refused;
-
 /** A thrown error's message for a stop's line: an absolute path in it is
  * replaced, since a file-system error names one and the line is printed. A
  * path written from the project's root, as the kit's own sentences write

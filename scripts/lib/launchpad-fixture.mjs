@@ -476,6 +476,12 @@ for (const path of [
   "docs/releases/tag-manifest.template.json",
 ])
   copy(path);
+// Exercise the pinned source of the publication decision without importing
+// the active order's evidence into product validation.
+write(
+  "docs/evidence/WO-298/decisions.md",
+  "# Fixture publication decisions\n\n## WO-298-D002\n\n## WO-298-D003\n",
+);
 // Every workspace the root project graph references, so the build compiles
 // inside the copy; the list comes from tsconfig.json rather than a directory
 // listing, which the product read guard counts as a read of the packages tree.

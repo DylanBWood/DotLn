@@ -491,6 +491,8 @@
     "rev-parse --show-object-format",
     "rev-parse --show-toplevel",
     "rev-parse --verify",
+    "revert",
+    "revert --no-edit",
     "rm",
     "rm --cached",
     "rm -q",

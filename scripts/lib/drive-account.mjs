@@ -6,12 +6,12 @@
 // printed and none of a worker's output is printed, so a router may read it
 // and say it.
 import { relative } from "node:path";
+import { commandFailed, judgedShape } from "./drive-diagnostics.mjs";
 import {
-  commandFailed,
-  judgedShape,
+  lifecycleRoutes,
+  readDriveRecord,
   refusalWithReason,
-} from "./drive-diagnostics.mjs";
-import { lifecycleRoutes, readDriveRecord } from "./drive-route.mjs";
+} from "./drive-route.mjs";
 import { formatDuration } from "./duration.mjs";
 import { spawnGit } from "./git.mjs";
 import { resolveOrderWorktrees } from "./order-worktrees.mjs";
@@ -201,6 +201,8 @@ function nextStep(order, attempt, stop, completed, moved = false) {
   // the order stands.
   if (moved)
     return `Next: type drive: ${order} to go on from where the order now stands.`;
+  if (stop?.reason === "awaiting-publish")
+    return "Next: run the publish command above from the launchpad checkout.";
   const phrase = lifecycleRoutes[attempt?.action]?.phrase;
   const attended = phrase
     ? `type ${phrase} in a session in the order's worktree`

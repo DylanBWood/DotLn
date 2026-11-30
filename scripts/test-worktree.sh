@@ -2,6 +2,11 @@
 set -euo pipefail
 unset DOTLN_ACCOUNT_LABEL # Fixtures declare their own actors.
 unset CLAUDE_EFFORT # Fixtures attest their own sessions; the host's selected effort would refuse them (WO-157 VER-001 F3).
+signoff_case="${1:-}"
+case "$signoff_case" in
+  ''|all-signoff|refuse|advise|unlisted|off) ;;
+  *) printf 'unknown sign-off fixture case: %s\n' "$signoff_case" >&2; exit 2 ;;
+esac
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 source "$script_dir/test-temp-root.sh"
@@ -237,6 +242,9 @@ git -C "$subject" add .
 "$node_bin" "$script_dir/test-release-composition.mjs" record "$subject" WO-099
 git -C "$subject" add docs/control
 git -C "$subject" -c maintenance.auto=false commit -m complete >/dev/null
+publish_status="$("$node_bin" "$subject/scripts/resume.mjs" status)"
+grep -Fq 'Route for WO-099: awaiting-publish' <<<"$publish_status"
+grep -Fq 'npm run worktree -- publish WO-099 --title "<title>" --body-file <contained-reviewed-body-path>' <<<"$publish_status"
 
 if bad_title="$(node "$subject/scripts/worktree.mjs" publish WO-099 --title unquoted multiple words --body-file pr-body.md 2>&1)"; then
   printf 'error: surplus publish positionals accepted\n' >&2; exit 1
@@ -431,11 +439,63 @@ test -f "$subject/.env.*"
 rm -- "$subject/.env.*"
 
 git -C "$subject" -c maintenance.auto=false commit --allow-empty --author='Outside Contributor <outside@example.invalid>' -m 'unsigned outside fixture' >/dev/null
-if unsigned_output="$(PATH="$test_root/no-gh-bin" "$node_bin" "$subject/scripts/worktree.mjs" publish WO-099 --title ':sparkles: fixture' --body-file pr-body.md 2>&1)"; then printf 'error: publish accepted an unsigned outside commit\n' >&2; exit 1; fi
-grep -Fq 'outside author without matching sign-off; expected Signed-off-by trailer matching the commit author (DCO 1.1)' <<<"$unsigned_output"
-if grep -Fq 'gh is required' <<<"$unsigned_output"; then printf 'error: unsigned outside commit reached gh preflight\n' >&2; exit 1; fi
-if git --git-dir="$test_root/origin.git" show-ref --verify --quiet refs/heads/wo-099; then printf 'error: unsigned outside commit reached origin\n' >&2; exit 1; fi
-printf '%s\n' "$unsigned_output" | sed -n '/FAIL contribution-signoff/p'
+cp "$subject/dotln.config.json" "$test_root/original-signoff-config.json"
+signoff_control="$subject/docs/control/orders/WO-099.jsonl"
+cp "$signoff_control" "$test_root/original-signoff-control.jsonl"
+check_unsigned_publish() {
+  case "$1" in
+    refuse)
+      grep -Fq 'FAIL contribution-signoff' <<<"$unsigned_output" &&
+        grep -Fq 'outside author without matching sign-off; expected Signed-off-by trailer matching the commit author (DCO 1.1)' <<<"$unsigned_output" &&
+        grep -Fq 'This is stop contribution-signoff' <<<"$unsigned_output" &&
+        ! grep -Fq 'gh is required' <<<"$unsigned_output"
+      ;;
+    advise)
+      grep -Fq 'gh is required before any remote mutation' <<<"$unsigned_output" &&
+        grep -Fq 'FAIL contribution-signoff' <<<"$unsigned_output" &&
+        [[ "$(grep -Fc 'Stop contribution-signoff advises in this root' <<<"$unsigned_output")" == 1 ]]
+      ;;
+    unlisted)
+      grep -Fq 'gh is required before any remote mutation' <<<"$unsigned_output" &&
+        [[ "$(grep -Fc 'names no author of its own' <<<"$unsigned_output")" == 1 ]] &&
+        ! grep -Eq '(PASS|FAIL) contribution-signoff' <<<"$unsigned_output"
+      ;;
+    off)
+      grep -Fq 'gh is required before any remote mutation' <<<"$unsigned_output" &&
+        ! grep -Fq 'contribution-signoff' <<<"$unsigned_output"
+      ;;
+  esac
+}
+for scenario in refuse advise unlisted off; do
+  if [[ -n "$signoff_case" && "$signoff_case" != all-signoff && "$signoff_case" != "$scenario" ]]; then continue; fi
+  if [[ "$scenario" == unlisted ]]; then
+    printf '%s\n' '{"version":1,"stops":{"contribution-signoff":"advise"}}' >"$subject/dotln.config.json"
+  else
+    printf '{"version":1,"contributions":{"operatorAuthor":"Fixture Operator <operator@example.invalid>"},"stops":{"contribution-signoff":"%s"}}\n' "$scenario" >"$subject/dotln.config.json"
+  fi
+  # Publication reads the reviewed identity from committed control. Each
+  # configuration is a separate reviewed fixture state.
+  "$node_bin" "$script_dir/test-release-composition.mjs" record "$subject" WO-099
+  git -C "$subject" add dotln.config.json "$signoff_control"
+  git -C "$subject" -c maintenance.auto=false commit --amend --no-edit >/dev/null
+  if unsigned_output="$(PATH="$test_root/no-gh-bin" "$node_bin" "$subject/scripts/worktree.mjs" publish WO-099 --title ':sparkles: fixture' --body-file pr-body.md 2>&1)"; then
+    printf 'error: unsigned publish fixture %s exited successfully without gh\n%s\n' "$scenario" "$unsigned_output" >&2
+    exit 1
+  fi
+  if ! check_unsigned_publish "$scenario"; then
+    printf 'error: unsigned publish fixture %s returned unexpected output\n%s\n' "$scenario" "$unsigned_output" >&2
+    exit 1
+  fi
+  if git --git-dir="$test_root/origin.git" show-ref --verify --quiet refs/heads/wo-099; then
+    printf 'error: unsigned publish fixture %s reached origin\n' "$scenario" >&2
+    exit 1
+  fi
+  printf 'contribution sign-off fixture passed at %s\n' "$scenario"
+done
+if [[ -n "$signoff_case" ]]; then exit 0; fi
+cp "$test_root/original-signoff-config.json" "$subject/dotln.config.json"
+cp "$test_root/original-signoff-control.jsonl" "$signoff_control"
+git -C "$subject" add dotln.config.json "$signoff_control"
 git -C "$subject" -c maintenance.auto=false commit --amend --allow-empty -m 'signed outside fixture' -m 'Signed-off-by: Outside Contributor <outside@example.invalid>' >/dev/null
 git -C "$subject" -c maintenance.auto=false commit --allow-empty -m 'operator fixture without sign-off' >/dev/null
 
@@ -522,7 +582,13 @@ if grep -Fqi 'zephyr' <<<"$title_refused"; then printf 'error: the refusal print
 test ! -s "$gh_log"
 if git --git-dir="$test_root/origin.git" show-ref --verify --quiet refs/heads/wo-099; then printf 'error: branch pushed past a refused title\n' >&2; exit 1; fi
 printf 'context:\neighty characters\n' >"$subject/docs/control/local/terms.txt"
+original_origin_fetch="$(git -C "$subject" config --get remote.origin.fetch)"
+main_only_fetch='+refs/heads/main:refs/remotes/origin/main'
+git -C "$subject" config remote.origin.fetch "$main_only_fetch"
 publish_output="$(PATH="$test_root/bin:$PATH" DOTLN_GH_LOG="$gh_log" DOTLN_GH_BODY="$published_body" GH_REPO=wrong/target GH_HOST=wrong.example node "$subject/scripts/worktree.mjs" publish WO-099 --title ':sparkles: fixture' --body-file pr-body.md)"
+test "$(git -C "$subject" rev-parse --verify refs/remotes/origin/wo-099)" = "$(git -C "$subject" rev-parse HEAD)"
+test "$(git -C "$subject" config --get-all remote.origin.fetch)" = "$main_only_fetch"
+git -C "$subject" config remote.origin.fetch "$original_origin_fetch"
 grep -Eq '^CONTEXT pr-body\.md:3: a local term in context mode$' <<<"$publish_output"
 if grep -Fqi 'eighty' <<<"$publish_output"; then printf 'error: the publish printed the listed entry\n' >&2; exit 1; fi
 rm -- "$subject/docs/control/local/terms.txt"
