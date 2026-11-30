@@ -1286,16 +1286,16 @@ test("router stop table covers controls, operator disposition, refusals, repair 
         type: "VerificationCompleted",
         verdict: "fail",
       })),
-      "verification-bound",
+      "judgment-bound",
       "needs-fix",
     ],
     [
       {},
-      Array.from({ length: 2 }, () => ({
+      Array.from({ length: 3 }, () => ({
         type: "FinalReviewCompleted",
         verdict: "fail",
       })),
-      "final-review-bound",
+      "judgment-bound",
       "needs-fix",
     ],
   ];
@@ -1581,11 +1581,12 @@ test("a role's dispatch wall clock bounds each driven attempt, and an operator's
   );
 });
 
+const failedJudgments = (type, count) =>
+  Array.from({ length: count }, () => ({ type, verdict: "fail" }));
+
 test("a repair bound limits repairs still to come, and a release outranks every bound", () => {
-  const fails = (type, count) =>
-    Array.from({ length: count }, () => ({ type, verdict: "fail" }));
-  const verification = fails("VerificationCompleted", 3);
-  const review = fails("FinalReviewCompleted", 2);
+  const verification = failedJudgments("VerificationCompleted", 3);
+  const review = failedJudgments("FinalReviewCompleted", 2);
   assert.equal(
     routeOrder({ phase: "verified" }, verification).action,
     "final-review",
@@ -1600,20 +1601,6 @@ test("a repair bound limits repairs still to come, and a release outranks every 
       "released",
     );
   }
-  assert.equal(
-    routeOrder({ phase: "needs-fix" }, verification).stop.reason,
-    "verification-bound",
-  );
-  assert.equal(
-    routeOrder({ phase: "needs-fix" }, review).stop.reason,
-    "final-review-bound",
-  );
-  // A repair already underway is still one to come; every other phase has
-  // none pending, so it runs on.
-  assert.equal(
-    routeOrder({ phase: "repairing" }, verification).stop.reason,
-    "verification-bound",
-  );
   for (const events of [verification, review])
     for (const [phase, action] of [
       ["ready-to-verify", "verify"],
@@ -1622,6 +1609,137 @@ test("a repair bound limits repairs still to come, and a release outranks every 
       ["final-review", "final-review"],
     ])
       assert.equal(routeOrder({ phase }, events).action, action, phase);
+});
+
+// One named case per acceptance row so each observation, including a
+// pre-existing behavior, can be reproduced by itself on the same tree.
+const threeVerifications = failedJudgments("VerificationCompleted", 3);
+const twoReviews = failedJudgments("FinalReviewCompleted", 2);
+const lastAt = (level) => [
+  ...threeVerifications.slice(0, 2),
+  { ...threeVerifications[2], judgment: { failed: 3, ceiling: 3, level } },
+];
+const threeMixed = [...threeVerifications.slice(0, 1), ...twoReviews];
+const heldState = {
+  hold: { reason: "judgment-bound", source: "VER-003", failed: 3, ceiling: 3 },
+};
+for (const [row, phase, events, level, expected, extraState = {}] of [
+  [1, "held", threeVerifications, "refuse", { reason: "held" }, heldState],
+  [
+    2,
+    "held",
+    threeVerifications,
+    "refuse",
+    { next: "accept-overrun failedJudgments" },
+    heldState,
+  ],
+  [3, "needs-fix", threeVerifications, "advise", { reason: "judgment-bound" }],
+  [4, "needs-fix", threeVerifications, "advise", { next: "resume: fix" }],
+  [
+    5,
+    "needs-fix",
+    threeVerifications,
+    "advise",
+    { next: "accept-overrun failedJudgments" },
+  ],
+  [
+    6,
+    "needs-fix",
+    threeVerifications,
+    "advise",
+    { next: '"judgment-bound": "off"' },
+  ],
+  [7, "needs-fix", threeVerifications, "refuse", { reason: "judgment-bound" }],
+  [8, "repairing", threeVerifications, "advise", { reason: "judgment-bound" }],
+  [9, "needs-fix", threeMixed, "advise", { reason: "judgment-bound" }],
+  [10, "needs-fix", twoReviews, "advise", { action: "fix" }],
+  [
+    11,
+    "needs-fix",
+    threeVerifications,
+    "advise",
+    { action: "fix" },
+    { judgmentCeiling: 4 },
+  ],
+  [12, "needs-fix", lastAt("advise"), "off", { action: "fix" }],
+  [13, "ready-to-verify", threeVerifications, "refuse", { action: "verify" }],
+  [14, "verifying", threeVerifications, "refuse", { action: "verify" }],
+  [15, "verified", threeVerifications, "refuse", { action: "final-review" }],
+  [
+    16,
+    "final-review",
+    threeVerifications,
+    "refuse",
+    { action: "final-review" },
+  ],
+  [17, "closed", threeVerifications, "refuse", { action: "release-close" }],
+  [19, "needs-fix", lastAt("off"), "advise", { reason: "judgment-bound" }],
+]) {
+  test(`WO-293 criterion 5 row ${row}: ${phase} at ${level} gives ${Object.values(expected)[0]}`, () => {
+    const route = routeOrder(
+      {
+        phase,
+        workOrderId: "WO-999",
+        failedJudgments: events.length,
+        judgmentCeiling: 3,
+        ...extraState,
+      },
+      events,
+      { judgmentLevel: level, merged: true },
+    );
+    if (expected.action) assert.equal(route.action, expected.action);
+    if (expected.reason) assert.equal(route.stop?.reason, expected.reason);
+    if (expected.next)
+      assert.ok(route.stop?.next.includes(expected.next), route.stop?.next);
+  });
+}
+
+test("WO-293 criterion 5 row 18: verification ending in held is a finished drive attempt", async () => {
+  const record = { attempts: [], incomplete: {} };
+  let phase = "ready-to-verify";
+  await driveLoop({
+    record,
+    status: () => ({
+      phase,
+      route: routeOrder({ phase, ...heldState }, threeVerifications),
+    }),
+    launch: (route) => {
+      assert.equal(route.action, "verify");
+      phase = "held";
+      return { exitCode: 0 };
+    },
+  });
+  assert.equal(record.incomplete.verify, 0);
+});
+
+test("WO-293 a denial after a judge records a hold preserves its release", async () => {
+  const record = { attempts: [], incomplete: { verify: 1 } };
+  let phase = "verifying";
+  const result = await driveLoop({
+    record,
+    status: () => ({
+      phase,
+      route: routeOrder({ phase, ...heldState }, threeVerifications),
+    }),
+    launch: () => {
+      phase = "held";
+      return {
+        exitCode: 1,
+        refused: "The host declined the later call.",
+        declined: { tool: "shell", actor: "worker" },
+      };
+    },
+  });
+  assert.equal(result.stop.reason, "held");
+  assert.equal(record.incomplete.verify, 0);
+  assert.equal(record.attempts.at(-1).completed, true);
+  assert.equal(record.attempts.at(-1).declined.tool, "shell");
+  const account = driveAccount({
+    order: "WO-999",
+    record: result,
+    status: { phase },
+  });
+  assert.ok(account.at(-1).includes(result.stop.next), account.at(-1));
 });
 
 test("a reader's own failure stops the phase instead of reading as a malformed line", () => {
@@ -1810,7 +1928,7 @@ test("driver follows the verification repair loop to its declared bound and rele
       return { exitCode: 0 };
     },
   });
-  assert.equal(result.stop.reason, "verification-bound");
+  assert.equal(result.stop.reason, "judgment-bound");
   assert.deepEqual(
     record.attempts.map((row) => row.action),
     ["verify", "fix", "verify", "fix", "verify"],
@@ -5534,8 +5652,8 @@ test("WO-287 criterion D4: the account of a stopped drive says the stop, how the
     "dispatch-refused",
     "incomplete-bound",
     "budget-exhausted",
-    "verification-bound",
-    "final-review-bound",
+    "held",
+    "judgment-bound",
     "awaiting-close",
     "operator-finding",
     "off-ramp",

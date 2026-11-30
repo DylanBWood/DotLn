@@ -21427,8 +21427,13 @@ test("WO-287 criterion D1: the drive's reader keeps the reason of a refused disp
       );
       const said = JSON.stringify(answered);
       assert.match(said, /DOTLN_HARNESS_REFUSED/u, phase);
-      const expected = `${phrase} is not a legal dispatch in phase ${phase}; legal actions: ${actions.join(", ")}`;
+      const expected = `${phrase} is not a legal dispatch in phase ${phase}; legal actions: ${actions.join(", ") || "none"}`;
       assert.equal(said.includes(expected), true, `${phase}: ${said}`);
+      if (phase === "held")
+        assert.match(
+          said,
+          /status prints its accept-overrun failedJudgments release command/u,
+        );
       assert.equal(
         lifecycleRefusalReason(answered.systemMessage ?? said),
         `${expected}.`,

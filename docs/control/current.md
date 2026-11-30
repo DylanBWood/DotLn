@@ -1,23 +1,23 @@
 # Current control state
 
-## WO-294
+## WO-293
 
-- Work order: WO-294
-- Work-order path: docs/work-orders/WO-294-main-works-on-an-orders-worktree-whatever-its-configuration-holds-and-a-drive-starts-from-a-checkout-off-main.md
+- Work order: WO-293
+- Work-order path: docs/work-orders/WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md
 - Phase: closed
-- Latest verification: VER-002
-- Verification path: docs/verifications/WO-294/VER-002.md
+- Judgments: 0 failed of a ceiling of 3.
+- Latest verification: VER-001
+- Verification path: docs/verifications/WO-293/VER-001.md
 - Latest verdict: pass
 - Final review: FINAL-001
-- Final-review path: docs/final-reviews/WO-294/FINAL-001.md
-- Latest attestation: harness claude-code; version 2.1.332; model claude-fable-5-2; effort xhigh; source claude-session-readback; account not-applicable
-- Effort drift: max -> xhigh
-- Latest recordedAt: 2026-11-30T14:34:07.630Z
-- Elapsed implementation: 3 h 19 min
-- Elapsed verification: 0 h 18 min
-- Elapsed repair: 1 h 19 min
-- Elapsed finalReview: 0 h 25 min
-- Latest checkpoint: c00aa6c0b8260ac56f1d2051251d8ac175af44e5 (restore: `git checkout refs/dotln/checkpoint/WO-294/10 -- .`)
+- Final-review path: docs/final-reviews/WO-293/FINAL-001.md
+- Latest attestation: harness codex-cli; version 0.172.0; model gpt-6.2-astra; effort max; source codex-session-readback; account not-applicable
+- Effort drift: none
+- Latest recordedAt: 2026-11-30T19:21:40.659Z
+- Elapsed implementation: 3 h 6 min
+- Elapsed verification: 0 h 25 min
+- Elapsed finalReview: 0 h 10 min
+- Latest checkpoint: 6a31c1e66851249970123e0b7b6f063acef81ca4 (restore: `git checkout refs/dotln/checkpoint/WO-293/7 -- .`)
 - Legal next actions: release-close, next, activate
 - Legal off-ramps: correct, override-record, retract
 

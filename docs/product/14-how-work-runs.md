@@ -180,11 +180,10 @@ drive stops on it, and nobody is asked. In an instance the stop advises
 unless its owner sets it to refuse: an attended order goes on with the
 advisory, and a drive stops there while a repair is still to come and says
 how to go on, because an advisory needs a reader and a drive has none.
-Today a drive stops in every root at three failed verifications or at two
-failed final reviews, and this makes it three failed judgments of either
-kind. Set to off, the count is still recorded and nothing stops. The owner
-releases a held order, or lets a stopped drive go on, by recording a
-ceiling above the count it has reached.
+At `off`, the next failed judgment still counts and a drive can repair.
+The owner releases a recorded hold, or lets a drive stopped at the advisory
+continue, by recording `accept-overrun failedJudgments` with a ceiling
+above the count it has reached. [WO-293-D004](../evidence/WO-293/decisions.md#wo-293-d004--one-completion-owns-the-count-the-returned-items-and-any-hold "Core evidence")
 
 **At the second failed judgment**, a fresh planner worker and a fresh refuter
 judge each returned criterion: its method stands and the repair is named, or
@@ -192,16 +191,10 @@ its evidence is re-cut with the promise unchanged. Neither needs a word from
 the owner. A smaller promise is the owner's: he names the cut in the order at
 filing, or he authorizes it then.
 
-**Until those are built.** Until WO-293 is released nothing bounds an attended
-order but the owner. After an order's third failed judgment he declines the
-next repair. Until WO-319 is released a verifier's own instructions still tell
-it to review the whole implementation after every repair, so each order
-carries the grounds for return and the rule on what is read again in its own
-text, because a judge follows what is in front of it.
-
-**From the merge:** the grounds for return and what is read again. **Filed:**
-the count and the hold (WO-293); the verifier's and the reviewer's
-instructions and the re-cut (WO-319).
+**Until the re-cut is available.** WO-319 carries the second-judgment re-cut
+and the changes to the verifier's and reviewer's instructions. In the
+meantime each order carries its grounds for return and its rule on what the
+judge reads again after a repair.
 
 ## 4. How the queue runs
 

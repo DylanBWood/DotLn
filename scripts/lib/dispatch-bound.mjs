@@ -96,6 +96,7 @@ const phaseAcceptances = (events, phase) =>
   phaseBoundEvents(events, phase).filter(
     (event) =>
       event.type === "DispatchBoundAccepted" &&
+      event.metric !== "failedJudgments" &&
       scopePhase(event.phase) === phase,
   );
 
@@ -630,6 +631,7 @@ export function dispatchBoundActivity(events, stops, role) {
     .filter(
       (event) =>
         event.type === "DispatchBoundAccepted" &&
+        event.metric !== "failedJudgments" &&
         (!role || roles[event.phase] === role),
     )
     .map(({ metric, ceiling, phase, recordedAt }) => ({

@@ -35,12 +35,17 @@ after your merge, and never merges.
 A drive stops for publication, the operator merge, an operator finding, an operator's
 recorded direction (a waiver, retraction, reopened handoff, override record or
 withdrawal; a defect record or a bound acceptance does not stop it) or typed
-correction, analysis or override, refused dispatch, three verification failures,
-two final-review failures, two ended incomplete attempts in one phase, or an
+correction, analysis or override, refused dispatch, a recorded judgment hold,
+a pending repair at the judgment ceiling, two ended incomplete attempts in one phase, or an
 exhausted budget. A stop's facts describe the log the drive last saw, so a
 transition recorded since, by hand or otherwise, clears a stale refusal or incomplete
 count; a repair bound limits only the repairs still to come. Type the same phrase to
 re-enter. A phase that can proceed receives its same briefing in a fresh session.
+
+The failed-judgment ceiling starts at three per activation and counts both
+verification and final review. A held order's status prints the owner's release
+command. An advisory stop also names an attended repair and the stop setting.
+[When an order keeps failing](../KIT.md#when-an-order-keeps-failing).
 
 At `awaiting-publish`, run the publish command named for each reviewed branch.
 Enter the same drive phrase after publication.

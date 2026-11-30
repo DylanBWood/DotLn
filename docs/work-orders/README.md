@@ -7,7 +7,7 @@
 - [x] [WO-297] — A day's figure that is reached ends no turn · **final-reviewed**
 - [x] [WO-298] — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off · **final-reviewed**
 - [x] [WO-294] — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main · **final-reviewed**
-- [ ] [WO-293] — The third failed judgment of an activation holds the order · **queued**
+- [x] [WO-293] — The third failed judgment of an activation holds the order · **final-reviewed**
 - [ ] [WO-291] — A target order starts from its base branch's tip, and its heading claims no version · **queued**
 - [ ] [WO-289] — A session is told to go on, and a turn that ends with work owed is recorded · **queued**
 - [ ] [WO-335] — A prompt reports that its session had recorded no end to the turn before it · **queued**
@@ -53,23 +53,6 @@ None.
 None.
 
 ## Open
-
-### WO-293
-
-[WO-293 — The third failed judgment of an activation holds the order (version assigned at activation)](WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md](WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md)
 
 ### WO-291
 
@@ -179,8 +162,8 @@ None.
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-293, WO-300.
-- References: WO-293: satisfied-by-close (unmet) — the count of failed judgments, whose second this order acts on, and the stop row judgment-bound it shares; WO-300: satisfied-by-close (unmet) — a review worker's whole validated result with its request id, and the recut field and its validation, which WO-300 delivers and this order uses.
+- Dependencies: typed; blocked on WO-300.
+- References: WO-293: satisfied-by-close (met) — the count of failed judgments, whose second this order acts on, and the stop row judgment-bound it shares; WO-300: satisfied-by-close (unmet) — a review worker's whole validated result with its request id, and the recut field and its validation, which WO-300 delivers and this order uses.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -196,8 +179,8 @@ None.
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-293, WO-300, WO-319.
-- References: WO-293: satisfied-by-close (unmet) — the judgment field, the retry rule and the returned field of the completion events, whose source this order changes, and the stop its criterion 5 fixture sets; WO-300: satisfied-by-close (unmet) — the prepared review request that criterion 1 runs; WO-319: satisfied-by-close (unmet) — the re-cut request that criterion 1 runs, and the re-cut check of repair-complete that criterion 5's fixture sets aside.
+- Dependencies: typed; blocked on WO-300, WO-319.
+- References: WO-293: satisfied-by-close (met) — the judgment field, the retry rule and the returned field of the completion events, whose source this order changes, and the stop its criterion 5 fixture sets; WO-300: satisfied-by-close (unmet) — the prepared review request that criterion 1 runs; WO-319: satisfied-by-close (unmet) — the re-cut request that criterion 1 runs, and the re-cut check of repair-complete that criterion 5's fixture sets aside.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -333,8 +316,8 @@ None.
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-293.
-- References: WO-293: satisfied-by-close (unmet) — as filed on 2026-11-23 this order named a sixth defect class of WO-293, &#96;open-set&#96;, which that order as rewritten does not deliver; this order is parked, and a pass that reopens it files its rewrite in its place.
+- Dependencies: typed; dependency-ready.
+- References: WO-293: satisfied-by-close (met) — as filed on 2026-11-23 this order named a sixth defect class of WO-293, &#96;open-set&#96;, which that order as rewritten does not deliver; this order is parked, and a pass that reopens it files its rewrite in its place.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.

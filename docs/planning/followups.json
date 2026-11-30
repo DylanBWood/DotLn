@@ -63847,6 +63847,45 @@
         }
       ],
       "dispositions": []
+    },
+    {
+      "id": "FUP-29ee232acd169e3d",
+      "key": "decision:docs/evidence/WO-293/decisions.md#wo-293-d002",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "057753eef104cb8925b359392324da09228ade5376f87bcda57a8fc324180a4f",
+          "ref": "docs/evidence/WO-293/decisions.md#wo-293-d002--return-the-advisory-control-to-planning",
+          "title": "WO-293-D002: Re-cut WO-293 criterion 2 row 7 so the unchanged activation base fails for the missing judgment advisory. A candidate check reads the single judgment-bound advisory on VER-003's…",
+          "summary": "{ \"id\": \"WO-293-D002\", \"date\": \"2026-11-30\", \"dispatch\": \"WO-293 execution under the dispatch captured in WO-293-D001.\", \"decision\": \"End step 1 at criterion 2 row 7. Its specified output check passes on the activation base. The work order sends a control with that result back to planning.\", \"evidence\": [ \"node docs/evidence/WO-293/baseline-probe.mjs ran 15 rows individually under the bounded wrapper. Criterion 1 rows 1 through 8 and criterion 2 rows 1 through 6 matched their specified controls. baseline-output.txt preserves the assertion output, exit codes and the result command's diagnostic.\", \"The fixture configured judgment-bound at advise and used the real result commands. VER-001 faile",
+          "missing": false
+        },
+        {
+          "hash": "04dc77ff18fe1536cc8fb8986a0c11ba46e771e881c8bf6d8e3e23de12281e17",
+          "ref": "docs/evidence/WO-293/decisions.md#wo-293-d002--return-the-advisory-control-to-planning",
+          "title": "WO-293-D002: Re-cut WO-293 criterion 2 row 7 so the unchanged activation base fails for the missing judgment advisory. A candidate check reads the single judgment-bound advisory on VER-003's…",
+          "summary": "{ \"id\": \"WO-293-D002\", \"date\": \"2026-11-30\", \"dispatch\": \"resume: next — WO-293 execution under the dispatch captured in WO-293-D001.\", \"decision\": \"End step 1 at criterion 2 row 7. Its specified output check passes on the activation base. The work order sends a control with that result back to planning.\", \"evidence\": [ \"node docs/evidence/WO-293/baseline-probe.mjs ran 15 rows individually under the bounded wrapper. Criterion 1 rows 1 through 8 and criterion 2 rows 1 through 6 matched their specified controls. baseline-output.txt preserves the assertion output, exit codes and the result command's diagnostic.\", \"The fixture configured judgment-bound at advise and used the real result commands",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "WO-293-D003 corrected the executor's advisory test within the filed order. The corrected activation-base run failed for the missing result advisory.",
+          "reopenWhen": "The unchanged result command records and prints the judgment advisory exercised by the corrected test.",
+          "targets": [],
+          "at": "2026-11-30T15:08:58.825Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "WO-293-D012 added the original dispatch prefix to D002. D003's correction still settles this follow-up. The corrected base control failed and the implemented control passed.",
+          "reopenWhen": "The unchanged result command records and prints the judgment advisory exercised by the corrected test.",
+          "targets": [],
+          "at": "2026-11-30T16:59:51.151Z"
+        }
+      ]
     }
   ]
 }

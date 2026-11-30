@@ -10,6 +10,11 @@ const attestedEventTypes = new Set([
   "FinalReviewCompleted",
 ]);
 export const CONTROL_LOG_SCHEMA_VERSION = 1;
+export const DEFAULT_JUDGMENT_CEILING = 3;
+export const isFailedJudgment = (event) =>
+  event.verdict === "fail" &&
+  (event.type === "VerificationCompleted" ||
+    event.type === "FinalReviewCompleted");
 /** The code a failed allocation validation carries (WO-157 item 14). */
 export const ALLOCATION_REFUSED = "DOTLN_ALLOCATION_REFUSED";
 
@@ -172,13 +177,16 @@ const offRampEvent = (event, at) => {
   switch (event.type) {
     case "DispatchBoundAccepted":
       if (
-        !["wallClockMs", "completeRuns", "subagentCap"].includes(
-          event.metric,
-        ) ||
+        ![
+          "wallClockMs",
+          "completeRuns",
+          "subagentCap",
+          "failedJudgments",
+        ].includes(event.metric) ||
         (event.ceiling !== null &&
           (!Number.isFinite(event.ceiling) || event.ceiling < 0)) ||
         // A cap counts uses: a whole number or none.
-        (event.metric === "subagentCap" &&
+        (["subagentCap", "failedJudgments"].includes(event.metric) &&
           event.ceiling !== null &&
           !Number.isSafeInteger(event.ceiling)) ||
         ![
@@ -187,9 +195,16 @@ const offRampEvent = (event, at) => {
           "repairing",
           "verifying",
           "final-review",
+          ...(event.metric === "failedJudgments" ? ["held"] : []),
         ].includes(event.phase)
       )
         refuse("dispatch bound");
+      if (
+        event.metric === "failedJudgments" &&
+        (!["held", "needs-fix", "repairing"].includes(event.phase) ||
+          !/^(?:VER|FINAL)-\d{3,}$/u.test(event.hold ?? ""))
+      )
+        refuse("judgment hold");
       capture();
       break;
     case "CriterionWaived":
@@ -328,7 +343,56 @@ const offRampProjections = () => ({
   reopenedHandoffs: undefined,
 });
 
+const initialJudgments = () => ({
+  failedJudgments: 0,
+  judgmentCeiling: DEFAULT_JUDGMENT_CEILING,
+  judgmentLevel: undefined,
+  lastFailedJudgmentId: undefined,
+  hold: undefined,
+});
+
+function foldJudgment(state, event, ordinal) {
+  const judgment = event.judgment;
+  if (!isFailedJudgment(event)) {
+    if (judgment !== undefined)
+      throw new Error(
+        `unexpected judgment on a passing completion at line ${ordinal}`,
+      );
+    return;
+  }
+  const failed = ++state.failedJudgments;
+  const source = event.verificationId ?? event.finalReviewId;
+  state.lastFailedJudgmentId = source;
+  // Legacy failures contribute to the count, even when replayed on a
+  // newer kit. Only a writer that recorded a level can impose a hold.
+  if (judgment === undefined) return;
+  if (judgment?.failed !== failed)
+    throw new Error(
+      `invalid judgment.failed at line ${ordinal}: expected ${failed}`,
+    );
+  if (
+    judgment.ceiling !== state.judgmentCeiling ||
+    !["refuse", "advise", "off"].includes(judgment.level)
+  )
+    throw new Error(`invalid judgment ceiling or level at line ${ordinal}`);
+  state.judgmentLevel = judgment.level;
+  if (
+    judgment.level === "refuse" &&
+    judgment.ceiling !== null &&
+    failed >= judgment.ceiling
+  ) {
+    state.phase = "held";
+    state.hold = {
+      reason: "judgment-bound",
+      failed,
+      ceiling: judgment.ceiling,
+      source,
+    };
+  }
+}
+
 const emptyState = () => ({
+  ...initialJudgments(),
   workOrderId: undefined,
   workOrderPath: undefined,
   repositoryId: undefined,
@@ -399,6 +463,7 @@ const scanControl = (events, visit) => {
         });
         break;
       case "WorkOrderActivated":
+        Object.assign(state, initialJudgments());
         delete state.planFirst;
         delete state.targetSubject;
         delete state.targetGate;
@@ -526,6 +591,7 @@ const scanControl = (events, visit) => {
           failureSourcePath:
             event.verdict === "fail" ? event.reportPath : undefined,
         });
+        foldJudgment(state, event, index + 1);
         break;
       case "RepairRequested":
         state.phase = "repairing";
@@ -599,6 +665,7 @@ const scanControl = (events, visit) => {
           failureSourcePath:
             event.verdict === "fail" ? event.reportPath : undefined,
         });
+        foldJudgment(state, event, index + 1);
         break;
       case "TargetRecordsCommitted": {
         const subject = state.targetSubject;
@@ -654,10 +721,29 @@ const scanControl = (events, visit) => {
       // closed before the merge and a reopened handoff (WO-249).
       case "DispatchBoundAccepted":
         offRampEvent(event, index + 1);
+        if (
+          event.metric === "failedJudgments" &&
+          event.hold === state.lastFailedJudgmentId
+        ) {
+          if (
+            state.judgmentCeiling === null ||
+            state.failedJudgments < state.judgmentCeiling ||
+            (event.ceiling !== null && event.ceiling <= state.failedJudgments)
+          )
+            throw new Error(
+              `invalid judgment acceptance at line ${index + 1}: count ${state.failedJudgments}, ceiling ${event.ceiling}`,
+            );
+          state.judgmentCeiling = event.ceiling;
+          if (state.phase === "held" && state.hold.source === event.hold) {
+            state.phase = "needs-fix";
+            state.hold = undefined;
+          }
+        }
         state.boundAcceptances = [
           ...(state.boundAcceptances ?? []),
           {
             metric: event.metric,
+            ...(event.metric === "failedJudgments" ? { hold: event.hold } : {}),
             ceiling: event.ceiling,
             phase: event.phase,
             ordinal: index + 1,

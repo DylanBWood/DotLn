@@ -782,11 +782,17 @@ await test("test-control-segments", async (t) => {
 
       result = foldSegments(legacy);
 
-      // The historical oracle predates verification chronology. Check the
-      // derived ordinal against its source event before comparing the fields
-      // that the original record captured.
+      // The capture predates verification chronology and judgment counts.
+      // Check those fields against the original events, then compare every
+      // field the capture recorded.
       const historicalState = (state) => {
-        const { latestVerificationOrdinal, ...recorded } = state;
+        const {
+          latestVerificationOrdinal,
+          failedJudgments,
+          judgmentCeiling,
+          lastFailedJudgmentId,
+          ...recorded
+        } = state;
         const completedAt = legacy.findLastIndex(
           (event) =>
             event.type === "VerificationCompleted" &&
@@ -796,6 +802,28 @@ await test("test-control-segments", async (t) => {
         assert.equal(
           latestVerificationOrdinal,
           completedAt < 0 ? undefined : completedAt + 1,
+        );
+        const orderEvents = legacy.filter(
+          (event) => event.workOrderId === state.workOrderId,
+        );
+        const activation = orderEvents.findLastIndex(
+          (event) => event.type === "WorkOrderActivated",
+        );
+        const failures = orderEvents
+          .slice(activation + 1)
+          .filter(
+            (event) =>
+              event.verdict === "fail" &&
+              ["VerificationCompleted", "FinalReviewCompleted"].includes(
+                event.type,
+              ),
+          );
+        const lastFailure = failures.at(-1);
+        assert.equal(failedJudgments, failures.length);
+        assert.equal(judgmentCeiling, 3);
+        assert.equal(
+          lastFailedJudgmentId,
+          lastFailure?.verificationId ?? lastFailure?.finalReviewId,
         );
         return recorded;
       };

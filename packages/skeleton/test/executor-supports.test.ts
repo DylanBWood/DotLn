@@ -307,6 +307,24 @@ test("WO-276 criterion O3: the planner's emitted root, and no other role's, says
       assert.ok(!root.contents.includes("Layout section"), root.path);
 });
 
+for (const [row, directory, namesHold] of [
+  [1, ".claude", true],
+  [2, ".claude", false],
+  [3, ".agents", false],
+] as const) {
+  test(`WO-293 criterion 7 row ${row}: the emitted ${directory} router ${namesHold ? "names both stops" : "drops the separate verification bound"}`, () => {
+    const path = `${directory}/skills/dotln-router/SKILL.md`;
+    const roots = emittedSkillRoots(false).filter((file) => file.path === path);
+    assert.ok(roots.length, path);
+    for (const root of roots) {
+      if (namesHold)
+        assert.ok(root.contents.includes("held, judgment-bound"), path);
+      else
+        assert.ok(!root.contents.includes("three verification failures"), path);
+    }
+  });
+}
+
 test("WO-276 criterion P4: the executor's emitted root, and no other role's, carries the stopping rule, which ends no turn at a day's figure, and the standing file's four parts", () => {
   // The rule speaks of a day's figure without ending a turn for it, and a
   // stop with the order unfinished still writes the standing file. These

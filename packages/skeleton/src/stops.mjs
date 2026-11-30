@@ -292,6 +292,13 @@ export const STOPS = Object.freeze([
   ),
   // ---- a budget
   row(
+    "judgment-bound",
+    "bound",
+    "the line: an order is not repaired a fourth time in one activation on its owner's silence",
+    "npm run resume, at a failed verification or final review, and the drive",
+    [],
+  ),
+  row(
     "dispatch-bound",
     "bound",
     "a dispatch's wall clock and its number of complete runs",

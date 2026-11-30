@@ -4752,6 +4752,30 @@ npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceilin
 Decisions:
 [a cap accepted for one dispatch is read by every counter of that dispatch](evidence/WO-276/decisions.md#wo-276-d016--a-cap-accepted-for-one-dispatch-is-read-by-every-counter-of-that-dispatch-step-a11).
 
+### When an order keeps failing
+
+`npm run resume -- status` shows how many verifications and final reviews
+have failed since the order was activated. The count starts at zero and a
+pass preserves it. In core, the third failure holds the order. Status shows
+`held` and prints the release command with a suggested ceiling. The owner
+can authorize another repair by raising the ceiling above the current
+count. The session records the owner's words and reason with the command
+below. A ceiling of 4 on a count of 3 permits one more failure.
+
+<!-- operator-commands aside: a session records the owner's release of a held order -->
+```sh
+npm run resume -- accept-overrun failedJudgments --ceiling 4 --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>
+```
+
+In an exported instance, the third failure prints an advisory and an
+attended session can continue with `resume: fix`. A drive stops before its
+next repair. Its message gives the owner three ways to proceed. Run the
+repair in the order's worktree, authorize a higher ceiling for this
+activation, or set `"stops": {"judgment-bound": "off"}` in
+`dotln.config.json`. The drive reads that setting on its next attempt.
+Releasing a hold already recorded at `refuse` requires the owner's ceiling
+acceptance. [How the hold and release work](evidence/WO-293/decisions.md#wo-293-d004--one-completion-owns-the-count-the-returned-items-and-any-hold "Core evidence")
+
 ### A criterion nothing can meet, waivers and retractions
 
 | Record | Who records it, and from what | Command |

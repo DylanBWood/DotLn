@@ -714,6 +714,23 @@ test("bound activity records the next same-order lifecycle event and its delay",
   assert.equal(result.afterStop[0].delayMs, 120000);
 });
 
+test("WO-293 activation ceilings stay out of dispatch bound activity", () => {
+  const events = ["failedJudgments", "completeRuns"].map((metric) => ({
+    type: "DispatchBoundAccepted",
+    workOrderId: "WO-999",
+    phase: "needs-fix",
+    metric,
+    ceiling: 4,
+  }));
+  for (const role of [undefined, "executor"]) {
+    const { boundAcceptances } = dispatchBoundActivity(events, [], role);
+    assert.deepEqual(
+      boundAcceptances.map((row) => row.metric),
+      ["completeRuns"],
+    );
+  }
+});
+
 test("operator-facing duration messages use hours and minutes", () => {
   assert.equal(formatDuration(5_000_000), "1 h 23 min");
   assert.equal(formatDuration(null), "unknown");
