@@ -176,6 +176,7 @@ const fixture = (
   {
     baseIgnore,
     baseFiles = {},
+    selfOrder = false,
     roots = { docs: "records", control: "records/state" },
   } = {},
 ) => {
@@ -267,7 +268,7 @@ const fixture = (
   write(
     main,
     order,
-    `# WO-999 — target lifecycle fixture\n\n**Model:** any.\n**Effort:** executor any; verifier any; reviewer any.\n**Repository:** target @ ${baseCommit}\n`,
+    `# WO-999 — ${selfOrder ? "launchpad" : "target"} lifecycle fixture\n\n**Model:** any.\n**Effort:** executor any; verifier any; reviewer any.\n${selfOrder ? "" : `**Repository:** target @ ${baseCommit}\n`}`,
   );
   write(
     main,

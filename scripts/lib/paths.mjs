@@ -1,5 +1,10 @@
 import { runGit, nestedGitArgs, gitlinkPaths } from "./git.mjs";
-import { defaultDocRelative, docPath, docRelative } from "./config.mjs";
+import {
+  defaultDocRelative,
+  docPath,
+  docRelative,
+  loadConfig,
+} from "./config.mjs";
 
 import {
   closeSync,
@@ -117,10 +122,10 @@ export const workOrderAuthorityPath = (
   root,
   workOrderId,
   workOrderPath,
-  { requireFile = true } = {},
+  { requireFile = true, roots = loadConfig(root).roots } = {},
 ) => {
   const authorityRoots = WORK_ORDER_AUTHORITY_ROOTS.map((key) =>
-    docPath(root, key),
+    join(root, roots[key]),
   );
   const authorityRoot = authorityRoots.find((directory) =>
     resolve(root, workOrderPath ?? "").startsWith(`${directory}${sep}`),

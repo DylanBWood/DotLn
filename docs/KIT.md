@@ -393,7 +393,7 @@ when one fails.
 1. From clean `main`, start the order in a worktree of its own, a sibling
    folder named `<name>-woNNN`:
 
-   <!-- operator-commands run-order: From clean `main`, the first block starts an order in its own worktree, a sibling folder named `<name>-woNNN`, and prepares it; the first order is `WO-001` at `docs/work-orders/WO-001-environment-truth.md`. Open a Claude Code session in that folder and type the three phrases one at a time, each as a message of its own in a fresh session once the phase before it has finished: `resume: next` does the work, `resume: verify` checks it independently, and `resume: final review` reviews it and opens its pull request. Or type `drive: WO-NNN` in a session in `main`, which runs the phases in fresh sessions and stops for your merge. Where it stops at `awaiting-publish` instead, run the publish command it names, then type the same drive phrase; when it stops for anything else, the last block, run in `main`, says why and what to do next. Look for `Carried the local-terms list into` in the start's output, which says the order's worktree holds your list; if it prints `No local-terms list` instead, register the list as step 1 says, in `main` and in the new folder, before the order publishes. Each phase ends by saying what it recorded. If a verification or a final review fails, type `resume: fix` in the worktree, then `resume: verify` and `resume: final review` again. `resume: status` says where an order stands at any time (product 07's phrase table names each phrase). -->
+   <!-- operator-commands run-order: From clean `main`, the first block starts an order in its own worktree, a sibling folder named `<name>-woNNN`, and prepares it; the first order is `WO-001` at `docs/work-orders/WO-001-environment-truth.md`. Open a Claude Code session in that folder and type the three phrases one at a time, each as a message of its own in a fresh session once the phase before it has finished: `resume: next` does the work, `resume: verify` checks it independently, and `resume: final review` reviews it and opens its pull request. To drive the phases in fresh sessions, type `drive: WO-NNN` in the checkout holding `main`, or in the primary checkout when none holds `main`. The drive stops for your merge. Where it stops at `awaiting-publish` instead, run the publish command it names, then type the same drive phrase; when it stops for anything else, the last block, run in that same checkout, says why and what to do next. Look for `Carried the local-terms list into` in the start's output, which says the order's worktree holds your list; if it prints `No local-terms list` instead, register the list as step 1 says, in `main` and in the new folder, before the order publishes. Each phase ends by saying what it recorded. If a verification or a final review fails, type `resume: fix` in the worktree, then `resume: verify` and `resume: final review` again. `resume: status` says where an order stands at any time (product 07's phrase table names each phrase). -->
    ```sh
    npm run worktree -- start WO-NNN docs/work-orders/WO-NNN-<slug>.md
    ```
@@ -414,9 +414,10 @@ when one fails.
    - If a verification or a final review fails, type `resume: fix` in the
      worktree, then `resume: verify` and `resume: final review` again.
    - `resume: status` says where an order stands at any time.
-   - Or type `drive: WO-NNN` in a session in `main`, which runs the phases in
-     fresh sessions and stops for your merge. When it stops for anything
-     else, ask it why
+   - Or type `drive: WO-NNN` in the checkout on `main`, or in the primary
+     checkout when none holds `main`. The drive runs the phases in fresh
+     sessions and stops for your merge. When it stops for anything else,
+     ask it why
      ([When a routed run stops](#when-a-routed-run-stops)).
 
 3. Merge the pull request. The operator merges each pull request of the
@@ -663,6 +664,18 @@ receipt records the election and, apart from it, what the host applied.
 
 A routed run stops for your merge, for a release, and for anything it
 cannot go past.
+
+Start `drive: WO-NNN` in the checkout on `main`. If no worktree holds
+`main`, start it in the primary checkout, even during a planning pass.
+That checkout is the drive's control plane.
+Read status or ask why a drive stopped from the control plane too.
+It finds the drive's existing record if another checkout has since taken
+`main`. If Git removed the checkout that held the record, use the same
+commands from the current control plane. The next drive uses a surviving
+account or starts a new one. If the checkout is still registered and
+offline, the drive gives its path so you can restore it.
+Execution, verification and review run in the order's registered worktree.
+[How the drive selects its checkout](product/07-execution-guide.md#operator-resume-phrases--how-you-get-dispatched)
 
 At `awaiting-publish`, the launchpad has an `origin` and its local checks
 show no publication record for one or more reviewed branches. The stop names
@@ -2305,6 +2318,12 @@ commit. [Publication evidence](evidence/WO-298/decisions.md#wo-298-d002 "Core ev
 the attended close where the commit has to be named. In a partial clone of
 the target it compares no patches, and its stop names the attended close
 too.
+
+After the merge, run release close from the checkout holding `main`.
+If the drive began in another checkout, it can read the account and
+counters there while that checkout remains available. For a removed or
+offline checkout, see [When a routed run stops](#when-a-routed-run-stops).
+[Checkout selection](evidence/WO-294/decisions.md#wo-294-d003 "Core evidence")
 
 Decisions:
 [a target order closes when its base holds the reviewed change](evidence/WO-276/decisions.md#wo-276-d087--part-m-as-built-a-target-order-closes-when-its-base-holds-the-reviewed-change-by-ancestry-a-squash-or-a-rebase-or-under-a-commit-named-for-it-the-instance-lists-its-authors-and-the-drive-settles-a-targets-own-release),

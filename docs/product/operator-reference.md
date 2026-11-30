@@ -26,8 +26,9 @@ You review and merge each pull request yourself; no role merges.
 
 ## Driving an order
 
-`drive: WO-NNN` in the main checkout runs each lifecycle phase of the order in
-a fresh pinned worker. It carries the authority of the
+Type `drive: WO-NNN` in the checkout on `main`, or in the primary checkout
+when no checkout holds `main`. The drive runs each lifecycle phase in a
+fresh pinned worker. It carries the authority of the
 phrases it dispatches, including final-review publication and the release close
 after your merge, and never merges.
 

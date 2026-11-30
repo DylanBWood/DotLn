@@ -46,6 +46,7 @@ import { exportSiblings, readDeclaration } from "./lib/siblings.mjs";
 import {
   TOOL_ROOT,
   docPath,
+  checkoutRoots,
   docRelative,
   findLaunchpad,
   loadConfig,
@@ -2339,7 +2340,7 @@ const recordedCriteria = (root, workOrderId) => {
 const worktreeRetraction = (root, workOrderId, merged) => {
   let trees;
   try {
-    trees = resolveOrderWorktrees(root, workOrderId, { allowNoMain: true });
+    trees = resolveOrderWorktrees(root, workOrderId);
   } catch (error) {
     throw new Error(
       `release close cannot read ${workOrderId}'s registered worktree to judge its retractions: ${error.message}`,
@@ -2350,7 +2351,10 @@ const worktreeRetraction = (root, workOrderId, merged) => {
   if (trees.launchpad === directoryIdentity(root)) return undefined;
   let events;
   try {
-    events = eventsForOrder(readControl(trees.launchpad), workOrderId);
+    events = eventsForOrder(
+      readControl(trees.launchpad, undefined, checkoutRoots(trees.launchpad)),
+      workOrderId,
+    );
   } catch (error) {
     throw new Error(
       `release close cannot read ${workOrderId}'s record in its worktree ${trees.launchpad}: ${error.message}`,
@@ -4444,6 +4448,7 @@ const publishHistoricalNotes = (tag) => {
 };
 
 const main = async () => {
+  loadConfig(toolRoot);
   sourceRevision = "HEAD";
   previewRuntimeRoot = undefined;
   const [action, ...args] = process.argv.slice(2);

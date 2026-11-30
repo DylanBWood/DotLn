@@ -34,6 +34,8 @@ import {
   CONFIG_FILENAME,
   CONFIG_SCHEMA_VERSION,
   ROOT_KEYS,
+  checkoutDocRelative,
+  checkoutRoots,
   defaultRoots,
   docPath,
   docRelative,
@@ -44,6 +46,11 @@ import {
   validReleaseDisplayName,
 } from "./lib/config.mjs";
 import { readFeatures } from "./lib/features.mjs";
+import {
+  cloneMapPath,
+  readTargetStart,
+  targetRegistryPath,
+} from "./lib/target-worktrees.mjs";
 
 import { isKitRoot } from "../packages/skeleton/src/runtime-inputs.mjs";
 import { timeLimit } from "../packages/skeleton/src/time-limits.mjs";
@@ -123,6 +130,86 @@ const declared = (config) => {
   );
   return config.root;
 };
+
+test("a checkout's document roots can be read beside newer configuration sections", () =>
+  temporary("checkout-roots", (root) => {
+    assert.deepEqual(checkoutRoots(root), defaultRoots());
+    declared({
+      root,
+      body: {
+        version: 1,
+        roots: { docs: "records", control: "state" },
+        fixtureSection: {},
+        features: { "fixture-feature": true },
+      },
+    });
+    assert.throws(
+      () => docPath(root, "orders"),
+      /unknown configuration key "fixtureSection"/u,
+    );
+    write(root, "dotln.models.json", "unreadable catalog");
+    assert.equal(checkoutRoots(root).docs, "records");
+    assert.equal(
+      checkoutDocRelative(root, "orders", "WO-999.jsonl"),
+      "state/orders/WO-999.jsonl",
+    );
+    assert.equal(
+      cloneMapPath(root),
+      join(root, "state/local/repository-clones.json"),
+    );
+    assert.equal(
+      targetRegistryPath(root),
+      join(root, "state/local/target-worktrees.json"),
+    );
+    const start = { workOrderId: "WO-999" };
+    write(
+      root,
+      "state/local/target-starts.json",
+      JSON.stringify({ "WO-999": start }),
+    );
+    assert.deepEqual(readTargetStart(root, "WO-999"), start);
+  }));
+
+test("reading a checkout's document roots names the malformed file", () =>
+  temporary("checkout-roots-invalid", (root) => {
+    for (const [source, reason] of [
+      ["{", /JSON/u],
+      ["[]", /configuration must be an object/u],
+      ['{"version":2}', /version must be 1/u],
+      ['{"version":1,"roots":null}', /roots must be an object/u],
+      ['{"version":1,"roots":{"other":"x"}}', /unknown roots key/u],
+      [
+        '{"version":1,"roots":{"control":"../outside"}}',
+        /contained relative path/u,
+      ],
+    ]) {
+      write(root, CONFIG_FILENAME, source);
+      assert.throws(
+        () => checkoutRoots(root),
+        (error) =>
+          error.message.includes(join(root, CONFIG_FILENAME)) &&
+          reason.test(error.message),
+      );
+    }
+  }));
+
+test("a checkout's own harness check names its unknown configuration key", () =>
+  temporary("own-configuration", (root) => {
+    runGit(root, ["init", "-q"], fixtureGitOptions);
+    symlinkSync(scriptRoot, join(root, "scripts"));
+    declared({ root, body: { version: 1, fixtureSection: {} } });
+    const result = spawnSync(
+      process.execPath,
+      ["scripts/harness.mjs", "check"],
+      {
+        cwd: root,
+        encoding: "utf8",
+        env: { ...fixtureEnvironment, DOTLN_LAUNCHPAD: root },
+      },
+    );
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /unknown configuration key "fixtureSection"/u);
+  }));
 
 const authorityProfile = (overrides = {}) => ({
   authorityEnvelopeId: "fixture.registered",

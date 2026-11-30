@@ -613,14 +613,21 @@ test("foreground CLI dispatch binds the actual roleless hook session and preserv
     // succeeded. Both sides of a call retain the ordinary tool observation.
     const controlStorePath = join(root, "scripts/lib/control-store.mjs");
     const controlStore = readFileSync(controlStorePath, "utf8");
-    const readControlEntry = "export const readControl = (root, revision) => {";
-    assert.ok(controlStore.includes(readControlEntry));
+    const fixtureControl = controlStore.replace(
+      "export const readControl =",
+      "const fixtureReadControl =",
+    );
+    assert.notEqual(fixtureControl, controlStore);
     writeFileSync(
       controlStorePath,
-      controlStore.replace(
-        readControlEntry,
-        `${readControlEntry}\n  if (process.env.DOTLN_FIXTURE_CONTROL_READ_FAILURE && process.argv[1]?.includes('/.claude/hooks/')) throw new Error('fixture journal read failed');`,
-      ),
+      fixtureControl +
+        `
+export function readControl(...args) {
+  if (process.env.DOTLN_FIXTURE_CONTROL_READ_FAILURE && process.argv[1]?.includes('/.claude/hooks/'))
+    throw new Error('fixture journal read failed');
+  return fixtureReadControl(...args);
+}
+`,
     );
     try {
       for (const failedEvent of ["PreToolUse", "PostToolUse"]) {
@@ -2987,6 +2994,19 @@ test("WO-254 every emitted role root carries the question's two pathways and the
         1,
         `${file.path} holds ${id}`,
       );
+});
+
+test("the installed router can start in the primary checkout when no checkout holds main", () => {
+  const files = harnessInstallation().files;
+  for (const host of [".claude", ".agents"]) {
+    const router = files.find(
+      (file) => file.path === `${host}/skills/dotln-router/SKILL.md`,
+    );
+    assert.match(
+      router.contents,
+      /primary checkout when no checkout holds main/u,
+    );
+  }
 });
 
 for (const [role, phrase] of [

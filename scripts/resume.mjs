@@ -206,9 +206,6 @@ export {
 } from "./lib/control.mjs";
 
 const repoRoot = findLaunchpad();
-const storage = controlPaths(repoRoot);
-const currentPath = docPath(repoRoot, "control", "current.md");
-const environmentPath = docPath(repoRoot, "discovery", "environment.json");
 const effortLevels = ["low", "medium", "high", "xhigh", "max"];
 const effortDeclarations = new Set([
   "any",
@@ -326,8 +323,7 @@ const recordsInInstance = (state, { strict = false } = {}) => {
     return false;
   }
 };
-const legalActions = (state) => {
-  const plan = planFirstView(repoRoot, state);
+const legalActions = (state, plan = planFirstView(repoRoot, state)) => {
   if (state.phase === "active" && plan)
     return [
       "next",
@@ -506,6 +502,7 @@ const checkpoint = (action, workOrderId) => {
 // nothing, so a refusal leaves the worktree as found (WO-168, WO-166-D014).
 let releaseRefusedDispatch;
 const appendTransition = (action, event) => {
+  const storage = controlPaths(repoRoot);
   const control = readControl(repoRoot);
   const segment =
     control.locations.get(event.workOrderId) ??
@@ -670,6 +667,7 @@ const actorUsage = (action, positional = "") =>
 let discoveryRecord;
 const readDiscoveryRecord = () => {
   if (discoveryRecord) return discoveryRecord;
+  const environmentPath = docPath(repoRoot, "discovery", "environment.json");
   if (!existsSync(environmentPath)) return (discoveryRecord = {});
   try {
     // The raw error names the parser's complaint without the absolute path.
@@ -948,6 +946,7 @@ const reportLocation = (state, path, kind) => {
 const renderOrder = (
   state,
   timing,
+  plan,
 ) => `- Work order: ${state.workOrderId ?? "none"}
 - Work-order path: ${state.workOrderPath ?? "none"}
 ${state.provenance ? `- Provenance: ${JSON.stringify(state.provenance)}\n` : ""}${state.repositoryId ? `- Repository: ${state.repositoryId} @ ${state.baseCommit}\n` : ""}- Phase: ${state.phase}
@@ -959,8 +958,8 @@ ${state.provenance ? `- Provenance: ${JSON.stringify(state.provenance)}\n` : ""}
 - Latest attestation: ${renderAttestation(state.latestAttestation)}
 - Effort drift: ${renderDrift(state.effortPairs)}
 - Latest recordedAt: ${timing.recordedAt ?? "unknown"}
-${planFirstView(repoRoot, state) ? `- Plan first: ${JSON.stringify(planFirstView(repoRoot, state))}\n` : ""}${renderElapsed(timing.elapsed)}- Latest checkpoint: ${state.latestCheckpointRef ? `${state.latestCheckpointSha} (restore: \`git checkout ${state.latestCheckpointRef} -- .\`)` : state.checkpointUnavailable ? "unavailable for the latest transition; do not use an older checkpoint" : "none"}
-- Legal next actions: ${legalActions(state).join(", ") || "none"}
+${plan ? `- Plan first: ${JSON.stringify(plan)}\n` : ""}${renderElapsed(timing.elapsed)}- Latest checkpoint: ${state.latestCheckpointRef ? `${state.latestCheckpointSha} (restore: \`git checkout ${state.latestCheckpointRef} -- .\`)` : state.checkpointUnavailable ? "unavailable for the latest transition; do not use an older checkpoint" : "none"}
+- Legal next actions: ${legalActions(state, plan).join(", ") || "none"}
 - Legal off-ramps: ${legalOffRamps(state).join(", ") || "none"}
 ${state.boundAcceptances?.length ? `- Bound acceptances: ${state.boundAcceptances.map((row) => `${row.phase} ${row.metric}=${row.ceiling === null ? "as needed" : row.metric === "wallClockMs" ? formatDuration(row.ceiling) : row.ceiling} (ordinal ${row.ordinal})`).join("; ")}\n` : ""}${renderOffRamps(state)}`;
 
@@ -1134,7 +1133,13 @@ export const statusProjection = (
 };
 
 // A withdrawn order is not open, yet its own worktree's projection names it.
-const render = (control, latestClosed, segments = storage, preferred) => {
+const render = (
+  control,
+  latestClosed,
+  segments = controlPaths(repoRoot),
+  preferred,
+  planView = (state) => planFirstView(repoRoot, state),
+) => {
   const withdrawn =
     preferred && control.orders.get(preferred)?.state.phase === "withdrawn"
       ? [preferred]
@@ -1145,31 +1150,38 @@ const render = (control, latestClosed, segments = storage, preferred) => {
     ...(latestClosed ? [latestClosed] : []),
   ];
   const bodies = ids.length
-    ? ids.map(
-        (id) =>
-          `## ${id}\n\n${renderOrder(control.orders.get(id).state, controlTimeProjection(eventsForOrder(control, id)))}`,
-      )
-    : [renderOrder(fold([]), controlTimeProjection([]))];
+    ? ids.map((id) => {
+        const { state } = control.orders.get(id);
+        const timing = controlTimeProjection(eventsForOrder(control, id));
+        return `## ${id}\n\n${renderOrder(state, timing, planView(state) ?? null)}`;
+      })
+    : [renderOrder(fold([]), controlTimeProjection([]), null)];
   return `# Current control state\n\n${bodies.join("\n")}\nGenerated from the append-only \`${segments.legacy}\` and \`${segments.segment("WO-NNN")}\` segments; do not edit this projection manually.\n`;
 };
 
 // Integration reuses the canonical projection without dispatching a role or
 // changing any segment. Ordinary status remains read-only.
-export function refreshControlProjection(root) {
-  const control = readControl(root);
+export function refreshControlProjection(
+  root,
+  roots = loadConfig(root).roots,
+  settingsRoot = root,
+) {
+  const control = readControl(root, undefined, roots);
   const branch = branchWorkOrder(root);
   const body = render(
     control,
-    latestClosedOrder(control, root, "HEAD", branch),
-    controlPaths(root),
+    latestClosedOrder(control, root, "HEAD", branch, roots),
+    controlPaths(root, roots),
     branch,
+    (state) => planFirstView(root, state, settingsRoot),
   );
-  const path = docPath(root, "control", "current.md");
+  const path = join(root, roots.control, "current.md");
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, body);
 }
 
 const warnIfProjectionDisagrees = (rendered, emptyFold = false) => {
+  const currentPath = docPath(repoRoot, "control", "current.md");
   let current;
   try {
     current = readFileSync(currentPath, "utf8");
@@ -1184,6 +1196,7 @@ const warnIfProjectionDisagrees = (rendered, emptyFold = false) => {
 };
 
 const project = (rendered) => {
+  const currentPath = docPath(repoRoot, "control", "current.md");
   mkdirSync(dirname(currentPath), { recursive: true });
   const temporary = `${currentPath}.tmp`;
   writeFileSync(temporary, rendered);
@@ -1773,6 +1786,7 @@ let closeoutStanding;
 // that prints it.
 let closeoutScoped;
 const run = async (argv) => {
+  const storage = controlPaths(repoRoot);
   let [action = "status", ...rawArgs] = argv;
   let releaseExecutorWriter;
   const harnessHostPath = join(

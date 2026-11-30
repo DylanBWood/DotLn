@@ -9,7 +9,12 @@ import {
 import { dirname, join, relative, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnGit, runGit } from "./git.mjs";
-import { docPath, planFirstDirectory } from "./config.mjs";
+import {
+  checkoutRoots,
+  docPath,
+  loadConfig,
+  planFirstDirectory,
+} from "./config.mjs";
 import { readFeatures } from "./features.mjs";
 import { readControl } from "./control-store.mjs";
 import { targetWorktreeForOrder } from "./target-worktrees.mjs";
@@ -32,7 +37,7 @@ export const planDigest = (bytes) =>
 const inside = (root, path) => path === root || path.startsWith(root + sep);
 const candidateRecord = (root, order) =>
   docPath(root, "control", "local/plan-first", `${order}.json`);
-export function planFirstContext(root, state) {
+export function planFirstContext(root, state, settingsRoot = root) {
   if (!/^WO-\d{3}$/.test(state?.workOrderId ?? ""))
     throw new Error("plan-first requires a selected order");
   let target;
@@ -48,11 +53,22 @@ export function planFirstContext(root, state) {
       );
   }
   const codeRoot = target?.target ?? root;
-  const directory = planFirstDirectory(root, state.workOrderId, target);
+  const settings = loadConfig(settingsRoot);
+  const roots = settingsRoot === root ? settings.roots : checkoutRoots(root);
+  const placement = { roots, repositories: settings.repositories };
+  const directoryFor = (targetBinding, records) =>
+    planFirstDirectory(
+      root,
+      state.workOrderId,
+      targetBinding,
+      records,
+      placement,
+    );
+  const directory = directoryFor(target);
   // The checkout that holds the three documents: the code's own, except for
   // a target order whose registration keeps records in the instance, whose
   // documents are born under the launchpad's evidence root.
-  const inInstance = directory === planFirstDirectory(root, state.workOrderId);
+  const inInstance = directory === directoryFor();
   const documentRoot = inInstance ? root : codeRoot;
   return {
     codeRoot,
@@ -63,16 +79,11 @@ export function planFirstContext(root, state) {
     // under a proposed plan.
     ...(target
       ? {
-          elsewhere: planFirstDirectory(
-            root,
-            state.workOrderId,
-            target,
-            inInstance ? "target" : "instance",
-          ),
+          elsewhere: directoryFor(target, inInstance ? "target" : "instance"),
         }
       : {}),
-    evidenceDirectory: docPath(root, "evidence", state.workOrderId),
-    intakeDirectory: docPath(root, "intake"),
+    evidenceDirectory: join(root, roots.evidence, state.workOrderId),
+    intakeDirectory: join(root, roots.intake),
     documents: ["plan.md", "conversation.md", "proposal.md"].map((name) => ({
       name,
       path: join(directory, name),
@@ -82,11 +93,11 @@ export function planFirstContext(root, state) {
 export function selectedPlanState(root, order) {
   return readControl(root).orders.get(order)?.state;
 }
-export function planFirstView(root, state) {
-  if (!readFeatures(root)["plan-first"] || !state?.workOrderId)
+export function planFirstView(root, state, settingsRoot = root) {
+  if (!readFeatures(settingsRoot)["plan-first"] || !state?.workOrderId)
     return undefined;
   if (state.phase !== "active") return state.planFirst;
-  const context = planFirstContext(root, state);
+  const context = planFirstContext(root, state, settingsRoot);
   const recorded = state.planFirst;
   const changed = [];
   if (recorded) {

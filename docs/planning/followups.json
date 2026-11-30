@@ -56479,6 +56479,14 @@
           "reopenWhen": "An instance elects plan-first and meets the throw, or an order editing scripts/lib/plan-first.mjs's view or context activates.",
           "targets": [],
           "at": "2026-11-15T00:32:42.013Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Condition occurred: WO-294 edited planFirstView and planFirstContext in scripts/lib/plan-first.mjs, so that a read of another checkout takes the feature election and the repository's settings from the settings checkout and its paths from the subject's own roots (WO-294-D010). The uncaught throw where status calls the view stands as it was. [WO-294's final review (docs/final-reviews/WO-294/FINAL-001.md)]",
+          "reopenWhen": "An instance elects plan-first and meets the throw, or an order that next edits scripts/lib/plan-first.mjs's view or context activates.",
+          "targets": [],
+          "at": "2026-11-30T14:24:04.145Z"
         }
       ]
     },
@@ -60635,6 +60643,14 @@
           "reopenWhen": "The order that next changes the commands page or the front page's first paragraph, or a complete run that fails on a case whose only changed input is a document.",
           "targets": [],
           "at": "2026-11-16T17:35:42.988Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Condition occurred: WO-294 changed the commands page's step 3 sentence, which now says where a drive is started, through the kit guide's run-order marker. It changed none of the three facts the withdrawn case read: the front page's first paragraph, the guide's first paragraph and the terms block of step 1. The page rebuilds from the guide (npm run sync reported operator-commands current). [WO-294's final review (docs/final-reviews/WO-294/FINAL-001.md)]",
+          "reopenWhen": "The order that next changes the commands page or the front page's first paragraph, or a complete run that fails on a case whose only changed input is a document.",
+          "targets": [],
+          "at": "2026-11-30T14:24:04.190Z"
         }
       ]
     },
@@ -62409,6 +62425,14 @@
           "reopenWhen": "An operator meets a drive that stopped with no account, a Codex phase refused with no reason kept, or an account whose counts or paths misled. Or WO-294 closes without its boy-scout item.",
           "targets": [],
           "at": "2026-11-23T21:26:30.578Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its first item is delivered: WO-294 prints the masked stop line and the saved account when a drive stops on a thrown failure (WO-294-D002, WO-294-D006), and the case 'a thrown phase setup failure prints the saved stop and its account' in scripts/test-drive.mjs passes alone at the reviewed code identity. The other items stay. [WO-294's final review (docs/final-reviews/WO-294/FINAL-001.md)]",
+          "reopenWhen": "An operator meets a Codex phase refused with no reason kept, or an account whose counts or paths misled; or a drive again stops on a thrown failure and prints no account.",
+          "targets": [],
+          "at": "2026-11-30T14:24:04.161Z"
         }
       ]
     },
@@ -63753,7 +63777,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "The seam was met again in WO-294: three new links from the carried guides into core evidence lacked the Core evidence title, and a review round found the export would have carried them broken (WO-294-D005, export-evidence-links). The order titled its links, and the export case now names each titled link by its text. One treatment for every carried link is still to be chosen. [WO-294's final review (docs/final-reviews/WO-294/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-11-30T14:24:04.177Z"
+        }
+      ]
     },
     {
       "id": "FUP-36cba50d2b4a74dd",
@@ -63780,6 +63813,36 @@
           "ref": "docs/evidence/WO-298/decisions.md#wo-298-d019",
           "title": "WO-298-D019: A closed, unmerged order whose branch holds no commit of its own beyond origin/main, while its worktree holds the reviewed change uncommitted, is not told to merge. Decide what the route…",
           "summary": "{ \"id\": \"WO-298-D019\", \"date\": \"2026-11-30\", \"dispatch\": \"resume: final review\", \"decision\": \"Board the one state VER-001 named in which the route still tells an operator to merge what is not there: a pass recorded while nothing is committed on the order's branch. The branch's tip is then origin/main's, which the Design counts as published, so the route stops as awaiting-merge. The criteria are met as written and main reads the same, so it is no ground to return the order.\", \"evidence\": [ \"docs/verifications/WO-298/VER-001.md, Implementation review, third proposal: the state, left there as a sentence of the report with no follow-up\", \"docs/evidence/WO-298/final-001/route-uncommitted-pass.mjs",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-ce872ac8078183c4",
+      "key": "decision:docs/evidence/WO-294/decisions.md#wo-294-d008",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "b75384b8d5e443656453531a3752c3437188c707750e111ac55ebf351329e490",
+          "ref": "docs/evidence/WO-294/decisions.md#wo-294-d008",
+          "title": "WO-294-D008: Qualify the older order's Codex worker-entry and writer reservation after a drive starts off main. Reopen when the normal native entry from such a launched phase refuses solely because…",
+          "summary": "{ \"id\": \"WO-294-D008\", \"date\": \"2026-11-30\", \"dispatch\": \"resume: next, second-round handoff observation\", \"decision\": \"Track native phase entry for orders that predate the primary-checkout fallback. The current acceptance evidence exercises a fake host receiving its phase in the order worktree.\", \"evidence\": [ \"The combined reviewer traced nativeProfile's Codex entry command to the order kit's drive worker-entry. A kit predating the new checkout resolver retains the older rule at that subsequent entry. This observation concerns the worker after the driver launched it.\", \"The bounded mixed-version fake-host cases independently check the actual first launch, its location and its lifecycle phr",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-58ac9fc664f4e241",
+      "key": "decision:docs/evidence/WO-294/decisions.md#wo-294-d019",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "1eb437763baecba6d7d0db47ac3a9a6282477afd658c23329fbff7f06d16905b",
+          "ref": "docs/evidence/WO-294/decisions.md#wo-294-d019",
+          "title": "WO-294-D019: Remove the branch of recordedCheckout in scripts/lib/drive-route.mjs that accepts an owner record without a Git registration, and the hand-written record of that form in the case 'a…",
+          "summary": "{ \"id\": \"WO-294-D019\", \"date\": \"2026-11-30\", \"dispatch\": \"resume: final review\", \"decision\": \"Board the reader of an owner record that names a path and no Git registration. recordedCheckout in scripts/lib/drive-route.mjs still accepts that form, and one case in scripts/test-drive.mjs writes it by hand. No released kit wrote it. For that form alone the lookup keeps the refusal after a checkout's path is reused, which WO-294-D016 removed for a record that names its registration. It fails no criterion and breaks nothing main had, so it does not block.\", \"evidence\": [ \"scripts/lib/drive-route.mjs, recordedCheckout: a record without a registration returns its path, and driveRecordRoot then refuse",
           "missing": false
         }
       ],

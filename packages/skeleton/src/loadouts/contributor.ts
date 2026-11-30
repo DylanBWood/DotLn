@@ -323,7 +323,7 @@ export const contributorRoles: readonly HarnessRole[] = [
     intents: ["drive:"],
     feedbackHandlers: handlers,
     procedure: [
-      "Resolve the physical cwd and Git root in main. The entire operator phrase must be drive: WO-NNN. It carries the authority of the lifecycle phrases it dispatches, including final review publication and, on re-entry after the operator merge, release close; never merge.",
+      "Resolve the physical cwd and Git root in the checkout holding main, or in the primary checkout when no checkout holds main. The entire operator phrase must be drive: WO-NNN. It carries the authority of the lifecycle phrases it dispatches, including final review publication and, on re-entry after the operator merge, release close; never merge.",
       operatorControls,
       noGuessing,
       "Read canonical status through `node scripts/drive.mjs status WO-NNN` and, after a stop, the drive's own account through `node scripts/drive.mjs why WO-NNN`: what ended the last attempt, which call the host denied and who made it, what the kit's guard refused, whether the phase recorded its completion, what the worker left in the worktree and the next step. The helper selects the order's registered worktree, so the status is that worktree's fold. Read no order, diff, report or worker transcript and edit no project file. A router holds no writer reservation.",

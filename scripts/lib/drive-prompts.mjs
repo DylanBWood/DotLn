@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { drivenHelperScripts } from "../../packages/skeleton/dist/src/harness-command.js";
-import { docPath } from "./config.mjs";
+import { checkoutDocPath } from "./config.mjs";
 import { shellQuote } from "./git.mjs";
 import { coldStartPaths } from "./process-budget.mjs";
 
@@ -163,7 +163,7 @@ export function nativeProfile({
     env: router
       ? {}
       : {
-          npm_config_cache: docPath(
+          npm_config_cache: checkoutDocPath(
             launchpad,
             "control",
             "local/native-tools/npm-cache",

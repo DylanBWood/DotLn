@@ -8,14 +8,18 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { docPath, loadConfig, stopLevel } from "./config.mjs";
+import { checkoutRoots, loadConfig, stopLevel } from "./config.mjs";
 import {
   stopAdvisory,
   stopRefusal,
 } from "../../packages/skeleton/src/stops.mjs";
-import { latestActivationAt, readControl } from "./control-store.mjs";
+import {
+  eventsForOrder,
+  latestActivationAt,
+  readControl,
+} from "./control-store.mjs";
 import {
   currentDrivenLimits,
   dispatchEvents,
@@ -28,8 +32,12 @@ import {
   awaitingCloseStop,
   fetchMergedBases,
   driveRecordPath,
+  driveOwnerPath,
+  driveRecordRoot,
+  linkedDriveOwner,
   readDriveRecord,
   refusalWithReason,
+  routeFacts,
   routeOrder,
 } from "./drive-route.mjs";
 import {
@@ -89,6 +97,31 @@ export function driveStatus(root, order) {
   }
   if (value.workOrder !== order || !value.route)
     throw new Error("canonical status selected another order or lacks route");
+  if (
+    trees.launchpad === trees.main ||
+    (trees.mainCheckedOut &&
+      trees.primary === trees.main &&
+      !existsSync(driveOwnerPath(trees.primary, order)))
+  )
+    return value;
+  // The order supplies its canonical lifecycle and plan approval. The
+  // driving kit observes the checkout and account it will actually use.
+  const control = readControl(
+    trees.launchpad,
+    undefined,
+    checkoutRoots(trees.launchpad),
+  );
+  const events = eventsForOrder(control, order);
+  const state = control.orders.get(order)?.state;
+  if (state?.phase === value.phase && events.length === value.route.eventCount)
+    value.route = {
+      ...routeOrder(
+        { ...state, planFirst: value.planFirst },
+        events,
+        routeFacts(trees.launchpad, state, events, { trees }),
+      ),
+      eventCount: events.length,
+    };
   return value;
 }
 
@@ -159,7 +192,12 @@ export function nativePhaseEntry(host, roots, session, role, order) {
         }),
   };
 }
-export async function phaseDefinition(launchpad, role, host = "claude") {
+export async function phaseDefinition(
+  launchpad,
+  role,
+  host = "claude",
+  configRoot = launchpad,
+) {
   driveHost(host);
   const { checkHarness, readBuildOverlay } = await import(
     pathToFileURL(join(launchpad, "scripts/lib/harness.mjs"))
@@ -184,7 +222,7 @@ export async function phaseDefinition(launchpad, role, host = "claude") {
   // default worker, and the verifier worker for an independent
   // verification.
   const runs = (worker) =>
-    resolveLaunch(launchpad, worker, { provider: host, flag: "the worker" });
+    resolveLaunch(configRoot, worker, { provider: host, flag: "the worker" });
   const phase = runs(role === "verifier" ? "verifier" : "default");
   const pin = ({ model, effort }) => ({ model, effort });
   const name = `dotln-${role}`;
@@ -630,7 +668,7 @@ export function admitWorker(drive, worker) {
   // The drive's budget answers at the level of its stop in the launchpad:
   // past it the phase is withheld at `refuse`; at `advise` it starts, the
   // use is counted and the drive says what it passed.
-  const level = stopLevel(trees.launchpad, "driven-budget");
+  const level = stopLevel(trees.main, "driven-budget");
   const admission = budget.admitSubagentTool(
     trees.launchpad,
     directory,
@@ -751,7 +789,7 @@ export function workerObservers(drive, { worker, route, context }) {
       ).count;
       // Read now: an acceptance recorded since this worker began counts.
       const { cap, ceiling } = drive;
-      const level = stopLevel(trees.launchpad, "driven-budget");
+      const level = stopLevel(trees.main, "driven-budget");
       if (
         ((ceiling !== null && total > ceiling) ||
           (cap !== null && spawnerAfter > cap)) &&
@@ -858,7 +896,7 @@ async function launchAttempt(drive, route, before) {
     record,
     drive.budgets,
     route,
-    dispatchEvents(trees.launchpad, order),
+    dispatchEvents(trees.launchpad, order, checkoutRoots(trees.launchpad)),
     drive.requestedTimeoutMs,
   );
   const deadlineAt = process.env.DOTLN_DRIVE_DEADLINE_AT;
@@ -891,6 +929,7 @@ async function launchAttempt(drive, route, before) {
     route.launchpad,
     route.role,
     workerHost,
+    trees.main,
   );
   const context = join(directory, `${worker}.json`);
   save(context, {
@@ -1043,8 +1082,9 @@ async function runDriveUnlocked(
 ) {
   const workerHost = driveHost(selectedHost);
   const trees = resolveOrderWorktrees(root, order);
-  const file = driveRecordPath(trees.main, order);
-  const previous = readDriveRecord(trees.main, order);
+  const recordRoot = driveRecordRoot(trees, order);
+  const file = driveRecordPath(recordRoot, order);
+  const previous = readDriveRecord(recordRoot, order);
   // A re-entry on another host is refused before any effect, unless the
   // record holds a decline or a host change that canonical status may admit.
   if (
@@ -1056,11 +1096,12 @@ async function runDriveUnlocked(
     throw keptHostRefusal(previous, false);
   await recoverStaleWorker(previous, trees);
   // The election is read once per drive and reaches every phase launch.
-  const sandbox = loadConfig(trees.launchpad).drive.sandbox;
-  const budgets = readBudgets(trees.launchpad);
-  const accepted = dispatchEvents(trees.launchpad, order);
+  const sandbox = loadConfig(trees.main).drive.sandbox;
+  const roots = checkoutRoots(trees.launchpad);
+  const budgets = readBudgets(trees.launchpad, { roots });
+  const accepted = dispatchEvents(trees.launchpad, order, roots);
   const session = previous?.session ?? randomUUID();
-  const directory = docPath(trees.main, "control", "local/drives", order);
+  const directory = join(dirname(file), order);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const budget = await import(
     pathToFileURL(
@@ -1072,7 +1113,10 @@ async function runDriveUnlocked(
   const initialStatus = driveStatus(root, order);
   // The activation is read where canonical status reads it, the order's own
   // launchpad; a target order's main may not hold the log yet.
-  const activationAt = latestActivationAt(readControl(trees.launchpad), order);
+  const activationAt = latestActivationAt(
+    readControl(trees.launchpad, undefined, roots),
+    order,
+  );
   const old = recordedDrive(previous, activationAt, initialStatus.phase);
   // Facts describe the log they saw; a transition since has moved past them,
   // and a decline is current only while the order is still closed.
@@ -1129,7 +1173,18 @@ async function runDriveUnlocked(
     ...(unreachable.length ? { fetchFailures: unreachable } : {}),
   };
   const saveRecord = () => save(file, record);
+  const ownerFile = driveOwnerPath(trees.primary, order);
+  if (recordRoot !== trees.primary)
+    save(ownerFile, linkedDriveOwner(trees.primary, recordRoot, order));
+  else if (existsSync(ownerFile)) rmSync(ownerFile);
   saveRecord();
+  const latestLimits = () =>
+    currentDrivenLimits(
+      trees.launchpad,
+      order,
+      undefined,
+      checkoutRoots(trees.launchpad),
+    );
   const drive = {
     order,
     trees,
@@ -1142,10 +1197,10 @@ async function runDriveUnlocked(
     // The two limits are read at each use, never once a drive: a cap the
     // operator accepts while the drive runs reaches the launches after it.
     get cap() {
-      return currentDrivenLimits(trees.launchpad, order).cap;
+      return latestLimits().cap;
     },
     get ceiling() {
-      return currentDrivenLimits(trees.launchpad, order).ceiling;
+      return latestLimits().ceiling;
     },
     workerHost,
     sandbox,
@@ -1186,9 +1241,10 @@ async function runDriveUnlocked(
 // A fixture or interrupted owner requests cancellation through the retained
 // run identity. It never signals a PID taken from an untrusted stale record.
 export function requestDriveStop(root, order) {
-  const record = readDriveRecord(root, order);
+  const recordRoot = driveRecordRoot(resolveOrderWorktrees(root, order), order);
+  const record = readDriveRecord(recordRoot, order);
   if (record?.running && record.runId)
-    save(`${driveRecordPath(root, order)}.stop`, { runId: record.runId });
+    save(`${driveRecordPath(recordRoot, order)}.stop`, { runId: record.runId });
   return record;
 }
 
@@ -1200,8 +1256,8 @@ export async function runDrive(
   options = {},
   execute = runDriveUnlocked,
 ) {
-  const main = resolveOrderWorktrees(root, order).main;
-  const name = `drive-${createHash("sha256").update(`${main}:${order}`).digest("hex")}`;
+  const trees = resolveOrderWorktrees(root, order);
+  const name = `drive-${createHash("sha256").update(`${trees.primary}:${order}`).digest("hex")}`;
   // The lock's helper may compile on first use, which must not count against
   // the wait that decides another drive is already running.
   taskLauncher(hostStateRoot());
@@ -1217,7 +1273,7 @@ export async function runDrive(
         const owner = Number(process.env.DOTLN_DRIVE_PARENT_PID);
         const lifetime = new AbortController();
         const cancel = () => lifetime.abort();
-        const stopFile = `${driveRecordPath(main, order)}.stop`;
+        const stopFile = `${driveRecordPath(driveRecordRoot(trees, order), order)}.stop`;
         const watch = setInterval(() => {
           if (Number.isSafeInteger(owner) && owner > 1) {
             try {
@@ -1245,6 +1301,9 @@ export async function runDrive(
             runId,
             signal: lifetime.signal,
           });
+        } catch (error) {
+          options.onFailure?.();
+          throw error;
         } finally {
           clearInterval(watch);
           process.removeListener("SIGTERM", cancel);

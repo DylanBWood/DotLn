@@ -21,13 +21,7 @@
 // completion.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  EXTENSIONS_ROOT,
-  docRelative,
-  extensionPath,
-  loadConfig,
-  rootPattern,
-} from "./config.mjs";
+import { EXTENSIONS_ROOT, extensionPath, loadConfig } from "./config.mjs";
 import { eventsForOrder, readControl } from "./control-store.mjs";
 import { runGit, runGitPathList } from "./git.mjs";
 import {
@@ -64,11 +58,11 @@ export async function loadCloseoutRunner() {
  * root, since only such a change can spare it the complete run. Any other
  * launchpad order's selection reads none, so its readers never load the
  * runner module. */
-export async function closeoutRunnerFor(root, order) {
+export async function closeoutRunnerFor(root, order, roots) {
   let state = order;
   try {
     if (typeof order === "string")
-      state = readControl(root).orders.get(order)?.state;
+      state = readControl(root, undefined, roots).orders.get(order)?.state;
   } catch {
     // An unreadable control record makes the selection uncertain by itself.
     return undefined;
@@ -79,7 +73,7 @@ export async function closeoutRunnerFor(root, order) {
   // can spare the order the complete run. A change that cannot be read
   // loads nothing, and the order then owes the run as any does.
   const workOrder = typeof order === "string" ? order : order?.workOrderId;
-  return closeoutChanges(root, workOrder).paths.some(extensionPath)
+  return closeoutChanges(root, workOrder, { roots }).paths.some(extensionPath)
     ? loadCloseoutRunner()
     : undefined;
 }
@@ -127,10 +121,8 @@ const kitFiles = (root) => {
 /** Classify one launchpad path an order changed. Known machinery and the
  * records gates read as inputs come first, so no configured record root can
  * turn source into a document. */
-function classifier(root, workOrder, runner) {
-  const roots = loadConfig(root).roots;
-  const control = docRelative(root, "control");
-  const evidence = docRelative(root, "evidence");
+function classifier(root, workOrder, runner, roots = loadConfig(root).roots) {
+  const { control, evidence } = roots;
   // The time limits are among them: a changed figure changes what a run's
   // pass would be, so a row recorded before it no longer stands.
   const gateInputs = new Set([
@@ -142,7 +134,7 @@ function classifier(root, workOrder, runner) {
   // Minted evidence editions, which docs/evidence/current.json selects and
   // the evidence and product suites read.
   const edition = new RegExp(
-    `^${rootPattern(root, "evidence")}/WO-\\d{3}/(?:authority|artifact-identity|verification|feedback(?:-\\d{3})?)/`,
+    `^${RegExp.escape(evidence)}/WO-\\d{3}/(?:authority|artifact-identity|verification|feedback(?:-\\d{3})?)/`,
     "u",
   );
   const kit = kitFiles(root);
@@ -162,7 +154,7 @@ function classifier(root, workOrder, runner) {
       (row.sources ?? []).map((source) => ({ source, suite: row.name })),
     );
   const ownLanes = ["evidence", "verifications", "finalReviews"].map(
-    (key) => `${docRelative(root, key)}/${workOrder}/`,
+    (key) => `${roots[key]}/${workOrder}/`,
   );
   const recordRoots = [...new Set(Object.values(roots))].map(
     (path) => `${path}/`,
@@ -210,11 +202,11 @@ const isAncestor = (root, older, newer) =>
 
 /** The ignored integration receipt `worktree integrate` writes and the
  * selection reads, relative to the launchpad. */
-export const integrationReceiptPath = (root) =>
-  docRelative(root, "control", "local/integration.json");
+export const integrationReceiptPath = (root, roots = loadConfig(root).roots) =>
+  `${roots.control}/local/integration.json`;
 
-const readReceipt = (root) => {
-  const file = join(root, integrationReceiptPath(root));
+const readReceipt = (root, roots) => {
+  const file = join(root, integrationReceiptPath(root, roots));
   if (!existsSync(file)) return null;
   if (!containedRegularFile(file, root))
     throw new Error("the integration receipt is not a regular file");
@@ -227,7 +219,7 @@ const readReceipt = (root) => {
  * commit that integration took in, so paths main's merge brought are not
  * counted as the order's. Conflicts resolved at any integration are the
  * order's, even where the resolution kept main's bytes. */
-export function closeoutChanges(root, workOrder, { receipt } = {}) {
+export function closeoutChanges(root, workOrder, { receipt, roots } = {}) {
   const changes = {
     activationBase: null,
     base: null,
@@ -236,9 +228,10 @@ export function closeoutChanges(root, workOrder, { receipt } = {}) {
     uncertain: [],
   };
   try {
-    const activation = eventsForOrder(readControl(root), workOrder).findLast(
-      (event) => event.type === "WorkOrderActivated",
-    );
+    const activation = eventsForOrder(
+      readControl(root, undefined, roots),
+      workOrder,
+    ).findLast((event) => event.type === "WorkOrderActivated");
     if (!activation?.checkpointSha)
       throw new Error("its activation recorded no checkpoint");
     changes.activationBase = runGit(
@@ -265,7 +258,7 @@ export function closeoutChanges(root, workOrder, { receipt } = {}) {
   }
   changes.base = changes.activationBase;
   try {
-    const saved = receipt ?? readReceipt(root);
+    const saved = receipt ?? readReceipt(root, roots);
     if (saved && saved.workOrder !== workOrder)
       throw new Error(`it names ${saved.workOrder}`);
     if (saved && isAncestor(root, saved.upstream, changes.activationBase)) {
@@ -331,8 +324,8 @@ const summary = (label, items) =>
  * is one more uncertain reason, so every reader keeps the complete run on
  * the same terms.
  */
-export function closeoutScope(root, order, { runner, receipt, standing } = {}) {
-  return selectScope(root, order, { runner, receipt, standing });
+export function closeoutScope(root, order, options = {}) {
+  return selectScope(root, order, options);
 }
 
 /** A selection with the row that satisfies its owed complete run, where
@@ -345,7 +338,11 @@ export const closeoutSatisfiedBy = (scope, standing) =>
     ? { ...scope, satisfied: standing }
     : scope;
 
-function selectScope(root, order, { runner, receipt, standing } = {}) {
+function selectScope(
+  root,
+  order,
+  { runner, receipt, standing, roots, configRoot = root } = {},
+) {
   const workOrder = typeof order === "string" ? order : order?.workOrderId;
   const scope = {
     workOrder,
@@ -363,7 +360,14 @@ function selectScope(root, order, { runner, receipt, standing } = {}) {
   };
   const uncertain = (cause) => owe(`the scope is uncertain (${cause})`);
   try {
-    select(root, order, scope, { owe, uncertain, runner, receipt });
+    select(root, order, scope, {
+      owe,
+      uncertain,
+      runner,
+      receipt,
+      roots,
+      configRoot,
+    });
   } catch (error) {
     uncertain(`the selection failed: ${error.message}`);
   }
@@ -377,7 +381,12 @@ function selectScope(root, order, { runner, receipt, standing } = {}) {
   return scope;
 }
 
-function select(root, order, scope, { owe, uncertain, runner, receipt }) {
+function select(
+  root,
+  order,
+  scope,
+  { owe, uncertain, runner, receipt, roots, configRoot },
+) {
   const { workOrder } = scope;
   // A target order owes its target gate whatever else cannot be read; the
   // review selection stands until the criteria say plain.
@@ -389,7 +398,7 @@ function select(root, order, scope, { owe, uncertain, runner, receipt }) {
   try {
     state =
       typeof order === "string"
-        ? readControl(root).orders.get(order)?.state
+        ? readControl(root, undefined, roots).orders.get(order)?.state
         : order;
   } catch (error) {
     uncertain(`the order's control state cannot be read: ${error.message}`);
@@ -401,7 +410,7 @@ function select(root, order, scope, { owe, uncertain, runner, receipt }) {
     if (!state?.workOrderPath)
       throw new Error("its control state names no order");
     text = readFileSync(
-      workOrderAuthorityPath(root, workOrder, state.workOrderPath),
+      workOrderAuthorityPath(root, workOrder, state.workOrderPath, { roots }),
       "utf8",
     );
   } catch (error) {
@@ -422,7 +431,7 @@ function select(root, order, scope, { owe, uncertain, runner, receipt }) {
   // The order's launchpad changes by kind, or null where they cannot be
   // read or classified, each cause told to `unsure`.
   const classified = (unsure) => {
-    const changes = closeoutChanges(root, workOrder, { receipt });
+    const changes = closeoutChanges(root, workOrder, { receipt, roots });
     for (const cause of changes.uncertain) unsure(cause);
     // loadCloseoutRunner returns a suite table or an error. A runner that
     // imports with no table, or an empty one, declares no inputs to classify
@@ -436,7 +445,7 @@ function select(root, order, scope, { owe, uncertain, runner, receipt }) {
     if (changes.uncertain.length || !hasSuites) return null;
     let classify;
     try {
-      classify = classifier(root, workOrder, runner);
+      classify = classifier(root, workOrder, runner, roots);
     } catch (error) {
       unsure(`the launchpad paths cannot be classified: ${error.message}`);
       return null;
@@ -483,7 +492,7 @@ function select(root, order, scope, { owe, uncertain, runner, receipt }) {
   if (declared && declaration?.id !== state.repositoryId)
     uncertain("the order's Repository field differs from its activation");
   try {
-    const repository = loadConfig(root).repositories[repositoryId];
+    const repository = loadConfig(configRoot).repositories[repositoryId];
     if (!repository)
       throw new Error(`repositories.${repositoryId} is not registered`);
     if (!repository.gate)

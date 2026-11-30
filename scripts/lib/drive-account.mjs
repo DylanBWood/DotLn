@@ -9,6 +9,7 @@ import { relative } from "node:path";
 import { commandFailed, judgedShape } from "./drive-diagnostics.mjs";
 import {
   lifecycleRoutes,
+  driveRecordRoot,
   readDriveRecord,
   refusalWithReason,
 } from "./drive-route.mjs";
@@ -384,7 +385,7 @@ export function worktreeChanges(cwd) {
  * reads canonical status and may throw. */
 export function readDriveAccount(root, order, readStatus = () => null) {
   const trees = resolveOrderWorktrees(root, order);
-  const record = readDriveRecord(trees.main, order);
+  const record = readDriveRecord(driveRecordRoot(trees, order), order);
   let status = null;
   try {
     status = readStatus() ?? null;

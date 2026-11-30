@@ -654,6 +654,7 @@ export const suites = [
     groupLimit: 2,
     sources: [
       "scripts/test-target-worktree-",
+      "scripts/test-target-worktree.fixture-inputs.json",
       "scripts/lib/target-worktree-fixture.mjs",
     ],
   }),
@@ -777,6 +778,7 @@ export const suites = [
   },
   nodeTests("worktree-integration", "scripts/test-worktree-integration.mjs", {
     sources: [
+      "scripts/fixtures/later-configuration.mjs",
       "scripts/fixtures/worktree-integration/wo193-preflight-bridge.json",
       "scripts/fixtures/worktree-integration/wo276-criteria-wrap-bridge.json",
     ],

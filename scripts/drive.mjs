@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-import { findLaunchpad } from "./lib/config.mjs";
+import { CONFIG_FILENAME, findLaunchpad, loadConfig } from "./lib/config.mjs";
 import { readDriveAccount, stopNeedsAccount } from "./lib/drive-account.mjs";
+import { withoutAbsolutePaths } from "./lib/drive-diagnostics.mjs";
+import { DriveCheckoutUnavailable } from "./lib/drive-route.mjs";
 import {
   controlledStatus,
   driveStatus,
@@ -62,6 +64,9 @@ export async function main(
     throw new Error(
       "usage: node scripts/drive.mjs [status|why] WO-NNN [--host claude|codex]",
     );
+  // This command owns its launchpad. Only its reads across worktrees
+  // can use the other checkout's document layout alone.
+  loadConfig(root);
   // Why the order's last drive stopped, from the drive's own record: plain
   // lines for whoever asks, the router among them.
   const account = () =>
@@ -70,16 +75,36 @@ export async function main(
     console.log(account().join("\n"));
     return;
   }
-  const result = status
-    ? await controlledStatus(root, order)
-    : await runDrive(root, order, { host });
-  console.log(
-    JSON.stringify(
-      status ? result : printedResult(order, result, account),
-      null,
-      2,
-    ),
-  );
+  if (status) {
+    console.log(JSON.stringify(await controlledStatus(root, order), null, 2));
+    return;
+  }
+  let result;
+  let lastAccount;
+  try {
+    result = await runDrive(root, order, {
+      host,
+      onFailure: () => {
+        lastAccount = accountOrSay(order, account);
+      },
+    });
+  } catch (error) {
+    // An early refusal can precede the lock or the first saved attempt.
+    const diagnosis = error.configPath
+      ? error.message.replace(error.configPath, CONFIG_FILENAME)
+      : error.message;
+    throw new Error(
+      [
+        error instanceof DriveCheckoutUnavailable
+          ? error.message
+          : withoutAbsolutePaths(diagnosis),
+        "Last recorded drive:",
+        ...(lastAccount ?? accountOrSay(order, account)),
+      ].join("\n"),
+      { cause: error },
+    );
+  }
+  console.log(JSON.stringify(printedResult(order, result, account), null, 2));
 }
 if (isMainModule(import.meta.url))
   main().catch((error) => {
