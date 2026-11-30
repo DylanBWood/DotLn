@@ -5,7 +5,7 @@
 ## Proposed order
 
 - [x] [WO-297] — A day's figure that is reached ends no turn · **final-reviewed**
-- [ ] [WO-298] — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off · **queued**
+- [x] [WO-298] — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off · **final-reviewed**
 - [ ] [WO-294] — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main · **queued**
 - [ ] [WO-293] — The third failed judgment of an activation holds the order · **queued**
 - [ ] [WO-291] — A target order starts from its base branch's tip, and its heading claims no version · **queued**
@@ -53,23 +53,6 @@ None.
 None.
 
 ## Open
-
-### WO-298
-
-[WO-298 — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off (version assigned at activation)](WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md](WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md)
 
 ### WO-294
 
