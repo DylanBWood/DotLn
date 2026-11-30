@@ -63680,6 +63680,110 @@
         }
       ],
       "dispositions": []
+    },
+    {
+      "id": "FUP-8e6b297706605609",
+      "key": "decision:docs/evidence/WO-298/decisions.md#wo-298-d005",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "529b9170bab7ae6185ad189dcddac8ae21fed024f8a28b65335eb1c1ffc54e0e",
+          "ref": "docs/evidence/WO-298/decisions.md#wo-298-d005",
+          "title": "WO-298-D005: Optimize the installed final-review cold start with equivalent usefulness and the same duties. Preserve the declined-publish rule and measure CLAUDE.md plus both reviewer skill copies…",
+          "summary": "{ \"id\": \"WO-298-D005\", \"date\": \"2026-11-29\", \"dispatch\": \"Executor dispatch, execution plan steps 2 and 4\", \"decision\": \"Install the reviewer rule for a declined publish and add awaiting-publish to the router's stop list. Keep the reviewer rule whole and board the overrun under product 07's cold-start ceiling rule.\", \"evidence\": [ \"`wc -c` on CLAUDE.md and both installed skill roots. Reviewer skill 37,367 to 37,563 bytes plus the 7,943-byte floor, giving 45,310 to 45,506 bytes. The effective ceiling of 45,385 leaves a 121-byte overrun.\", \"The router skill is 11,693 to 11,711 bytes plus the same floor, giving 19,636 to 19,654 bytes. Both emitted host copies agree.\", \"The bounded emitted-role ",
+          "missing": false
+        },
+        {
+          "hash": "9c7dd3d2fc5437a77621413de6a5d48c0a1f482d2363dde87a387a7822b3b407",
+          "ref": "docs/evidence/WO-298/decisions.md#wo-298-d005",
+          "title": "WO-298-D005: Optimize the installed final-review cold start with equivalent usefulness and the same duties. Preserve the declined-publish rule and measure CLAUDE.md plus both reviewer skill copies…",
+          "summary": "{ \"id\": \"WO-298-D005\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: next, execution plan steps 2 and 4\", \"decision\": \"Install the reviewer rule for a declined publish and add awaiting-publish to the router's stop list. Keep the reviewer rule whole and board the overrun under product 07's cold-start ceiling rule.\", \"evidence\": [ \"`wc -c` on CLAUDE.md and both installed skill roots. Reviewer skill 37,367 to 37,563 bytes plus the 7,943-byte floor, giving 45,310 to 45,506 bytes. The effective ceiling of 45,385 leaves a 121-byte overrun.\", \"The router skill is 11,693 to 11,711 bytes plus the same floor, giving 19,636 to 19,654 bytes. Both emitted host copies agree.\", \"The bounded emitted-role cases",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-135483d7dfc48aac",
+      "key": "decision:docs/evidence/WO-298/decisions.md#wo-298-d011",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "606a9992a55b5068173ec57b3b025665cc6395479b73d1ab2cf9aeb36e858564",
+          "ref": "docs/evidence/WO-298/decisions.md#wo-298-d011",
+          "title": "WO-298-D011: If a carried guide needs a reference-style Core evidence citation, support its marked Markdown definition alongside inline links and verify the shipped href and retained upstream pointer…",
+          "summary": "{ \"id\": \"WO-298-D011\", \"date\": \"2026-11-29\", \"dispatch\": \"Executor dispatch, final review-ladder delta\", \"decision\": \"Repair both final-round criterion 1 failures and retain the note about reference-style export links for a documented use. Keep the refusal in its attempt history and judge publication against the passing review's bound subject.\", \"evidence\": [ \"The combined review judged tree 19817ed6decc8074cc9a612acc4f5e9968127066 against round two's f8dc51e0ecff70bf5ba3d59b119d5e4866ffb35d, with two blocking findings and one note. Its own test stopped before execution when the host's temporary-directory lookup failed.\", \"The attended recovery fixture reproduced an open failure: a successfu",
+          "missing": false
+        },
+        {
+          "hash": "9151ff017f37052b7b28694608ca1830a77db0311de31e4404660c09f39e8567",
+          "ref": "docs/evidence/WO-298/decisions.md#wo-298-d011",
+          "title": "WO-298-D011: If a carried guide needs a reference-style Core evidence citation, support its marked Markdown definition alongside inline links and verify the shipped href and retained upstream pointer…",
+          "summary": "{ \"id\": \"WO-298-D011\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: next, final review-ladder delta\", \"decision\": \"Repair both final-round criterion 1 failures and retain the note about reference-style export links for a documented use. Keep the refusal in its attempt history and judge publication against the passing review's bound subject.\", \"evidence\": [ \"The combined review judged tree 19817ed6decc8074cc9a612acc4f5e9968127066 against round two's f8dc51e0ecff70bf5ba3d59b119d5e4866ffb35d, with two blocking findings and one note. Its own test stopped before execution when the host's temporary-directory lookup failed.\", \"The attended recovery fixture reproduced an open failure: a successful pus",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-0063da07d577ee37",
+      "key": "decision:docs/evidence/WO-298/decisions.md#wo-298-d015",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "c16e96e1177d7ba1e16a56bd809861c2e2023c96b111c5a9d7614cacbba87b90",
+          "ref": "docs/evidence/WO-298/decisions.md#wo-298-d015",
+          "title": "WO-298-D015: A closed order that is released reads released whatever refusal its last drive kept. Reproduction: this repository's WO-297 (docs/evidence/WO-298/verifier-001/results.md). Hold the rule…",
+          "summary": "{ \"id\": \"WO-298-D015\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: verify\", \"decision\": \"The verifier judges all five criteria met at code identity a6ac76a3aac25108835882048ed9d7cc4ffe2aecc388cf0c63e392ec1bc68e94 and leaves the implementation unchanged. It boards one defect of the route that the change neither made nor repairs: a released order whose last drive kept a refusal reads dispatch-refused.\", \"evidence\": [ \"docs/verifications/WO-298/VER-001.md: the criterion judgments, the probes, the findings and the limits.\", \"docs/evidence/WO-298/verifier-001/results.md: the six rows of criterion 1 on the candidate, against the base's route module and under the two planted faults; the launchpad, t",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-006dca0456304cdc",
+      "key": "decision:docs/evidence/WO-298/decisions.md#wo-298-d016",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "fe067e40e8c8ef41d6483479bcb7e79768a488d5446961df49df52130f3fbb9c",
+          "ref": "docs/evidence/WO-298/decisions.md#wo-298-d016",
+          "title": "WO-298-D016: Give every carried link into core evidence one treatment in an export: title them all, rewrite by target path, or retire the title; then the kit guide's sentence holds of every such…",
+          "summary": "{ \"id\": \"WO-298-D016\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: verify\", \"decision\": \"Board the reach of the export's Core evidence marker. The export rewrites a carried guide's link to the upstream pointers only where the link carries that title, and the change gives the title to its three new links alone.\", \"evidence\": [ \"scripts/launchpad.mjs, kitDocumentBytes: the two rewrites are the harness-security link and an inline link titled Core evidence. This is a reading of the source; no export was run for it.\", \"A count of inline links whose target begins evidence/WO- or ../evidence/WO-: docs/KIT.md holds 103, two of them titled; docs/product/07-execution-guide.md holds 274, one of them tit",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-36cba50d2b4a74dd",
+      "key": "decision:docs/evidence/WO-298/decisions.md#wo-298-d017",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "6b64d9a7e01462eb7d9d997c9748c831e26621edda30bdb4c3cca10cdbc9c78c",
+          "ref": "docs/evidence/WO-298/decisions.md#wo-298-d017",
+          "title": "WO-298-D017: A drive whose phase changes an emitted harness surface launches its next phase. In scripts/lib/drive-session.mjs, phaseDefinition judges the order's worktree with the harness module and…",
+          "summary": "{ \"id\": \"WO-298-D017\", \"date\": \"2026-11-30\", \"dispatch\": \"resume: final review; the operator's message in this session asking for a note on why the drive stopped before verification\", \"decision\": \"Record why the drive of this order ended after its executor phase and launched no verifier. The executor's attempt completed and the order stood at ready-to-verify. The driver then refused its own next launch with harness drift on the reviewer's emitted root. The roots were current. The one driver process had loaded the worktree's harness module and compiled role loadout when it launched the executor, the executor changed the reviewer's and the router's rules and emitted them, and the driver's chec",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-878890af04a710af",
+      "key": "decision:docs/evidence/WO-298/decisions.md#wo-298-d019",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "6523e5a65649a9664416357f01d78c9ceb88f36bbcf72835a297d9a92bf4bb38",
+          "ref": "docs/evidence/WO-298/decisions.md#wo-298-d019",
+          "title": "WO-298-D019: A closed, unmerged order whose branch holds no commit of its own beyond origin/main, while its worktree holds the reviewed change uncommitted, is not told to merge. Decide what the route…",
+          "summary": "{ \"id\": \"WO-298-D019\", \"date\": \"2026-11-30\", \"dispatch\": \"resume: final review\", \"decision\": \"Board the one state VER-001 named in which the route still tells an operator to merge what is not there: a pass recorded while nothing is committed on the order's branch. The branch's tip is then origin/main's, which the Design counts as published, so the route stops as awaiting-merge. The criteria are met as written and main reads the same, so it is no ground to return the order.\", \"evidence\": [ \"docs/verifications/WO-298/VER-001.md, Implementation review, third proposal: the state, left there as a sentence of the report with no follow-up\", \"docs/evidence/WO-298/final-001/route-uncommitted-pass.mjs",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }

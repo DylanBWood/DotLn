@@ -2004,6 +2004,15 @@ const run = async (argv) => {
         const { collectMeta, metaHealth } = await import("./lib/meta.mjs");
         message += `\n${metaHealth(await collectMeta(repoRoot))}\n`;
       }
+      if (args[0] !== "--json" && state.phase === "closed") {
+        const { stop } = routeOrder(
+          state,
+          orderEvents,
+          routeFacts(repoRoot, state, orderEvents),
+        );
+        if (stop?.reason === "awaiting-publish")
+          message += `\nRoute for ${state.workOrderId}: ${stop.reason}\n${stop.next}\n`;
+      }
       break;
     }
     case "times":

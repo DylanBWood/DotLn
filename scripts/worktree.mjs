@@ -86,7 +86,10 @@ import {
   restoreOwnedDirectoryWrites,
   retainWorktreeJournals,
 } from "./lib/worktree-removal.mjs";
-import { contributionSignoffRules } from "./lib/contributions.mjs";
+import {
+  advisePublicationAtStart,
+  checkPublicationSignoff,
+} from "./lib/contributions.mjs";
 import {
   reviewedProductGate,
   reviewedLaunchpadIdentity,
@@ -961,16 +964,6 @@ const hostLaunchLines = (mainPath, entry, repository) => {
   return `${lines.join("\n")}\n`;
 };
 
-// A retained start receipt owns only the exact pair it preflighted. Retrying
-// resumes preparation; it never adopts a different directory or resets a branch.
-const signoffAdvisory = (root) => {
-  const { operatorAuthor, authors = [] } = loadConfig(root).contributions ?? {};
-  if (!operatorAuthor && !authors.length)
-    process.stdout.write(
-      "Advisory: every commit on this branch needs a Signed-off-by trailer matching its author (DCO 1.1), or declare that identity as contributions.operatorAuthor in dotln.config.json through a reviewed change.\n",
-    );
-};
-
 // A host denial takes back what this run made, both worktrees and their
 // branches when it made them and the records it carried, and keeps what an
 // earlier attempt of a pending start made; a fresh start it fully undid
@@ -1033,7 +1026,7 @@ const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
       validateOrderHostRules(mainPath, workOrderId, { creating: true });
     ensureWorktree(clone, target, baseCommit);
     ensureWorktree(mainPath, launchpad, launchpadBase);
-    signoffAdvisory(launchpad);
+    advisePublicationAtStart(launchpad);
     const source = readFileSync(
       workOrderAuthorityPath(launchpad, workOrderId, workOrderPath),
       "utf8",
@@ -1511,7 +1504,7 @@ const main = async () => {
         branch,
         "origin/main",
       ]);
-      signoffAdvisory(target);
+      advisePublicationAtStart(target);
       const base = runGit(target, ["rev-parse", "HEAD"]);
       const authorityHash = createHash("sha256")
         .update(readFileSync(join(target, workOrderPath)))
@@ -1810,14 +1803,7 @@ const main = async () => {
         }),
       );
     }
-    const contributions = contributionSignoffRules(subject);
-    process.stdout.write(
-      `${contributions.map(({ line }) => line).join("\n")}\n`,
-    );
-    if (contributions.some(({ pass }) => !pass)) {
-      process.exitCode = 1;
-      return;
-    }
+    checkPublicationSignoff(subject);
     const repository = ensureGh(subject);
     const { mergedSubjects } = await import("./lib/meta.mjs");
     process.stdout.write(
@@ -1849,7 +1835,17 @@ const main = async () => {
     assertGitHubBodyProfile(publishedBody, bodyFile, { links: true });
     assertPullRequestBodyShape(publishedBody, bodyFile, { published: true });
     const opened = withTemporaryBody(publishedBody, (committedBodyPath) => {
-      runGit(subject, ["push", "--no-follow-tags", "-u", "origin", branch]);
+      // A single-branch clone may only map main. Git needs a mapping for this
+      // push to leave the branch's tracking ref as its publication record.
+      runGit(subject, [
+        "-c",
+        `remote.origin.fetch=+refs/heads/${branch}:refs/remotes/origin/${branch}`,
+        "push",
+        "--no-follow-tags",
+        "-u",
+        "origin",
+        branch,
+      ]);
       return executeGh(subject, [
         "pr",
         "create",

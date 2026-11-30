@@ -27,11 +27,11 @@ You review and merge each pull request yourself; no role merges.
 ## Driving an order
 
 `drive: WO-NNN` in the main checkout runs each lifecycle phase of the order in
-a fresh pinned worker and stops for your merge. It carries the authority of the
+a fresh pinned worker. It carries the authority of the
 phrases it dispatches, including final-review publication and the release close
 after your merge, and never merges.
 
-A drive stops for the operator merge, an operator finding, an operator's
+A drive stops for publication, the operator merge, an operator finding, an operator's
 recorded direction (a waiver, retraction, reopened handoff, override record or
 withdrawal; a defect record or a bound acceptance does not stop it) or typed
 correction, analysis or override, refused dispatch, three verification failures,
@@ -39,7 +39,12 @@ two final-review failures, two ended incomplete attempts in one phase, or an
 exhausted budget. A stop's facts describe the log the drive last saw, so a
 transition recorded since, by hand or otherwise, clears a stale refusal or incomplete
 count; a repair bound limits only the repairs still to come. Type the same phrase to
-re-enter: the phase receives its same briefing in a fresh session.
+re-enter. A phase that can proceed receives its same briefing in a fresh session.
+
+At `awaiting-publish`, run the publish command named for each reviewed branch.
+Enter the same drive phrase after publication.
+[Publication handoff](../KIT.md#when-a-routed-run-stops).
+
 Release close requires the launchpad merge and, for a target, the reviewed
 change in its registered base branch on the remote, as close itself judges it:
 the branch itself, one commit of the same patch (a squash) or its commits

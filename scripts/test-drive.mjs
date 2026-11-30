@@ -16,6 +16,8 @@ import {
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
+import { appendEvent } from "@dotln/kernel";
+import { WorkerStore } from "../packages/skeleton/dist/src/worker-store.js";
 import {
   launchPhase,
   researchCommandKind,
@@ -30,6 +32,7 @@ import {
   lifecycleRoutes,
   readDriveRecord,
   releaseHoldsActivation,
+  refusalWithReason,
   routeOrder,
   routeFacts,
 } from "./lib/drive-route.mjs";
@@ -46,7 +49,6 @@ import {
   lifecycleRefusal,
   lifecycleRefusalReason,
   refusalFindings,
-  refusalWithReason,
   withoutAbsolutePaths,
 } from "./lib/drive-diagnostics.mjs";
 import { stopRefusal } from "../packages/skeleton/src/stops.mjs";
@@ -101,6 +103,7 @@ import {
 import {
   actorArgs,
   closeOrder,
+  commitInstanceRecords,
   fixture,
   git,
   restoreFixturePolicies,
@@ -1546,6 +1549,339 @@ test("drive facts describe the log they saw, and a never-driven order's history 
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+const closedPublicationOrder = { phase: "closed", workOrderId: "WO-999" };
+const publicationPass = {
+  type: "FinalReviewCompleted",
+  workOrderId: closedPublicationOrder.workOrderId,
+  verdict: "pass",
+  recordedAt: "2026-11-25T00:00:00.000Z",
+};
+const launchpadPublish =
+  'npm run worktree -- publish WO-999 --title "<title>" --body-file <contained-reviewed-body-path>';
+const targetPublish =
+  'npm run worktree -- publish WO-999 --target-worktree --branch <type>/<slug> --title "<title>" --body-file <contained-reviewed-body-path>';
+
+function assertPublicationStop(label, stop, command) {
+  process.stdout.write(`${label}: ${stop.reason}\n${stop.next}\n`);
+  assert.equal(
+    stop.reason,
+    command ? "awaiting-publish" : "awaiting-merge",
+    stop.next,
+  );
+  if (command) {
+    assert.match(stop.next, /wo-999/u);
+    assert.match(stop.next, /no record in this clone/u);
+    assert.ok(stop.next.includes(command), stop.next);
+    assert.doesNotMatch(stop.next, /merge/iu);
+    assert.equal(stopNeedsAccount(stop), true);
+  }
+}
+
+function launchpadPublicationFixture(base, { commit = true } = {}) {
+  const f = fixture(base);
+  git(f.main, "worktree", "add", "-qb", "wo-999", f.orderRoot);
+  write(
+    f.orderRoot,
+    "records/state/orders/WO-999.jsonl",
+    `${JSON.stringify(publicationPass)}\n`,
+  );
+  if (commit) {
+    git(f.orderRoot, "add", "-A");
+    git(f.orderRoot, "commit", "-qm", "Reviewed launchpad branch");
+  }
+  return f;
+}
+
+for (const scenario of ["launchpad branch absent", "main has no origin"]) {
+  test(`reviewed publication: ${scenario}`, () => {
+    const base = realpathSync(
+      createFixtureRoot(join(tmpdir(), "dotln-drive-publication-")),
+    );
+    try {
+      const f = launchpadPublicationFixture(base);
+      const withOrigin = scenario === "launchpad branch absent";
+      if (!withOrigin) git(f.main, "remote", "remove", "origin");
+      const events = [publicationPass];
+      const facts = routeFacts(f.orderRoot, closedPublicationOrder, events);
+      assertPublicationStop(
+        scenario,
+        routeOrder(closedPublicationOrder, events, facts).stop,
+        withOrigin ? launchpadPublish : undefined,
+      );
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+}
+
+test("reviewed publication: a denied publish keeps its drive and status handoff", async () => {
+  const base = realpathSync(
+    createFixtureRoot(join(tmpdir(), "dotln-drive-denied-publish-")),
+  );
+  try {
+    const f = launchpadPublicationFixture(base);
+    let passed = false;
+    const status = () => {
+      const state = {
+        ...closedPublicationOrder,
+        phase: passed ? "closed" : "verified",
+      };
+      const events = passed ? [publicationPass] : [];
+      const route = routeOrder(
+        state,
+        events,
+        routeFacts(f.orderRoot, state, events),
+      );
+      return {
+        phase: state.phase,
+        route: { ...route, eventCount: events.length },
+      };
+    };
+    const result = await driveLoop({
+      record: {
+        workOrder: "WO-999",
+        host: "codex",
+        attempts: [],
+        incomplete: {},
+      },
+      status,
+      launch: (route) => {
+        assert.equal(route.action, "final-review");
+        passed = true;
+        return {
+          exitCode: 1,
+          error: true,
+          cause: "native-permission-refused",
+          refused: "The host denied a call the phase worker made.",
+          declined: {
+            tool: "exec_command",
+            shape: commandShape(launchpadPublish),
+            decisionSource: "classifier",
+          },
+        };
+      },
+      saveRecord: (record) =>
+        write(
+          f.main,
+          "records/state/local/drives/WO-999.json",
+          JSON.stringify(record),
+        ),
+    });
+    assertPublicationStop("denied publish", result.stop, launchpadPublish);
+    assert.equal(result.attempts.length, 1);
+    assert.equal(result.attempts[0].declined.decisionSource, "classifier");
+    assert.equal(result.attempts[0].completed, true);
+    const after = status();
+    assert.deepEqual(after.route.stop, result.stop);
+    const account = driveAccount({
+      order: "WO-999",
+      record: result,
+      status: after,
+    });
+    assert.ok(
+      account.includes(
+        "Next: run the publish command above from the launchpad checkout.",
+      ),
+    );
+    assert.match(account.join("\n"), /host.*denied/iu);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("reviewed publication: an attended commit supersedes a retained final-review refusal", () => {
+  const base = realpathSync(
+    createFixtureRoot(join(tmpdir(), "dotln-drive-retained-refusal-")),
+  );
+  try {
+    const f = launchpadPublicationFixture(base, { commit: false });
+    const events = [publicationPass];
+    const refused = "The host denied the commit after recording the pass.";
+    const record = {
+      workOrder: "WO-999",
+      factsAt: events.length,
+      refused,
+      attempts: [
+        {
+          action: "final-review",
+          completed: true,
+          phaseAfter: "closed",
+          refused,
+          declined: { tool: "exec_command", decisionSource: "rule" },
+        },
+      ],
+    };
+    write(
+      f.main,
+      "records/state/local/drives/WO-999.json",
+      JSON.stringify(record),
+    );
+    const status = () =>
+      routeFacts(f.orderRoot, closedPublicationOrder, events);
+    assert.equal(
+      routeOrder(closedPublicationOrder, events, status()).stop.reason,
+      "dispatch-refused",
+    );
+    git(f.orderRoot, "add", "-A");
+    git(f.orderRoot, "commit", "-qm", "Commit reviewed changes attended");
+    const current = status();
+    assertPublicationStop(
+      "attended commit",
+      routeOrder(closedPublicationOrder, events, current).stop,
+      launchpadPublish,
+    );
+    git(f.orderRoot, "push", "-qu", "origin", "wo-999");
+    assertPublicationStop(
+      "attended push",
+      routeOrder(closedPublicationOrder, events, status()).stop,
+    );
+    assert.deepEqual(readDriveRecord(f.main, "WO-999"), record);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+for (const scenario of [
+  "target log absent",
+  "target opened",
+  "target in base",
+  "target unchanged",
+]) {
+  test(`reviewed publication: ${scenario}`, () => {
+    const base = realpathSync(
+      createFixtureRoot(join(tmpdir(), "dotln-drive-target-publication-")),
+    );
+    try {
+      const f = fixture(base);
+      if (scenario === "target log absent") {
+        const currentBase = git(f.clone, "rev-parse", "origin/main");
+        const authority = readFileSync(join(f.main, f.order), "utf8");
+        write(f.main, f.order, authority.replace(f.baseCommit, currentBase));
+        git(f.main, "add", f.order);
+        git(f.main, "commit", "-qm", "Pin the current target base");
+        git(f.main, "push", "-q", "origin", "main");
+      }
+      f.mapClone();
+      f.start();
+      if (scenario !== "target unchanged") {
+        write(f.target, "reviewed.txt", "Reviewed target change.\n");
+        git(f.target, "add", "reviewed.txt");
+        git(f.target, "commit", "-qm", "fix: reviewed target branch");
+      }
+      closeOrder(f);
+      if (scenario === "target unchanged") {
+        write(
+          f.orderRoot,
+          "records/evidence/WO-999/decisions.md",
+          "# Decisions\n\nThe target stays at its reviewed base.\n",
+        );
+        write(
+          f.main,
+          `${f.config.roots.control}/local/terms.txt`,
+          "refuse: Private Fixture Term\n",
+        );
+      }
+      commitInstanceRecords(f, "Passing final review");
+      if (scenario === "target unchanged") {
+        assert.equal(git(f.target, "rev-parse", "HEAD"), f.baseCommit);
+        f.ok(f.resume(["target-records", ...actorArgs]));
+        assert.equal(git(f.target, "rev-parse", "HEAD^"), f.baseCommit);
+        commitInstanceRecords(f, "File the reviewed target's records");
+      }
+      git(f.orderRoot, "push", "-qu", "origin", "wo-999");
+      const store = new WorkerStore(
+        docPath(f.main, "control", "local/target-publications", "WO-999"),
+      );
+      if (scenario === "target opened") {
+        const workstreamId = "WO-999";
+        const { event } = appendEvent(store.read(), {
+          schemaVersion: 1,
+          type: "PullRequestOpened",
+          occurredAt: Date.parse(publicationPass.recordedAt),
+          actorId: "target-publish-host",
+          workstreamId,
+          correlationId: workstreamId,
+          payload: {
+            repositoryId: "dotln-fixture/target",
+            number: 1,
+            headSha: git(f.target, "rev-parse", "HEAD"),
+          },
+        });
+        store.acquire();
+        try {
+          store.append(event);
+        } finally {
+          store.release();
+        }
+      }
+      if (scenario === "target in base") {
+        git(
+          f.clone,
+          "merge",
+          "--no-ff",
+          "-m",
+          "Merge reviewed target",
+          "wo-999",
+        );
+        git(f.clone, "push", "-q", "origin", "main");
+      }
+      const state = { ...closedPublicationOrder, repositoryId: "target" };
+      const events = readFileSync(
+        docPath(f.orderRoot, "orders", "WO-999.jsonl"),
+        "utf8",
+      )
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      const checkStop = (label, command) => {
+        const facts = routeFacts(f.orderRoot, state, events);
+        assert.equal(facts.merged, false);
+        if (scenario === "target unchanged")
+          assert.equal(facts.targetMerged, false);
+        assertPublicationStop(
+          label,
+          routeOrder(state, events, facts).stop,
+          command,
+        );
+      };
+      checkStop(
+        scenario,
+        scenario === "target log absent" ? targetPublish : undefined,
+      );
+      if (scenario === "target unchanged") {
+        const status = JSON.parse(f.ok(f.resume(["status", "--json"])));
+        assertPublicationStop("canonical status", status.route.stop);
+      }
+      if (scenario === "target log absent") {
+        const plain = f.ok(f.resume(["status"]));
+        assert.match(plain, /Route for WO-999: awaiting-publish/u);
+        assert.ok(plain.includes(targetPublish));
+        store.acquire();
+        store.release();
+        checkStop("existing store without events", targetPublish);
+        git(f.clone, "config", "remote.origin.promisor", "true");
+        checkStop("partial target with its activation base", targetPublish);
+        write(f.clone, "unrelated.txt", "Unrelated later change.\n");
+        git(f.clone, "add", "unrelated.txt");
+        git(f.clone, "commit", "-qm", "Add an unrelated file to the base");
+        git(f.clone, "push", "-q", "origin", "main");
+        checkStop("partial target with a disjoint later base", targetPublish);
+        git(f.clone, "merge", "--squash", "wo-999");
+        git(f.clone, "commit", "-qm", "Squash the reviewed change");
+        git(f.clone, "push", "-q", "origin", "main");
+        checkStop("partial target whose base touched the reviewed paths");
+        git(f.clone, "revert", "--no-edit", "HEAD");
+        git(f.clone, "push", "-q", "origin", "main");
+        checkStop("partial target with a reverted squash");
+        git(f.clone, "remote", "remove", "origin");
+        checkStop("target base read unavailable");
+      }
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+}
 
 test("an order reads as merged once its pass reaches the base, however its records moved", () => {
   const base = realpathSync(

@@ -283,11 +283,17 @@ grant no new publication or account-setting authority, and select no new Support
 A reusable research Support remains a possible later composition of these
 capabilities (product 03's optional environment adapters).
 
-The drive stops for the operator merge, an operator finding or direction, a
-refused dispatch, repeated verification or final-review failures, incomplete
-attempts or an exhausted budget; what each stop asks of the operator, how to
-re-enter and what a declined close retains are in the
-[operator reference](operator-reference.md#driving-an-order).
+The drive and status route show `awaiting-publish` when local checks in a
+launchpad with an `origin` show no publication record for a reviewed branch.
+The stop names each such branch and gives its publish command. The drive
+also stops for the operator merge, an
+operator finding or direction, a refused dispatch, repeated verification or
+final-review failures, incomplete attempts or an exhausted budget. The
+[operator reference](operator-reference.md#driving-an-order) explains how to
+re-enter and what a declined close retains.
+In an export, `UPSTREAM.md` lists the original decision at the kit's
+source commit. [Publication evidence](../evidence/WO-298/decisions.md#wo-298-d002 "Core evidence").
+
 Every live receipt names the code it ran on: `codeIdentity.source` is the
 authoring checkout's gate code identity at the export the fixture installed,
 beside the fixture trees' own hashes as provenance, and each launched role's row

@@ -243,6 +243,7 @@ export const machinerySources = {
     // suite's snapshot proof regression (WO-252).
     "scripts/fixtures/wo252-pre-record-snapshots.json",
     "scripts/test-drive.mjs",
+    "packages/skeleton/src/worker-store.ts",
     "scripts/drive.mjs",
     "scripts/fixtures/drive-live.mjs",
     "scripts/lib/drive-account.mjs",

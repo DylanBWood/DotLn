@@ -104,6 +104,7 @@ This root is core, which builds the kit: where no line of its own says otherwise
 | target-publication | work | unreviewed work pushed or proposed from a target worktree | a target worktree's hook | refuse | the kit | "stops": { "target-publication": "advise" } |
 | attribution | work | the author's rule that no commit or pull request carries AI attribution | the commit-message hook, and a target worktree's hook | refuse | the kit | "stops": { "attribution": "advise" } |
 | docs-private-path | work | a home directory or private temporary path written into a committed file | the gate's document check | refuse | the kit | "stops": { "docs-private-path": "advise" } |
+| contribution-signoff | record | the launchpad's contributor sign-off record | the launchpad branch's worktree publish | refuse | the kit | "stops": { "contribution-signoff": "advise" } |
 | live-gate | record | the bytes a running gate is judging | the launchpad's hook and a target worktree's, and a prompt's dispatch | refuse | the kit | "stops": { "live-gate": "advise" } |
 | planning-branch | record | a planning pass that stays document-only | the launchpad's hook | refuse | the kit | "stops": { "planning-branch": "advise" } |
 | router | record | a drive's order: its router routes and edits nothing | the launchpad's hook | refuse | the kit | "stops": { "router": "advise" } |

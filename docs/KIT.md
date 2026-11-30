@@ -42,8 +42,11 @@ The kit is exported from DotLn core. It holds:
   runtime;
 - the operating documents and the templates a new instance starts from.
 
-`UPSTREAM.md` names the core commit and tag the kit was read from;
-`KIT-MANIFEST.json` lists every kit file with its SHA-256. Everything the
+`UPSTREAM.md` names the core commit and tag the kit was read from. Its
+**Upstream pointers** section locates core-only documents and decision
+records cited by the kit at that commit. A link titled `Core evidence` in
+a carried guide opens that section in an export. `KIT-MANIFEST.json` lists
+every kit file with its SHA-256. Everything the
 manifest does not list is instance-owned: the configuration, the control
 records, work orders, evidence, verification and final-review reports, the
 operating contract's hand-written floor and this instance's overlays.
@@ -390,7 +393,7 @@ when one fails.
 1. From clean `main`, start the order in a worktree of its own, a sibling
    folder named `<name>-woNNN`:
 
-   <!-- operator-commands run-order: From clean `main`, the first block starts an order in its own worktree, a sibling folder named `<name>-woNNN`, and prepares it; the first order is `WO-001` at `docs/work-orders/WO-001-environment-truth.md`. Open a Claude Code session in that folder and type the three phrases one at a time, each as a message of its own in a fresh session once the phase before it has finished: `resume: next` does the work, `resume: verify` checks it independently, and `resume: final review` reviews it and opens its pull request. Or type `drive: WO-NNN` in a session in `main`, which runs the phases in fresh sessions and stops for your merge; when it stops for anything else, the last block, run in `main`, says why and what to do next. Look for `Carried the local-terms list into` in the start's output, which says the order's worktree holds your list; if it prints `No local-terms list` instead, register the list as step 1 says, in `main` and in the new folder, before the order publishes. Each phase ends by saying what it recorded. If a verification or a final review fails, type `resume: fix` in the worktree, then `resume: verify` and `resume: final review` again. `resume: status` says where an order stands at any time (product 07's phrase table names each phrase). -->
+   <!-- operator-commands run-order: From clean `main`, the first block starts an order in its own worktree, a sibling folder named `<name>-woNNN`, and prepares it; the first order is `WO-001` at `docs/work-orders/WO-001-environment-truth.md`. Open a Claude Code session in that folder and type the three phrases one at a time, each as a message of its own in a fresh session once the phase before it has finished: `resume: next` does the work, `resume: verify` checks it independently, and `resume: final review` reviews it and opens its pull request. Or type `drive: WO-NNN` in a session in `main`, which runs the phases in fresh sessions and stops for your merge. Where it stops at `awaiting-publish` instead, run the publish command it names, then type the same drive phrase; when it stops for anything else, the last block, run in `main`, says why and what to do next. Look for `Carried the local-terms list into` in the start's output, which says the order's worktree holds your list; if it prints `No local-terms list` instead, register the list as step 1 says, in `main` and in the new folder, before the order publishes. Each phase ends by saying what it recorded. If a verification or a final review fails, type `resume: fix` in the worktree, then `resume: verify` and `resume: final review` again. `resume: status` says where an order stands at any time (product 07's phrase table names each phrase). -->
    ```sh
    npm run worktree -- start WO-NNN docs/work-orders/WO-NNN-<slug>.md
    ```
@@ -659,7 +662,17 @@ receipt records the election and, apart from it, what the host applied.
 #### When a routed run stops
 
 A routed run stops for your merge, for a release, and for anything it
-cannot go past. Ask it why it stopped:
+cannot go past.
+
+At `awaiting-publish`, the launchpad has an `origin` and its local checks
+show no publication record for one or more reviewed branches. The stop names
+each branch and gives its `worktree publish` command. In the launchpad checkout,
+supply the reviewed title and body path and, for a target, the publication
+branch. After publishing, enter the same drive phrase.
+The guide to [how an order's pull requests merge](#how-an-orders-pull-requests-merge)
+explains what the drive reads.
+
+Ask the drive why it stopped:
 
 <!-- operator-commands run-order -->
 ```sh
@@ -1341,6 +1354,15 @@ phase), read the file when they run.
   level: a completion without its gate row, a publish of an unreviewed
   change, a close of an unmerged order. The features page lists each with
   its way forward.
+- `contribution-signoff` applies to the launchpad branch's publish. It
+  defaults to `refuse` in core and `advise` in an exported instance. At
+  `advise`, a publish reports each commit's judgment and continues after
+  one advisory when sign-offs are missing. At that level, an instance with
+  no declared author receives one advisory and skips the judgments. At `off`, the
+  publish skips this check without a message. Set
+  `"stops": { "contribution-signoff": "refuse" }` in `dotln.config.json`
+  to require sign-offs. In an export, use the core decision's pointer in
+  `UPSTREAM.md`. [Publication sign-off decision](evidence/WO-298/decisions.md#wo-298-d003 "Core evidence").
 - Core, which builds the kit, refuses on every stop. That is core's own
   choice, and its page shows it.
 
@@ -2274,6 +2296,11 @@ rewritten since. Then:
    and proceeds. The person naming it takes the judgment that it carries the
    change.
 
+For `awaiting-publish`, the drive reads the launchpad's tracking ref and
+the registered target's publication log alongside their base state. In an
+export, `UPSTREAM.md` points to the original decision at the kit's source
+commit. [Publication evidence](evidence/WO-298/decisions.md#wo-298-d002 "Core evidence").
+
 `drive: WO-NNN` reads a squash or a rebase as the close does and stops for
 the attended close where the commit has to be named. In a partial clone of
 the target it compares no patches, and its stop names the attended close
@@ -2319,8 +2346,10 @@ side.
 The instance names the people whose commits are its own in
 `contributions.authors`, beside `operatorAuthor`
 ([Kit files and instance files](#kit-files-and-instance-files)): a commit by
-a listed author passes the sign-off rule without a trailer, and anyone
-else's still needs one.
+a listed author passes the sign-off rule without a trailer. A commit by
+another author needs a matching trailer to pass that rule. The
+[`contribution-signoff` stop](#stops) sets what the instance's
+publish does with these judgments.
 
 The two repositories merge by different rules: the instance's own with
 merge commits, the target's by its team's method, which the close reads
@@ -3261,8 +3290,9 @@ Decisions:
   `Name <email>` author identity exempt from contributor sign-off.
 - `contributions.authors` lists further ones, each in that form and each
   once: the people whose commits are this instance's own.
-- A commit by an author in neither needs the sign-off trailer, and omitting
-  both gives no author an exemption.
+- A commit by an author in neither needs the sign-off trailer to pass the
+  check. The instance's `contribution-signoff` level governs how the publish
+  uses that judgment.
 - A malformed entry of the list is refused when the configuration loads, by
   its index.
 - The kit supplies no identity, and local Git identity configuration never

@@ -57,14 +57,20 @@ import {
 const failBasis =
   '\n<!-- dotln-findings:start -->\n[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/WO-999/regression.md"}]\n<!-- dotln-findings:end -->\n';
 
-test("target start gives sign-off guidance only without a declared operator author", () => {
-  for (const declared of [false, true])
+test("target start gives sign-off guidance at the root's publication level", () => {
+  for (const [declared, level] of [
+    [false, undefined],
+    [true, undefined],
+    [false, "advise"],
+    [false, "off"],
+  ])
     withFixture((f) => {
       if (declared)
         f.config.contributions = {
           operatorAuthor: "Fixture Operator <operator@example.invalid>",
         };
       else delete f.config.contributions;
+      if (level) f.config.stops = { "contribution-signoff": level };
       write(f.main, "dotln.config.json", JSON.stringify(f.config));
       git(f.main, "add", "dotln.config.json");
       git(
@@ -81,7 +87,11 @@ test("target start gives sign-off guidance only without a declared operator auth
       const output = f.start();
       assert.equal(
         (output.match(/Advisory: every commit on this branch/g) ?? []).length,
-        declared ? 0 : 1,
+        !declared && !level ? 1 : 0,
+      );
+      assert.equal(
+        (output.match(/names no author of its own/g) ?? []).length,
+        level === "advise" ? 1 : 0,
       );
     });
 });
