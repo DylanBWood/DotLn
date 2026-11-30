@@ -178,7 +178,26 @@ records approval, then may resume in a fresh phase session. See the
 [operator workflow](../KIT.md#plan-first-mode) and
 [decision](../evidence/WO-242/decisions.md#wo-242-d011).
 
-`drive: WO-NNN` selects the router in main and carries the authority of the
+`drive: WO-NNN` uses the checkout on `main` as its control plane. When no
+worktree holds that branch, the primary checkout serves that role, including
+while it holds a planning branch. The order's registered worktree supplies
+its phase. The drive keeps its account and counters under the control root
+of the checkout where it began. The primary checkout records the path and
+the Git registration of a linked checkout that owns an account, so the
+drive can follow a moved checkout.
+[Checkout selection](../evidence/WO-294/decisions.md#wo-294-d003 "Core evidence")
+
+If the linked checkout goes offline while Git still registers it, the
+drive gives its path relative to the primary checkout so the operator can
+restore it. Removing a checkout ends its registration, even if another
+checkout later takes its path. The drive then looks for a surviving account in
+the current control plane, then in the primary checkout. The same order
+applies when an older kit left accounts in both places. If neither has an
+account, `drive why` reports that and the next drive starts a new account
+in the control plane.
+[Drive account recovery](../evidence/WO-294/decisions.md#wo-294-d016 "Core evidence")
+
+The drive carries the authority of the
 lifecycle phrases it dispatches, including final-review publication and release
 close after the operator merges. It grants no merge authority. The router reads
 canonical status, launches a fresh pinned phase worker in the recorded order
@@ -1085,6 +1104,14 @@ path in the refusal, and a root that is absolute, escapes the launchpad, or uses
 implied: the compiled packages under `packages/` still resolve their own
 Git-ignored local harness lane (`docs/control/local/...`) and are not part of
 this loader's subject; WO-070 owns the kit's side of that dependency.
+
+When the control plane locates documents in an order's worktree, it reads
+the configuration version and the declared document roots there. The order
+can introduce a section or feature that only its own kit understands.
+The control plane supplies the drive's settings, worker selections and
+repository registrations. A malformed document root still stops the
+lookup and names the worktree's configuration file.
+[Configuration ownership](../evidence/WO-294/decisions.md#wo-294-d003 "Core evidence")
 
 ## Independent workflows and integration
 

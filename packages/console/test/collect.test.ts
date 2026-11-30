@@ -418,12 +418,25 @@ test("WO-164 console collection spawns a constant number of processes and Git re
     const gitSource = readFileSync(gitModule, "utf8");
     const controlModule = join(repo, "scripts/lib/control-store.mjs");
     const controlSource = readFileSync(controlModule, "utf8");
+    const faultReceipt = join(base, "aggregate-control-failed");
+    const fixtureControl = controlSource.replace(
+      "export const readControls =",
+      "const fixtureReadControls =",
+    );
+    assert.notEqual(fixtureControl, controlSource);
     writeFileSync(
       controlModule,
-      controlSource.replace(
-        "export const readControls = (root, revisions) => {",
-        'export const readControls = (root, revisions) => { if (revisions.length > 1) throw new Error("fixture aggregate control overflow");',
-      ),
+      fixtureControl +
+        `
+import { writeFileSync } from "node:fs";
+export function readControls(root, revisions, ...rest) {
+  if (revisions.length > 1) {
+    writeFileSync(${JSON.stringify(faultReceipt)}, "failed");
+    throw new Error("fixture aggregate control overflow");
+  }
+  return fixtureReadControls(root, revisions, ...rest);
+}
+`,
     );
     writeFileSync(
       gitModule,
@@ -433,6 +446,7 @@ test("WO-164 console collection spawns a constant number of processes and Git re
       ),
     );
     assert.equal(listCold(), releases(many.sources));
+    assert.equal(readFileSync(faultReceipt, "utf8"), "failed");
     writeFileSync(gitModule, gitSource);
     writeFileSync(controlModule, controlSource);
 

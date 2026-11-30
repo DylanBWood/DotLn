@@ -30,6 +30,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unionFollowups } from "./lib/planning-followups.mjs";
 import { linkDependencies } from "./fixtures/instance-with-history/support.mjs";
+import { installLaterConfiguration } from "./fixtures/later-configuration.mjs";
 import { readControl } from "./lib/control-store.mjs";
 import { executionAmendmentSource } from "./lib/plan-continuation.mjs";
 import { mergedMachinery, releaseLine } from "./lib/worktree-integration.mjs";
@@ -124,12 +125,12 @@ const test = (name, fn) => {
 
 const source = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const text = (root, path) => readFileSync(join(root, path), "utf8");
-const run = (cwd, command, args) =>
+const run = (cwd, command, args, env = {}) =>
   spawnSync(command, args, {
     cwd,
     encoding: "utf8",
     maxBuffer: 32 * 1024 * 1024,
-    env: { ...process.env, DOTLN_ACCOUNT_LABEL: "" },
+    env: { ...process.env, DOTLN_ACCOUNT_LABEL: "", ...env },
   });
 const checked = (cwd, program, args) => {
   const result = run(cwd, program, args);
@@ -998,6 +999,42 @@ function fixture(
       ),
   };
 }
+
+test("main integrates an order whose own kit admits a later configuration", async (t) => {
+  const f = fixture(t, {
+    active: true,
+    authored: false,
+    generators: "focused",
+  });
+  await installLaterConfiguration(f.subject);
+  const config = text(f.subject, "dotln.config.json");
+  for (const name of ["kernel", "compiler", "skeleton", "console"])
+    cpSync(
+      join(source, "packages", name, "dist"),
+      join(f.main, "packages", name, "dist"),
+      { recursive: true },
+    );
+  linkDependencies(f.main);
+  const result = run(
+    f.subject,
+    process.execPath,
+    [join(f.main, "scripts/worktree.mjs"), "integrate", "WO-998"],
+    { DOTLN_LAUNCHPAD: f.subject },
+  );
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(text(f.subject, "dotln.config.json"), config);
+  assert.doesNotMatch(result.stdout, /unknown configuration key/u);
+  checked(f.subject, "git", [
+    "merge-base",
+    "--is-ancestor",
+    f.upstream,
+    "HEAD",
+  ]);
+  assert.equal(
+    JSON.parse(text(f.subject, "docs/control/local/integration.json")).complete,
+    true,
+  );
+});
 
 test("instance integration verifies its installed runtime and needs no undeclared publication editions", (t) => {
   const f = fixture(t, {

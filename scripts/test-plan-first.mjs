@@ -7,7 +7,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { planFirstDirectory } from "./lib/config.mjs";
+import { checkoutRoots, planFirstDirectory } from "./lib/config.mjs";
+import { recordTargetWorktree } from "./lib/target-worktrees.mjs";
+import { refreshControlProjection } from "./resume.mjs";
 import { runGit } from "./lib/git.mjs";
 import { write } from "./lib/helpers.mjs";
 import { fold } from "./lib/control.mjs";
@@ -45,6 +47,31 @@ const flags = Object.entries(actor).flatMap(([key, value]) => [
   value,
 ]);
 const date = "2026-11-06T00:00:00.000Z";
+
+test("integrating an active plan-first target reads the order's registered plan", () => {
+  const f = planFixture(true, { records: "instance" });
+  try {
+    const main = join(f.base, "main");
+    write(main, "dotln.config.json", JSON.stringify(f.config));
+    recordTargetWorktree(main, {
+      workOrderId: "WO-099",
+      repositoryId: "fixture",
+      branch: "wo-099",
+      launchpad: f.root,
+      target: f.target,
+    });
+    const roots = checkoutRoots(f.root);
+    refreshControlProjection(f.root, roots, main);
+    const projection = readFileSync(
+      join(f.root, roots.control, "current.md"),
+      "utf8",
+    );
+    assert.match(projection, /- Plan first: /u);
+    assert.ok(projection.includes("plan-proposed"));
+  } finally {
+    f.cleanup();
+  }
+});
 
 test("plan-first accepts literal patch markers in a diff but refuses duplicate outer blocks", () => {
   const f = planFixture();

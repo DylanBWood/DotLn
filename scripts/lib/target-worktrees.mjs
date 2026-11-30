@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import {
+  checkoutDocPath,
   docPath,
   docRelative,
   loadConfig,
@@ -31,11 +32,11 @@ import {
 import { HOST_GIT_READ } from "./github-repository.mjs";
 
 export const targetRegistryPath = (launchpad) =>
-  docPath(launchpad, "control", "local/target-worktrees.json");
+  checkoutDocPath(launchpad, "control", "local/target-worktrees.json");
 export const cloneMapPath = (launchpad) =>
-  docPath(launchpad, "control", "local/repository-clones.json");
+  checkoutDocPath(launchpad, "control", "local/repository-clones.json");
 const targetStartsPath = (launchpad) =>
-  docPath(launchpad, "control", "local/target-starts.json");
+  checkoutDocPath(launchpad, "control", "local/target-starts.json");
 
 // Physical pwd resolves directory aliases that realpath can retain, including
 // volume aliases. Selection accepts alternate spellings of the same launchpad.

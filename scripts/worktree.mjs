@@ -10,6 +10,7 @@ import { isKitRoot } from "../packages/skeleton/src/runtime-inputs.mjs";
 import { checksPath } from "./lib/gate-evidence.mjs";
 import {
   CONFIG_FILENAME,
+  TOOL_ROOT,
   docPath,
   findLaunchpad,
   loadConfig,
@@ -1125,6 +1126,9 @@ const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
 
 const main = async () => {
   const [action, workOrderId, ...actionArgs] = process.argv.slice(2);
+  // A driven phase's launchpad can be the subject of a qualified integrate.
+  // The implementation performing the integration owns its configuration.
+  loadConfig(action === "integrate" ? TOOL_ROOT : toolRoot);
   if (action === "integrate") {
     const { integrateWorktree } =
       await import("./lib/worktree-integration.mjs");

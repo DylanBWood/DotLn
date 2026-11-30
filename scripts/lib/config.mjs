@@ -212,7 +212,10 @@ export const targetDocRelative = (repository, key, ...segments) => {
 };
 
 const refuse = (path, detail) =>
-  new Error(`invalid DotLn configuration in ${path}: ${detail}`);
+  Object.assign(
+    new Error(`invalid DotLn configuration in ${path}: ${detail}`),
+    { configPath: path },
+  );
 
 const requireObject = (path, value, label) => {
   if (!isPlainObject(value)) throw refuse(path, `${label} must be an object`);
@@ -1264,6 +1267,31 @@ const validateHistoricalWorkOrders = (path, value = []) => {
   return [...value].sort();
 };
 
+const parseDeclaration = (path, source) => {
+  let parsed;
+  try {
+    parsed = JSON.parse(source);
+  } catch (error) {
+    throw refuse(path, error instanceof Error ? error.message : String(error));
+  }
+  return requireObject(path, parsed, "the configuration");
+};
+
+const requireVersion = (path, declared) => {
+  if (declared.version !== CONFIG_SCHEMA_VERSION)
+    throw refuse(
+      path,
+      `version must be ${CONFIG_SCHEMA_VERSION}; found ${JSON.stringify(declared.version ?? null)}`,
+    );
+};
+
+const declarationRoots = (path, declared) =>
+  resolveRoots(
+    declared.roots === undefined
+      ? {}
+      : validateDeclaredRoots(path, declared.roots),
+  );
+
 /** Validate a configuration's text. `instance` says whether the root it
  * governs is an exported instance, where a line that names nothing known
  * advises instead of refusing; without it the root is the one that holds
@@ -1279,19 +1307,9 @@ export const validateConfig = (
 ) => {
   let known;
   const inInstance = () => (known ??= instance() === true);
-  let parsed;
-  try {
-    parsed = JSON.parse(source);
-  } catch (error) {
-    throw refuse(path, error instanceof Error ? error.message : String(error));
-  }
-  const declared = requireObject(path, parsed, "the configuration");
+  const declared = parseDeclaration(path, source);
   requireKnownKeys(path, declared, SECTION_KEYS, "configuration");
-  if (declared.version !== CONFIG_SCHEMA_VERSION)
-    throw refuse(
-      path,
-      `version must be ${CONFIG_SCHEMA_VERSION}; found ${JSON.stringify(declared.version ?? null)}`,
-    );
+  requireVersion(path, declared);
   const classes = validateClasses(
     path,
     declared.classes === undefined ? {} : declared.classes,
@@ -1302,11 +1320,7 @@ export const validateConfig = (
       : validateRepositories(path, declared.repositories, classes);
   return {
     version: CONFIG_SCHEMA_VERSION,
-    roots: resolveRoots(
-      declared.roots === undefined
-        ? {}
-        : validateDeclaredRoots(path, declared.roots),
-    ),
+    roots: declarationRoots(path, declared),
     derivedOrders: validateDerivedOrders(path, declared.derivedOrders),
     repositories,
     classes,
@@ -1357,9 +1371,7 @@ export const validateConfig = (
 export const configuredRoots = (source, path = CONFIG_FILENAME) =>
   source === null
     ? defaultRoots()
-    : // Another commit's text is read for its roots alone: what it advises
-      // of was said when that commit's own configuration was loaded.
-      validateConfig(path, source, { advise: () => {} }).roots;
+    : validateConfig(path, source, { advise: () => {} }).roots;
 
 const absentConfig = () => ({
   version: CONFIG_SCHEMA_VERSION,
@@ -1383,34 +1395,57 @@ const absentConfig = () => ({
 // configuration mid-process honest while the parsed result is still shared.
 const cache = new Map();
 
-/** Load the configuration that governs `root`. An absent file means today's
- * defaults; a malformed file refuses by path. */
-export const loadConfig = (root) => {
-  const launchpad = resolve(root);
-  const path = join(launchpad, CONFIG_FILENAME);
+const withConfigFile = (path, read) => {
   let fd;
   try {
     fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK);
   } catch (error) {
     if (error.code !== "ENOENT")
       throw refuse(path, "cannot open configuration");
-    cache.delete(launchpad);
-    const absent = absentConfig();
-    return Object.freeze({
-      launchpad,
-      path: null,
-      present: false,
-      ...absent,
-      workers: instanceWorkers(
-        launchpad,
-        absent.workers.named,
-        readWorkerModels(launchpad),
-      ),
-    });
+    return read(null, null);
   }
   try {
     const stat = fstatSync(fd);
     if (!stat.isFile()) throw refuse(path, "expected a regular file");
+    return read(fd, stat);
+  } finally {
+    closeSync(fd);
+  }
+};
+
+/** Read another checkout's document layout without interpreting elections
+ * or loading the worker catalog that belongs to its own kit. */
+export const checkoutRoots = (root) => {
+  const path = resolve(root, CONFIG_FILENAME);
+  return withConfigFile(path, (fd) => {
+    if (fd === null) return defaultRoots();
+    const declared = parseDeclaration(path, readFileSync(fd, "utf8"));
+    requireVersion(path, declared);
+    return declarationRoots(path, declared);
+  });
+};
+
+/** Load the configuration that governs `root`. An absent file means today's
+ * defaults; a malformed file refuses by path. */
+export const loadConfig = (root) => {
+  const launchpad = resolve(root);
+  const path = join(launchpad, CONFIG_FILENAME);
+  return withConfigFile(path, (fd, stat) => {
+    if (fd === null) {
+      cache.delete(launchpad);
+      const absent = absentConfig();
+      return Object.freeze({
+        launchpad,
+        path: null,
+        present: false,
+        ...absent,
+        workers: instanceWorkers(
+          launchpad,
+          absent.workers.named,
+          readWorkerModels(launchpad),
+        ),
+      });
+    }
     // The models file is part of what the configuration says, so a change
     // to either is a change to the answer.
     const models = readWorkerModels(launchpad);
@@ -1429,9 +1464,7 @@ export const loadConfig = (root) => {
     });
     cache.set(launchpad, { key, config });
     return config;
-  } finally {
-    closeSync(fd);
-  }
+  });
 };
 
 /** The level a command answers one stop at: the line of the root's own
@@ -1503,6 +1536,10 @@ const under = (roots, key, segments) => {
 export const docRelative = (root, key, ...segments) =>
   under(loadConfig(root).roots, key, segments);
 
+/** A relative document path in a checkout whose configuration another kit owns. */
+export const checkoutDocRelative = (root, key, ...segments) =>
+  under(checkoutRoots(root), key, segments);
+
 /** The same path under today's defaults, for a display name or a shared
  * constant that no launchpad has been resolved for yet. */
 export const defaultDocRelative = (key, ...segments) =>
@@ -1516,20 +1553,34 @@ export const rootPattern = (root, key) =>
 export const docPath = (root, key, ...segments) =>
   join(root, docRelative(root, key, ...segments));
 
+export const checkoutDocPath = (root, key, ...segments) =>
+  join(root, checkoutDocRelative(root, key, ...segments));
+
 /** The evidence convention follows an order into its registered target. */
-export const planFirstDirectory = (root, workOrderId, target, records) => {
+export const planFirstDirectory = (
+  root,
+  workOrderId,
+  target,
+  records,
+  config = loadConfig(root),
+) => {
   if (!/^WO-\d{3}$/.test(workOrderId))
     throw new Error("invalid plan-first order");
-  if (!target) return docPath(root, "evidence", workOrderId, "plan-first");
-  const repository = loadConfig(root).repositories[target.repositoryId];
+  const instanceDirectory = join(
+    root,
+    config.roots.evidence,
+    workOrderId,
+    "plan-first",
+  );
+  if (!target) return instanceDirectory;
+  const repository = config.repositories[target.repositoryId];
   if (!repository)
     throw new Error("plan-first target repository is not declared");
   // Where the repository keeps its orders' records in the instance, the
   // plan-first files are born there too, as a launchpad order's are.
   // `records` asks for the directory under a value other than the
   // registration's own.
-  if ((records ?? repository.records) === "instance")
-    return docPath(root, "evidence", workOrderId, "plan-first");
+  if ((records ?? repository.records) === "instance") return instanceDirectory;
   return join(
     target.target,
     targetDocRelative(repository, "evidence", workOrderId, "plan-first"),

@@ -1,6 +1,12 @@
 import { moveIndex } from "./document-moves.mjs";
 import { json as encode } from "./helpers.mjs";
-import { defaultDocRelative, docRelative, rootPattern } from "./config.mjs";
+import {
+  checkoutRoots,
+  defaultDocRelative,
+  defaultRoots,
+  docRelative,
+  loadConfig,
+} from "./config.mjs";
 import {
   existsSync,
   lstatSync,
@@ -36,8 +42,8 @@ import {
 // The default-layout name peers and fixtures use; `followupsPath` resolves the
 // same record under a launchpad's configured planning root.
 export const FOLLOWUPS = defaultDocRelative("planning", "followups.json");
-export const followupsPath = (root) =>
-  docRelative(root, "planning", "followups.json");
+export const followupsPath = (root, relativePath = docRelative) =>
+  relativePath(root, "planning", "followups.json");
 const closed = new Set(["allocated", "declined", "duplicate", "settled"]);
 const statuses = new Set(["open", "deferred", ...closed]);
 const hash = (value) =>
@@ -340,13 +346,17 @@ export function followupStatus(entry) {
       ? "needs-review"
       : "untriaged";
 }
-function validate(state, root) {
+function validate(state, roots) {
   requireFollowup(
     exact(state, ["schemaVersion", "entries"]) &&
       state.schemaVersion === 1 &&
       Array.isArray(state.entries),
     "invalid register",
   );
+  const sourceRoots = ["product", "planning", "evidence"].map((key) =>
+    RegExp.escape(roots[key]),
+  );
+  const sourceRef = new RegExp(`^(?:${sourceRoots.join("|")})/.+\\.md#`);
   const keys = new Set();
   const ids = new Set();
   for (const [index, entry] of state.entries.entries()) {
@@ -372,13 +382,7 @@ function validate(state, root) {
             ? rev.missing === true
             : /^[a-f0-9]{64}$/.test(rev.hash)) &&
           text(rev.ref) &&
-          new RegExp(
-            `^(?:${["product", "planning", "evidence"]
-              .map((key) =>
-                root ? rootPattern(root, key) : defaultDocRelative(key),
-              )
-              .join("|")})/.+\\.md#`,
-          ).test(rev.ref) &&
+          sourceRef.test(rev.ref) &&
           text(rev.title, 200) &&
           text(rev.summary, 700) &&
           typeof rev.missing === "boolean",
@@ -442,7 +446,7 @@ function committedState(root) {
     maxBuffer: 32 * 1024 * 1024,
   });
   return result.status === 0
-    ? validate(JSON.parse(result.stdout), root)
+    ? validate(JSON.parse(result.stdout), loadConfig(root).roots)
     : empty();
 }
 const projectedRevision = (revision) => ({
@@ -476,7 +480,7 @@ function retained(previous, current) {
 export function readFollowups(root, { targets = true } = {}) {
   const path = safePath(root, followupsPath(root));
   const state = existsSync(path)
-    ? validate(JSON.parse(readFileSync(path, "utf8")), root)
+    ? validate(JSON.parse(readFileSync(path, "utf8")), loadConfig(root).roots)
     : empty();
   retained(committedState(root), state);
   if (targets) requireAllocationTargets(root, state);
@@ -487,10 +491,11 @@ export function readFollowups(root, { targets = true } = {}) {
 // must be compatible prefixes; divergent edits to the same history require
 // an explicit disposition rather than renumbering past source revisions.
 export function unionFollowups(primary, secondary, root) {
-  const result = structuredClone(validate(primary, root));
+  const roots = root ? checkoutRoots(root) : defaultRoots();
+  const result = structuredClone(validate(primary, roots));
   for (const entry of result.entries)
     entry.revisions = entry.revisions.map(projectedRevision);
-  validate(secondary, root);
+  validate(secondary, roots);
   const longer = (a, b, id) => {
     const length = Math.min(a.length, b.length);
     requireFollowup(
@@ -519,7 +524,7 @@ export function unionFollowups(primary, secondary, root) {
       );
     }
   }
-  return validate(result, root);
+  return validate(result, roots);
 }
 function requireAllocationTargets(root, state) {
   for (const entry of state.entries.filter(
@@ -628,7 +633,7 @@ function projected(root, options) {
       at: latest.at,
     });
   }
-  return validate(state, root);
+  return validate(state, loadConfig(root).roots);
 }
 function persist(root, state) {
   const path = safePath(root, followupsPath(root)),
@@ -697,7 +702,7 @@ function dispose(root, state, revision, request, at) {
   );
   const { expectedRevision, id, ...disposition } = request;
   entry.dispositions.push({ ...disposition, at });
-  validate(state, root);
+  validate(state, loadConfig(root).roots);
   return entry;
 }
 // One request is a batch of one: its allocation targets are judged on the

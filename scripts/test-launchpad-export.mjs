@@ -549,40 +549,63 @@ test("WO-074 criterion 1: the scripts are byte-identical to UPSTREAM.md's commit
     "the upstream pointer list names a core document the kit does not carry",
   );
   assert.ok(!existsSync(join(kit, "docs/LEGAL.md")));
-  const publicationDecision = "docs/evidence/WO-298/decisions.md";
-  assert.ok(!existsSync(join(kit, publicationDecision)));
-  const publicationPointer = upstream
-    .split("\n")
-    .find((line) =>
-      line.includes(
-        `\`owner/launchpad@${commit.slice(0, 12)} ${publicationDecision}\``,
-      ),
+  for (const [order, anchors] of [
+    ["WO-298", /^## WO-298-D002\n\n## WO-298-D003$/mu],
+    ["WO-294", /^## WO-294-D003\n\n## WO-294-D016$/mu],
+  ]) {
+    const decision = `docs/evidence/${order}/decisions.md`;
+    assert.ok(!existsSync(join(kit, decision)));
+    const pointer = upstream
+      .split("\n")
+      .find((line) =>
+        line.includes(`\`owner/launchpad@${commit.slice(0, 12)} ${decision}\``),
+      );
+    assert.ok(pointer, decision);
+    assert.doesNotMatch(pointer, /absent at the pinned core commit/u);
+    assert.match(
+      git(source, ["show", `${commit}:${decision}`]).stdout,
+      anchors,
     );
-  assert.ok(
-    publicationPointer,
-    "the publication decision has a pinned pointer",
-  );
-  assert.doesNotMatch(publicationPointer, /absent at the pinned core commit/u);
-  assert.match(
-    git(source, ["show", `${commit}:${publicationDecision}`]).stdout,
-    /^## WO-298-D002\n\n## WO-298-D003$/mu,
-  );
-  for (const [path, href, count] of [
-    ["docs/KIT.md", "../UPSTREAM.md#upstream-pointers", 2],
+  }
+  for (const [path, href, labels] of [
+    [
+      "docs/KIT.md",
+      "../UPSTREAM.md#upstream-pointers",
+      [
+        "Publication evidence",
+        "Publication sign-off decision",
+        "Checkout selection",
+      ],
+    ],
     [
       "docs/product/07-execution-guide.md",
       "../../UPSTREAM.md#upstream-pointers",
-      1,
+      [
+        "Publication evidence",
+        "Checkout selection",
+        "Drive account recovery",
+        "Configuration ownership",
+      ],
     ],
   ]) {
-    const links = markdownLinks(readFileSync(join(kit, path), "utf8"));
-    assert.equal(
-      links.filter((link) => link.href === href).length,
-      count,
-      path,
-    );
+    const links = [
+      ...markdownNodes(parseMarkdown(readFileSync(join(kit, path), "utf8"))),
+    ].filter((node) => node.type === "link");
+    for (const label of labels)
+      assert.ok(
+        links.some(
+          (node) =>
+            node.url === href &&
+            node.children.some((child) => child.value === label),
+        ),
+        `${path} links ${label} to its upstream pointer`,
+      );
     assert.ok(
-      !links.some((link) => link.href.includes(publicationDecision.slice(5))),
+      !links.some(
+        (node) =>
+          /evidence\/WO-(?:294|298)\/decisions\.md/u.test(node.url) &&
+          labels.includes(node.children[0]?.value),
+      ),
     );
     assert.equal(
       resolve(kit, dirname(path), href.split("#")[0]),

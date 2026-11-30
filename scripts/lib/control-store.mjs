@@ -58,8 +58,7 @@ export const foldWithRecord = (
   );
 };
 
-const committedControlBlobs = (root, revision) => {
-  const storage = controlPaths(root);
+const committedControlBlobs = (root, revision, storage) => {
   const entries = runGit(
     root,
     ["ls-tree", "-r", "-z", revision, "--", storage.legacy, storage.orders],
@@ -89,17 +88,17 @@ const sortedSources = (sources, legacyPath) =>
   );
 
 // Validate every historical view, sharing immutable blob reads across tags.
-export const readControls = (root, revisions) => {
+export const readControls = (root, revisions, roots) => {
+  const storage = controlPaths(root, roots);
   const views = revisions.map((revision) => [
     revision,
-    committedControlBlobs(root, revision),
+    committedControlBlobs(root, revision, storage),
   ]);
   const objects = readGitObjects(
     root,
     views.flatMap(([, blobs]) => blobs.map(({ object }) => object)),
     "blob",
   );
-  const storage = controlPaths(root);
   return new Map(
     views.map(([revision, blobs]) => [
       revision,
@@ -121,32 +120,27 @@ export const readControls = (root, revisions) => {
 
 // The same reader owns workspace, commit, and tag views. Git reads use blobs,
 // never a working-tree projection or a symlink's target.
-export const readControl = (root, revision) => {
-  const storage = controlPaths(root);
+export const readControl = (root, revision, roots) => {
+  if (revision) return readControls(root, [revision], roots).get(revision);
+  const storage = controlPaths(root, roots);
   const sources = new Map();
-  if (revision) {
-    return readControls(root, [revision]).get(revision);
-  } else {
-    const read = (path) => {
-      if (!containedRegularFile(join(root, path), root))
-        throw new Error(
-          `${path}: expected a contained regular control segment`,
-        );
-      sources.set(path, readFileSync(join(root, path), "utf8"));
-    };
-    if (existsSync(join(root, storage.legacy))) read(storage.legacy);
-    const directory = join(root, storage.orders);
-    if (existsSync(directory)) {
-      if (
-        !lstatSync(directory).isDirectory() ||
-        lstatSync(directory).isSymbolicLink()
-      )
-        throw new Error(
-          `${storage.orders}: expected a regular control directory`,
-        );
-      for (const name of readdirSync(directory).sort())
-        if (!disposableBasename(name)) read(`${storage.orders}/${name}`);
-    }
+  const read = (path) => {
+    if (!containedRegularFile(join(root, path), root))
+      throw new Error(`${path}: expected a contained regular control segment`);
+    sources.set(path, readFileSync(join(root, path), "utf8"));
+  };
+  if (existsSync(join(root, storage.legacy))) read(storage.legacy);
+  const directory = join(root, storage.orders);
+  if (existsSync(directory)) {
+    if (
+      !lstatSync(directory).isDirectory() ||
+      lstatSync(directory).isSymbolicLink()
+    )
+      throw new Error(
+        `${storage.orders}: expected a regular control directory`,
+      );
+    for (const name of readdirSync(directory).sort())
+      if (!disposableBasename(name)) read(`${storage.orders}/${name}`);
   }
   // Legacy first; lexicographic segment order is display order, not chronology.
   return controlFromSources(sortedSources(sources, storage.legacy), storage);
@@ -207,6 +201,7 @@ export const latestClosedOrder = (
   root,
   revision = "HEAD",
   preferred,
+  roots,
 ) => {
   const closed = [...control.orders].filter(
     ([, row]) => row.state.phase === "closed",
@@ -219,7 +214,7 @@ export const latestClosedOrder = (
       .sort(([, a], [, b]) => a.closeOrdinal - b.closeOrdinal)
       .at(-1)?.[0];
   try {
-    const storage = controlPaths(root);
+    const storage = controlPaths(root, roots);
     const paths = runGit(root, [
       "log",
       "--first-parent",

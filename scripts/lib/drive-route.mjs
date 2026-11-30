@@ -1,10 +1,23 @@
-import { existsSync, lstatSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
-import { join, relative } from "node:path";
+import {
+  basename,
+  dirname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+} from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { archivedCloseAttempts } from "./close-history.mjs";
-import { docPath } from "./config.mjs";
+import { checkoutDocPath, docPath } from "./config.mjs";
 import { resolveOrderWorktrees } from "./order-worktrees.mjs";
 import { localReleaseRecords } from "./release-tags.mjs";
 import {
@@ -14,6 +27,7 @@ import {
   REMOTE_READ_TIMEOUT_MS,
 } from "./github-repository.mjs";
 import { parseWorktrees, runGit, spawnGit } from "./git.mjs";
+import { containedRegularFile } from "./paths.mjs";
 import { readFindingsBlock } from "./review-findings.mjs";
 import { mergedChange, partialClone } from "./merged-change.mjs";
 import { LIFECYCLE_ROUTES as lifecycleRoutes } from "./lifecycle-actions.mjs";
@@ -233,7 +247,105 @@ export const attemptFinished = (action, after) =>
       : Boolean(finishedPhases[action]?.includes(after.phase));
 
 export const driveRecordPath = (root, id) =>
-  docPath(root, "control", "local/drives", `${id}.json`);
+  checkoutDocPath(root, "control", "local/drives", `${id}.json`);
+export const driveOwnerPath = (primary, order) =>
+  `${driveRecordPath(primary, order)}.checkout`;
+const registrationsRoot = (primary) =>
+  resolve(
+    primary,
+    runGit(primary, ["rev-parse", "--git-common-dir"]),
+    "worktrees",
+  );
+const driveMarker = (directory, order) =>
+  join(directory, `dotln-drive-${order}`);
+
+// Git keeps this directory when the checkout goes offline or moves, and
+// removes it with the registration. A fresh worktree at the same path
+// gets no marker until it actually owns a drive.
+export function linkedDriveOwner(primary, worktree, order) {
+  const directory = realpathSync(
+    runGit(worktree, ["rev-parse", "--absolute-git-dir"]),
+  );
+  if (dirname(directory) !== realpathSync(registrationsRoot(primary)))
+    throw new Error("drive checkout no longer belongs to this repository");
+  const marker = driveMarker(directory, order);
+  if (!containedRegularFile(marker, directory))
+    writeFileSync(marker, "", { flag: "wx", mode: 0o600 });
+  return { worktree, registration: basename(directory) };
+}
+
+function recordedCheckout(primary, order) {
+  const file = driveOwnerPath(primary, order);
+  if (!containedRegularFile(file, primary)) {
+    if (!existsSync(file)) return null;
+    throw new Error("drive checkout record is not a contained file");
+  }
+  const { worktree, registration } =
+    JSON.parse(readFileSync(file, "utf8")) ?? {};
+  if (typeof worktree !== "string" || !isAbsolute(worktree))
+    throw new Error(
+      "drive checkout record must name an absolute worktree path",
+    );
+  // Earlier owner records name only the path. A drive that writes there
+  // again records the registration alongside it.
+  if (registration === undefined) return worktree;
+  if (
+    typeof registration !== "string" ||
+    !registration ||
+    registration !== basename(registration) ||
+    registration === "." ||
+    registration === ".."
+  )
+    throw new Error(
+      "invalid Git worktree registration in drive checkout record",
+    );
+  const root = registrationsRoot(primary);
+  const directory = join(root, registration);
+  if (!containedRegularFile(driveMarker(directory, order), root)) return null;
+  // Git's back-pointer follows a move and can be relative to the entry.
+  const gitfile = readFileSync(join(directory, "gitdir"), "utf8").trimEnd();
+  return dirname(resolve(directory, gitfile));
+}
+
+export class DriveCheckoutUnavailable extends Error {
+  constructor(primary, worktree, order) {
+    super(
+      `Restore the drive checkout ${JSON.stringify(relative(primary, worktree))} (relative to the primary checkout) to read the account for ${order}.`,
+    );
+  }
+}
+
+// Existing releases wrote the account where main was checked out. A new
+// drive in a linked main remembers that checkout so a branch switch can
+// still find its account, counters and cancellation file.
+export function driveRecordRoot({ main, primary = main }, order) {
+  let worktree;
+  try {
+    worktree = recordedCheckout(primary, order);
+  } catch (error) {
+    // A concurrent drive can clear the pointer, or Git can finish removing
+    // the registration, between the file check and the read.
+    if (error.code !== "ENOENT") throw error;
+  }
+  if (
+    worktree &&
+    (worktree === main ||
+      parseWorktrees(primary).some(
+        (row) => !row.bare && row.worktree === worktree,
+      ))
+  ) {
+    if (!existsSync(join(worktree, ".git")))
+      throw new DriveCheckoutUnavailable(primary, worktree, order);
+    if (existsSync(driveRecordPath(worktree, order))) return worktree;
+  }
+  if (
+    primary !== main &&
+    !existsSync(driveRecordPath(main, order)) &&
+    existsSync(driveRecordPath(primary, order))
+  )
+    return primary;
+  return main;
+}
 export function readDriveRecord(root, id) {
   const file = driveRecordPath(root, id);
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
@@ -434,10 +546,15 @@ export function releaseHoldsActivation(main, tag, order, activation) {
 export function routeFacts(root, state, events = [], context = {}) {
   if (!state.workOrderId) return {};
   try {
-    const trees = resolveOrderWorktrees(root, state.workOrderId, {
-      worktrees: (context.worktrees ??= parseWorktrees(root)),
-    });
-    const drive = readDriveRecord(trees.main, state.workOrderId);
+    const trees =
+      context.trees ??
+      resolveOrderWorktrees(root, state.workOrderId, {
+        worktrees: (context.worktrees ??= parseWorktrees(root)),
+      });
+    const drive = readDriveRecord(
+      driveRecordRoot(trees, state.workOrderId),
+      state.workOrderId,
+    );
     // A drive's refusals and counts describe the log it last saw: a transition
     // recorded since, by hand or otherwise, has already moved past them.
     const current = drive?.factsAt === events.length;

@@ -1,5 +1,5 @@
 import { formatDuration } from "./duration.mjs";
-import { docPath, docRelative } from "./config.mjs";
+import { docRelative, loadConfig } from "./config.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { coldStartHistory, fixedReads } from "./harness-context.mjs";
@@ -100,8 +100,11 @@ export function dailySpend(value) {
   return daily;
 }
 
-export function readBudgets(root, { cutoff } = {}) {
-  const path = docPath(root, "control", "budgets.json");
+export function readBudgets(
+  root,
+  { cutoff, roots = loadConfig(root).roots } = {},
+) {
+  const path = join(root, roots.control, "budgets.json");
   if (!existsSync(path)) return null;
   const value = JSON.parse(readFileSync(path, "utf8"));
   value.retention = validateRetention(value.retention);
@@ -116,7 +119,7 @@ export function readBudgets(root, { cutoff } = {}) {
   let attempts;
   const localWallClock = (phase) => {
     if (!attempts) {
-      const control = readControl(root);
+      const control = readControl(root, undefined, roots);
       attempts = [...control.orders.keys()].flatMap((order) => [
         ...completedPhaseAttempts(
           eventsForOrder(control, order).filter(

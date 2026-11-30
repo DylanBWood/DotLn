@@ -1,6 +1,7 @@
 {
   "fixture": "target worktree control plane",
   "entries": [
+    "scripts/drive.mjs",
     "scripts/worktree.mjs",
     "scripts/resume.mjs",
     "scripts/release.mjs",
@@ -14,6 +15,7 @@
     "scripts/meta.mjs"
   ],
   "files": [
+    "scripts/drive.mjs",
     "scripts/features.mjs",
     "scripts/launchpad.mjs",
     "scripts/build.mjs",
@@ -30,6 +32,7 @@
     "scripts/refute-plan.mjs",
     "scripts/work-orders.mjs",
     "scripts/meta.mjs",
+    "packages/compiler/src/operator-control.mjs",
     "packages/skeleton/src/evidence-editions.mjs",
     "packages/skeleton/src/temporary-root-records.mjs",
     "scripts/temporary-root.mjs",

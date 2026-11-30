@@ -24,19 +24,26 @@ export const phaseRoots = ({ launchpad, cwd }, trees) =>
 export function resolveOrderWorktrees(
   root,
   id,
-  { allowNoMain = false, worktrees = parseWorktrees(root) } = {},
+  { worktrees = parseWorktrees(root) } = {},
 ) {
   if (!/^WO-\d{3}$/.test(id ?? "")) throw new Error("drive requires WO-NNN");
-  let main;
-  try {
-    const entry = worktrees.find((row) => row.branch === "refs/heads/main");
-    if (!entry?.worktree)
-      throw new Error("no main-branch control-plane worktree found");
-    main = directoryIdentity(entry.worktree);
-  } catch (error) {
-    if (!allowNoMain) throw error;
-    main = directoryIdentity(primaryWorktree(root));
+  // Git lists the primary checkout first. A linked main can remain
+  // registered while its directory is unavailable, such as on an offline volume.
+  const primary = worktrees[0]?.bare ? undefined : worktrees[0]?.worktree;
+  const held = worktrees.find(
+    (row) => row.branch === "refs/heads/main",
+  )?.worktree;
+  let heldMain;
+  if (held) {
+    try {
+      heldMain = directoryIdentity(held);
+    } catch {
+      // An unavailable registration cannot serve the drive or its grant.
+    }
   }
+  const controlPlane = heldMain ?? primary ?? primaryWorktree(root);
+  if (!controlPlane) throw new Error("no control-plane worktree found");
+  const main = heldMain ?? directoryIdentity(controlPlane);
   const branch = `wo-${id.slice(3)}`;
   const registered = worktrees.find(
     (row) => row.branch === `refs/heads/${branch}`,
@@ -67,6 +74,8 @@ export function resolveOrderWorktrees(
     throw new Error("target worktree branch differs from its registry");
   return {
     main,
+    mainCheckedOut: Boolean(heldMain),
+    primary: primary ?? main,
     launchpad,
     cwd,
     target,

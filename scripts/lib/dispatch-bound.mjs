@@ -65,9 +65,9 @@ export function phaseBoundEvents(events, phase) {
   );
 }
 
-export function dispatchEvents(root, workOrder) {
+export function dispatchEvents(root, workOrder, roots) {
   if (!/^WO-\d{3}$/u.test(workOrder ?? "")) return [];
-  const events = eventsForOrder(readControl(root), workOrder);
+  const events = eventsForOrder(readControl(root, undefined, roots), workOrder);
   const activation = events.findLastIndex(
     (event) => event.type === "WorkOrderActivated",
   );
@@ -179,12 +179,11 @@ export function drivenSubagentLimits(budgets, events = []) {
 /** The same limits read from the order's control log as it stands, for a
  * reader that holds no events: a drive between launches, and the hook of a
  * drive's worker, which passes the two budget values it read itself. */
-export function currentDrivenLimits(
-  root,
-  workOrder,
-  budgets = readBudgets(root),
-) {
-  return drivenSubagentLimits(budgets, dispatchEvents(root, workOrder));
+export function currentDrivenLimits(root, workOrder, budgets, roots) {
+  return drivenSubagentLimits(
+    budgets === undefined ? readBudgets(root, { roots }) : budgets,
+    dispatchEvents(root, workOrder, roots),
+  );
 }
 
 /** A gap in a phase's journals that begins at a turn's end row and is longer

@@ -5,7 +5,7 @@ import {
   removeTemporaryPath as rmSync,
 } from "./temporary-roots.mjs";
 import { json } from "./helpers.mjs";
-import { docRelative } from "./config.mjs";
+import { checkoutDocRelative, checkoutRoots, TOOL_ROOT } from "./config.mjs";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
@@ -54,11 +54,10 @@ import {
   integrationReceiptPath,
 } from "./closeout-scope.mjs";
 
-const receiptFile = integrationReceiptPath;
 const manifest = ".claude/harness-manifest.json";
 const editionPages = (root) =>
   ["everyday-ai-user-toc.md", "software-engineer-toc.md"].map((name) =>
-    docRelative(root, "publication", name),
+    checkoutDocRelative(root, "publication", name),
   );
 const conflicts = (root) =>
   runGitPathList(root, ["diff", "--name-only", "--diff-filter=U", "-z"]);
@@ -159,17 +158,17 @@ function unrestoredTracked(root, stash) {
 const pureProjection = (root, path) =>
   [
     manifest,
-    docRelative(root, "control", "current.md"),
-    docRelative(root, "workOrders", "README.md"),
-    docRelative(root, "workOrders", "HISTORY.md"),
-    docRelative(root, "control", "release-history.json"),
-    docRelative(root, "control", "workstream-observations.json"),
-    docRelative(root, "lineage", "decisions-index.md"),
-    docRelative(root, "siblings", "README.md"),
-    docRelative(root, "siblings", "tag-observations.json"),
+    checkoutDocRelative(root, "control", "current.md"),
+    checkoutDocRelative(root, "workOrders", "README.md"),
+    checkoutDocRelative(root, "workOrders", "HISTORY.md"),
+    checkoutDocRelative(root, "control", "release-history.json"),
+    checkoutDocRelative(root, "control", "workstream-observations.json"),
+    checkoutDocRelative(root, "lineage", "decisions-index.md"),
+    checkoutDocRelative(root, "siblings", "README.md"),
+    checkoutDocRelative(root, "siblings", "tag-observations.json"),
     // Core's operator commands page: regenerated below from the merged kit
     // guide and the version release preparation assigns.
-    docRelative(root, "docs", "OPERATOR.md"),
+    checkoutDocRelative(root, "docs", "OPERATOR.md"),
     ".claude/settings.json",
     ".codex/config.toml",
     ".codex/hooks.json",
@@ -249,7 +248,8 @@ function mixedProjection(root, path, recordedPath) {
     if (path === "README.md") {
       const id = runGit(root, ["branch", "--show-current"]).toUpperCase();
       const authority =
-        readControl(root).orders.get(id)?.state.workOrderPath ?? recordedPath;
+        readControl(root, undefined, checkoutRoots(root)).orders.get(id)?.state
+          .workOrderPath ?? recordedPath;
       if (!authority) return false;
       const versions = strictVersionsIn(
         readFileSync(join(root, authority), "utf8").split("\n")[0],
@@ -267,7 +267,7 @@ function mixedProjection(root, path, recordedPath) {
 function resolveProjections(root, receipt) {
   for (const path of conflicts(root)) {
     let resolved = false;
-    if (path === followupsPath(root)) {
+    if (path === followupsPath(root, checkoutDocRelative)) {
       try {
         put(
           root,
@@ -308,7 +308,7 @@ function verifyIntake(root, backup) {
     "--ignored",
     "--exclude-standard",
     "--",
-    `${docRelative(root, "intake")}/`,
+    `${checkoutDocRelative(root, "intake")}/`,
   ]).filter((path) => !path.endsWith("/.DS_Store"));
   if (!intake.length) return;
   if (!backup || !existsSync(backup) || !lstatSync(backup).isFile())
@@ -381,7 +381,7 @@ export function releaseLine(message) {
 }
 
 function decisionStub(root, receipt) {
-  const path = docRelative(
+  const path = checkoutDocRelative(
     root,
     "evidence",
     `${receipt.workOrder}/decisions.md`,
@@ -450,7 +450,7 @@ The command prints what main's merge touched apart from the checks this order ow
   );
 }
 
-function regenerate(root, receipt) {
+function regenerate(root, receipt, settingsRoot) {
   const pending = [];
   const run = (label, fn, selected = () => true) => {
     try {
@@ -474,7 +474,9 @@ function regenerate(root, receipt) {
     run("harness bundle and manifest", () =>
       node("scripts/harness.mjs", "emit"),
     );
-  run("current control projection", () => refreshControlProjection(root));
+  run("current control projection", () =>
+    refreshControlProjection(root, checkoutRoots(root), settingsRoot),
+  );
   // A collision is recorded once (WO-086): in the integration decision below
   // while it is still to be written, and by release prepare itself once an
   // earlier pass wrote it. The stub waits for a preparation that failed, so a
@@ -483,7 +485,7 @@ function regenerate(root, receipt) {
   // new preparation can overwrite it; while the stub is blocked, prepare waits.
   const decisions = join(
     root,
-    docRelative(root, "evidence", `${receipt.workOrder}/decisions.md`),
+    checkoutDocRelative(root, "evidence", `${receipt.workOrder}/decisions.md`),
   );
   let stubbed = false;
   try {
@@ -525,7 +527,9 @@ function regenerate(root, receipt) {
   run(
     "operator commands page",
     () => node("scripts/lib/operator-commands.mjs"),
-    () => !kit && documentEntry(root, docRelative(root, "docs", "OPERATOR.md")),
+    () =>
+      !kit &&
+      documentEntry(root, checkoutDocRelative(root, "docs", "OPERATOR.md")),
   );
   run("decisions index, follow-up register and meta", () =>
     node("scripts/meta.mjs"),
@@ -538,12 +542,16 @@ function regenerate(root, receipt) {
     () => {
       readDocumentInput(
         root,
-        docRelative(root, "siblings", "siblings.json"),
+        checkoutDocRelative(root, "siblings", "siblings.json"),
         "record",
       );
       node("scripts/siblings.mjs", "index");
     },
-    () => documentEntry(root, docRelative(root, "siblings", "siblings.json")),
+    () =>
+      documentEntry(
+        root,
+        checkoutDocRelative(root, "siblings", "siblings.json"),
+      ),
   );
   run(
     "publication locks",
@@ -606,9 +614,15 @@ export async function mergedMachinery(root, before, upstream) {
 // The checks this order owes at its closeout, from the selection its briefing
 // and completion also print, spelled for the target worktree of a target
 // order. The selection never throws; what it cannot read keeps the run.
-const owedChecks = async (root, workOrder, receipt) => {
-  const runner = await closeoutRunnerFor(root, workOrder);
-  const owed = closeoutScope(root, workOrder, { runner, receipt });
+const owedChecks = async (root, workOrder, configRoot, receipt) => {
+  const roots = checkoutRoots(root);
+  const runner = await closeoutRunnerFor(root, workOrder, roots);
+  const owed = closeoutScope(root, workOrder, {
+    runner,
+    receipt,
+    roots,
+    configRoot,
+  });
   return closeoutText(
     root,
     // A selection that owes the complete run reads the gate index for the
@@ -676,7 +690,7 @@ async function integrateOwnedWorktree(root, workOrder, args) {
     runGit(root, ["branch", "--show-current"]) !== workOrder.toLowerCase()
   )
     throw new Error("integrate requires the matching wo-NNN worktree root");
-  const receiptPath = receiptFile(root);
+  const receiptPath = integrationReceiptPath(root, checkoutRoots(root));
   const file = join(root, receiptPath);
   const previousBytes = existsSync(file) ? readFileSync(file) : null;
   const previous = previousBytes
@@ -720,8 +734,8 @@ async function integrateOwnedWorktree(root, workOrder, args) {
   // An uncommitted control log travels in this integration's stash, so until
   // the stash is applied a continuation judges what its receipt recorded.
   const state =
-    readControl(root).orders.get(workOrder)?.state ??
-    (continuation ? previous : undefined);
+    readControl(root, undefined, checkoutRoots(root)).orders.get(workOrder)
+      ?.state ?? (continuation ? previous : undefined);
   const { phase, workOrderPath } = state ?? {};
   if (!["active", "repairing", "final-review"].includes(phase))
     throw new Error(
@@ -753,7 +767,7 @@ async function integrateOwnedWorktree(root, workOrder, args) {
     console.log(
       "Integration took in nothing: the worktree is not behind main.",
     );
-    console.log(await owedChecks(root, workOrder));
+    console.log(await owedChecks(root, workOrder, TOOL_ROOT));
     return { complete: true, noop: true, workOrder };
   }
   verifyIntake(root, backup ?? previous?.backup);
@@ -1104,7 +1118,7 @@ async function integrateOwnedWorktree(root, workOrder, args) {
       ? ["stash apply and generation await authored merge resolution"]
       : unresolved.length
         ? ["generation awaits authored conflict resolution and --continue"]
-        : regenerate(root, receipt);
+        : regenerate(root, receipt, TOOL_ROOT);
   if (!pending.length && receipt.resolved.length)
     runGit(root, ["add", "--", ...receipt.resolved]);
   const remaining = [
@@ -1116,7 +1130,7 @@ async function integrateOwnedWorktree(root, workOrder, args) {
   if (completed && receipt.stash && !receipt.stashDropped) {
     const recoveryPath = join(
       root,
-      docRelative(
+      checkoutDocRelative(
         root,
         "control",
         `local/integration-stash-drops/${receipt.stash}.json`,
@@ -1177,7 +1191,7 @@ async function integrateOwnedWorktree(root, workOrder, args) {
   console.log(
     `Affected by main's merge (what it touched; gated on main, owed by no order here): ${touched === null ? "unknown, because the runner's suite declarations cannot be read" : touched.length ? `the launchpad machinery suites ${touched.join(", ")}` : "no launchpad machinery suite"}.`,
   );
-  console.log(await owedChecks(root, workOrder, receipt));
+  console.log(await owedChecks(root, workOrder, TOOL_ROOT, receipt));
   console.log(
     "Reviewer: complete the integration decision's carried-forward claims; assess component-version collisions and changed evidence inputs. No lifecycle event or acceptance result was appended.",
   );

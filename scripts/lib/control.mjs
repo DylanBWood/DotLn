@@ -1,7 +1,7 @@
 import { validateAllocation, canonical } from "./derived-contract.mjs";
 import { validateRecordedAt } from "./control-time.mjs";
 import { validateAccountLabel } from "./control-actor.mjs";
-import { defaultRoots, docRelative } from "./config.mjs";
+import { defaultRoots, loadConfig } from "./config.mjs";
 
 const attestedEventTypes = new Set([
   "ImplementationReady",
@@ -986,10 +986,10 @@ export const foldWorkOrders = (events) => {
 };
 
 /** Control storage under one launchpad's configured roots. */
-export const controlPaths = (root) => {
-  const orders = docRelative(root, "orders");
+export const controlPaths = (root, roots = loadConfig(root).roots) => {
+  const { orders } = roots;
   return {
-    legacy: docRelative(root, "control", "resume.jsonl"),
+    legacy: `${roots.control}/resume.jsonl`,
     orders,
     segment: (id) => `${orders}/${id}.jsonl`,
   };
