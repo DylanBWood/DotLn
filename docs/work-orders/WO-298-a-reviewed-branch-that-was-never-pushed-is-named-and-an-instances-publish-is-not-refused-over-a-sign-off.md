@@ -1,4 +1,4 @@
-# WO-298 — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off (version assigned at activation)
+# WO-298 — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off (v1.5.0)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).
