@@ -1,4 +1,4 @@
-# WO-294 — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main (version assigned at activation)
+# WO-294 — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main (v1.5.1)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).
