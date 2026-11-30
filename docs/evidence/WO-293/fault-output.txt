@@ -1,0 +1,192 @@
+
+Fault: hold at every level
+ok 1 - WO-293 criterion 1 row 3: a third failure at advise admits repair
+ok 1 - WO-293 criterion 1 row 4: a third failure at off admits repair
+ok 1 - WO-293 criterion 2 row 6: the third result at advise allows attended repair
+not ok 1 - WO-293 criterion 1 row 3: a third failure at advise admits repair
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'held'
+    - 'needs-fix'
+
+not ok 1 - WO-293 criterion 1 row 4: a third failure at off admits repair
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'held'
+    - 'needs-fix'
+
+not ok 1 - WO-293 criterion 2 row 6: the third result at advise allows attended repair
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'held'
+    - 'needs-fix'
+
+
+Fault: carry the count into reactivation
+ok 1 - WO-293 criterion 1 row 8: a new activation starts its own count
+not ok 1 - WO-293 criterion 1 row 8: a new activation starts its own count
+'invalid judgment.failed at line 19: expected 4'
+
+Fault: ignore the accepted ceiling
+ok 1 - WO-293 criterion 1 row 6: an acceptance releases its hold
+ok 1 - WO-293 criterion 1 row 7: the fourth judgment reads the accepted ceiling
+ok 1 - WO-293 criterion 4 row 1: a ceiling of four releases a hold at three
+ok 1 - WO-293 criterion 4 row 4: a ceiling of seventeen admits repair at sixteen
+ok 1 - WO-293 criterion 4 row 5: status keeps the accepted absolute ceiling
+not ok 1 - WO-293 criterion 1 row 6: an acceptance releases its hold
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'held'
+    - 'needs-fix'
+
+not ok 1 - WO-293 criterion 1 row 7: the fourth judgment reads the accepted ceiling
+'invalid judgment ceiling or level at line 19'
+not ok 1 - WO-293 criterion 4 row 1: a ceiling of four releases a hold at three
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'held'
+    - 'needs-fix'
+
+not ok 1 - WO-293 criterion 4 row 4: a ceiling of seventeen admits repair at sixteen
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'held'
+    - 'needs-fix'
+
+not ok 1 - WO-293 criterion 4 row 5: status keeps the accepted absolute ceiling
+|-
+    Expected values to be strictly equal:
+
+    3 !== 17
+
+
+Fault: append the retried completion again
+ok 1 - WO-293 criterion 2 row 13: an identical retry leaves one failed judgment
+not ok 1 - WO-293 criterion 2 row 13: an identical retry leaves one failed judgment
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        'VER-001',
+    +   'VER-001'
+      ]
+
+
+Fault: accept the ceiling without releasing the phase
+ok 1 - WO-293 criterion 3 row 3: a released order offers fix
+not ok 1 - WO-293 criterion 3 row 3: a released order offers fix
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + []
+    - [
+    -   'fix'
+    - ]
+
+
+Fault: admit the current count as a new ceiling
+ok 1 - WO-293 criterion 4 row 2: a ceiling equal to the count names both in its refusal
+not ok 1 - WO-293 criterion 4 row 2: a ceiling equal to the count names both in its refusal
+'Expected "actual" to be strictly unequal to: 0'
+
+Fault: release whatever hold the acceptance names
+ok 1 - WO-293 criterion 4 row 3: answering an older hold leaves the current hold standing
+not ok 1 - WO-293 criterion 4 row 3: answering an older hold leaves the current hold standing
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'needs-fix'
+    - 'held'
+
+
+Fault: read the ceiling from the last judgment
+ok 1 - WO-293 criterion 4 row 6: a raised ceiling at advise lets the drive go on
+ok 1 - WO-293 criterion 5 row 11: needs-fix at advise gives fix
+not ok 1 - WO-293 criterion 4 row 6: a raised ceiling at advise lets the drive go on
+|-
+    Expected values to be strictly equal:
+
+    null !== 'fix'
+
+not ok 1 - WO-293 criterion 5 row 11: needs-fix at advise gives fix
+|-
+    Expected values to be strictly equal:
+
+    null !== 'fix'
+
+
+Fault: read the level from the last judgment
+ok 1 - WO-293 criterion 5 row 12: needs-fix at off gives fix
+ok 1 - WO-293 criterion 5 row 19: needs-fix at advise gives judgment-bound
+not ok 1 - WO-293 criterion 5 row 12: needs-fix at off gives fix
+|-
+    Expected values to be strictly equal:
+
+    null !== 'fix'
+
+not ok 1 - WO-293 criterion 5 row 19: needs-fix at advise gives judgment-bound
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'judgment-bound'
+
+
+Fault: stop in every phase
+ok 1 - WO-293 criterion 5 row 13: ready-to-verify at refuse gives verify
+ok 1 - WO-293 criterion 5 row 14: verifying at refuse gives verify
+ok 1 - WO-293 criterion 5 row 15: verified at refuse gives final-review
+ok 1 - WO-293 criterion 5 row 16: final-review at refuse gives final-review
+ok 1 - WO-293 criterion 5 row 17: closed at refuse gives release-close
+not ok 1 - WO-293 criterion 5 row 13: ready-to-verify at refuse gives verify
+|-
+    Expected values to be strictly equal:
+
+    null !== 'verify'
+
+not ok 1 - WO-293 criterion 5 row 14: verifying at refuse gives verify
+|-
+    Expected values to be strictly equal:
+
+    null !== 'verify'
+
+not ok 1 - WO-293 criterion 5 row 15: verified at refuse gives final-review
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + null
+    - 'final-review'
+
+not ok 1 - WO-293 criterion 5 row 16: final-review at refuse gives final-review
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + null
+    - 'final-review'
+
+not ok 1 - WO-293 criterion 5 row 17: closed at refuse gives release-close
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + null
+    - 'release-close'
+

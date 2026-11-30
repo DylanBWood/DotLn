@@ -1,3 +1,6 @@
+export const actorFlagUsage =
+  "--harness <harness> --harness-version <version> --model <model> --effort <level> --source <source> [--account-label <label>]";
+
 export const validateAccountLabel = (label) => {
   if (label === undefined) return;
   if (

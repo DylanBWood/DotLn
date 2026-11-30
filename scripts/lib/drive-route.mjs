@@ -17,7 +17,9 @@ import {
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { archivedCloseAttempts } from "./close-history.mjs";
-import { checkoutDocPath, docPath } from "./config.mjs";
+import { checkoutDocPath, docPath, stopLevel } from "./config.mjs";
+import { DEFAULT_JUDGMENT_CEILING, isFailedJudgment } from "./control.mjs";
+import { stopLine } from "../../packages/skeleton/src/stops.mjs";
 import { resolveOrderWorktrees } from "./order-worktrees.mjs";
 import { localReleaseRecords } from "./release-tags.mjs";
 import {
@@ -26,8 +28,9 @@ import {
   remoteBranchCommit,
   REMOTE_READ_TIMEOUT_MS,
 } from "./github-repository.mjs";
-import { parseWorktrees, runGit, spawnGit } from "./git.mjs";
+import { parseWorktrees, runGit, shellQuote, spawnGit } from "./git.mjs";
 import { containedRegularFile } from "./paths.mjs";
+import { actorFlagUsage } from "./control-actor.mjs";
 import { readFindingsBlock } from "./review-findings.mjs";
 import { mergedChange, partialClone } from "./merged-change.mjs";
 import { LIFECYCLE_ROUTES as lifecycleRoutes } from "./lifecycle-actions.mjs";
@@ -50,6 +53,18 @@ const stopped = (reason, next) => ({
   phrase: null,
   stop: { reason, next },
 });
+export const judgmentReleaseCommand = (
+  state,
+  failed = state.failedJudgments,
+  launchpad,
+) => {
+  // A drive can be read from main or a target. npm runs the selected
+  // launchpad's script in that package's own working directory.
+  const runner = launchpad
+    ? `DOTLN_LAUNCHPAD=${shellQuote(launchpad)} npm --prefix ${shellQuote(launchpad)} run resume --`
+    : "npm run resume --";
+  return `${runner} accept-overrun failedJudgments --ceiling ${failed + 1}${state.workOrderId ? " --work-order " + state.workOrderId : ""} --reason <text> --capture <path> --capture-hash sha256:<digest> ${actorFlagUsage}`;
+};
 // The drive's retained refusal and its account use the same wording.
 export const refusalWithReason = (refused, reason) =>
   reason ? `${refused} The kit's reason: ${reason}` : refused;
@@ -98,6 +113,17 @@ export function routeOrder(state, events = [], facts = {}) {
     (row) => row.type === "WorkOrderActivated",
   );
   const current = events.slice(activation + 1);
+  if (state.phase === "held")
+    return stopped(
+      "held",
+      judgmentReleaseCommand(
+        state,
+        state.hold?.failed ??
+          state.failedJudgments ??
+          current.filter(isFailedJudgment).length,
+        facts.launchpad,
+      ),
+    );
   if (state.phase === "withdrawn")
     return stopped(
       "off-ramp",
@@ -155,26 +181,18 @@ export function routeOrder(state, events = [], facts = {}) {
   // A repair bound limits the repairs still to come, so an order carried past
   // one, by hand or otherwise, finishes normally.
   const repairPending = ["needs-fix", "repairing"].includes(state.phase);
-  if (
-    repairPending &&
-    current.filter(
-      (row) => row.type === "VerificationCompleted" && row.verdict === "fail",
-    ).length >= 3
-  )
-    return stopped(
-      "verification-bound",
-      "Three verification failures reached the repair bound; request operator direction.",
-    );
-  if (
-    repairPending &&
-    current.filter(
-      (row) => row.type === "FinalReviewCompleted" && row.verdict === "fail",
-    ).length >= 2
-  )
-    return stopped(
-      "final-review-bound",
-      "Two final-review failures reached the repair bound; request operator direction.",
-    );
+  if (repairPending && facts.judgmentLevel !== "off") {
+    const failed = current.filter(isFailedJudgment).length;
+    const ceiling =
+      state.judgmentCeiling === undefined
+        ? DEFAULT_JUDGMENT_CEILING
+        : state.judgmentCeiling;
+    if (ceiling !== null && failed >= ceiling)
+      return stopped(
+        "judgment-bound",
+        `Failed judgments reached count ${failed} at ceiling ${ceiling}. In the order's worktree the owner can type resume: fix, raise the ceiling with ${judgmentReleaseCommand(state, failed, facts.launchpad)}, or set ${stopLine("judgment-bound", "off")} in dotln.config.json to continue the drive.`,
+      );
+  }
   const action =
     state.phase === "closed" ? "release-close" : phaseAction[state.phase];
   if ((facts.incomplete?.[action] ?? 0) >= 2)
@@ -236,8 +254,8 @@ export function routeOrder(state, events = [], facts = {}) {
 const finishedPhases = {
   next: ["ready-to-verify"],
   fix: ["ready-to-verify"],
-  verify: ["verified", "needs-fix"],
-  "final-review": ["closed", "needs-fix"],
+  verify: ["verified", "needs-fix", "held"],
+  "final-review": ["closed", "needs-fix", "held"],
 };
 export const attemptFinished = (action, after) =>
   action === "next" && after.route?.stop?.reason === "awaiting-plan-approval"
@@ -559,6 +577,9 @@ export function routeFacts(root, state, events = [], context = {}) {
     // recorded since, by hand or otherwise, has already moved past them.
     const current = drive?.factsAt === events.length;
     const facts = {
+      ...(["needs-fix", "repairing"].includes(state.phase)
+        ? { judgmentLevel: stopLevel(root, "judgment-bound") }
+        : {}),
       transport: drive?.transport,
       cwd: trees.cwd,
       launchpad: trees.launchpad,

@@ -19,6 +19,7 @@ export const PHASE_LEGAL_ACTIONS = Object.freeze({
   "ready-to-verify": Object.freeze(["verify"]),
   verifying: Object.freeze(["verification-result"]),
   "needs-fix": Object.freeze(["fix"]),
+  held: Object.freeze([]),
   repairing: Object.freeze(["repair-complete"]),
   verified: Object.freeze(["final-review"]),
   "final-review": Object.freeze(["final-review-result"]),

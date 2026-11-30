@@ -498,7 +498,27 @@ export function judgeReport(
         exists,
       })
     : [];
-  return { refusals, advisories, findings: block, failRefused };
+  return {
+    refusals,
+    advisories,
+    findings: block,
+    failRefused,
+    ...(verdict === "fail"
+      ? {
+          returned: {
+            criteria: [
+              ...new Set(
+                judgments.filter(plainUnmet).map((row) => row.criterionId),
+              ),
+            ],
+            findings: blocking.map((entry) => ({
+              id: entry.id,
+              basis: blockingBasis(entry) ?? null,
+            })),
+          },
+        }
+      : {}),
+  };
 }
 
 /** The refusals alone, for a reader that only asks whether a report agrees. */
@@ -519,7 +539,7 @@ export function requireCriterionLines(
   { criteria = null } = {},
 ) {
   const evidenceRoot = docRelative(root, "evidence", state.workOrderId);
-  const { refusals, advisories, findings, failRefused } = judgeReport(
+  const { refusals, advisories, findings, failRefused, returned } = judgeReport(
     readFileSync(join(root, reportPath), "utf8"),
     state,
     verdict,
@@ -537,5 +557,6 @@ export function requireCriterionLines(
   return {
     advisories: advisories.map((line) => `${reportPath}: ${line}`),
     findings,
+    returned,
   };
 }

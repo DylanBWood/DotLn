@@ -1,0 +1,287 @@
+not ok 1 - WO-293 criterion 1 row 1: the third mixed failure holds the order (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'needs-fix'
+    - 'held'
+not ok 1 - WO-293 criterion 1 row 2: the hold names the judgment bound (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'judgment-bound'
+ok 1 - WO-293 criterion 1 row 3: a third failure at advise admits repair (exit 0)
+ok 1 - WO-293 criterion 1 row 4: a third failure at off admits repair (exit 0)
+not ok 1 - WO-293 criterion 1 row 5: the fold refuses a copied count (exit 1)
+'Missing expected exception.'
+not ok 1 - WO-293 criterion 1 row 6: an acceptance releases its hold (exit 1)
+'invalid DispatchBoundAccepted dispatch bound at line 15'
+not ok 1 - WO-293 criterion 1 row 7: the fourth judgment reads the accepted ceiling (exit 1)
+'invalid DispatchBoundAccepted dispatch bound at line 15'
+ok 1 - WO-293 criterion 1 row 8: a new activation starts its own count (exit 0)
+not ok 1 - WO-293 criterion 2 row 1: a first failed result records the root's count and level (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + undefined
+    - {
+    -   ceiling: 3,
+    -   failed: 1,
+    -   level: 'refuse'
+    - }
+not ok 1 - WO-293 criterion 2 row 2: the result counts two legacy failures (exit 1)
+|-
+    Expected values to be strictly equal:
+
+    undefined !== 3
+not ok 1 - WO-293 criterion 2 row 3: one new result after two legacy failures holds the order (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'needs-fix'
+    - 'held'
+not ok 1 - WO-293 criterion 2 row 4: real verification and final-review results share a count (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'needs-fix'
+    - 'held'
+not ok 1 - WO-293 criterion 2 row 5: the third result records the configured level (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'advise'
+ok 1 - WO-293 criterion 2 row 6: the third result at advise allows attended repair (exit 0)
+not ok 1 - WO-293 criterion 2 row 7: the result prints the advisory it records at the ceiling (exit 1)
+|-
+    the third judgment records one bound advisory
+
+    0 !== 1
+not ok 1 - WO-293 criterion 2 row 8: the result keeps the plainly unmet criterion (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + undefined
+    - [
+    -   '1'
+    - ]
+not ok 1 - WO-293 criterion 2 row 9: a regression without a criterion keeps its findings (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+
+    undefined !== 'F1'
+not ok 1 - WO-293 criterion 2 row 10: a regression without a criterion keeps its criteria (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+
+    undefined !== []
+not ok 1 - WO-293 criterion 2 row 11: a fresh process folds the real appended judgment without a projection (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'needs-fix'
+    - 'held'
+not ok 1 - WO-293 criterion 2 row 12: an identical retry adopts the completion (exit 1)
+|-
+    error: cannot perform action in phase needs-fix; run: npm run resume -- fix --work-order WO-999
+
+
+    1 !== 0
+ok 1 - WO-293 criterion 2 row 13: an identical retry leaves one failed judgment (exit 0)
+not ok 1 - WO-293 criterion 2 row 14: a different verdict names the completion it conflicts with (exit 1)
+|-
+    The input did not match the regular expression /VER-001/u. Input:
+
+    'error: cannot perform action in phase needs-fix; run: npm run resume -- fix --work-order WO-999\n'
+not ok 1 - WO-293 criterion 3 row 1: canonical status offers no next action while held (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + [
+    +   'fix'
+    + ]
+    - []
+not ok 1 - WO-293 criterion 3 row 2: canonical status names the held phase's five off-ramps (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        'accept-overrun',
+        'waive',
+        'withdraw',
+        'correct',
+        'override-record',
+    +   'retract'
+      ]
+not ok 1 - WO-293 criterion 3 row 3: a released order offers fix (exit 1)
+|-
+    error: usage: npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> --harness <harness> --harness-version <version> --model <model> --effort <level> --source <source> [--account-label <label>]
+
+
+    1 !== 0
+not ok 1 - WO-293 criterion 3 row 4: a refused repair names the owner's release (exit 1)
+'Expected "actual" to be strictly unequal to: 0'
+not ok 1 - WO-293 criterion 4 row 1: a ceiling of four releases a hold at three (exit 1)
+|-
+    error: usage: npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> --harness <harness> --harness-version <version> --model <model> --effort <level> --source <source> [--account-label <label>]
+
+
+    1 !== 0
+not ok 1 - WO-293 criterion 4 row 2: a ceiling equal to the count names both in its refusal (exit 1)
+|-
+    The input did not match the regular expression /count 3/u. Input:
+
+    'error: usage: npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> --harness <harness> --harness-version <version> --model <model> --effort <level> --source <source> [--account-label <label>]\n'
+not ok 1 - WO-293 criterion 4 row 3: answering an older hold leaves the current hold standing (exit 1)
+'invalid DispatchBoundAccepted dispatch bound at line 13'
+not ok 1 - WO-293 criterion 4 row 4: a ceiling of seventeen admits repair at sixteen (exit 1)
+|-
+    error: usage: npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> --harness <harness> --harness-version <version> --model <model> --effort <level> --source <source> [--account-label <label>]
+
+
+    1 !== 0
+not ok 1 - WO-293 criterion 4 row 5: status keeps the accepted absolute ceiling (exit 1)
+|-
+    error: usage: npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> --harness <harness> --harness-version <version> --model <model> --effort <level> --source <source> [--account-label <label>]
+
+
+    1 !== 0
+not ok 1 - WO-293 criterion 4 row 6: a raised ceiling at advise lets the drive go on (exit 1)
+|-
+    Advisory: stops.judgment-bound in dotln.config.json names no stop and sets nothing; npm run features -- list prints the stops
+    error: usage: npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> --harness <harness> --harness-version <version> --model <model> --effort <level> --source <source> [--account-label <label>]
+
+
+    1 !== 0
+not ok 1 - WO-293 criterion 5 row 1: held at refuse gives held (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'dispatch-refused'
+    - 'held'
+not ok 1 - WO-293 criterion 5 row 2: held at refuse gives accept-overrun failedJudgments (exit 1)
+'No routable lifecycle action exists for the current phase.'
+not ok 1 - WO-293 criterion 5 row 3: needs-fix at advise gives judgment-bound (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'verification-bound'
+    - 'judgment-bound'
+not ok 1 - WO-293 criterion 5 row 4: needs-fix at advise gives resume: fix (exit 1)
+'Three verification failures reached the repair bound; request operator direction.'
+not ok 1 - WO-293 criterion 5 row 5: needs-fix at advise gives accept-overrun failedJudgments (exit 1)
+'Three verification failures reached the repair bound; request operator direction.'
+not ok 1 - WO-293 criterion 5 row 6: needs-fix at advise gives "judgment-bound": "off" (exit 1)
+'Three verification failures reached the repair bound; request operator direction.'
+not ok 1 - WO-293 criterion 5 row 7: needs-fix at refuse gives judgment-bound (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'verification-bound'
+    - 'judgment-bound'
+not ok 1 - WO-293 criterion 5 row 8: repairing at advise gives judgment-bound (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'verification-bound'
+    - 'judgment-bound'
+not ok 1 - WO-293 criterion 5 row 9: needs-fix at advise gives judgment-bound (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'final-review-bound'
+    - 'judgment-bound'
+not ok 1 - WO-293 criterion 5 row 10: needs-fix at advise gives fix (exit 1)
+|-
+    Expected values to be strictly equal:
+
+    null !== 'fix'
+not ok 1 - WO-293 criterion 5 row 11: needs-fix at advise gives fix (exit 1)
+|-
+    Expected values to be strictly equal:
+
+    null !== 'fix'
+not ok 1 - WO-293 criterion 5 row 12: needs-fix at off gives fix (exit 1)
+|-
+    Expected values to be strictly equal:
+
+    null !== 'fix'
+ok 1 - WO-293 criterion 5 row 13: ready-to-verify at refuse gives verify (exit 0)
+ok 1 - WO-293 criterion 5 row 14: verifying at refuse gives verify (exit 0)
+ok 1 - WO-293 criterion 5 row 15: verified at refuse gives final-review (exit 0)
+ok 1 - WO-293 criterion 5 row 16: final-review at refuse gives final-review (exit 0)
+ok 1 - WO-293 criterion 5 row 17: closed at refuse gives release-close (exit 0)
+not ok 1 - WO-293 criterion 5 row 18: verification ending in held is a finished drive attempt (exit 1)
+|-
+    Expected values to be strictly equal:
+
+    1 !== 0
+not ok 1 - WO-293 criterion 5 row 19: needs-fix at advise gives judgment-bound (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'verification-bound'
+    - 'judgment-bound'
+not ok 1 - WO-293 criterion 6 row 1: JSON status shows the held judgment (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + undefined
+    - {
+    -   ceiling: 3,
+    -   failed: 3,
+    -   held: true,
+    -   level: 'refuse'
+    - }
+not ok 1 - WO-293 criterion 6 row 2: text status names the count and the hold (exit 1)
+|-
+    The input did not match the regular expression /^- Judgments: 3 failed of a ceiling of 3; held\.$/mu. Input:
+
+    '# Current control state\n' +
+      '\n' +
+      '## WO-999\n' +
+      '\n' +
+      '- Work order: WO-999\n' +
+      '- Work-order path: docs/work-orders/WO-999-fixture.md\n' +
+      '- Phase: needs-fix\n' +
+      '- Latest verification: VER-003\n' +
+      '- Verification path: docs/verifications/WO-999/VER-003.md\n' +
+      '- Latest verdict: fail\n' +
+      '- Final review: none\n' +
+      '- Final-review path: none\n' +
+      '- Latest attestation: harness human; version not-applicable; model human; effort unknown; source operator-attested; account not-applicable\n' +
+      '- Effort drift: none\n' +
+      '- Latest recordedAt: 2026-11-29T00:00:00.000Z\n' +
+      '- Elapsed implementation: 0 h 0 min\n' +
+      '- Elapsed verification: 0 h 0 min\n' +
+      '- Elapsed repair: 0 h 0 min\n' +
+      '- Latest checkpoint: unavailable for the latest transition; do not use an older checkpoint\n' +
+      '- Legal next actions: fix\n' +
+      '- Legal off-ramps: accept-overrun, waive, withdraw, correct, override-record, retract\n' +
+      '\n' +
+      'Generated from the append-only `docs/control/resume.jsonl` and `docs/control/orders/WO-NNN.jsonl` segments; do not edit this projection manually.\n' +
+      '\n'
+not ok 1 - WO-293 criterion 7 row 1: the emitted .claude router names both stops (exit 1)
+'.claude/skills/dotln-router/SKILL.md'
+not ok 1 - WO-293 criterion 7 row 2: the emitted .claude router drops the separate verification bound (exit 1)
+'.claude/skills/dotln-router/SKILL.md'
+not ok 1 - WO-293 criterion 7 row 3: the emitted .agents router drops the separate verification bound (exit 1)
+'.agents/skills/dotln-router/SKILL.md'

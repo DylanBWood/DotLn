@@ -172,6 +172,7 @@ const legalIn = {
     "override-record",
     "retract",
   ],
+  held: ["accept-overrun", "waive", "withdraw", "correct", "override-record"],
   repairing: [
     "accept-overrun",
     "waive",
@@ -290,7 +291,7 @@ for (const key of ["waivedCriteria", "corrections", "overrideRecords"])
   assert.deepEqual(state[key], []);
 assert.equal(state.withdrawal, null);
 refuse(
-  /waive is not legal in phase active; it is legal in verifying, needs-fix, repairing, verified, final-review\. Legal off-ramps here: accept-overrun, withdraw, correct, override-record; run: npm run resume -- next/,
+  /waive is not legal in phase active; it is legal in verifying, needs-fix, held, repairing, verified, final-review\. Legal off-ramps here: accept-overrun, withdraw, correct, override-record; run: npm run resume -- next/,
   ["waive", "2", "--reason", "accepted", ...waiverCapture, ...operator],
 );
 assert.match(

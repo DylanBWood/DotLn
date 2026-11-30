@@ -204,6 +204,8 @@ function nextStep(order, attempt, stop, completed, moved = false) {
     return `Next: type drive: ${order} to go on from where the order now stands.`;
   if (stop?.reason === "awaiting-publish")
     return "Next: run the publish command above from the launchpad checkout.";
+  if (stop?.reason === "held")
+    return `Next: release the recorded hold with ${stop.next}.`;
   const phrase = lifecycleRoutes[attempt?.action]?.phrase;
   const attended = phrase
     ? `type ${phrase} in a session in the order's worktree`

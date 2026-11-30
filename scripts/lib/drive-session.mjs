@@ -364,6 +364,12 @@ export async function driveLoop({
           retained: result.retained ?? null,
         };
         stop = awaitingCloseStop(record.workOrder, record.awaitingClose).stop;
+      } else if (settled.route.stop?.reason === "held") {
+        // The judge completed before the host declined a later call.
+        // Its denial stays on the attempt and the recorded hold governs the next step.
+        if (attemptFinished(route.action, settled))
+          record.incomplete[route.action] = 0;
+        stop = settled.route.stop;
       } else if (settled.route.stop?.reason === "awaiting-publish") {
         // The phase recorded its pass before the denied publish. Keep the
         // denial with the attempt and let status expose the publication stop.

@@ -1,4 +1,4 @@
-# WO-293 — The third failed judgment of an activation holds the order (version assigned at activation)
+# WO-293 — The third failed judgment of an activation holds the order (v1.6.0)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

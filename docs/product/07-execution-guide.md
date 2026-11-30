@@ -1414,7 +1414,8 @@ those phases and the lifecycle's legal commands, and projects in `status --json`
 fold validates each event's shape; the route judges its legality.
 
 - `npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>`
-  appends `DispatchBoundAccepted` in `active`, `needs-fix`, `repairing`,
+  records these three dispatch metrics in `DispatchBoundAccepted` in
+  `active`, `needs-fix`, `repairing`,
   `verifying` or `final-review`. It extends only that order's current activation
   and phase attempt; `needs-fix` names the upcoming repair. Completion of that
   phase expires its extension; the event stays in the intervention history. A ceiling must exceed the
@@ -1422,9 +1423,19 @@ fold validates each event's shape; the route judges its legality.
   bound needs no extension. The capture follows the ignored, untracked,
   digest-checked operator-capture contract below. The current agent, including
   the order's executor, records the operator's authorization with its actual
-  actor attestation and recording-session role. This changes no phase,
-  criterion or verdict. `status --json` projects `boundAcceptances` and the
+  actor attestation and recording-session role. These three metrics preserve
+  the phase, criteria and verdict. `status --json` projects `boundAcceptances` and the
   route under `legalOffRamps`.
+
+  For an order at its failed-judgment ceiling, use
+  `npm run resume -- accept-overrun failedJudgments --ceiling <n|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>`.
+  With the owner's captured authorization, record an absolute ceiling above
+  the count in status. For example, a count of 16 needs a ceiling of 17 to
+  admit one more failed judgment. The acceptance names the judgment it
+  answers and lasts for this activation. Answering the current hold returns
+  the order to `needs-fix`. At the advisory level, raising the ceiling lets
+  a stopped drive resume. A held order also offers `waive`, `withdraw`,
+  `correct` and `override-record`. [WO-293-D004](../evidence/WO-293/decisions.md#wo-293-d004--one-completion-owns-the-count-the-returned-items-and-any-hold "Core evidence")
 
   Authorization comes from the operator's meaning in the conversation, with
   no required wording, command or prefix. "Continue", "go", "whatever" and
@@ -1501,7 +1512,7 @@ fold validates each event's shape; the route judges its legality.
   verdict from that error (WO-234 D013, D018). The meter records stops, acceptances and
   the next same-order event with its delay for planning.
 - `npm run resume -- waive <criterion> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>`
-  appends `CriterionWaived` in `verifying`, `needs-fix`, `repairing`,
+  appends `CriterionWaived` in `verifying`, `needs-fix`, `held`, `repairing`,
   `verified` or `final-review`. The capture is an ignored, untracked file under
   the intake root holding the operator's words, checked against the stated
   SHA-256 (the `plan override --capture` shape); the criterion must be one
@@ -4030,6 +4041,23 @@ criterion the order does not declare or the report judges met. A pass keeps the 
 a passing verification without a readable block prints the advisory and
 records, as a passing final review does. A findings block also ends a
 judgment's paragraph, so it is never read as a defective line's evidence.
+
+Each failed verification or final review adds one to the activation's count.
+A pass preserves the count. The failed completion records the count, the
+absolute ceiling, the current level of `judgment-bound`, and what the judge
+returned. The returned items identify the report, its plainly unmet criteria
+and its blocking findings with their bases. Earlier completions count too.
+Their returned items are unknown. Retrying the same dispatch with the same
+actor, verdict and report bytes adopts its recorded result.
+
+At the default ceiling of three, core records `held` in the third failed
+completion. Status names the judgment and the command that releases its hold.
+An instance defaults to `advise`. An attended session sees the advisory and
+may repair. A drive stops while repair is pending and offers an attended
+`resume: fix`, a higher ceiling or setting `judgment-bound` to `off`.
+At `off`, failed judgments still count and the drive can repair. An existing
+hold lasts until its owner raises the ceiling through
+[Operator recovery controls](#operator-recovery-controls). [WO-293-D004](../evidence/WO-293/decisions.md#wo-293-d004--one-completion-owns-the-count-the-returned-items-and-any-hold "Core evidence")
 
 For a design defect in the declared surfaces, the verifier names the repair
 rule itself; it is blocking only when a criterion is unmet or a regression
