@@ -95,11 +95,11 @@ const REASONS = {
   ),
   "dispatch-bounds": {
     executor:
-      "kept: its phase's bounds in `docs/control/budgets.json` stop a complete gate, a probe or a worker past them",
+      "kept: its phase's bounds cover complete gates, probes and workers; the root's stop level decides whether a spent bound refuses or advises",
     verifier:
-      "kept: its phase's bounds in `docs/control/budgets.json` stop a gate, a probe or a worker past them",
+      "kept: its phase's bounds cover gates, probes and workers; the root's stop level decides whether a spent bound refuses or advises",
     reviewer:
-      "kept: its phase's bounds in `docs/control/budgets.json` stop a complete gate, a probe or a worker past them",
+      "kept: its phase's bounds cover complete gates, probes and workers; the root's stop level decides whether a spent bound refuses or advises",
     "release-close":
       "kept: its dispatch can be given a bound in `docs/control/budgets.json` (unset here; an instance may set it), and a rule a role can be configured to reach stays",
     planner:
@@ -268,7 +268,7 @@ const REASONS = {
     "kept: a command of its procedure can need authority the host has not yet granted",
   ),
   "blocked-turn": all(
-    "kept: a block only the operator can clear can meet any step of its procedure",
+    "kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task",
   ),
   "prune-own": {
     executor: "kept: its gates and probes leave temporary roots",

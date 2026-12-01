@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "kind": "order-meter-snapshot",
+  "observedAt": "2026-12-01T15:26:16.392Z",
+  "revision": "bc428fac4b0bc47e5e9d2cf922170b007e391e76",
+  "source": "the order's checkout and its registered main checkout: 3 session journals, their available usage observations, current-checkout gate rows and canonical control fold",
+  "orders": [
+    {
+      "workOrder": "WO-289",
+      "phase": "final-review",
+      "metrics": {
+        "elapsedMs": 16325314,
+        "attempts": 2,
+        "failedVerifications": 0,
+        "failedFinalReviews": 0,
+        "repairs": 0,
+        "recordedCorrections": 0,
+        "gateMs": 6054239,
+        "fastGateMs": 2871920,
+        "readObligationCount": 5,
+        "readObligationBytes": 82042,
+        "codeDiffBytes": 72852,
+        "readAmplification": 1.1261461593367375,
+        "machineryShare": 0.10495798120636454,
+        "elapsedPerCodeByte": 224.08875528468675,
+        "tokens": 141425890,
+        "costUsd": null,
+        "declaredPromptTokens": 734,
+        "coldStartBytes": 51032,
+        "subjectCharacters": null,
+        "gateStepCount": 122,
+        "operatorCorrections": 0,
+        "operatorDirections": 0,
+        "guardRefusals": 0,
+        "stopRefusals": 0,
+        "reAnnouncements": null,
+        "manualCloseoutSteps": null,
+        "emergencyPasses": null,
+        "bypassTools": null,
+        "adHocScripts": null,
+        "commandsRun": 227,
+        "bytesReadIntoContext": 24961112,
+        "stepCount": 272,
+        "authorshipSnapshots": 483,
+        "authorshipMs": 43674.49095799996,
+        "authorshipBytes": 7439880506,
+        "authorshipCommands": 966,
+        "authorshipMeanMs": 90.42337672463759,
+        "authorshipPeakBytes": 15462793,
+        "hookRuns": 1304,
+        "hookMs": 190580.86995600016,
+        "hookMeanMs": 146.15097389263815,
+        "hookPeakMs": 8749.455375,
+        "prBodyBytes": 6141
+      },
+      "corrections": {
+        "total": 0,
+        "byPhase": {},
+        "byUnit": {},
+        "byPhaseAndUnit": {},
+        "source": "session-journal"
+      },
+      "directions": {
+        "total": 0,
+        "byKind": {"scopeExpand":0,"operatorOverride":0,"analysis":0,"conversationOnly":0,"qualityPass":0,"operatorLabel":0,"resumeCorrection":0,"resumeDirection":0,"resumeScopeExpansion":0,"resumeOverride":0,"resumeTakeover":0,"resumeAnswer":0,"OperatorOverrideRecorded":0,"RecordCorrected":0,"CriterionWaived":0,"OffRampRetracted":0,"HandoffReopened":0},
+        "source": "committed decision dispatches (control prefixes, legacy operator labels and the operator step a lifecycle dispatch names) and control events"
+      },
+      "boundStops": {
+        "count": 0,
+        "stops": []
+      },
+      "boundAcceptances": [],
+      "afterStop": [],
+      "usageByRole": {
+        "executor": {"dispatches":1,"totalTokens":82853661,"uncachedInputTokens":1116992,"cacheReadTokens":81569536,"cacheWriteTokens":null,"outputTokens":167133,"costUsd":null,"commandsRun":null,"stepCount":538,"durationMs":14136961},
+        "verifier": {"dispatches":1,"totalTokens":43301643,"uncachedInputTokens":350,"cacheReadTokens":42781786,"cacheWriteTokens":375045,"outputTokens":144462,"costUsd":null,"commandsRun":161,"stepCount":183,"durationMs":1755345},
+        "reviewer": {"dispatches":1,"totalTokens":15270586,"uncachedInputTokens":140,"cacheReadTokens":14921459,"cacheWriteTokens":286655,"outputTokens":62332,"costUsd":null,"commandsRun":65,"stepCount":86,"durationMs":770194}
+      },
+      "dispatches": [
+        {"role":"executor","boundStops":{"count":0,"stops":[]},"boundAcceptances":[],"afterStop":[],"wallClockMs":14611842,"attempts":1,"stepCount":538,"authorshipSnapshots":2,"authorshipMs":175.13437499999998,"authorshipBytes":30741381,"authorshipCommands":4,"authorshipMeanMs":87.56718749999999,"authorshipPeakBytes":15385098,"observedTokens":82853661,"declaredPromptTokens":734},
+        {"role":"verifier","boundStops":{"count":0,"stops":[]},"boundAcceptances":[],"afterStop":[],"wallClockMs":1713472,"attempts":1,"bytesReadIntoContext":123760,"commandsRun":161,"stepCount":183,"authorshipSnapshots":336,"authorshipMs":30683.624375999996,"authorshipBytes":5171877514,"authorshipCommands":672,"authorshipMeanMs":91.32031064285714,"authorshipPeakBytes":15422450,"hookRuns":889,"hookMs":129936.58319900004,"hookMeanMs":146.1603860506187,"hookPeakMs":7804.463292,"observedTokens":43301643},
+        {"role":"reviewer","boundStops":{"count":0,"stops":[]},"boundAcceptances":[],"afterStop":[],"wallClockMs":770194,"bytesReadIntoContext":171934,"commandsRun":66,"stepCount":89,"authorshipSnapshots":145,"authorshipMs":12815.732207000006,"authorshipBytes":2237261611,"authorshipCommands":290,"authorshipMeanMs":88.38436004827591,"authorshipPeakBytes":15462793,"hookRuns":413,"hookMs":60168.30817399998,"hookMeanMs":145.6859762082324,"hookPeakMs":8749.455375,"observedTokens":15270586},
+        {"role":"release-close","boundStops":{"count":0,"stops":[]},"boundAcceptances":[],"afterStop":[]},
+        {"role":"planner","boundStops":{"count":0,"stops":[]},"boundAcceptances":[],"afterStop":[]},
+        {"role":"refuter","boundStops":{"count":0,"stops":[]},"boundAcceptances":[],"afterStop":[]},
+        {"role":"router","boundStops":{"count":0,"stops":[]},"boundAcceptances":[],"afterStop":[]}
+      ],
+      "declared": {
+        "promptTokens": 734,
+        "supports": 9,
+        "units": 10,
+        "hooks": 12
+      }
+    }
+  ]
+}

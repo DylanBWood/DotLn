@@ -36,7 +36,7 @@ export const followUpQueue = promptSupport(
 export const operatorCheckIn = promptSupport(
   "operator-check-in",
   "Operator Check-In",
-  "Operator Check-In: Before starting the next queued item, reach a safe tool boundary, offer a reasonable opportunity for steering through available asynchronous input or a turn boundary, process available operator messages, and reread the queue. Record the observation as actor-attested; never invent an inbox readback. Do not cancel an in-flight command to poll or wait indefinitely for approval. A changed queue invalidates the previous check-in.",
+  "Operator Check-In: Before starting the next queued item, reach a safe tool boundary, process available operator messages, and reread the queue. Record the observation as actor-attested; never invent an inbox readback. Do not cancel an in-flight command to poll or wait indefinitely for approval. A changed queue invalidates the previous check-in.",
 );
 
 const communicationIds = [
@@ -65,7 +65,7 @@ export const recommendation = communication(
 export const intentToAct = communication(
   "communication-intent",
   "Intent to Act",
-  "Intent to Act: On entry, tell the operator in chat 'I intend to' followed by the concrete initial action and scope. Before each next queued action, announce its scope and order and record the actual announcement against the item's current revision. Proceed within existing authority after current work and a reasonable steering opportunity unless the operator vetoes or redirects; this is not a routine permission request.",
+  "Intent to Act: On entry, tell the operator in chat 'I intend to' followed by the concrete initial action and scope. Before each next queued action, announce its scope and order and record the actual announcement against the item's current revision. Then go on in the same turn within existing authority unless the operator vetoes or redirects; this is not a routine permission request.",
 );
 
 export const executorSupports: readonly SupportFacet[] = [

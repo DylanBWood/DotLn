@@ -819,6 +819,17 @@ export function readControl(...args) {
       assert.equal(state(session).expectedEvent, "ImplementationReady");
       assert.equal(state(session).startedAt, auxiliary.startedAt);
       assert.equal(state(session).usageSessionKey, auxiliary.usageSessionKey);
+      invoke(
+        root,
+        "session",
+        input(root, "UserPromptSubmit", {
+          session_id: session,
+          prompt: "resume: status",
+        }),
+        false,
+        environment,
+      );
+      assertStopSteering(root, session, "direction", environment);
     }
     // Manual entry cannot turn existing observations into an arbitrary role.
     write(root, relative(root, statePath("manual")), json(prior));
@@ -2964,6 +2975,108 @@ test("WO-254 an unprefixed message ending in a question mark is a question with 
   }
 });
 
+const routerBlockedTurn =
+  "When only the operator can clear what blocks this session, say so once: state the block and the one line that clears it in a single message, then end your turn, because the host holds a `!` command the operator types until the turn ends.";
+const sameTurnRule =
+  "Take the route you recommend in the same turn; your question is no block. End a turn to wait only on the operator's pause or stop, a block only the operator can clear, stated once with its clearing line, or your own task with no step left.";
+const boundRuleEnding =
+  "Where a spent bound refuses, start only diagnosis and focused reproductions unless authorized; where it advises, go on and state the overrun at handoff.";
+
+test("emitted roles carry the turn and bound rules selected by the build", async (t) => {
+  const root = fixture({ hosts: true });
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const skills = (host, role) =>
+    readFileSync(
+      join(root, host, "skills", `dotln-${role}`, "SKILL.md"),
+      "utf8",
+    );
+  const roles = [
+    "executor",
+    "verifier",
+    "reviewer",
+    "release-close",
+    "planner",
+    "refuter",
+  ];
+  for (const host of [".claude", ".agents"]) {
+    const roots = roles.map((role) => skills(host, role));
+    await t.test(`${host} six roles carry the author's turn rule once`, () =>
+      assert.deepEqual(
+        roots.map(
+          (text) =>
+            text.split("\n").filter((line) => line === sameTurnRule).length,
+        ),
+        roles.map(() => 1),
+      ),
+    );
+    await t.test(`${host} six roles omit the old ending`, () =>
+      assert.deepEqual(
+        roles.filter((_, i) =>
+          roots[i].includes("then end your turn, because the host holds"),
+        ),
+        [],
+      ),
+    );
+    await t.test(`${host} the router keeps its own sentence`, () =>
+      assert.equal(
+        skills(host, "router")
+          .split("\n")
+          .filter((line) => line === routerBlockedTurn).length,
+        1,
+      ),
+    );
+    await t.test(`${host} the router omits the author's new sentence`, () =>
+      assert.equal(
+        skills(host, "router").includes("Take the route you recommend"),
+        false,
+      ),
+    );
+    await t.test(`${host} six roles follow the level of a spent bound`, () =>
+      assert.deepEqual(
+        roles.filter((_, i) => !roots[i].includes(boundRuleEnding)),
+        [],
+      ),
+    );
+    await t.test(`${host} six roles omit the former bound instruction`, () =>
+      assert.deepEqual(
+        roles.filter((_, i) =>
+          roots[i].includes("Without authorization, admit diagnosis"),
+        ),
+        [],
+      ),
+    );
+  }
+  write(
+    root,
+    "dotln.config.json",
+    json({
+      version: 1,
+      features: HOST_ELECTIONS,
+      build: { overlay: "build/overlay.json" },
+    }),
+  );
+  write(
+    root,
+    "build/overlay.json",
+    json({ version: 1, unequip: ["blocked-turn"] }),
+  );
+  emitHarness(root, { overlay: readBuildOverlay(root) });
+  for (const host of [".claude", ".agents"])
+    await t.test(
+      `${host} unequipping blocked-turn removes both sentences from the six roles`,
+      () => {
+        for (const role of roles) {
+          const text = skills(host, role);
+          assert.equal(
+            text.includes(sameTurnRule) || text.includes(routerBlockedTurn),
+            false,
+            role,
+          );
+        }
+      },
+    );
+});
+
 test("WO-254 every emitted role root carries the question's two pathways and the blocked-turn sentence", () => {
   const roots = harnessInstallation().files.filter((file) =>
     file.path.endsWith("/SKILL.md"),
@@ -2989,8 +3102,16 @@ test("WO-254 every emitted role root carries the question's two pathways and the
   for (const file of roots)
     for (const id of ["question-pathways", "blocked-turn"])
       assert.equal(
-        file.contents.split("\n").filter((line) => line === sharedRuleText(id))
-          .length,
+        file.contents
+          .split("\n")
+          .filter(
+            (line) =>
+              line ===
+              (id === "blocked-turn" &&
+              file.path.endsWith("/dotln-router/SKILL.md")
+                ? routerBlockedTurn
+                : sharedRuleText(id)),
+          ).length,
         1,
         `${file.path} holds ${id}`,
       );
@@ -3113,6 +3234,454 @@ test("WO-254 the three host-decided shell advisories are journaled without a sys
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("Stop records pending work, running tasks and the last operator class since dispatch", async (t) => {
+  const root = fixture();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(
+    root,
+    "docs/control/fixture-status.json",
+    json({ ...control, legalNextActions: ["next"] }),
+  );
+  const prompt = (text) =>
+    invoke(root, "session", input(root, "UserPromptSubmit", { prompt: text }));
+  const notice =
+    "<task-notification><task-id>fixture-task</task-id><status>completed</status></task-notification>";
+  const handback = [
+    '<agent-message from="fixture-worker">',
+    "[Subagent hand-back] Worker report",
+    "  Done.",
+    "</agent-message>",
+  ].join("\n");
+  const line =
+    "DotLn: this turn ended with WO-999's `resume: next` unfinished, and nothing recorded needs the operator.";
+  const stop = async (
+    state,
+    dispatchUnfinished,
+    tasksRunning,
+    operatorSince,
+    printsLine,
+  ) => {
+    const result = invoke(root, "finish", input(root, "Stop"));
+    const row = wo178Rows(root).findLast((entry) => entry.finished);
+    for (const [key, value] of Object.entries({
+      dispatchUnfinished,
+      tasksRunning,
+      operatorSince,
+    }))
+      await t.test(`${state} records ${key} as ${value}`, () =>
+        assert.equal(row[key], value),
+      );
+    await t.test(
+      `${state} ${printsLine ? "shows" : "omits"} the unfinished line`,
+      () =>
+        assert.equal(
+          result.systemMessage.split("\n").filter((text) => text === line)
+            .length,
+          printsLine ? 1 : 0,
+        ),
+    );
+    await t.test(`${state} permits the turn to end`, () =>
+      assert.equal(allowed(result), true),
+    );
+  };
+  prompt("A message before the dispatch");
+  prompt("resume: next");
+  await stop("opening dispatch", true, 0, null, true);
+  prompt(notice);
+  assert.equal(
+    wo178Rows(root).findLast(
+      (row) => row.typedEvent === "OperatorMessageObserved",
+    ).source,
+    "host-task-notification",
+  );
+  await stop("host notification alone", true, 0, null, true);
+  prompt(handback);
+  assert.equal(
+    wo178Rows(root).findLast(
+      (row) => row.typedEvent === "OperatorMessageObserved",
+    ).source,
+    "host-agent-handback",
+  );
+  await stop("host hand-back", true, 0, null, true);
+  prompt("Which step is running?");
+  await stop("operator question", true, 0, "question", true);
+  prompt("Pause the order here");
+  await stop(
+    "operator direction in ordinary words",
+    true,
+    0,
+    "unclassified",
+    false,
+  );
+  prompt(notice);
+  await stop(
+    "host notification after operator direction",
+    true,
+    0,
+    "unclassified",
+    false,
+  );
+  prompt("Which task is running?");
+  invoke(
+    root,
+    "read-observer",
+    input(root, "PostToolUse", {
+      tool_name: "Bash",
+      tool_input: { command: "true", run_in_background: true },
+      tool_response: { backgroundTaskId: "session-task", status: "running" },
+    }),
+  );
+  await stop("witnessed live task", true, 1, "question", false);
+  invoke(
+    root,
+    "read-observer",
+    input(root, "PostToolUse", {
+      tool_name: "TaskOutput",
+      tool_input: { task_id: "session-task" },
+      tool_response: { task: { task_id: "session-task", status: "completed" } },
+    }),
+  );
+  appendFileSync(
+    join(root, "docs/control/orders/WO-999.jsonl"),
+    JSON.stringify({ type: "ImplementationReady", workOrderId: "WO-999" }) +
+      "\n",
+  );
+  await stop("recorded completion", false, 0, "question", false);
+});
+
+// Run the emitted finish hook and read its actual journal row.
+function assertStopSteering(root, id, expected, environment = {}) {
+  const result = invoke(
+    root,
+    "finish",
+    input(root, "Stop", { session_id: id }),
+    false,
+    environment,
+  );
+  const row = wo178Rows(root, id).findLast((entry) => entry.finished);
+  assert.equal(row.dispatchUnfinished, true, id);
+  assert.equal(row.tasksRunning, 0, id);
+  assert.equal(row.operatorSince, expected, id);
+  assert.equal(
+    result.systemMessage.includes(
+      "unfinished, and nothing recorded needs the operator.",
+    ),
+    expected === null || expected === "question",
+    id,
+  );
+}
+
+test("only a bare opening dispatch is excluded from operator steering", (t) => {
+  const root = fixture();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const prompt = (id, message) =>
+    invoke(
+      root,
+      "session",
+      input(root, "UserPromptSubmit", { session_id: id, prompt: message }),
+    );
+  for (const [id, message, expected] of [
+    ["plain", "resume: next", null],
+    [
+      "pasted",
+      "<pasted_content>\n```text\n  resume: next  \n```\n</pasted_content>",
+      null,
+    ],
+    [
+      "pasted-id",
+      '<pasted_content id="f1x7">\nresume: next\n</pasted_content id="f1x7">',
+      null,
+    ],
+    ["semicolon", "resume: next; pause after the first item", "direction"],
+    [
+      "pasted-direction",
+      '<pasted_content id="f1x7">\n```text\nresume: next\nPause after the first item\n```\n</pasted_content id="f1x7">',
+      "direction",
+    ],
+    ["next-line", "resume: next\nPause after the first item", "direction"],
+    ["worker", "resume: next default", null],
+  ]) {
+    prompt(id, message);
+    assertStopSteering(root, id, expected);
+  }
+  // An existing/briefed receipt on the same attempt is no new dispatch.
+  prompt("plain", "Which step is running?");
+  assertStopSteering(root, "plain", "question");
+  prompt("plain", "resume: next");
+  assertStopSteering(root, "plain", "direction");
+
+  const upgradedOutput = "docs/evidence/WO-999/upgrade.md";
+  write(root, upgradedOutput, "Synthetic prior work.\n");
+  for (const entry of ["explicit", "upgrade", "codex"]) {
+    beginHarnessSession(
+      root,
+      entry,
+      "executor",
+      entry === "upgrade" ? [upgradedOutput] : false,
+    );
+    assert.ok(
+      wo178Rows(root, entry).some(
+        (row) =>
+          row.source ===
+          (entry === "upgrade"
+            ? "actor-attested-upgrade-authorship"
+            : "explicit-session-entry"),
+      ),
+    );
+    if (entry === "codex") recordCodexDispatch(root, entry, "next", "WO-999");
+    assertStopSteering(root, entry, null);
+    prompt(entry, "resume: status");
+    assertStopSteering(root, entry, "direction");
+  }
+});
+
+test("an earlier completion in configured order records cannot finish a later dispatch", () => {
+  const root = fixture();
+  try {
+    write(
+      root,
+      "dotln.config.json",
+      json({
+        version: 1,
+        roots: { control: "records/state", orders: "records/state/segments" },
+      }),
+    );
+    const log = join(root, "records/state/segments/WO-999.jsonl");
+    const event = (type) =>
+      JSON.stringify({ type, workOrderId: "WO-999" }) + "\n";
+    write(
+      root,
+      "records/state/segments/WO-999.jsonl",
+      event("WorkOrderActivated"),
+    );
+    for (const [phrase, phase, request, completion] of [
+      ["resume: fix", "repairing", "RepairRequested", "RepairCompleted"],
+      [
+        "resume: verify",
+        "verifying",
+        "VerificationRequested",
+        "VerificationCompleted",
+      ],
+      [
+        "resume: final review",
+        "final-review",
+        "FinalReviewRequested",
+        "FinalReviewCompleted",
+      ],
+    ]) {
+      // The same thread has an older attempt and its completion on file.
+      appendFileSync(log, event(request) + event(completion) + event(request));
+      write(
+        root,
+        "docs/control/fixture-status.json",
+        json({
+          ...control,
+          phase,
+          legalNextActions: [
+            phase === "repairing"
+              ? "repair-complete"
+              : phase === "verifying"
+                ? "verification-result"
+                : "final-review-result",
+          ],
+        }),
+      );
+      const prompt = (text) =>
+        invoke(
+          root,
+          "session",
+          input(root, "UserPromptSubmit", { prompt: text }),
+        );
+      const finish = () => {
+        const result = invoke(root, "finish", input(root, "Stop"));
+        const row = wo178Rows(root).findLast((row) => row.finished);
+        return [
+          row.dispatchUnfinished,
+          row.operatorSince,
+          result.systemMessage.includes(
+            `this turn ended with WO-999's \`${phrase}\` unfinished`,
+          ),
+        ];
+      };
+      prompt(phrase);
+      assert.deepEqual(finish(), [true, null, true], phrase);
+      // The previous writer counted the one event present at the default
+      // path. Its bound still recorded the request in the configured log.
+      const statePath = join(
+        root,
+        "docs/control/local/harness",
+        sha256("synthetic-session") + ".json",
+      );
+      const retained = JSON.parse(readFileSync(statePath, "utf8"));
+      retained.startingEventCount = 1;
+      delete retained.dispatchObservation;
+      writeFileSync(statePath, json(retained));
+      assert.deepEqual(finish(), [true, null, true], "upgraded " + phrase);
+      // A subsequent status prompt is steering, even though it also opens with resume:.
+      prompt("resume: status");
+      assert.deepEqual(finish(), [true, "direction", false], phrase);
+      appendFileSync(log, event(completion));
+      assert.deepEqual(finish(), [false, "direction", false], phrase);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("an operator reopening a handoff starts a fresh completion and steering interval", (t) => {
+  for (const [phase, phrase, completion] of [
+    ["active", "resume: next", "ImplementationReady"],
+    ["repairing", "resume: fix", "RepairCompleted"],
+  ]) {
+    const root = fixture();
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const id = randomUUID();
+    const scratch = harnessSessionScratch(id);
+    t.after(() => rmSync(scratch, { recursive: true, force: true }));
+    const order = "WO-999";
+    const log = join(root, "docs/control/orders/" + order + ".jsonl");
+    const add = (type, fields = {}) =>
+      appendFileSync(
+        log,
+        JSON.stringify({
+          type,
+          workOrderId: order,
+          recordedAt: new Date().toISOString(),
+          ...fields,
+        }) + "\n",
+      );
+    if (phase === "repairing") add("RepairRequested");
+    write(
+      root,
+      "docs/control/fixture-status.json",
+      json({ ...control, phase }),
+    );
+    const prompt = (message) =>
+      invoke(
+        root,
+        "session",
+        input(root, "UserPromptSubmit", { session_id: id, prompt: message }),
+      );
+    const finish = () => {
+      invoke(root, "finish", input(root, "Stop", { session_id: id }));
+      return wo178Rows(root, id).findLast((entry) => entry.finished);
+    };
+    prompt(phrase);
+    prompt("Pause at this handoff");
+    add(completion);
+    assert.equal(finish().dispatchUnfinished, false);
+    const ordinal = readFileSync(log, "utf8").trim().split("\n").length;
+    prompt("Widen the completed handoff");
+    add("HandoffReopened", { handoff: { ordinal, type: completion } });
+    // Reopening by command continues this thread's dispatch. The widening
+    // message still belongs to that dispatch until the next actual binding.
+    assertStopSteering(root, id, "unclassified");
+    prompt(phrase);
+    assert.ok(existsSync(scratch), phase);
+    writeFileSync(join(scratch, "pending.txt"), "Current handoff work.\n");
+    assertStopSteering(root, id, null);
+    assert.ok(existsSync(join(scratch, "pending.txt")), phase);
+    add(completion);
+    assert.equal(finish().dispatchUnfinished, false);
+  }
+});
+
+test("manual entry before a later verification request ignores the earlier verification", (t) => {
+  const root = fixture();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(
+    root,
+    "docs/control/fixture-status.json",
+    json({ ...control, phase: "ready-to-verify" }),
+  );
+  write(
+    root,
+    "dotln.config.json",
+    json({
+      version: 1,
+      roots: { control: "records/state", orders: "records/state/segments" },
+    }),
+  );
+  const log = join(root, "records/state/segments/WO-999.jsonl");
+  const event = (type) =>
+    JSON.stringify({
+      type,
+      workOrderId: "WO-999",
+      recordedAt: new Date().toISOString(),
+    }) + "\n";
+  write(
+    root,
+    "records/state/segments/WO-999.jsonl",
+    [
+      "WorkOrderActivated",
+      "ImplementationReady",
+      "VerificationRequested",
+      "VerificationCompleted",
+      "RepairRequested",
+      "RepairCompleted",
+    ]
+      .map(event)
+      .join(""),
+  );
+  const id = randomUUID();
+  beginHarnessSession(root, id, "verifier");
+  assertStopSteering(root, id, null);
+  appendFileSync(log, event("VerificationRequested"));
+  assertStopSteering(root, id, null);
+  appendFileSync(log, event("VerificationCompleted"));
+  invoke(root, "finish", input(root, "Stop", { session_id: id }));
+  assert.equal(
+    wo178Rows(root, id).findLast((row) => row.finished).dispatchUnfinished,
+    false,
+  );
+});
+
+test("a resumed Codex prompt still reserves its writer with configured order paths", (t) => {
+  const root = fixture({ hosts: true });
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(
+    root,
+    "dotln.config.json",
+    json({
+      version: 1,
+      features: HOST_ELECTIONS,
+      roots: { control: "records/state", orders: "records/state/segments" },
+    }),
+  );
+  write(
+    root,
+    "docs/control/fixture-status.json",
+    json({ ...control, phase: "verifying" }),
+  );
+  write(
+    root,
+    "records/state/segments/WO-999.jsonl",
+    ["WorkOrderActivated", "ImplementationReady", "VerificationRequested"]
+      .map((type) => JSON.stringify({ type, workOrderId: "WO-999" }))
+      .join("\n") + "\n",
+  );
+  const id = randomUUID();
+  recordCodexDispatch(root, id, "verify", "WO-999");
+  const result = spawnSync(
+    process.execPath,
+    [join(root, ".codex/hooks/continuation.mjs")],
+    {
+      cwd: root,
+      encoding: "utf8",
+      input: JSON.stringify(
+        input(root, "UserPromptSubmit", {
+          session_id: id,
+          prompt: "Continue the verification",
+        }),
+      ),
+      timeout: 15000,
+    },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), {});
+  assert.equal(harnessWriterView(root).actorId, sha256(id));
 });
 
 test("WO-178 Stop names only journaled dispatches without terminal observations", () => {
@@ -24116,6 +24685,102 @@ const spentDispatch = (root, session) => {
     }),
   );
 };
+
+// Compare the full baseline refusals, substituting only the gate's own
+// identifiers and the measured clock in the two places that report it.
+const refusalDigests = {
+  "dispatch-bound":
+    "8bf1cc3000680bc9ac70dd8f4355ed1fd79f7be53d0e6072e98f650c8ec5ad23",
+  "live-gate":
+    "fc02d3b243d0b8103b0fbdee42681671afc0f8e8a896836ac72c1a37a031bc75",
+  "worker-cap":
+    "fdbc287a6584cb8ab56e92a2c46d31e0791daea15e77e4c03ed60b24642bc9d2",
+};
+for (const level of ["refuse", "advise"]) {
+  test(`an encountered dispatch bound, live gate and worker cap at ${level}`, async (t) => {
+    const root = fixture();
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    if (level === "advise") asInstance(root);
+    const session = "three-stops";
+    beginHarnessSession(root, session, "executor");
+    const call = (tool, args, id) =>
+      invoke(
+        root,
+        "permissions",
+        input(root, "PreToolUse", {
+          session_id: session,
+          tool_name: tool,
+          tool_input: args,
+          tool_use_id: id,
+        }),
+      );
+    const gate = beginGateRun(root, "npm test");
+    let gated;
+    try {
+      gated = call("Write", { file_path: "fixture.ts" }, "write");
+    } finally {
+      gate.release();
+    }
+    const budgets = JSON.parse(
+      readFileSync(
+        join(sourceRoot, "scripts/kit/budgets.template.json"),
+        "utf8",
+      ),
+    );
+    budgets.subagentCap = 1;
+    write(root, "docs/control/budgets.json", json(budgets));
+    assert.ok(allowed(call("Agent", {}, "first-worker")));
+    const capped = call("Agent", {}, "second-worker");
+    budgets.dispatches.executor.wallClockMs = 0;
+    budgets.dispatches.executor.completeRuns = 3;
+    write(root, "docs/control/budgets.json", json(budgets));
+    const spent = call(
+      "Bash",
+      { command: "npm test -- --review" },
+      "bounded-run",
+    );
+    for (const [stop, result, found, request] of [
+      ["dispatch-bound", spent, /wall clock=/u, /Use analysis:|can authorize/u],
+      [
+        "live-gate",
+        gated,
+        /write may change gate inputs during active gate npm test/u,
+        /wait for it to finish|evidence --stop/u,
+      ],
+      ["worker-cap", capped, /count 1, cap 1/u, /can state a larger cap/u],
+    ]) {
+      assert.equal(allowed(result), level === "advise", stop);
+      if (level === "advise") {
+        await t.test(
+          `${stop} reports the observation and continued work`,
+          () => {
+            assert.match(result.systemMessage, found);
+            assert.ok(
+              result.systemMessage.includes(
+                `Stop ${stop} advises in this root and the work goes on`,
+              ),
+            );
+          },
+        );
+        await t.test(`${stop} advises without a refusal remedy`, () =>
+          assert.doesNotMatch(result.systemMessage, request),
+        );
+      } else {
+        await t.test(`${stop} preserves the full refusal`, () => {
+          const reason = reasonOf(result).replace(
+            `(run ${gate.run.runId}, pid ${gate.run.pid})`,
+            "(run <id>, pid <pid>)",
+          );
+          const measured = reason.replace(
+            /wall clock=(\d+ h \d+ min), bound=0 h 0 min\. dispatch standing: \1 of 0 h 0 min/u,
+            "wall clock=0 h 0 min, bound=0 h 0 min. dispatch standing: 0 h 0 min of 0 h 0 min",
+          );
+          assert.equal(sha256(measured), refusalDigests[stop], reason);
+        });
+      }
+    }
+  });
+}
 
 test("WO-287 criterion A4: in an instance a planning-branch write, a write under a live gate, a launch past the dispatch bound and a worker past the cap go on with an advisory naming the stop and what it protects; in core each is denied as before", () => {
   const root = fixture();

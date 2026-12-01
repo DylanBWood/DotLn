@@ -61,7 +61,7 @@ export function executorEntryBriefing(
     );
   if (ids.includes("communication-intent"))
     lines.push(
-      "Intent to Act is equipped: tell the operator 'I intend to' and the concrete initial action before implementation; announce each next queued action before starting it. This briefing is not chat-delivery evidence.",
+      "Intent to Act is equipped: tell the operator 'I intend to' and the concrete initial action before implementation; announce each next queued action before starting it, then go on in the same turn. This briefing is not chat-delivery evidence.",
     );
   if (ids.includes("communication-observation"))
     lines.push(

@@ -12126,7 +12126,7 @@ if (action === "status") {
   );
   assert.match(
     recorded.hookSpecificOutput.additionalContext,
-    /Never repeat it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call\.\nRepair docs\/work-orders\/WO-999-fixture\.md/,
+    /Never repeat it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call, then go on in the same turn\.\nRepair docs\/work-orders\/WO-999-fixture\.md/,
   );
   assert.match(
     recorded.hookSpecificOutput.additionalContext,
@@ -12159,7 +12159,7 @@ if (action === "status") {
   );
   assert.match(
     again.hookSpecificOutput.additionalContext,
-    /Dispatch fix is already recorded \(phase repairing\); continue without repeating it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call\.\nRepair docs\/work-orders\/WO-999-fixture\.md using docs\/verifications\/WO-999\/VER-001\.md; read both artifacts\.\nExecutor entry duties:\nIntent to Act is equipped: fixture\./,
+    /Dispatch fix is already recorded \(phase repairing\); continue without repeating it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call, then go on in the same turn\.\nRepair docs\/work-orders\/WO-999-fixture\.md using docs\/verifications\/WO-999\/VER-001\.md; read both artifacts\.\nExecutor entry duties:\nIntent to Act is equipped: fixture\./,
   );
   assert.equal(
     again.systemMessage,
@@ -12347,6 +12347,23 @@ test("WO-131 prompt submission stays open while dispatches retain the ordinary c
   );
   const activeBefore = lifecycle();
   const next = prompt("next-session", "resume: next");
+  const nextContext = next.hookSpecificOutput.additionalContext;
+  await t.test(
+    "next briefing tells the executor to continue after announcing",
+    () =>
+      assert.match(
+        nextContext,
+        /^Intent to Act is equipped[^\n]*then go on in the same turn/mu,
+      ),
+  );
+  await t.test(
+    "next dispatch context tells the executor to continue in this turn",
+    () =>
+      assert.match(
+        nextContext,
+        /before any tool call, then go on in the same turn/u,
+      ),
+  );
   assert.match(
     next.hookSpecificOutput.additionalContext,
     /Dispatch recorded by the harness: npm run resume -- next\. Never repeat it\. Open the reply with one line that begins 'I intend to'/,
@@ -12568,7 +12585,7 @@ test("WO-131 prompt submission stays open while dispatches retain the ordinary c
   const repair = prompt("repair-session", "resume: fix");
   assert.match(
     repair.hookSpecificOutput.additionalContext,
-    /Dispatch recorded by the harness: npm run resume -- fix\. Never repeat it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call\.\nRepair docs\/work-orders\/WO-999-fixture\.md using docs\/verifications\/WO-999\/VER-001\.md; read both artifacts\. A repair closes the class the finding names: state the rule the repaired code holds and add a case the report did not quote\. Before repair-complete, judge each acceptance criterion on one line of docs\/evidence\/WO-999\/handoff\.md: `\*\*Criterion <id>:\*\* met` with its evidence or `unmet` with why; a met criterion naming npm test or npm run test:docs stands on that gate's passing row\.\nExecutor entry duties:\n/,
+    /Dispatch recorded by the harness: npm run resume -- fix\. Never repeat it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call, then go on in the same turn\.\nRepair docs\/work-orders\/WO-999-fixture\.md using docs\/verifications\/WO-999\/VER-001\.md; read both artifacts\. A repair closes the class the finding names: state the rule the repaired code holds and add a case the report did not quote\. Before repair-complete, judge each acceptance criterion on one line of docs\/evidence\/WO-999\/handoff\.md: `\*\*Criterion <id>:\*\* met` with its evidence or `unmet` with why; a met criterion naming npm test or npm run test:docs stands on that gate's passing row\.\nExecutor entry duties:\n/,
   );
   assert.match(
     supportsOf(repair.systemMessage),
@@ -12591,7 +12608,7 @@ test("WO-131 prompt submission stays open while dispatches retain the ordinary c
   const resumed = prompt("resumed-repair", "resume: fix");
   assert.match(
     resumed.hookSpecificOutput.additionalContext,
-    /Dispatch fix is already recorded \(phase repairing\); continue without repeating it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call\.\nRepair docs\/work-orders\/WO-999-fixture\.md/,
+    /Dispatch fix is already recorded \(phase repairing\); continue without repeating it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call, then go on in the same turn\.\nRepair docs\/work-orders\/WO-999-fixture\.md/,
   );
   assert.equal(
     briefingOf(resumed.hookSpecificOutput.additionalContext, "resumed-repair"),

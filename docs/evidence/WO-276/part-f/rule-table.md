@@ -110,13 +110,13 @@ Opens: "Present every operator-facing duration in hours and minutes; …" (113 b
 
 ## `dispatch-bounds`
 
-Opens: "Dispatch bounds live in docs/control/budgets.json. …" (1088 bytes with its line end).
+Opens: "Dispatch bounds live in docs/control/budgets.json. …" (1091 bytes with its line end).
 
 | Role | Reason |
 | --- | --- |
-| executor | kept: its phase's bounds in `docs/control/budgets.json` stop a complete gate, a probe or a worker past them |
-| verifier | kept: its phase's bounds in `docs/control/budgets.json` stop a gate, a probe or a worker past them |
-| reviewer | kept: its phase's bounds in `docs/control/budgets.json` stop a complete gate, a probe or a worker past them |
+| executor | kept: its phase's bounds cover complete gates, probes and workers; the root's stop level decides whether a spent bound refuses or advises |
+| verifier | kept: its phase's bounds cover gates, probes and workers; the root's stop level decides whether a spent bound refuses or advises |
+| reviewer | kept: its phase's bounds cover complete gates, probes and workers; the root's stop level decides whether a spent bound refuses or advises |
 | release-close | kept: its dispatch can be given a bound in `docs/control/budgets.json` (unset here; an instance may set it), and a rule a role can be configured to reach stays |
 | planner | kept: its dispatch can be given a bound in `docs/control/budgets.json` (unset here; an instance may set it), and a rule a role can be configured to reach stays |
 | refuter | kept: its dispatch can be given a bound in `docs/control/budgets.json` (unset here; an instance may set it), and a rule a role can be configured to reach stays |
@@ -357,16 +357,16 @@ Opens: "Request needed authority here through the host permission flow; …" (16
 
 ## `blocked-turn`
 
-Opens: "When only the operator can clear what blocks this session, say so once: …" (238 bytes with its line end).
+Opens: "Take the route you recommend in the same turn; …" (240 bytes with its line end).
 
 | Role | Reason |
 | --- | --- |
-| executor | kept: a block only the operator can clear can meet any step of its procedure |
-| verifier | kept: a block only the operator can clear can meet any step of its procedure |
-| reviewer | kept: a block only the operator can clear can meet any step of its procedure |
-| release-close | kept: a block only the operator can clear can meet any step of its procedure |
-| planner | kept: a block only the operator can clear can meet any step of its procedure |
-| refuter | kept: a block only the operator can clear can meet any step of its procedure |
+| executor | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
+| verifier | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
+| reviewer | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
+| release-close | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
+| planner | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
+| refuter | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
 
 ## `prune-own`
 
