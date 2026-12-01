@@ -139,16 +139,21 @@ const completeActor = (actor) =>
     offRampText(actor[key]),
   );
 // A file an event names: a relative path of plain segments.
-/** The registered repository an event binds an order to: its id and its
- * base commit together or neither, the id a registered one (never `self`,
- * which an order declares by naming none) and the commit a full object id. */
-const requireRepositoryIdentity = (event, line) => {
+/** An activation binds a full commit. A withdrawal before start may have
+ * only the target id that the order declared. */
+const requireRepositoryIdentity = (
+  event,
+  line,
+  { allowUnpinned = false } = {},
+) => {
+  const { repositoryId, baseCommit } = event;
+  if (repositoryId === undefined && baseCommit === undefined) return;
   if (
-    (event.repositoryId === undefined) !== (event.baseCommit === undefined) ||
-    (event.repositoryId !== undefined &&
-      (event.repositoryId === "self" ||
-        !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u.test(event.repositoryId) ||
-        !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u.test(event.baseCommit)))
+    typeof repositoryId !== "string" ||
+    repositoryId === "self" ||
+    !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u.test(repositoryId) ||
+    (!(allowUnpinned && baseCommit === undefined) &&
+      (typeof baseCommit !== "string" || !TREE_HASH.test(baseCommit)))
   )
     throw new Error(`invalid registered repository identity at line ${line}`);
 };
@@ -878,7 +883,7 @@ const scanControl = (events, visit) => {
         // log that folded still folds. A segment refuses such a first event
         // where it is read.
         if (!state.workOrderId && orderFilePath(event.workOrderPath)) {
-          requireRepositoryIdentity(event, index + 1);
+          requireRepositoryIdentity(event, index + 1, { allowUnpinned: true });
           Object.assign(state, {
             workOrderId: event.workOrderId,
             workOrderPath: event.workOrderPath,

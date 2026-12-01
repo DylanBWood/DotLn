@@ -2,7 +2,7 @@
 
 Source base revision: `f2a4b232e1868691398964433c7e373fca4b84bb`
 
-Source lock: `sha256:ddaf7021da559137a9d3cecd0a81521e0a2450626756b2d7ec942979bd672fb5`
+Source lock: `sha256:5c381a88bf848b04a5c334f0e98ca4d188922965cc3cd2cd61a68eb470291ea6`
 
 The base revision identifies where this edition's source set was selected; every
 link must resolve there. The lock pins the exact current bytes of the linked
@@ -126,10 +126,11 @@ implementation-deep, lossy projection of the same
 15. **Evidence gates and workflow control**
     - dispatch, immutable verification, checkpoints, review, and release
       boundaries; executor-owned factual documentation and independent checks;
-      typed dependency projection and activation refusals; registered target
-      metadata, immutable bases, and authority profiles compiled through the
-      monotone floor with conflicting grants refused; planned per-order
-      workflows, concurrent progress, and release attribution
+      typed dependencies and activation refusals. Target orders start from a
+      filed commit or the registered base branch's tip. Activation records
+      the commit. Authority profiles enforce the monotone floor and refuse
+      conflicting grants. Per-order workflows support concurrent progress
+      and attribute each release to its order.
     - sources:
       [Operator resume phrases](../product/07-execution-guide.md#operator-resume-phrases--how-you-get-dispatched),
       [Documentation freshness and ownership](../product/07-execution-guide.md#execution-guide--for-any-model-session-working-in-this-repo),

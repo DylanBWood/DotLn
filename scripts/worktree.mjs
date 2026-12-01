@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { partialClone } from "./lib/merged-change.mjs";
 import { markdownMarkerBlocks } from "./lib/markdown-links.mjs";
 import { pathToFileURL } from "node:url";
 import {
@@ -7,6 +8,7 @@ import {
 } from "./lib/siblings.mjs";
 import { refreshHarnessRuntime } from "./lib/harness-runtime.mjs";
 import { isKitRoot } from "../packages/skeleton/src/runtime-inputs.mjs";
+import { timeLimit } from "../packages/skeleton/src/time-limits.mjs";
 import { checksPath } from "./lib/gate-evidence.mjs";
 import {
   CONFIG_FILENAME,
@@ -49,6 +51,7 @@ import {
 } from "./lib/release-notes.mjs";
 import {
   ensureGh,
+  fetchIntoCheckout,
   executeGh,
   parseGitHubTarget,
   pushUrl,
@@ -109,6 +112,8 @@ import {
   recordRepositoryClone,
   recordTargetWorktree,
   forgetTargetWorktree,
+  targetStartLocation,
+  resolveTargetStartBase,
   targetStartPlan,
   physicalDirectory,
   readTargetStart,
@@ -965,14 +970,84 @@ const hostLaunchLines = (mainPath, entry, repository) => {
   return `${lines.join("\n")}\n`;
 };
 
+// Git fetch uses the first configured URL. Read it before any clone-local
+// rewrite and resolve a relative file remote against the clone.
+function fetchTargetStartCommit(root, { clone, baseBranch }) {
+  const urls = runGit(
+    clone,
+    [...HOST_GIT_READ, "config", "-z", "--get-all", "remote.origin.url"],
+    {
+      trim: false,
+      onFailure: () => "",
+    },
+  ).split("\0");
+  const [url] = urls;
+  if (!url || url.startsWith("-")) return undefined;
+  // The clone may name a remote, but may not select an external Git helper.
+  const scheme = /^([^/:]+):\/\//u.exec(url)?.[1];
+  if (
+    /^[^/:]+::/u.test(url) ||
+    (scheme && !["file", "git", "http", "https", "ssh"].includes(scheme))
+  )
+    return undefined;
+  const address = /^[^/:]+:/u.test(url) ? url : resolve(clone, url);
+  const timeoutMs = timeLimit(root, "worktree.target-start-fetch");
+  try {
+    // A partial clone can contact its own remote just by walking objects.
+    // Fetch its whole branch in the host lane before checking out the target.
+    const objectFormat = runGit(clone, [
+      ...HOST_GIT_READ,
+      "rev-parse",
+      "--show-object-format",
+    ]);
+    return fetchIntoCheckout(clone, address, baseBranch, {
+      timeoutMs,
+      objectFormat,
+      alternates: !partialClone(clone),
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+// Report the first object missing from this commit's checkout. The Git walk
+// skips parent commits, suppresses present objects and disables lazy fetching.
+function firstMissingCheckoutObject(clone, commit, options) {
+  const result = spawnGit(
+    [
+      ...HOST_GIT_READ,
+      "rev-list",
+      "--no-walk",
+      "--objects",
+      "--quiet",
+      "--missing=print",
+      commit,
+    ],
+    { ...options, cwd: clone, encoding: "utf8", maxBuffer: 64 * 1024 },
+  );
+  // A heavily filtered clone can list more than the capture holds. One
+  // complete object id is sufficient to explain why it cannot check out.
+  const missing = /^\?([0-9a-f]{40}|[0-9a-f]{64})$/mu.exec(
+    result.stdout ?? "",
+  )?.[1];
+  if (result.status !== 0 && !(missing && result.error?.code === "ENOBUFS"))
+    throw childFailure(result, "checking the cached target tree");
+  return missing;
+}
+
 // A host denial takes back what this run made, both worktrees and their
 // branches when it made them and the records it carried, and keeps what an
 // earlier attempt of a pending start made; a fresh start it fully undid
 // forgets its pending record, so nothing is left for the operator.
-const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
+const startTargetWorktree = async (
+  mainPath,
+  entry,
+  { fresh = false, unpinned = false, fetched = false } = {},
+) => {
   const made = [];
   let carried = [];
   let registered = false;
+  let missingObject;
   const {
     target,
     clone,
@@ -983,7 +1058,13 @@ const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
     workOrderId,
     workOrderPath,
   } = entry;
-  const ensureWorktree = (root, directory, base) => {
+  const ensureWorktree = (
+    root,
+    directory,
+    base,
+    gitOptions = [],
+    execution = {},
+  ) => {
     const worktrees = parseWorktrees(root);
     const registered = worktrees.find((item) => item.worktree === directory);
     if (existsSync(directory)) {
@@ -996,7 +1077,11 @@ const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
         throw new Error(
           "pending start worktree identity differs; source retained",
         );
-      runGit(directory, ["merge-base", "--is-ancestor", base, "HEAD"]);
+      runGit(
+        directory,
+        [...gitOptions, "merge-base", "--is-ancestor", base, "HEAD"],
+        execution,
+      );
       return;
     }
     if (
@@ -1013,10 +1098,18 @@ const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
           "pending start branch differs from its base; source retained",
         );
       made.push({ root, worktree: directory, branch, createdBranch: false });
-      runGit(root, ["worktree", "add", directory, branch]);
+      runGit(
+        root,
+        [...gitOptions, "worktree", "add", directory, branch],
+        execution,
+      );
     } else {
       made.push({ root, worktree: directory, branch, createdBranch: true });
-      runGit(root, ["worktree", "add", "-b", branch, directory, base]);
+      runGit(
+        root,
+        [...gitOptions, "worktree", "add", "-b", branch, directory, base],
+        execution,
+      );
     }
   };
   try {
@@ -1025,7 +1118,23 @@ const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
       "literal"
     )
       validateOrderHostRules(mainPath, workOrderId, { creating: true });
-    ensureWorktree(clone, target, baseCommit);
+    // The host fetch is the unpinned start's only target transport. If a
+    // missed fetch leaves required blobs absent, checkout cannot fetch them.
+    const checkoutOptions = unpinned
+      ? { env: { ...process.env, GIT_ALLOW_PROTOCOL: "" } }
+      : {};
+    if (unpinned && !fetched && !existsSync(target) && partialClone(clone)) {
+      missingObject = firstMissingCheckoutObject(
+        clone,
+        baseCommit,
+        checkoutOptions,
+      );
+      if (missingObject)
+        throw new Error(
+          "The registered clone lacks content needed to check out the saved commit",
+        );
+    }
+    ensureWorktree(clone, target, baseCommit, HOST_GIT_READ, checkoutOptions);
     ensureWorktree(mainPath, launchpad, launchpadBase);
     advisePublicationAtStart(launchpad);
     const source = readFileSync(
@@ -1041,6 +1150,9 @@ const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
     await carrySiblingReceipts(mainPath, launchpad, receipts);
     carryLocalTerms(mainPath, launchpad);
     carryPendingOverrides(mainPath, launchpad, refreshControlProjection);
+    // Activation takes an unpinned order's base from its own worktree
+    // registration. Main advertises the pair only after preparation succeeds.
+    recordTargetWorktree(launchpad, entry);
     const state = readControl(launchpad).orders.get(workOrderId)?.state;
     if (!state || ["closed", "withdrawn"].includes(state.phase)) {
       const activated = spawnSync(
@@ -1074,7 +1186,6 @@ const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
     checkTargetHarness(target, options);
     registered = true;
     recordTargetWorktree(mainPath, entry);
-    recordTargetWorktree(launchpad, entry);
     const repository = loadConfig(mainPath).repositories[entry.repositoryId];
     const launchLines = hostLaunchLines(mainPath, entry, repository);
     forgetTargetStart(mainPath, workOrderId);
@@ -1118,8 +1229,17 @@ const startTargetWorktree = async (mainPath, entry, { fresh = false } = {}) => {
         { cause: error },
       );
     }
+    const promised =
+      missingObject ??
+      (unpinned &&
+        /could not fetch ([0-9a-f]{40}|[0-9a-f]{64}) from promisor remote/u.exec(
+          error.message,
+        )?.[1]);
+    const remedy = promised
+      ? `restore the missing objects for ${baseCommit} in the registered clone, including ${promised},`
+      : "correct the reported condition";
     throw new Error(
-      `${error.message}. Target start is preserved; correct the reported condition and retry from ${mainPath}: node ${shellQuote(join(mainPath, "scripts/worktree.mjs"))} start ${workOrderId} ${shellQuote(workOrderPath)}`,
+      `${error.message}. Target start is preserved; ${remedy} and retry from ${mainPath}: node ${shellQuote(join(mainPath, "scripts/worktree.mjs"))} start ${workOrderId} ${shellQuote(workOrderPath)}`,
     );
   }
 };
@@ -1408,7 +1528,7 @@ const main = async () => {
         "usage: worktree start WO-NNN docs/work-orders/<file>.md",
       );
     const pending = readTargetStart(mainPath, workOrderId);
-    const readStartAuthority = (recovery = false) => {
+    const readStartAuthority = () => {
       const source = readFileSync(
         workOrderAuthorityPath(mainPath, workOrderId, workOrderPath),
         "utf8",
@@ -1418,20 +1538,28 @@ const main = async () => {
         throw new Error(
           `${workOrderId} is an umbrella record superseded by ${umbrella.successors.join(", ")}; activate a successor instead`,
         );
-      const declaration = parseRepositoryDeclaration(source, workOrderPath);
-      return declaration
-        ? targetStartPlan(mainPath, declaration, workOrderId, { recovery })
-        : undefined;
+      return parseRepositoryDeclaration(source, workOrderPath);
     };
-    const initial = readStartAuthority(Boolean(pending));
+    const initial = readStartAuthority();
+    if (initial && !pending)
+      targetStartLocation(mainPath, initial, workOrderId);
     ensureClean(mainPath);
     readPendingReceipts(mainPath);
     if (pending) {
+      const plan =
+        initial &&
+        targetStartPlan(
+          mainPath,
+          {
+            id: initial.id,
+            baseCommit: initial.baseCommit ?? pending.baseCommit,
+          },
+          workOrderId,
+          { recovery: true },
+        );
       if (
-        !initial ||
-        Object.entries(initial).some(
-          ([key, value]) => pending[key] !== value,
-        ) ||
+        !plan ||
+        Object.entries(plan).some(([key, value]) => pending[key] !== value) ||
         pending.launchpad !== target ||
         pending.runtimeRoot !== mainPath ||
         pending.workOrderPath !== workOrderPath ||
@@ -1442,7 +1570,9 @@ const main = async () => {
         throw new Error(
           "pending target start differs from the current authority; source retained",
         );
-      await startTargetWorktree(mainPath, pending);
+      await startTargetWorktree(mainPath, pending, {
+        unpinned: !initial.baseCommit,
+      });
       return;
     }
     if (existsSync(target)) throw new Error(`target already exists: ${target}`);
@@ -1451,13 +1581,14 @@ const main = async () => {
     runGit(mainPath, ["fetch", "origin", "main"]);
     runGit(mainPath, ["merge", "--ff-only", "origin/main"]);
     // Re-read the authority after fast-forwarding, before either worktree exists.
-    const targetPlan = readStartAuthority();
+    const declaration = readStartAuthority();
     const siblingReceipts = capturePendingReceipts(mainPath);
     admitStartWrites(target);
-    if (targetPlan) {
+    if (declaration) {
+      const location = targetStartLocation(mainPath, declaration, workOrderId);
       if (
-        loadConfig(mainPath).repositories[targetPlan.repositoryId]
-          ?.hostRules === "literal"
+        loadConfig(mainPath).repositories[location.repositoryId]?.hostRules ===
+        "literal"
       )
         validateOrderHostRules(mainPath, workOrderId, { creating: true });
       // The clone's forge identity at start binds the hook's admission to
@@ -1465,10 +1596,10 @@ const main = async () => {
       // null and the admission then binds nothing extra.
       let origin = null;
       try {
-        origin = parseGitHubTarget(pushUrl(targetPlan.clone)).identity;
+        origin = parseGitHubTarget(pushUrl(location.clone)).identity;
       } catch (error) {
         const remote = runGit(
-          targetPlan.clone,
+          location.clone,
           ["config", "--get", "remote.origin.url"],
           { onFailure: () => "" },
         );
@@ -1478,8 +1609,32 @@ const main = async () => {
           );
         origin = null;
       }
+      const { resolvedFrom, ...binding } = resolveTargetStartBase(
+        location,
+        declaration,
+        (validated) => fetchTargetStartCommit(mainPath, validated),
+      );
+      if (resolvedFrom && resolvedFrom !== "origin") {
+        // Read the commit alone. A diff can ask a partial clone for blobs
+        // from the parent even when the caller only needs the date.
+        const date = runGit(
+          binding.clone,
+          [
+            ...HOST_GIT_READ,
+            "log",
+            "--no-walk",
+            "--no-patch",
+            "--format=%cI",
+            binding.baseCommit,
+          ],
+          { env: { ...process.env, GIT_ALLOW_PROTOCOL: "" } },
+        );
+        console.warn(
+          `Advisory: could not fetch origin/${binding.baseBranch} for repository ${binding.repositoryId}. Starting from ${resolvedFrom} at ${binding.baseCommit} (${date}).`,
+        );
+      }
       const entry = {
-        ...targetPlan,
+        ...binding,
         origin,
         siblingReceipts,
         launchpad: target,
@@ -1491,7 +1646,11 @@ const main = async () => {
           .digest("hex"),
       };
       recordTargetStart(mainPath, entry);
-      await startTargetWorktree(mainPath, entry, { fresh: true });
+      await startTargetWorktree(mainPath, entry, {
+        fresh: true,
+        unpinned: !declaration.baseCommit,
+        fetched: resolvedFrom === "origin",
+      });
       return;
     }
     // Everything from the worktree's creation on is undone when the host

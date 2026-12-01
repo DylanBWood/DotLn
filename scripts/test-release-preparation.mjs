@@ -4,6 +4,7 @@ import {
   removeTemporaryPath as rmSync,
 } from "./lib/temporary-roots.mjs";
 import { posix } from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { execGit } from "./lib/git.mjs";
 import test from "node:test";
@@ -125,6 +126,51 @@ const git = (root, ...args) =>
     ],
     { stdio: "pipe" },
   );
+
+test("target release preparation keeps its filed heading and reports that outcome", (t) => {
+  const f = fixture({ target: null });
+  t.after(f.dispose);
+  const scripts = dirname(fileURLToPath(import.meta.url));
+  symlinkSync(scripts, join(f.root, "scripts"));
+  const pin = "c".repeat(40);
+  for (const id of ["WO-099", "WO-100", "WO-101"])
+    writeFileSync(
+      join(f.root, `docs/control/orders/${id}.jsonl`),
+      JSON.stringify({
+        schemaVersion: 1,
+        type: "WorkOrderActivated",
+        workOrderId: id,
+        workOrderPath: `docs/work-orders/${id}-fixture.md`,
+        ...(id === "WO-099"
+          ? { repositoryId: "service", baseCommit: pin }
+          : {}),
+      }) + "\n",
+    );
+  writeFileSync(
+    join(f.root, f.state.workOrderPath),
+    f.sources[f.state.workOrderPath].replace(
+      "**Release classification:**",
+      `**Repository:** service @ ${pin}\n**Release classification:**`,
+    ),
+  );
+  git(f.root, "add", "-A");
+  git(f.root, "commit", "-qm", "Filed target order with legacy heading");
+  const output = execFileSync(
+    process.execPath,
+    [join(scripts, "release.mjs"), "prepare", "--local"],
+    {
+      cwd: f.root,
+      encoding: "utf8",
+      env: { ...process.env, DOTLN_LAUNCHPAD: f.root },
+    },
+  );
+  assert.equal(git(f.root, "status", "--porcelain").toString(), "");
+  assert.ok(
+    output.includes("target order records no release; no files changed"),
+    output,
+  );
+  assert.ok(output.includes("the order's heading stays as filed"), output);
+});
 
 test("release preparation carries configured names through normalization, renaming and collision retiming", (t) => {
   const f = fixture();

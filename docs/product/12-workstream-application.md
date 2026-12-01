@@ -255,13 +255,16 @@ the launchpad's `refs/heads/main`; it stays current, stale no, regardless of
 the branch running the refresh, and unreadable main stays unknown.
 A later target change is observed on refresh, not silently folded into a check.
 
-**Registered-target field (WO-071, 2026-09-21).** A bounded target order names
-that boundary in leading metadata as `**Repository:** <id> @ <base-commit>`.
-The launchpad's version-1 configuration resolves the id to its declared base
-branch, relative worktree parent, opaque class and authority profile; absence of
-the field means `self`. Activation retains only the public id and immutable base
-commit in control state and projections, never the physical target or worktree
-path. The profile narrows the compiled base, and any allowance beyond it is an
+**Registered-target field.** A target order names its repository in leading
+metadata as `**Repository:** <id>`. Its start resolves the registered base
+branch to a commit. To start at a specific revision, file
+`**Repository:** <id> @ <base-commit>` with the full commit id. The
+launchpad's version-1 configuration declares the base branch, relative
+worktree parent, opaque class and authority profile. An order that omits the
+field selects `self`. Activation records the public id and immutable base
+commit. Physical paths stay in the local registry. [Target order bases](../evidence/WO-291/decisions.md#wo-291-d002--resolve-the-base-once "Core evidence")
+
+The profile narrows the compiled base, and any allowance beyond it is an
 explicit `registered-repository` grant with retained provenance. This gives the
 next target-worktree lifecycle a repository/revision/authority interface it can
 consume without restating or silently widening the order.

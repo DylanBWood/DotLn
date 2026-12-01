@@ -217,7 +217,9 @@ export function renderDerivedAuthority(
     compiled.repo === "self"
       ? ""
       : `**Repository:** ${compiled.repo} @ ${compiled.baseCommit}\n`;
-  const source = `# ${compiled.workOrderId} — ${title} (version assigned at activation)
+  const releaseLabel =
+    compiled.repo === "self" ? " (version assigned at activation)" : "";
+  const source = `# ${compiled.workOrderId} — ${title}${releaseLabel}
 
 **Model:** any capable model; record the actual model used.
 **Effort:** executor any; verifier any; reviewer any.

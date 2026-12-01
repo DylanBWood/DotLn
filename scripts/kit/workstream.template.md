@@ -18,9 +18,13 @@ with `npm run work-orders -- index`; `index --check` reuses the recorded Git
 facts and remains checkable without target checkouts. A later target change
 becomes visible at the next explicit refresh.
 
-Integration is `current` when the declared base equals the target's configured
-base-branch tip, `behind` when the base is its ancestor, `diverged` otherwise,
-and `unknown` when Git cannot establish it. Stale is `no` for current, `yes`
+Before activation, the Base column shows the registered base branch for
+an unpinned target and the declared commit for a pinned target. Once
+activated, both show the commit the start recorded. The observation record
+holds `unknown` until a commit is known. Integration is `current` when that
+commit equals the target's configured base-branch tip, `behind` when it is
+an ancestor, `diverged` otherwise, and `unknown` when Git cannot establish
+the relationship. Stale is `no` for current, `yes`
 for behind or diverged, and `unknown` for unknown. A green sibling does not
 change another member's observation. An order without `**Repository:**` is
 `self`: both its base and integration target are the launchpad's
@@ -137,7 +141,7 @@ set it. The history of how a rule arrived stays in that decision.
 
 | Order  | Repository | Base       | Role in the outcome |
 | ------ | ---------- | ---------- | ------------------- |
-| WO-NNN | <id/self>  | <commit>   | <one line>          |
+| WO-NNN | <id/self>  | <branch or commit> | <one line>          |
 
 ## Dependency and compatibility plan
 

@@ -17135,6 +17135,8 @@ const GATE_PATH_FILES = [
   ["scripts/sync.mjs", []],
   ["scripts/license-surfaces.mjs", []],
   ["scripts/lib/bounded-command.mjs", []],
+  // Target startup uses the same table for its own remote read.
+  ["scripts/worktree.mjs", [], "fetchTargetStartCommit"],
   [
     "scripts/work-orders.mjs",
     [

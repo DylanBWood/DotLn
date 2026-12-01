@@ -888,6 +888,10 @@
     {
       "name": "v1.5.1",
       "object": "0b7695422d00f927e517f6022b4739d5a11feffd"
+    },
+    {
+      "name": "v1.6.0",
+      "object": "2661989f29db62c0cd26cc7e7aca5efa8834ea70"
     }
   ],
   "table": "v1.0.1"

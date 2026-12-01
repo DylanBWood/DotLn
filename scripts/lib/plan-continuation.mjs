@@ -23,15 +23,19 @@ import {
   parseMarkdown,
 } from "./markdown-links.mjs";
 import { readWorkOrder } from "./work-order-document.mjs";
+import { firstDifferingLine } from "./validation.mjs";
 
 const capabilityTable = (root) =>
   docRelative(root, "planning", "capability-table.md");
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const requireSamePlan = (condition, reason) => {
-  if (!condition)
-    throw new Error(
-      `planning pass needs a receipt matching the current subject: ${reason}`,
-    );
+const requireSamePlan = (condition, reason, location) => {
+  if (condition) return;
+  const detail = location
+    ? ` in ${location()}. To keep the approved order, restore the judged line. To amend it, record the operator's authorization in the order's decisions and run npm run plan -- amend-order with the order ID, decision ID and reason.`
+    : "";
+  throw new Error(
+    `planning pass needs a receipt matching the current subject: ${reason}${detail}`,
+  );
 };
 
 // A work order's text is read through the work-order reader, which drops a
@@ -324,7 +328,7 @@ const executionRecord = "Execution record";
 // What the reader takes for text is admitted: a label a record writes in a
 // list item, a quotation or a code block, and bold words that open a line
 // and run on into their sentence.
-const onlyExecutionRecords = (after, from) => {
+const unexpectedExecutionRecord = (after, from) => {
   const { order, shift } = readOrder(after);
   const at = from - shift;
   const blocks = order.tree.children.filter(
@@ -333,28 +337,63 @@ const onlyExecutionRecords = (after, from) => {
   const sections = markdownHeadings(order.source, order.tree).filter(
     (heading) => heading.start >= at && heading.depth <= 2,
   );
-  return (
-    sections.length > 0 &&
-    blocks[0].position.start.offset === sections[0].start &&
-    blocks.length > 1 &&
-    !order.source.slice(at, sections[0].start).trim() &&
-    sections.every(
-      (heading) => heading.depth === 2 && heading.title === executionRecord,
-    ) &&
-    !order.labels.some((label) => label.start >= at)
+  if (
+    !sections.length ||
+    blocks[0]?.position.start.offset !== sections[0].start ||
+    blocks.length < 2 ||
+    order.source.slice(at, sections[0].start).trim()
+  )
+    return from + Math.max(0, after.slice(from).search(/\S/u));
+  const section = sections.find(
+    (heading) => heading.depth !== 2 || heading.title !== executionRecord,
   );
+  const label = order.labels.find((label) => label.start >= at);
+  if (section || label)
+    return (
+      shift + Math.min(section?.start ?? Infinity, label?.start ?? Infinity)
+    );
 };
 
-const executionAppendix = (before, after) => {
+// Each normalization replaces one admitted field or prefix. Account for its
+// change in line count when the refusal falls in the unchanged suffix.
+function lineInCurrentOrder(line, normalized, previousSources) {
+  let lines = normalized.split("\n");
+  for (let i = previousSources.length - 1; i >= 0; i--) {
+    const physical = previousSources[i].split("\n");
+    const delta = physical.length - lines.length;
+    if (delta) {
+      let end = lines.length;
+      while (
+        end > 0 &&
+        end + delta > 0 &&
+        lines[end - 1] === physical[end + delta - 1]
+      )
+        end--;
+      line =
+        line > end ? line + delta : Math.min(line, Math.max(1, end + delta));
+    }
+    lines = physical;
+  }
+  return line;
+}
+
+const executionAppendix = (before, after, changedOrder) => {
   const prefix = before.trimEnd();
   if (after.trimEnd() === prefix) return false;
+  const location = (line) =>
+    changedOrder &&
+    (() =>
+      `${changedOrder.path}, line ${lineInCurrentOrder(line(), after, changedOrder.previousSources)}`);
   requireSamePlan(
     after.startsWith(prefix),
     "existing work-order bytes changed",
+    location(() => firstDifferingLine(before, after)),
   );
+  const unexpected = unexpectedExecutionRecord(after, prefix.length);
   requireSamePlan(
-    onlyExecutionRecords(after, prefix.length),
+    unexpected === undefined,
     "only an appended execution-record section is an execution update",
+    location(() => after.slice(0, unexpected).split("\n").length),
   );
   return true;
 };
@@ -779,6 +818,13 @@ export function checkPlanContinuation(
   for (const { path, workOrderId } of judged.orders) {
     let before = original.read(path);
     let after = read(path);
+    const changedOrder = { path, previousSources: [] };
+    const normalizeAfter = (source) => {
+      if (source !== after) {
+        changedOrder.previousSources.push(after);
+        after = source;
+      }
+    };
     const amendment = amendments.find(
       (row) =>
         row.workOrderId === workOrderId &&
@@ -794,11 +840,17 @@ export function checkPlanContinuation(
         amendment.orderLength <= normalized.length,
         "execution amendment approved length exceeds the current order source",
       );
-      if (normalized.length !== amendment.orderLength)
+      if (normalized.length !== amendment.orderLength) {
+        // An amendment binding strips trailing space and can remove a
+        // leading Workstream field. Map those two physical edits separately.
+        normalizeAfter(after.trimEnd());
+        normalizeAfter(normalized);
         executionAppendix(
           normalized.slice(0, amendment.orderLength),
           normalized,
+          changedOrder,
         );
+      }
       updates.push({
         path,
         workOrderId,
@@ -820,8 +872,9 @@ export function checkPlanContinuation(
           after.slice(end).startsWith("\n" + LEGACY_COST_HEADER),
         "legacy cost header must follow the title",
       );
-      after =
-        after.slice(0, end) + after.slice(end + 1 + LEGACY_COST_HEADER.length);
+      normalizeAfter(
+        after.slice(0, end) + after.slice(end + 1 + LEGACY_COST_HEADER.length),
+      );
       updates.push({
         path,
         workOrderId,
@@ -860,7 +913,7 @@ export function checkPlanContinuation(
             "changed Cost declaration has no text-bound disposition",
           );
           if (oldCost) before = before.replace(oldCost, "");
-          if (newCost) after = after.replace(newCost, "");
+          if (newCost) normalizeAfter(after.replace(newCost, ""));
           updates.push({ path, workOrderId, kind: "disposed-cost" });
         }
       }
@@ -893,10 +946,11 @@ export function checkPlanContinuation(
           ? after.indexOf(newCriterion.text, criteria.start + shift)
           : -1;
         requireSamePlan(target >= 0, "disposed criterion text not found");
-        after =
+        normalizeAfter(
           after.slice(0, target) +
-          oldCriterion.text +
-          after.slice(target + newCriterion.text.length);
+            oldCriterion.text +
+            after.slice(target + newCriterion.text.length),
+        );
         updates.push({
           path,
           workOrderId,
@@ -922,10 +976,11 @@ export function checkPlanContinuation(
         (canonical[2] ?? canonical[3]).toLowerCase() ===
           legacyClassification[2].toLowerCase()
       ) {
-        after =
+        normalizeAfter(
           after.slice(0, declared.at) +
-          legacyClassification[0] +
-          after.slice(declared.at + canonical[0].length);
+            legacyClassification[0] +
+            after.slice(declared.at + canonical[0].length),
+        );
         updates.push({
           path,
           workOrderId,
@@ -957,7 +1012,9 @@ export function checkPlanContinuation(
         kind: "typed-dependency-migration",
         source: "WO-043 criterion 5",
       });
-    if (executionAppendix(before, migrated.source))
+    normalizeAfter(assigned.source);
+    normalizeAfter(migrated.source);
+    if (executionAppendix(before, after, changedOrder))
       updates.push({ path, workOrderId, kind: "execution-record" });
   }
   const capabilityInputs = (subject) =>

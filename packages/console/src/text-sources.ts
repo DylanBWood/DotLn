@@ -210,11 +210,27 @@ export function parseWorkstreams(text: string): readonly WorkstreamRow[] {
             ].map((key) => [key, string(member[key])]),
           ),
         };
+        // Until a target starts, the index projects the registration's
+        // base branch while its integration and staleness remain unknown.
+        const branchBase =
+          values["repository"] !== "self" &&
+          values["integration"] === "unknown" &&
+          [
+            "draft",
+            "withdrawn",
+            "superseded",
+            "historical (time-indexed)",
+            "unreadable",
+          ].includes(values["phase"]!) &&
+          /^\S+$/u.test(values["base"]!);
         if (
           !/^WO-\d{3}$/u.test(workOrder) ||
           seen.has(key) ||
           !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u.test(values["repository"]!) ||
-          !/^(?:[0-9a-f]{40}|[0-9a-f]{64}|unknown)$/u.test(values["base"]!) ||
+          (!branchBase &&
+            !/^(?:[0-9a-f]{40}|[0-9a-f]{64}|unknown)$/u.test(
+              values["base"]!,
+            )) ||
           !/^(?:[0-9a-f]{40}|[0-9a-f]{64}|unknown)$/u.test(
             string(member["targetCommit"]),
           ) ||

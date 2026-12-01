@@ -250,12 +250,22 @@ const READ_LANE = Object.freeze({
   prefix: "dotln-remote-read-",
   refusal: (reason) => new Error(`remote read refused: ${reason}`),
 });
-function withHostLane(run, { name, prefix, refusal }) {
+function withHostLane(run, { name, prefix, refusal }, objectFormat) {
   const lane = createScratchRoot(join(tmpdir(), prefix));
   try {
-    const init = spawnGit(["init", "--quiet", "--bare", "--template=", lane], {
-      encoding: "utf8",
-    });
+    const init = spawnGit(
+      [
+        "init",
+        "--quiet",
+        "--bare",
+        "--template=",
+        ...(objectFormat ? [`--object-format=${objectFormat}`] : []),
+        lane,
+      ],
+      {
+        encoding: "utf8",
+      },
+    );
     if (init.status !== 0)
       throw refusal(`git init failed for the ${name}: ${init.stderr}`);
     const inLane = (args, { boundMs, ...options } = {}) => {
@@ -289,7 +299,8 @@ function withHostLane(run, { name, prefix, refusal }) {
   }
 }
 const withPublishLane = (run) => withHostLane(run, PUBLISH_LANE);
-const withReadLane = (run) => withHostLane(run, READ_LANE);
+const withReadLane = (run, objectFormat) =>
+  withHostLane(run, READ_LANE, objectFormat);
 /** The bound fetchIntoCheckout puts on a checkout's fetch of its own remote, the
  * read before it included: ten minutes, half the nineteen-minute stall that set
  * it and above every recorded fetch. The drive route's merged-base fetch keeps
@@ -316,7 +327,7 @@ export function fetchRemoteBranch(
   repo,
   url,
   branch,
-  { beforeImport, timeoutMs, alternates = false } = {},
+  { beforeImport, timeoutMs, alternates = false, objectFormat } = {},
 ) {
   return withReadLane((inLane, lane) => {
     // Each call is given what the last one left of the one bound.
@@ -392,7 +403,7 @@ export function fetchRemoteBranch(
       rmSync(scratch, { recursive: true, force: true });
     }
     return commit;
-  });
+  }, objectFormat);
 }
 /** A checkout's fetch of a branch of its own remote, which update --finish, the
  * target close and the target publish share: the lane borrows the checkout's
@@ -401,12 +412,18 @@ export const fetchIntoCheckout = (
   repo,
   url,
   branch,
-  { beforeImport, timeoutMs = REMOTE_FETCH_TIMEOUT_MS } = {},
+  {
+    beforeImport,
+    timeoutMs = REMOTE_FETCH_TIMEOUT_MS,
+    alternates = true,
+    objectFormat,
+  } = {},
 ) =>
   fetchRemoteBranch(repo, url, branch, {
     beforeImport,
     timeoutMs,
-    alternates: true,
+    alternates,
+    objectFormat,
   });
 /** The commit a remote branch names, or null without one, read through the
  * lane, which costs no objects when the commit is already held. */

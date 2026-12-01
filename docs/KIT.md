@@ -948,6 +948,28 @@ which cites the decision).
 
 #### How a session reaches the target
 
+For an order filed with `**Repository:** <id>`, `worktree start` fetches
+the registered base branch from the target clone's `origin`. The new
+worktree starts at the fetched commit. If the fetch fails or times out,
+the start names the cached remote-tracking commit and its date. With no
+`origin`, it uses the clone's local base branch and gives the same advisory.
+A filed pin starts at its specified commit. The activation records the
+commit for every later phase.
+
+The start creates the target worktree with the clone's Git hooks off, for
+a pinned order too. A `post-checkout` hook does not run then. If the
+repository relies on one to prepare a new worktree, run that step in the
+worktree after the start. Later Git commands there use the repository's
+hooks as usual.
+
+A partial clone can hold the cached commit while some files are still on
+the remote. After the fetch fails or times out, the start checks that the
+clone has everything needed to check out that commit. If an object is
+missing, the command names it and stops before creating either worktree.
+Restore the required objects in the registered clone and rerun the
+printed command. The retry uses the saved commit even if the remote
+branch has advanced. [Target order bases and activation in the execution guide](product/07-execution-guide.md#where-the-control-plane-finds-its-documents)
+
 - `worktree start` prints sessions starting in the launchpad for Codex
   (`codex --add-dir <target>`), Copilot (`copilot --allow-tool …`) and
   Claude Code (`claude`, then `resume: next`).
@@ -1594,6 +1616,14 @@ file must be a regular file contained in the launchpad.
 
 A planning pass runs here with the same commands as in core, using this
 instance's records.
+
+When filing an order against a registered repository, put its id in the
+leading metadata as `**Repository:** <id>` and end the title at the reader
+outcome. The start selects the base branch's tip. Use
+`**Repository:** <id> @ <full-commit>` when the work calls for a specific
+revision, such as a contract compiled against that commit. An order for
+the launchpad itself uses the version placeholder in its title and omits
+the repository line.
 
 In this section:
 

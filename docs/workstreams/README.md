@@ -14,14 +14,21 @@ work-orders -- index`; `index --check` reuses the recorded Git facts and
 remains checkable without target checkouts. A later target change becomes
 visible at the next explicit refresh.
 
-Integration is `current` when the declared base equals the target's configured
-base-branch tip, `behind` when the base is its ancestor, `diverged` otherwise,
-and `unknown` when Git cannot establish it. Stale is `no` for current, `yes`
-for behind or diverged, and `unknown` for unknown. A green sibling does not
-change another member's observation. An order without `**Repository:**` is
-`self`: both its base and integration target are the launchpad's
-`refs/heads/main` observed at refresh. It reads `current`, stale `no`, from
-any branch; an unreadable main remains `unknown`. Paths to local clones never enter the record.
+Before activation, the Base column shows the registered base branch for
+an unpinned target and the declared commit for a pinned target. Once
+activated, both show the commit the start recorded. The observation record
+holds `unknown` until a commit is known.
+
+Integration is `current` when that commit equals the target's configured
+base-branch tip, `behind` when it is an ancestor, `diverged` otherwise,
+and `unknown` when Git cannot establish the relationship. Stale is `no`
+for current, `yes` for behind or diverged, and `unknown` for unknown.
+Each member has its own observation.
+
+An order without `**Repository:**` is a `self` order. Both its base and
+integration target are the launchpad's `refs/heads/main` observed at refresh.
+It reads `current`, stale `no`, from any branch. An unreadable main remains
+`unknown`. Local clone paths stay out of the record.
 
 Files match `WS-NNN-\*.md` under the configured `workstreams` root. Each has
 exactly one block, with an id matching its filename. Membership comes from
@@ -52,7 +59,7 @@ the two-page index's one-card-per-order contract.
 
 | Order  | Repository | Base       | Role in the outcome |
 | ------ | ---------- | ---------- | ------------------- |
-| WO-NNN | <id/self>  | <commit>   | <one line>          |
+| WO-NNN | <id/self>  | <branch or commit> | <one line>          |
 
 ## Dependency and compatibility plan
 

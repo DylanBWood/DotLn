@@ -1,4 +1,4 @@
-# WO-291 — A target order starts from its base branch's tip, and its heading claims no version (version assigned at activation)
+# WO-291 — A target order starts from its base branch's tip, and its heading claims no version (v1.7.0)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).
