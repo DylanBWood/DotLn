@@ -176,6 +176,7 @@ const fixture = (
   {
     baseIgnore,
     baseFiles = {},
+    targetObjectFormat,
     selfOrder = false,
     roots = { docs: "records", control: "records/state" },
   } = {},
@@ -190,12 +191,17 @@ const fixture = (
     "DOTLN_ACCOUNT_LABEL",
   ])
     delete env[key];
-  const repository = (name) => {
+  const repository = (name, objectFormat) => {
     const origin = join(base, `${name}.git`);
     const root = join(base, name);
     mkdirSync(origin);
-    git(origin, "init", "--bare", "-q", "-b", "main");
-    git(base, "-c", "maintenance.auto=false", "clone", "-q", origin, root);
+    const format = objectFormat ? [`--object-format=${objectFormat}`] : [];
+    git(origin, "init", "--bare", "-q", "-b", "main", ...format);
+    if (objectFormat) {
+      git(base, "init", "-q", "-b", "main", ...format, root);
+      git(root, "remote", "add", "origin", origin);
+    } else
+      git(base, "-c", "maintenance.auto=false", "clone", "-q", origin, root);
     git(root, "config", "user.email", "fixture@example.invalid");
     git(root, "config", "user.name", "Fixture");
     // Git starts a detached repack after a commit or a received push. A
@@ -207,7 +213,7 @@ const fixture = (
     return root;
   };
   fixtureEnvironments.set(base, env);
-  const clone = repository("target");
+  const clone = repository("target", targetObjectFormat);
   write(clone, "source.txt", "declared base\n");
   if (baseIgnore) write(clone, ".gitignore", baseIgnore);
   for (const [path, bytes] of Object.entries(baseFiles))

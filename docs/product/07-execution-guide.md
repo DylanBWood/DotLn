@@ -1059,15 +1059,39 @@ to these hosts beside the forge host. Other screening, triage and verification
 remain unchanged; a declaration confers no trust. The direct observer accepts
 `--request <target-request.json>` alongside its store and number to load them.
 
-A target work order adds exactly one leading metadata line,
-`**Repository:** <id> @ <base-commit>`, where the base is a full 40- or 64-hex
-object id. Absence remains the byte-compatible `self` case. Activation resolves
-the id through the launchpad configuration and records only `repositoryId` and
-`baseCommit`; the current-state Markdown, JSON status (including its orders
-list), and generated work-order index project the same pair. The configured
-worktree parent and every other physical path stay out of those records. An
-unknown id, missing base, malformed object id or malformed registered profile
-refuses before the activation event.
+A target work order names its registered repository with one leading
+`**Repository:** <id>` line. At `worktree start`, the host fetches the
+registration's `baseBranch` from the clone's `origin` and starts at the
+returned commit. If the fetch fails or times out, the start uses
+`refs/remotes/origin/<baseBranch>`. A clone without `origin` supplies
+`refs/heads/<baseBranch>`. The advisory gives the fallback commit and its
+committer date. To build against a particular revision, file
+`**Repository:** <id> @ <base-commit>` with its full 40- or 64-hex commit.
+An order for the launchpad itself omits the field.
+
+The host makes that fetch from a repository of its own, at the first
+address `origin` has configured. It uses none of the clone's transport
+settings and leaves the clone's base branch and remote-tracking refs where
+they were. For both forms of the line it creates the target worktree with
+the clone's hooks off, so a `post-checkout` hook does not run in the start.
+Git commands a session runs in the worktree afterwards use the target's
+hooks as before. [Hooks at the start](../evidence/WO-291/decisions.md#wo-291-d020--the-start-runs-none-of-the-clones-hooks-for-either-form-of-the-line "Core evidence")
+
+When a fetch fails or reaches its deadline, checkout uses the objects
+already in the registered clone. A partial clone may hold the commit
+while a file needed to check it out is missing. The start then names a
+missing object, keeps the commit pending and stops before creating the
+worktrees. Restore the required objects in the clone and retry the
+printed start command. [Partial-clone recovery](../evidence/WO-291/decisions.md#wo-291-d013--when-a-cached-commit-lacks-checkout-content "Core evidence")
+
+Activation records the target's `repositoryId` and `baseCommit` in the
+control log. Status and the generated index show that pair. A retry uses
+the commit the pending start recorded. Direct activation of an unpinned
+order needs its started worktree. A withdrawal before start records the
+repository id and any pin the order actually declared. Physical paths stay
+in the local registry. An unknown id, malformed pin or unreadable declared
+profile refuses activation. [Target order bases](../evidence/WO-291/decisions.md#wo-291-d002--resolve-the-base-once "Core evidence")
+
 An optional leading `**Workstream:** WS-NNN` field groups the order under a
 matching document in the configured `workstreams` root; the index validates
 its JSON membership block and records target facts for the board, with

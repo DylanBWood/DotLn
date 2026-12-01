@@ -4863,7 +4863,7 @@ const main = async () => {
         );
       readWorkOrderAuthority(toolRoot, state, null, { versioned: false });
       writeOutput(
-        `${state.workOrderId}: target order records no release; no files changed.\n`,
+        `${state.workOrderId}: target order records no release; no files changed, and the order's heading stays as filed.\n`,
       );
       return;
     }

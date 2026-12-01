@@ -167,6 +167,11 @@ export const TIME_LIMITS = Object.freeze({
     "a test selection under node scripts/harness.mjs bounded, complete or by name; each task inside it keeps its own limit",
     "the selection is ended and the probe fails as time",
   ),
+  "worktree.target-start-fetch": limit(
+    600_000,
+    "the remote base-branch lookup and fetch for an unpinned target order at worktree start",
+    "the start uses the clone's cached base and reports its commit and date",
+  ),
   "host.temp-root": limit(
     2_000,
     "the read of the user's temporary directory, where gates, probes and the guard keep host state; a dispatch reads it too, under the hook's own fixed bound",

@@ -1,11 +1,16 @@
 # Work-order template
 
-Use this template when filing a new `WO-NNN-<name>.md`. Replace the placeholders;
-the opaque number is an identifier, not a priority.
+Use this template when filing a new `WO-NNN-<name>.md`. Fill in the
+outcome and the registered repository id. The number identifies the order.
+For a target that needs a particular revision, append ` @ <full-commit>`
+to the repository line. For work on the launchpad itself, omit that line
+and use `# WO-NNN — Reader outcome (version assigned at activation)` as
+the heading.
 
 ```markdown
-# WO-NNN — Reader outcome (version assigned at activation)
+# WO-NNN — Reader outcome
 
+**Repository:** <id>
 **Model:** Assigned model and role requirements.
 **Effort:** executor xhigh+; verifier xhigh+; reviewer any.
 **Release classification:** Classification and compatibility rationale.

@@ -764,6 +764,51 @@ export async function fixtures() {
     await movedAmendmentFixtures();
     await frontPageAmendmentFixtures();
     await check(
+      "a changed judged order names the first changed line and the amendment routes",
+      async () => {
+        const repo = makeRepo(parent, "changed-order-lines");
+        const path = orderPath("WO-901");
+        mutate(
+          repo,
+          path,
+          "# WO-901 — Fixture",
+          "# WO-901 — Fixture (version assigned at activation)",
+        );
+        await writeDirectReceipt(repo);
+        commit(repo, "Record the judged order");
+        const judged = read(repo, path);
+        const assigned = judged.replace(
+          "(version assigned at activation)",
+          "(v1.7.0)",
+        );
+        write(repo, path, assigned);
+        await plan(["check"], repo);
+        for (const [source, before, after] of [
+          [judged, "(version assigned at activation)", "(deferred)"],
+          [judged, "Move the shape.", "Change the shape."],
+          [assigned, "Move the shape.", "Change the shape."],
+        ]) {
+          const line =
+            judged.split("\n").findIndex((text) => text.includes(before)) + 1;
+          assert.ok(line > 0);
+          write(repo, path, source.replace(before, after));
+          await assert.rejects(plan(["check"], repo), (error) => {
+            assert.ok(error.message.includes(path), error.message);
+            assert.ok(error.message.includes(`line ${line}`), error.message);
+            assert.ok(
+              error.message.includes("restore the judged line"),
+              error.message,
+            );
+            assert.ok(
+              error.message.includes("npm run plan -- amend-order"),
+              error.message,
+            );
+            return true;
+          });
+        }
+      },
+    );
+    await check(
       "WO-178 malformed decision errors name the record without parser excerpts",
       async () => {
         const repo = failureRepo(parent, "malformed-decision");
@@ -5191,14 +5236,17 @@ else {
             (await checkPlanGate(repo)).continuation.committedUpdates[0].kind,
             "authorized-execution-amendment",
           );
-          write(
-            repo,
-            path,
-            retimed + "\n## Changed scope\n\nNot an execution record.\n",
-          );
+          const invalidAppendix =
+            retimed + "\n## Changed scope\n\nNot an execution record.\n";
+          write(repo, path, invalidAppendix);
+          const appendixLine =
+            invalidAppendix.split("\n").indexOf("## Changed scope") + 1;
           await assert.rejects(
             checkPlanGate(repo),
-            /only an appended execution-record section/u,
+            (error) =>
+              error.message.includes(
+                "only an appended execution-record section",
+              ) && error.message.includes(`${path}, line ${appendixLine}.`),
           );
           assert.equal(
             read(repo, OVERRIDES),
@@ -5346,6 +5394,17 @@ else {
           read(repo, OVERRIDES),
           binding,
           "admission neither rebinds nor withdraws the amendment",
+        );
+        const appendix =
+          grouped + "\n## Changed scope\n\nA proposed expansion.\n";
+        const line = appendix.split("\n").indexOf("## Changed scope") + 1;
+        write(repo, path, appendix);
+        await assert.rejects(
+          checkPlanGate(repo),
+          (error) =>
+            error.message.includes(
+              "only an appended execution-record section",
+            ) && error.message.includes(`${path}, line ${line}.`),
         );
         for (const [name, altered] of [
           ["criterion", grouped.replace("useful shape", "different shape")],

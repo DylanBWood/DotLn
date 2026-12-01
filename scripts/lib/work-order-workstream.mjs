@@ -198,24 +198,18 @@ export const workstreamObservationsRecord = (root) =>
   docRelative(root, "control", "workstream-observations.json");
 const observationsCommand = "npm run work-orders -- index";
 
-/** The record's bytes for projected workstreams: each member's observed base,
- * target commit and integration, and nothing a header or the control log
- * says, which the check projects again. */
-export const renderWorkstreamObservations = (workstreams) =>
+/** Store the observed commits. The base branch shown before an order starts
+ * is a display value from its registration and belongs only on its board. */
+export const renderWorkstreamObservations = (workstreams, facts) =>
   `${JSON.stringify(
     {
       schemaVersion: 1,
       workstreams: workstreams.map(({ id, members }) => ({
         id,
-        members: members.map(
-          ({ workOrderId, base, targetCommit, integration, stale }) => ({
-            workOrderId,
-            base,
-            targetCommit,
-            integration,
-            stale,
-          }),
-        ),
+        members: members.map(({ workOrderId }) => ({
+          workOrderId,
+          ...facts.get(`${id}/${workOrderId}`),
+        })),
       })),
     },
     null,
@@ -224,12 +218,12 @@ export const renderWorkstreamObservations = (workstreams) =>
 
 /** Writes the observation record when the index refreshes: its one writer.
  * True when the bytes changed. */
-export function writeWorkstreamObservations(root, workstreams) {
+export function writeWorkstreamObservations(root, workstreams, facts) {
   const display = workstreamObservationsRecord(root);
   const path = join(root, display);
   if (existsSync(path) && !containedRegularFile(path, root))
     throw new Error(`${display}: expected a contained regular file`);
-  const next = renderWorkstreamObservations(workstreams);
+  const next = renderWorkstreamObservations(workstreams, facts);
   if (existsSync(path) && readFileSync(path, "utf8") === next) return false;
   mkdirSync(dirname(path), { recursive: true });
   const temporary = `${path}.${process.pid}.tmp`;
@@ -271,14 +265,19 @@ export const projectWorkstreams = (streams, rows, facts) => {
         throw new Error(
           `${stream.id}/${workOrderId}: missing target observation; run npm run work-orders -- index`,
         );
+      // An amended header can precede the next observation refresh. Its
+      // former base's ancestry and staleness do not describe the new base.
+      const sameBase =
+        !row.repository || row.repository.baseCommit === fact.base;
       return {
         workOrderId,
         repository: row.repository?.id ?? "self",
-        base: row.repository?.baseCommit ?? fact.base,
+        base:
+          row.repository?.baseCommit ?? row.repository?.baseBranch ?? fact.base,
         phase: row.phase,
         verdict: row.state?.latestVerdict ?? "unknown",
-        integration: fact.integration,
-        stale: fact.stale,
+        integration: sameBase ? fact.integration : "unknown",
+        stale: sameBase ? fact.stale : "unknown",
         targetCommit: fact.targetCommit,
       };
     }),

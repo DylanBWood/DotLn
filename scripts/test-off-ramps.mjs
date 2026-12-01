@@ -1311,6 +1311,26 @@ const abandon = (id) => [
 ];
 refuse(/unknown work order WO-152/, abandon("WO-152"));
 assert.deepEqual(events("WO-152"), []);
+for (const [id, pin] of [
+  ["WO-181", "c".repeat(40)],
+  ["WO-182", undefined],
+]) {
+  const path = `docs/work-orders/${id}-before-start.md`;
+  const repository = pin ? `service @ ${pin}` : "service";
+  writeFileSync(
+    join(root, path),
+    unactivatedText
+      .replace("WO-151", id)
+      .replace("**Effort:**", `**Repository:** ${repository}\n**Effort:**`),
+  );
+  pass(abandon(id));
+  const rows = events(id);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].type, "WorkOrderWithdrawn");
+  assert.equal(rows[0].repositoryId, "service");
+  assert.equal(Object.hasOwn(rows[0], "baseCommit"), Boolean(pin));
+  assert.equal(rows[0].baseCommit, pin);
+}
 pass(abandon("WO-151"));
 {
   const [first, ...rest] = events("WO-151");

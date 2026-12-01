@@ -433,7 +433,8 @@ export const readIndex = (root, releases = localReleaseRecords(root)) => {
         state &&
         state.phase !== "none" &&
         (state.repositoryId !== header.repository?.id ||
-          state.baseCommit !== header.repository?.baseCommit)
+          (header.repository?.baseCommit !== undefined &&
+            state.baseCommit !== header.repository.baseCommit))
       )
         throw new Error(
           `${id}: control repository identity differs from ${path}`,
@@ -530,6 +531,16 @@ export const readIndex = (root, releases = localReleaseRecords(root)) => {
             ? `no-release close (inferred: ${header.version} below ${prior.name} before close)`
             : "unreleased";
       }
+      const baseCommit = state?.baseCommit ?? header.repository?.baseCommit;
+      const repository = header.repository && {
+        id: header.repository.id,
+        ...(baseCommit
+          ? { baseCommit }
+          : {
+              baseBranch:
+                registrations[header.repository.id]?.baseBranch ?? "unknown",
+            }),
+      };
       return {
         id,
         ...header,
@@ -553,10 +564,7 @@ export const readIndex = (root, releases = localReleaseRecords(root)) => {
         dependencyState,
         dependencyStatus,
         state,
-        repository:
-          state?.repositoryId === undefined
-            ? header.repository
-            : { id: state.repositoryId, baseCommit: state.baseCommit },
+        repository,
         finalReviewVerdict: evidence?.finalReviewVerdict,
         disposition,
         // The declared size of round one, shown on an open order's card.
@@ -945,7 +953,7 @@ const cardFields = (row) => {
             "Repository",
             written(row.repository.id),
             " @ ",
-            written(row.repository.baseCommit),
+            written(row.repository.baseCommit ?? row.repository.baseBranch),
             ".",
           ),
         ]
@@ -1613,16 +1621,17 @@ export const main = (args = process.argv.slice(2), root = toolRoot) => {
       process.stdout.write(`PASS ${page.path} is current\n`);
   } else {
     const index = readIndex(root);
+    const facts = readTargetFacts(root, index.rows);
     index.workstreams = projectWorkstreams(
       index.workstreamDocuments,
       index.rows,
-      readTargetFacts(root, index.rows),
+      facts,
     );
     // The two observation records first: a refresh interrupted after them
     // leaves pages the check names stale, never pages without their records.
     if (writeReleaseRecord(root, index.releases))
       process.stdout.write(`Generated ${records[0]}\n`);
-    if (writeWorkstreamObservations(root, index.workstreams))
+    if (writeWorkstreamObservations(root, index.workstreamDocuments, facts))
       process.stdout.write(`Generated ${records[1]}\n`);
     const writes = Object.values(pages)
       .map((page) => ({ ...page, expected: page.render(index) }))

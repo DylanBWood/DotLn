@@ -154,6 +154,43 @@ async function fixture(fn, config) {
 }
 const provenance = (sourceId) => ({ kind: "runtime", sourceId });
 
+test("a derived target heading is final as filed and the compiled base is pinned", async () =>
+  fixture(
+    async (root) => {
+      const baseCommit = runGit(root, ["rev-parse", "HEAD"]);
+      const result = await materializeOrder(
+        { ...compiled(), repo: "service", baseCommit },
+        provenance("target-draft"),
+        { root, activate: false },
+      );
+      const source = readFileSync(join(root, result.workOrderPath), "utf8");
+      assert.ok(source.includes(`**Repository:** service @ ${baseCommit}\n`));
+      assert.doesNotMatch(
+        source.split("\n")[0],
+        /\(version assigned at activation\)/u,
+      );
+    },
+    {
+      classes: { fixture: { supports: [], checks: [] } },
+      repositories: {
+        service: {
+          baseBranch: "main",
+          worktreeParent: "../targets",
+          repositoryClass: "fixture",
+          authorityProfile: {
+            authorityEnvelopeId: "fixture.service",
+            allowedEffects: ["repo.read"],
+            deniedEffects: ["repo.push"],
+            resourceLimits: {},
+            requiredEvidence: [],
+            expiresAt: Number.MAX_SAFE_INTEGER,
+            revocationEventTypes: [],
+          },
+        },
+      },
+    },
+  ));
+
 test("compiled order materializes, activates and shares index, status and lifecycle", async () =>
   fixture(async (root) => {
     const source = compiled();
@@ -166,6 +203,10 @@ test("compiled order materializes, activates and shares index, status and lifecy
     assert.equal(result.workOrder.workOrderId, result.workOrderId);
     assert.notEqual(source.workOrderId, result.workOrderId); // caller's compiled input is immutable
     const authority = readFileSync(join(root, result.workOrderPath), "utf8");
+    assert.match(
+      authority.split("\n")[0],
+      /\(version assigned at activation\)$/u,
+    );
     assert.equal(checkGeneratedSections(authority, result.workOrderPath), true);
     assert.equal(
       parseDependencies(authority, result.workOrderPath).source,

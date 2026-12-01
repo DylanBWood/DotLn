@@ -15,6 +15,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { spawnGit } from "./lib/git.mjs";
 import { TOOL_ROOT, docPath } from "./lib/config.mjs";
 import { write } from "./lib/helpers.mjs";
 import {
@@ -32,8 +33,9 @@ import {
   reviewedTargetSubject,
   staleOrderHostRules,
   targetRegistryPath,
+  targetStartPlan,
 } from "./lib/target-worktrees.mjs";
-import { readControl } from "./lib/control-store.mjs";
+import { eventsForOrder, readControl } from "./lib/control-store.mjs";
 import { closeoutScope } from "./lib/closeout-scope.mjs";
 import {
   gateTreeHash,
@@ -56,6 +58,505 @@ import {
 // A failed review names its basis in its findings block (WO-249).
 const failBasis =
   '\n<!-- dotln-findings:start -->\n[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/WO-999/regression.md"}]\n<!-- dotln-findings:end -->\n';
+
+for (const scenario of [
+  "remote advanced",
+  "fetch failed",
+  "fetch timed out",
+  "no origin",
+  "explicit pin",
+  "clone hooks and upload program",
+  "SHA-256 remote advanced",
+  "partial clone",
+  "origin has two configured URLs",
+  "origin path ends in a space",
+  "literal settings refuse the start",
+]) {
+  test(`target start base and activation when ${scenario}`, () =>
+    withFixture(
+      (f) => {
+        const branch = "delivery";
+        const remote = git(f.clone, "remote", "get-url", "origin");
+        git(f.clone, "checkout", "-qb", branch);
+        git(f.clone, "push", "-qu", "origin", branch);
+        if (scenario === "partial clone") {
+          git(remote, "config", "uploadpack.allowFilter", "true");
+          renameSync(f.clone, join(f.base, "seed-target"));
+          git(
+            f.base,
+            "clone",
+            "-q",
+            "--filter=blob:none",
+            "--branch",
+            branch,
+            `file://${remote}`,
+            f.clone,
+          );
+          git(f.clone, "config", "user.name", "Fixture");
+          git(f.clone, "config", "user.email", "fixture@example.invalid");
+          assert.equal(
+            git(f.clone, "config", "--get", "remote.origin.promisor"),
+            "true",
+          );
+        }
+        const cached = git(
+          f.clone,
+          "rev-parse",
+          `refs/remotes/origin/${branch}`,
+        );
+        git(f.clone, "commit", "--allow-empty", "-qm", "Local branch only");
+        const local = git(f.clone, "rev-parse", "HEAD");
+        const peer = join(f.base, "peer");
+        git(f.base, "clone", "-q", "--branch", branch, remote, peer);
+        for (const subject of ["First remote change", "Second remote change"]) {
+          write(peer, "remote.txt", subject);
+          git(peer, "add", "remote.txt");
+          git(
+            peer,
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "commit",
+            "-qm",
+            subject,
+          );
+        }
+        if (scenario === "origin path ends in a space") {
+          const configured = `${remote} `;
+          renameSync(remote, configured);
+          git(f.base, "clone", "--bare", "-q", configured, remote);
+          git(f.clone, "remote", "set-url", "origin", configured);
+          git(peer, "remote", "set-url", "origin", configured);
+        }
+        git(peer, "push", "-q", "origin", branch);
+        const tip = git(peer, "rev-parse", "HEAD");
+        if (scenario === "SHA-256 remote advanced")
+          assert.equal(tip.length, 64);
+        const hasTip = () =>
+          spawnGit(["-C", f.clone, "cat-file", "-e", tip], {
+            env: { ...f.env, GIT_ALLOW_PROTOCOL: "" },
+            stdio: "ignore",
+          }).status === 0;
+        assert.equal(hasTip(), false);
+        if (scenario === "literal settings refuse the start") {
+          f.config.repositories.target.hostRules = "literal";
+          write(f.main, ".claude/settings.local.json", "{broken");
+        }
+
+        f.config.repositories.target.baseBranch = branch;
+        write(f.main, "dotln.config.json", JSON.stringify(f.config));
+        if (scenario !== "explicit pin")
+          write(
+            f.main,
+            f.order,
+            readFileSync(join(f.main, f.order), "utf8").replace(
+              ` @ ${f.baseCommit}`,
+              "",
+            ),
+          );
+        if (scenario === "origin has two configured URLs") {
+          git(
+            f.clone,
+            "config",
+            "--add",
+            "remote.origin.url",
+            join(f.base, "secondary.git"),
+          );
+          git(f.clone, "config", "remote.origin.pushurl", remote);
+          assert.equal(git(f.clone, "remote", "get-url", "origin"), remote);
+        }
+        if (scenario === "fetch failed")
+          git(
+            f.clone,
+            "remote",
+            "set-url",
+            "origin",
+            join(f.base, "absent.git"),
+          );
+        if (scenario === "fetch timed out")
+          write(
+            f.main,
+            `${f.config.roots.control}/time-limits.json`,
+            JSON.stringify({
+              limits: { "worktree.target-start-fetch": { set: 1 } },
+            }),
+          );
+        if (scenario === "no origin")
+          git(f.clone, "remote", "remove", "origin");
+        const hooks = join(f.base, "fixture-hooks");
+        const uploadMarker = join(f.base, "upload-ran");
+        const hookMarker = join(f.base, "hook-ran");
+        if (scenario === "clone hooks and upload program") {
+          mkdirSync(hooks);
+          const script = (name, marker) =>
+            writeFileSync(join(hooks, name), `#!/bin/sh\ntouch "${marker}"\n`, {
+              mode: 0o700,
+            });
+          script("upload", uploadMarker);
+          script("post-checkout", hookMarker);
+          git(
+            f.clone,
+            "config",
+            "remote.origin.uploadpack",
+            join(hooks, "upload"),
+          );
+          git(f.clone, "config", "core.hooksPath", hooks);
+        }
+        git(f.main, "add", "-A");
+        git(f.main, "commit", "-qm", "File order for the delivery branch");
+        git(f.main, "push", "-q", "origin", "main");
+        f.mapClone();
+        const trace = join(f.base, "start-trace.jsonl");
+        const run = f.call(
+          f.main,
+          f.main,
+          "worktree",
+          ["start", "WO-999", f.order],
+          scenario === "partial clone" ? { GIT_TRACE2_EVENT: trace } : {},
+        );
+        if (scenario === "literal settings refuse the start") {
+          assert.notEqual(run.status, 0);
+          assert.match(run.stderr, /settings.local.json/u);
+          assert.equal(hasTip(), false);
+          assert.equal(existsSync(f.target), false);
+          return;
+        }
+        f.ok(run);
+        if (scenario === "partial clone") {
+          const commands = readFileSync(trace, "utf8")
+            .trim()
+            .split("\n")
+            .map((line) => JSON.parse(line));
+          assert.ok(
+            commands.some(
+              (event) => event.event === "cmd_name" && event.name === "fetch",
+            ),
+          );
+          assert.ok(
+            !commands.some(
+              (event) =>
+                event.event === "cmd_name" &&
+                event.name === "fetch" &&
+                event.hierarchy.includes("/"),
+            ),
+          );
+          assert.equal(
+            readFileSync(join(f.target, "remote.txt"), "utf8"),
+            "Second remote change",
+          );
+        }
+        const fallback = [
+          "fetch failed",
+          "fetch timed out",
+          "no origin",
+        ].includes(scenario);
+        const expected =
+          scenario === "no origin"
+            ? local
+            : fallback
+              ? cached
+              : scenario === "explicit pin"
+                ? f.baseCommit
+                : tip;
+        assert.equal(git(f.target, "rev-parse", "HEAD"), expected);
+        assert.equal(git(f.clone, "rev-parse", `refs/heads/${branch}`), local);
+        if (scenario !== "no origin")
+          assert.equal(
+            git(f.clone, "rev-parse", `refs/remotes/origin/${branch}`),
+            cached,
+          );
+        const advisory = (run.stdout + run.stderr)
+          .split("\n")
+          .filter((line) => /advisory.*fetch/iu.test(line));
+        assert.equal(advisory.length, fallback ? 1 : 0);
+        if (fallback) {
+          assert.ok(advisory[0].includes(expected), advisory[0]);
+          assert.ok(
+            advisory[0].includes(
+              git(f.clone, "show", "-s", "--format=%cI", expected),
+            ),
+            advisory[0],
+          );
+        }
+        const activated = eventsForOrder(
+          readControl(f.orderRoot),
+          "WO-999",
+        ).find((event) => event.type === "WorkOrderActivated");
+        assert.equal(activated.baseCommit, expected);
+        for (const root of [f.main, f.orderRoot])
+          assert.equal(
+            JSON.parse(readFileSync(targetRegistryPath(root), "utf8"))[f.target]
+              .baseCommit,
+            expected,
+          );
+        assert.equal(existsSync(uploadMarker), false);
+        assert.equal(existsSync(hookMarker), false);
+      },
+      {
+        targetObjectFormat:
+          scenario === "SHA-256 remote advanced" ? "sha256" : undefined,
+      },
+    ));
+}
+
+function checkIncompleteCachedCheckout(miss) {
+  return withFixture((f) => {
+    const remote = git(f.clone, "remote", "get-url", "origin");
+    git(f.clone, "checkout", "-qb", "delivery");
+    write(f.clone, "old.txt", "only the parent needs this file\n");
+    git(f.clone, "add", "old.txt");
+    git(f.clone, "commit", "-qm", "Add historical file");
+    git(f.clone, "rm", "-q", "old.txt");
+    write(f.clone, "delivery-only.txt", "cached content\n");
+    git(f.clone, "add", "delivery-only.txt");
+    git(f.clone, "commit", "-qm", "Add delivery file");
+    git(f.clone, "push", "-qu", "origin", "delivery");
+    const cached = git(f.clone, "rev-parse", "HEAD");
+    const blob = git(f.clone, "rev-parse", "HEAD:delivery-only.txt");
+
+    const seed = join(f.base, "seed-target");
+    renameSync(f.clone, seed);
+    git(remote, "config", "uploadpack.allowFilter", "true");
+    git(
+      f.base,
+      "clone",
+      "-q",
+      "--filter=blob:none",
+      `file://${remote}`,
+      f.clone,
+    );
+    assert.equal(
+      git(f.clone, "rev-parse", "refs/remotes/origin/delivery"),
+      cached,
+    );
+    const address =
+      miss === "offline" ? join(f.base, "offline.git") : `file://${remote}`;
+    git(f.clone, "remote", "set-url", "origin", address);
+    if (miss === "timed-out")
+      write(
+        f.main,
+        `${f.config.roots.control}/time-limits.json`,
+        JSON.stringify({
+          limits: { "worktree.target-start-fetch": { set: 1 } },
+        }),
+      );
+    f.config.repositories.target.baseBranch = "delivery";
+    write(f.main, "dotln.config.json", JSON.stringify(f.config));
+    write(
+      f.main,
+      f.order,
+      readFileSync(join(f.main, f.order), "utf8").replace(
+        ` @ ${f.baseCommit}`,
+        "",
+      ),
+    );
+    git(f.main, "add", "-A");
+    git(f.main, "commit", "-qm", "File unpinned delivery order");
+    git(f.main, "push", "-q", "origin", "main");
+    f.mapClone();
+
+    const hooks = join(f.base, "clone-hooks");
+    const marker = join(f.base, "clone-program-ran");
+    const rewritten = join(f.base, "unselected.git");
+    mkdirSync(hooks);
+    for (const name of ["upload", "post-checkout"])
+      writeFileSync(join(hooks, name), `#!/bin/sh\ntouch "${marker}"\n`, {
+        mode: 0o700,
+      });
+    git(f.clone, "config", "core.hooksPath", hooks);
+    git(f.clone, "config", "remote.origin.uploadpack", join(hooks, "upload"));
+    git(f.clone, "config", `url.file://${rewritten}.insteadOf`, address);
+    const refs = git(f.clone, "show-ref");
+    const date = git(seed, "show", "-s", "--format=%cI", cached);
+    const trace = join(f.base, "checkout-trace.jsonl");
+    const run = f.call(
+      f.main,
+      f.main,
+      "worktree",
+      ["start", "WO-999", f.order],
+      { GIT_TRACE2_EVENT: trace },
+    );
+    assert.notEqual(run.status, 0);
+    const advisory = (run.stdout + run.stderr)
+      .split("\n")
+      .filter((line) => /advisory.*fetch/iu.test(line));
+    assert.equal(advisory.length, 1);
+    assert.ok(
+      advisory[0].includes(cached) && advisory[0].includes(date),
+      advisory[0],
+    );
+    assert.ok(
+      run.stderr.includes(
+        `restore the missing objects for ${cached} in the registered clone, including ${blob}`,
+      ),
+      run.stderr,
+    );
+    assert.equal(readTargetStart(f.main, "WO-999").baseCommit, cached);
+    assert.equal(existsSync(f.target), false);
+    assert.equal(existsSync(f.orderRoot), false);
+    assert.deepEqual(registeredTargetWorktrees(f.main), []);
+    assert.equal(eventsForOrder(readControl(f.main), "WO-999").length, 0);
+    assert.equal(git(f.clone, "show-ref"), refs);
+    assert.equal(existsSync(marker), false);
+    const traceText = readFileSync(trace, "utf8");
+    assert.ok(!traceText.includes(rewritten));
+    const events = traceText
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    assert.ok(
+      !events.some(
+        (e) =>
+          e.event === "start" &&
+          e.argv.includes("worktree") &&
+          e.argv.includes("add"),
+      ),
+      "no worktree creation before every checkout object is present",
+    );
+    assert.ok(
+      !events.some(
+        (e) =>
+          e.event === "cmd_name" &&
+          e.name === "fetch" &&
+          e.hierarchy.includes("/"),
+      ),
+      "no lazy Git fetch from the clone",
+    );
+
+    git(
+      seed,
+      "commit",
+      "--allow-empty",
+      "-qm",
+      "Advance the origin before retry",
+    );
+    git(seed, "push", "-q", "origin", "delivery");
+    assert.equal(
+      git(f.clone, "hash-object", "-w", join(seed, "delivery-only.txt")),
+      blob,
+    );
+    f.start();
+    assert.equal(git(f.target, "rev-parse", "HEAD"), cached);
+    assert.equal(
+      eventsForOrder(readControl(f.orderRoot), "WO-999").find(
+        (e) => e.type === "WorkOrderActivated",
+      ).baseCommit,
+      cached,
+    );
+    for (const root of [f.main, f.orderRoot])
+      assert.equal(
+        JSON.parse(readFileSync(targetRegistryPath(root), "utf8"))[f.target]
+          .baseCommit,
+        cached,
+      );
+    assert.equal(existsSync(marker), false);
+    assert.equal(
+      readFileSync(join(f.target, "delivery-only.txt"), "utf8"),
+      "cached content\n",
+    );
+  });
+}
+
+test("an offline partial clone names its missing object and resumes at its cached commit", () =>
+  checkIncompleteCachedCheckout("offline"));
+test("a reachable partial clone names its missing object after a fetch timeout and resumes at its cached commit", () =>
+  checkIncompleteCachedCheckout("timed-out"));
+
+test("activation of an unpinned order needs its started worktree", () =>
+  withFixture((f) => {
+    write(
+      f.main,
+      f.order,
+      readFileSync(join(f.main, f.order), "utf8").replace(
+        ` @ ${f.baseCommit}`,
+        "",
+      ),
+    );
+    f.mapClone();
+    const run = f.call(f.main, f.main, "resume", [
+      "activate",
+      "WO-999",
+      f.order,
+    ]);
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, /worktree start/u);
+    assert.equal(readControl(f.main).orders.has("WO-999"), false);
+  }));
+
+test("a target start plan resolves a fetched, cached or local base", () =>
+  withFixture((f) => {
+    f.mapClone();
+    const plan = (fetchCommit) =>
+      targetStartPlan(f.main, { id: "target" }, "WO-999", { fetchCommit });
+    const cached = git(f.clone, "rev-parse", "origin/main");
+    git(f.clone, "commit", "--allow-empty", "-qm", "Local change");
+    const local = git(f.clone, "rev-parse", "HEAD");
+    const readBase = ({ baseCommit, resolvedFrom }) => [
+      baseCommit,
+      resolvedFrom,
+    ];
+    assert.deepEqual(readBase(plan(() => f.baseCommit)), [
+      f.baseCommit,
+      "origin",
+    ]);
+    assert.deepEqual(readBase(plan()), [cached, "refs/remotes/origin/main"]);
+    git(f.clone, "remote", "remove", "origin");
+    assert.deepEqual(readBase(plan()), [local, "refs/heads/main"]);
+  }));
+
+test("retrying an interrupted unpinned start keeps the first resolved commit", () =>
+  withFixture((f) => {
+    write(
+      f.main,
+      f.order,
+      readFileSync(join(f.main, f.order), "utf8").replace(
+        ` @ ${f.baseCommit}`,
+        "",
+      ),
+    );
+    git(f.main, "add", f.order);
+    git(f.main, "commit", "-qm", "File unpinned order");
+    git(f.main, "push", "-q", "origin", "main");
+    f.mapClone();
+    const first = git(f.clone, "rev-parse", "origin/main");
+    const run = f.call(
+      f.main,
+      f.main,
+      "worktree",
+      ["start", "WO-999", f.order],
+      { DOTLN_FIXTURE_BOOTSTRAP_FAIL: "1" },
+    );
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, /launchpad preparation failed/u);
+    assert.equal(readTargetStart(f.main, "WO-999").baseCommit, first);
+    git(
+      f.clone,
+      "commit",
+      "--allow-empty",
+      "-qm",
+      "Advance base during recovery",
+    );
+    git(f.clone, "push", "-q", "origin", "main");
+    f.start();
+    assert.equal(git(f.target, "rev-parse", "HEAD"), first);
+    const activations = eventsForOrder(
+      readControl(f.orderRoot),
+      "WO-999",
+    ).filter((e) => e.type === "WorkOrderActivated");
+    assert.deepEqual(
+      activations.map((e) => e.baseCommit),
+      [first],
+    );
+    const foreign = f.call(f.main, f.main, "resume", [
+      "activate",
+      "WO-999",
+      f.order,
+    ]);
+    assert.notEqual(foreign.status, 0);
+    assert.match(foreign.stderr, /worktree start/u);
+    assert.equal(eventsForOrder(readControl(f.main), "WO-999").length, 0);
+  }));
 
 test("target start gives sign-off guidance at the root's publication level", () => {
   for (const [declared, level] of [

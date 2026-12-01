@@ -1533,20 +1533,30 @@ test("[document] WO-080 workstreams case shows every column and the stale mark",
   assert.match(renderHtml(board), /Workstreams/u);
 });
 
+const workstreamRecord = (
+  workstreams: unknown,
+  cards: readonly unknown[] = [],
+) =>
+  JSON.stringify({
+    schemaVersion: 1,
+    index: { cards },
+    history: { cards: [] },
+    workstreams,
+    releaseTags: [],
+  });
+
 test("[document] WO-080 an index record without workstreams gives an empty section; a malformed workstream observation makes it unavailable", () => {
   const ref = "work-orders:index--json";
-  const record = (workstreams: unknown, cards: readonly unknown[] = []) =>
-    JSON.stringify({
-      schemaVersion: 1,
-      index: { cards },
-      history: { cards: [] },
-      workstreams,
-      releaseTags: [],
-    });
   const project = (text: string) =>
     projectBoard({ workOrderIndex: available(ref, text) });
-  assert.equal(section(project(record([])), "workstreams").status, "available");
-  assert.equal(section(project(record([])), "workstreams").rows.length, 0);
+  assert.equal(
+    section(project(workstreamRecord([])), "workstreams").status,
+    "available",
+  );
+  assert.equal(
+    section(project(workstreamRecord([])), "workstreams").rows.length,
+    0,
+  );
   assert.equal(section(projectBoard({}), "workstreams").status, "unavailable");
   // A malformed observation fails only the workstreams section; the record's
   // cards stay readable.
@@ -1557,7 +1567,7 @@ test("[document] WO-080 an index record without workstreams gives an empty secti
     ],
     [{ id: "WS-001", members: [{}], edges: [] }],
   ]) {
-    const board = project(record(workstreams));
+    const board = project(workstreamRecord(workstreams));
     assert.equal(section(board, "workstreams").status, "unavailable");
     assert.equal(section(board, "work-order-index").status, "available");
     assert.equal(
@@ -1573,7 +1583,7 @@ test("[document] WO-080 an index record without workstreams gives an empty secti
   // observation is not a list.
   assert.throws(() => parseWorkstreams("not a generated index"));
   assert.equal(
-    section(project(record({ oops: true })), "workstreams").status,
+    section(project(workstreamRecord({ oops: true })), "workstreams").status,
     "unavailable",
   );
   const sources = loadFixture("workstreams");
@@ -1584,12 +1594,39 @@ test("[document] WO-080 an index record without workstreams gives an empty secti
   assert.ok(grouped.rows.every((row) => row.links.length === 1));
   // Without the index cards, the same members link to no card.
   const withoutCards = section(
-    project(record(JSON.parse(recorded).workstreams)),
+    project(workstreamRecord(JSON.parse(recorded).workstreams)),
     "workstreams",
   );
   assert.equal(withoutCards.status, "available");
   assert.equal(withoutCards.rows.length, grouped.rows.length);
   assert.ok(withoutCards.rows.every((row) => row.links.length === 0));
+});
+
+test("the console board displays the registered base branch of an open target order", () => {
+  const record = workstreamRecord([
+    {
+      id: "WS-001",
+      edges: [],
+      members: [
+        {
+          workOrderId: "WO-301",
+          repository: "service",
+          base: "delivery/next",
+          phase: "draft",
+          verdict: "unknown",
+          integration: "unknown",
+          stale: "unknown",
+          targetCommit: "unknown",
+        },
+      ],
+    },
+  ]);
+  const board = projectBoard({
+    workOrderIndex: available("work-orders:index--json", record),
+  });
+  const workstreams = section(board, "workstreams");
+  assert.equal(workstreams.status, "available");
+  assert.equal(cells(workstreams.rows[0]!)["base"]!.value, "delivery/next");
 });
 
 test("WO-080 a view without the workstreams section validates and renders in text and HTML", () => {

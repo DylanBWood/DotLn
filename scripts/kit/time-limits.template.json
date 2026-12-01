@@ -104,6 +104,10 @@
       "set": "kit",
       "kit": 21600000
     },
+    "worktree.target-start-fetch": {
+      "set": "kit",
+      "kit": 600000
+    },
     "host.temp-root": {
       "set": "kit",
       "kit": 2000

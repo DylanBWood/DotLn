@@ -162,6 +162,7 @@ import { areaNotes, commitsSince, countableClone } from "./lib/area-notes.mjs";
 import { parseWorkstreamDeclaration } from "./lib/work-order-workstream.mjs";
 import { LIST_UNREAD, readWorkOrder } from "./lib/work-order-document.mjs";
 import {
+  boundTargetWorktree,
   directoryIdentity,
   registeredOrder,
   resolveRecordedClone,
@@ -964,7 +965,7 @@ const renderOrder = (
   plan,
 ) => `- Work order: ${state.workOrderId ?? "none"}
 - Work-order path: ${state.workOrderPath ?? "none"}
-${state.provenance ? `- Provenance: ${JSON.stringify(state.provenance)}\n` : ""}${state.repositoryId ? `- Repository: ${state.repositoryId} @ ${state.baseCommit}\n` : ""}- Phase: ${state.phase}
+${state.provenance ? `- Provenance: ${JSON.stringify(state.provenance)}\n` : ""}${state.repositoryId ? `- Repository: ${state.repositoryId}${state.baseCommit ? ` @ ${state.baseCommit}` : ""}\n` : ""}- Phase: ${state.phase}
 - Judgments: ${state.failedJudgments} failed of a ceiling of ${state.judgmentCeiling ?? "unlimited"}${state.phase === "held" ? `; held.\n- Release in the order's launchpad checkout: ${judgmentReleaseCommand(state)}` : "."}
 - Latest verification: ${state.latestVerificationId ?? "none"}
 - Verification path: ${reportLocation(state, state.latestVerificationPath, "verification") ?? "none"}
@@ -2251,6 +2252,25 @@ const run = async (argv) => {
           }
         }
       }
+      let baseCommit = repository?.baseCommit;
+      if (repository && !baseCommit) {
+        const entry = targetWorktreeForOrder(repoRoot, workOrderId);
+        const remedy = `run worktree start ${workOrderId} ${workOrderPath} from the main launchpad`;
+        if (
+          !entry ||
+          entry.launchpad !== directoryIdentity(repoRoot) ||
+          entry.repositoryId !== repository.id
+        )
+          throw new Error(
+            `${workOrderPath}: activation needs the base from this order's started target worktree. ${remedy}`,
+          );
+        baseCommit = entry.baseCommit;
+        boundTargetWorktree(
+          repoRoot,
+          { workOrderId, repositoryId: repository.id, baseCommit },
+          remedy,
+        );
+      }
       const dependencies = readDependencies(
         repoRoot,
         { workOrderId, workOrderPath },
@@ -2266,7 +2286,7 @@ const run = async (argv) => {
         ...(repository
           ? {
               repositoryId: repository.id,
-              baseCommit: repository.baseCommit,
+              baseCommit,
               documentationRoot:
                 loadConfig(repoRoot).repositories[repository.id]
                   .documentationRoot,
@@ -3194,7 +3214,10 @@ const run = async (argv) => {
         // file declares, as an activation would.
         ...(unactivated ? { workOrderPath: unactivated } : {}),
         ...(filed
-          ? { repositoryId: filed.id, baseCommit: filed.baseCommit }
+          ? {
+              repositoryId: filed.id,
+              ...(filed.baseCommit ? { baseCommit: filed.baseCommit } : {}),
+            }
           : {}),
         disposition,
         reason: values.get("--reason"),

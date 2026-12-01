@@ -325,7 +325,7 @@ export const resolveTargetStart = (launchpad, id) => {
   }
 };
 
-export const targetStartPlan = (
+export const targetStartLocation = (
   launchpad,
   declaration,
   workOrderId,
@@ -367,11 +367,12 @@ export const targetStartPlan = (
     throw new Error(`repository ${declaration.id}: target already exists`);
   if (!recovery && runGit(clone, ["branch", "--list", branch]))
     throw new Error(`repository ${declaration.id}: branch already exists`);
-  runGit(clone, [
-    "rev-parse",
-    "--verify",
-    `${declaration.baseCommit}^{commit}`,
-  ]);
+  if (declaration.baseCommit)
+    runGit(clone, [
+      "rev-parse",
+      "--verify",
+      `${declaration.baseCommit}^{commit}`,
+    ]);
   if (!recovery && readMap(targetRegistryPath(launchpad))[target])
     throw new Error(`repository ${declaration.id}: target already registered`);
   return {
@@ -379,11 +380,53 @@ export const targetStartPlan = (
     clone,
     branch,
     baseBranch: repository.baseBranch,
-    baseCommit: declaration.baseCommit,
     repositoryId: declaration.id,
     workOrderId,
   };
 };
+
+/** Resolve the base once, after the target paths and any pin have been
+ * checked. The host fetch imports objects without moving the clone's refs.
+ * Only a missed fetch reads the cached tip. */
+export const targetStartPlan = (
+  launchpad,
+  declaration,
+  workOrderId,
+  { recovery, fetchCommit } = {},
+) =>
+  resolveTargetStartBase(
+    targetStartLocation(launchpad, declaration, workOrderId, { recovery }),
+    declaration,
+    fetchCommit,
+  );
+
+export function resolveTargetStartBase(location, declaration, fetchCommit) {
+  if (declaration.baseCommit)
+    return { ...location, baseCommit: declaration.baseCommit };
+  const fetched = fetchCommit?.(location);
+  if (fetched)
+    return { ...location, baseCommit: fetched, resolvedFrom: "origin" };
+  const { clone, baseBranch } = location;
+  const hasOrigin = runGit(clone, [...HOST_GIT_READ, "remote"])
+    .split("\n")
+    .includes("origin");
+  const ref = hasOrigin
+    ? `refs/remotes/origin/${baseBranch}`
+    : `refs/heads/${baseBranch}`;
+  const baseCommit = runGit(
+    clone,
+    [...HOST_GIT_READ, "rev-parse", "--verify", `${ref}^{commit}`],
+    {
+      env: { ...process.env, GIT_ALLOW_PROTOCOL: "" },
+      onFailure: () => {
+        throw new Error(
+          `repository ${declaration.id}: cannot resolve the start commit from ${ref}; obtain the base branch in the registered clone and retry worktree start`,
+        );
+      },
+    },
+  );
+  return { ...location, baseCommit, resolvedFrom: ref };
+}
 
 export const readTargetStart = (launchpad, workOrderId) =>
   readMap(targetStartsPath(launchpad))[workOrderId];

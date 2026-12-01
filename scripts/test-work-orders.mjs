@@ -1192,6 +1192,11 @@ await check(
       () => readIndex(fixture),
       /invalid registered repository identity/u,
     );
+    writeLog(fixture, [{ ...activation("WO-901"), repositoryId: "target" }]);
+    assert.throws(
+      () => readIndex(fixture),
+      /invalid registered repository identity/u,
+    );
     writeLog(fixture, [activation("WO-901")]);
     assert.throws(
       () => readIndex(fixture),
@@ -2956,6 +2961,95 @@ const {
   fixtureCommit,
 } = await import("./test-workstream-index-fixture.mjs");
 
+await check("an unpinned repository line names the target alone", () => {
+  const source = header("WO-301", "").replace(
+    "**Depends on:**",
+    "**Repository:** service\n**Depends on:**",
+  );
+  assert.deepEqual(parseHeader(source, authorityPath("WO-301")).repository, {
+    id: "service",
+  });
+});
+
+await check("a malformed repository line names both accepted forms", () => {
+  const source = header("WO-301", "").replace(
+    "**Depends on:**",
+    "**Repository:** service @ abc\n**Depends on:**",
+  );
+  assert.throws(() => parseHeader(source, authorityPath("WO-301")), {
+    message:
+      /expected \*\*Repository:\*\* <id> or \*\*Repository:\*\* <id> @ <40-or-64-hex-base-commit>/u,
+  });
+});
+
+for (const pinned of [true, false]) {
+  for (const active of [false, true]) {
+    const situation = `${pinned ? "pinned" : "unpinned"} ${active ? "active" : "open"}`;
+    await check(`the board shows the base for ${situation} orders`, () => {
+      const f = createWorkstreamIndexFixture(
+        join(root, `board-${situation.replace(" ", "-")}`),
+      );
+      const id = "WO-301";
+      const path = authorityPath(id);
+      const config = JSON.parse(
+        readFileSync(join(f.launchpad, "dotln.config.json"), "utf8"),
+      );
+      config.repositories.service.baseBranch = "delivery";
+      write(f.launchpad, "dotln.config.json", JSON.stringify(config));
+      runGit(f.service, ["branch", "delivery", f.serviceTip]);
+      if (!pinned)
+        write(
+          f.launchpad,
+          path,
+          readFileSync(join(f.launchpad, path), "utf8").replace(
+            ` @ ${f.serviceBase}`,
+            "",
+          ),
+        );
+      if (active)
+        writeLog(f.launchpad, [
+          {
+            ...activation(id),
+            repositoryId: "service",
+            baseCommit: pinned ? f.serviceBase : f.serviceTip,
+          },
+        ]);
+      const expected = pinned
+        ? f.serviceBase
+        : active
+          ? f.serviceTip
+          : "delivery";
+      if (!pinned) {
+        const previous = streamSnapshot(f.record()).workstreams[0].members.find(
+          (row) => row.workOrderId === id,
+        );
+        assert.equal(previous.base, expected);
+        assert.equal(previous.integration, "unknown");
+        assert.equal(previous.stale, "unknown");
+      }
+      cli(f.launchpad, ["index"]);
+      const member = streamSnapshot(f.record()).workstreams[0].members.find(
+        (row) => row.workOrderId === id,
+      );
+      assert.equal(member.base, expected);
+      assert.ok(f.readme().includes(`Repository: service @ ${expected}.`));
+      const observations = JSON.parse(
+        readFileSync(
+          join(f.launchpad, "docs/control/workstream-observations.json"),
+          "utf8",
+        ),
+      );
+      assert.equal(
+        observations.workstreams[0].members.find(
+          (row) => row.workOrderId === id,
+        ).base,
+        pinned || active ? expected : "unknown",
+      );
+      cli(f.launchpad, ["index", "--check"]);
+    });
+  }
+}
+
 await check(
   "WO-080 members group with repository, base, phase, verdict, integration state and staleness",
   () => {
@@ -3656,9 +3750,8 @@ await check(
       /WO-041: control repository identity differs/u,
     );
     write(target, authorityPath("WO-041"), ofTarget);
-    // A first-event withdrawal written without the repository its file
-    // declares, and one that carries half of an identity or the reserved
-    // id, are each refused by name.
+    // An id-only withdrawal is valid for an unpinned file. This file pins a
+    // commit, so omitting it makes the record disagree with the authority.
     const segment = "docs/control/orders/WO-041.jsonl";
     const { repositoryId: _id, baseCommit: _base, ...bare } = registered;
     write(target, segment, `${JSON.stringify(bare)}\n`);
@@ -3666,8 +3759,16 @@ await check(
       () => readIndex(target, []),
       /WO-041: control repository identity differs/u,
     );
+    write(
+      target,
+      segment,
+      `${JSON.stringify({ ...bare, repositoryId: "target" })}\n`,
+    );
+    assert.throws(
+      () => readIndex(target, []),
+      /WO-041: control repository identity differs/u,
+    );
     for (const identity of [
-      { repositoryId: "target" },
       { baseCommit },
       { repositoryId: "self", baseCommit },
       { repositoryId: "target", baseCommit: "main" },
