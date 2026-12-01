@@ -8,7 +8,7 @@
 - [x] [WO-298] — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off · **final-reviewed**
 - [x] [WO-294] — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main · **final-reviewed**
 - [x] [WO-293] — The third failed judgment of an activation holds the order · **final-reviewed**
-- [ ] [WO-291] — A target order starts from its base branch's tip, and its heading claims no version · **queued**
+- [x] [WO-291] — A target order starts from its base branch's tip, and its heading claims no version · **final-reviewed**
 - [ ] [WO-289] — A session is told to go on, and a turn that ends with work owed is recorded · **queued**
 - [ ] [WO-335] — A prompt reports that its session had recorded no end to the turn before it · **queued**
 - [ ] [WO-292] — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read · **queued**
@@ -53,23 +53,6 @@ None.
 None.
 
 ## Open
-
-### WO-291
-
-[WO-291 — A target order starts from its base branch's tip, and its heading claims no version (version assigned at activation)](WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md](WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md)
 
 ### WO-289
 

@@ -4334,6 +4334,13 @@
           "title": "Workstream application — end-user workflow candidate",
           "summary": "# Workstream application — end-user workflow candidate **Status:** operator-opened product exploration, 2026-09-04. This describes a candidate application of DotLn for everyday software work. It is not an implemented interface, a deployment claim, a new release rung, or a replacement for the separately named `προτείνω` thesis. The application identity and first deployment remain unannounced; this public design uses synthetic work only. The product question is what a person does when they sit down to work: start an outcome, make the decisions that need their judgment, inspect the result, and return later without reconstructing the process. DotLn should carry the coordination that currently li",
           "missing": false
+        },
+        {
+          "hash": "8634856e243c9bfdbf774d15856287c5f77a0bb862a5c1dbf59b79afd35ab4f8",
+          "ref": "docs/product/12-workstream-application.md#workstream-application--end-user-workflow-candidate",
+          "title": "Workstream application — end-user workflow candidate",
+          "summary": "# Workstream application — end-user workflow candidate **Status:** operator-opened product exploration, 2026-09-04. This describes a candidate application of DotLn for everyday software work. It is not an implemented interface, a deployment claim, a new release rung, or a replacement for the separately named `προτείνω` thesis. The application identity and first deployment remain unannounced; this public design uses synthetic work only. The product question is what a person does when they sit down to work: start an outcome, make the decisions that need their judgment, inspect the result, and return later without reconstructing the process. DotLn should carry the coordination that currently li",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -63886,6 +63893,99 @@
           "at": "2026-11-30T16:59:51.151Z"
         }
       ]
+    },
+    {
+      "id": "FUP-9b95d5d37e18ccad",
+      "key": "decision:docs/evidence/WO-291/decisions.md#wo-291-d010",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "4c3c338d829c44b96d04ee2a93bd2ef34c6266af09e85cbcd8415cfe914d70a7",
+          "ref": "docs/evidence/WO-291/decisions.md#wo-291-d010--final-delta-review-and-verifier-routing",
+          "title": "WO-291-D010: Qualify the failed-fetch fallback for a registered partial clone that lacks objects needed to check out its cached commit, or specify a separately bounded host transfer of those objects.…",
+          "summary": "{ \"id\": \"WO-291-D010\", \"date\": \"2026-11-30\", \"kind\": \"decision\", \"dispatch\": \"resume: next — Finish the executor's three-round review of WO-291. Ignored capture SHA-256 ad43d92358d60a5c77927f2c8af9f563dfff37100bad118de63075e1c0d46623.\", \"decision\": \"Hand the two unconditional cached-start criteria to the verifier as unmet on a partial clone with missing checkout objects. The executor suggests the absent-input class. Retain the configured fetch limit, the commit and the recovery route.\", \"evidence\": [ \"The final combined worker reviewed only the change from dbbb3b877ef33d9de213dbeddaa25988c34b9897 to 5c53bf6483f97e51a1c7e1ffc136ac3723d79c15. Bounded checks passed for exact origin bytes, the p",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "WO-291-D013 records the delegated decision to stop before worktree creation on incomplete cache and retry the saved commit after restoration.",
+          "reopenWhen": "Instances repeatedly encounter incomplete cached checkouts with reachable origins and need a separately bounded transfer of the saved commit.",
+          "targets": [],
+          "at": "2026-11-30T21:57:19.983Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-2ea3a33c59a5c760",
+      "key": "decision:docs/evidence/WO-291/decisions.md#wo-291-d016",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "5b4a437c7552b023781526ba3456a576c90a78647e494857a4b6a28102215419",
+          "ref": "docs/evidence/WO-291/decisions.md#wo-291-d016--the-board-reads-a-fresh-unpinned-start-as-stale",
+          "title": "WO-291-D016: Give the workstream board a truthful integration reading for an order whose recorded base is ahead of the observed base-branch tip: observe a tip at least as new as the start's base, or…",
+          "summary": "{ \"id\": \"WO-291-D016\", \"date\": \"2026-12-01\", \"kind\": \"decision\", \"dispatch\": \"resume: verify\", \"decision\": \"Board the reading as a follow-up and return nothing on it. An unpinned order that started at a fetched tip shows integration diverged and stale yes while the clone's local base branch is behind that tip, which is the state the start leaves.\", \"evidence\": [ \"docs/evidence/WO-291/verification-001-probes.md, Board probes, first row: an order activated one commit ahead of the clone's local base branch reads diverged and stale yes, and index --check passes.\", \"readTargetFacts in scripts/work-orders.mjs compares the recorded base with refs/heads/<baseBranch> of the clone. The start imports t",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-d8480be6a1a6a1c8",
+      "key": "decision:docs/evidence/WO-291/decisions.md#wo-291-d017",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "76be59de640114ca96f6a18dc5b7399345cf0fcfcf51ccaab78fd9b3a5f116ec",
+          "ref": "docs/evidence/WO-291/decisions.md#wo-291-d017--an-unpinned-start-imports-a-partial-clones-whole-branch",
+          "title": "WO-291-D017: Bound what an unpinned start imports into a partial clone by what the chosen commit's checkout needs, and skip the transfer when the clone already holds that. Keep the clone's own…",
+          "summary": "{ \"id\": \"WO-291-D017\", \"date\": \"2026-12-01\", \"kind\": \"decision\", \"dispatch\": \"resume: verify\", \"decision\": \"Board the cost as a follow-up. On a partial clone the start fetches the base branch without the clone's objects to borrow and imports all of it, history and every file included, even when the clone already holds the tip.\", \"evidence\": [ \"docs/evidence/WO-291/verification-001-probes.md, What an unpinned start imports into a partial clone: a blobless clone already at its origin's tip went from 9 packed objects in 2 packs to 19 in 3, and a file only an older commit holds became present.\", \"fetchTargetStartCommit in scripts/worktree.mjs passes alternates false for a partial clone. fetchRem",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-744195553978071a",
+      "key": "decision:docs/evidence/WO-291/decisions.md#wo-291-d018",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "07d25c643c2117a230df4f10f578e0a235f54919ec2605932abefcccdf5acd15",
+          "ref": "docs/evidence/WO-291/decisions.md#wo-291-d018--a-target-worktree-is-created-with-the-clones-hooks-off",
+          "title": "WO-291-D018: State in product 07 and the kit guide that the host creates a target worktree with the clone's hooks off for both forms of the Repository line, or confine that to the unpinned start.…",
+          "summary": "{ \"id\": \"WO-291-D018\", \"date\": \"2026-12-01\", \"kind\": \"decision\", \"dispatch\": \"resume: verify\", \"decision\": \"Board the unrecorded rule as a follow-up. The start now creates every target worktree with the host's safe Git options, so the clone's post-checkout hook no longer runs for a pinned order, where main ran it.\", \"evidence\": [ \"docs/evidence/WO-291/verification-001-probes.md, Start probes, row A pinned: the start exits 0 at the pin and the hook leaves no marker. Plain Git on the same host runs the hook for worktree add and not with core.hooksPath=/dev/null.\", \"The base's scripts/worktree.mjs creates the target worktree with a plain worktree add at lines 1016 and 1019. The candidate passes",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Settled by WO-291's final review (docs/final-reviews/WO-291/FINAL-001.md, WO-291-D020): product 07, the kit guide and the release's Read before upgrading now state that the host creates a target worktree with the clone's hooks off for both forms of the Repository line. The alternative the row named, confining that to the unpinned start, was rejected there with its reasons.",
+          "reopenWhen": "An instance reports a target repository whose post-checkout hook prepared its worktrees and that has no step to run after the start.",
+          "targets": [],
+          "at": "2026-12-01T05:14:50.625Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-6665c8716b619e4f",
+      "key": "decision:docs/evidence/WO-291/decisions.md#wo-291-d019",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "dbe5c188b4aef917444e92a992381fc8866fefddc3efe7d4e57dd670f5c7e5af",
+          "ref": "docs/evidence/WO-291/decisions.md#wo-291-d019--the-fallback-advisory-does-not-say-why-the-fetch-missed",
+          "title": "WO-291-D019: Carry the host lane's one-line cause in the fallback advisory: the limit it passed, the refusal Git printed, or the address form the start does not use. Keep it one line. Reproduce with…",
+          "summary": "{ \"id\": \"WO-291-D019\", \"date\": \"2026-12-01\", \"kind\": \"decision\", \"dispatch\": \"resume: verify\", \"decision\": \"Board the missing cause as a follow-up. The advisory names the commit and its date as criterion 3 asks, and gives the same words for an address the start will not use, a branch the origin lacks, a refused transfer and a passed limit.\", \"evidence\": [ \"docs/evidence/WO-291/verification-001-probes.md, Start probes, rows C and I: an origin without the base branch and an ext:: address each print the one advisory form.\", \"fetchTargetStartCommit in scripts/worktree.mjs returns nothing for an unsupported address and catches every refusal of the host lane without keeping its message, which for ",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }
