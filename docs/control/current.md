@@ -1,25 +1,24 @@
 # Current control state
 
-## WO-291
+## WO-289
 
-- Work order: WO-291
-- Work-order path: docs/work-orders/WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md
+- Work order: WO-289
+- Work-order path: docs/work-orders/WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md
 - Phase: closed
 - Judgments: 0 failed of a ceiling of 3.
 - Latest verification: VER-001
-- Verification path: docs/verifications/WO-291/VER-001.md
+- Verification path: docs/verifications/WO-289/VER-001.md
 - Latest verdict: pass
 - Final review: FINAL-001
-- Final-review path: docs/final-reviews/WO-291/FINAL-001.md
+- Final-review path: docs/final-reviews/WO-289/FINAL-001.md
 - Latest attestation: harness claude-code; version 2.1.333; model claude-fable-5-2; effort xhigh; source claude-session-readback; account not-applicable
 - Effort drift: max -> xhigh
-- Latest recordedAt: 2026-12-01T05:22:29.375Z
-- Elapsed implementation: 5 h 3 min
+- Latest recordedAt: 2026-12-01T15:29:28.175Z
+- Elapsed implementation: 4 h 4 min
 - Elapsed verification: 0 h 29 min
-- Elapsed finalReview: 0 h 19 min
-- Latest checkpoint: 9f267e108c80360ca2b727c1dad500d216876d15 (restore: `git checkout refs/dotln/checkpoint/WO-291/6 -- .`)
+- Elapsed finalReview: 0 h 17 min
+- Latest checkpoint: ab8ec3b9c51f7f8e39cad2564cc2fd88e83b1586 (restore: `git checkout refs/dotln/checkpoint/WO-289/11 -- .`)
 - Legal next actions: release-close, next, activate
 - Legal off-ramps: correct, override-record, retract
-- Criteria: 1 met by VER-001 (executor: unmet at handoff, ordinal 2); 3 met by VER-001 (executor: unmet at handoff, ordinal 2)
 
 Generated from the append-only `docs/control/resume.jsonl` and `docs/control/orders/WO-NNN.jsonl` segments; do not edit this projection manually.

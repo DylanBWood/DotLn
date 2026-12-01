@@ -1,4 +1,4 @@
-# WO-289 — A session is told to go on, and a turn that ends with work owed is recorded (version assigned at activation)
+# WO-289 — A session is told to go on, and a turn that ends with work owed is recorded (v1.8.0)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

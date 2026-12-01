@@ -9,7 +9,7 @@
 - [x] [WO-294] — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main · **final-reviewed**
 - [x] [WO-293] — The third failed judgment of an activation holds the order · **final-reviewed**
 - [x] [WO-291] — A target order starts from its base branch's tip, and its heading claims no version · **final-reviewed**
-- [ ] [WO-289] — A session is told to go on, and a turn that ends with work owed is recorded · **queued**
+- [x] [WO-289] — A session is told to go on, and a turn that ends with work owed is recorded · **final-reviewed**
 - [ ] [WO-335] — A prompt reports that its session had recorded no end to the turn before it · **queued**
 - [ ] [WO-292] — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read · **queued**
 - [ ] [WO-316] — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds · **queued**
@@ -53,23 +53,6 @@ None.
 None.
 
 ## Open
-
-### WO-289
-
-[WO-289 — A session is told to go on, and a turn that ends with work owed is recorded (version assigned at activation)](WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md](WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md)
 
 ### WO-335
 

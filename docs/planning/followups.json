@@ -61885,6 +61885,13 @@
           "title": "WO-287-D027: Role text against what a check or the host does, from an instance's list: (1) say what effort a worker's shell carries on each host, or drop the claim that it carries the root's; (2)…",
           "summary": "{ \"id\": \"WO-287-D027\", \"date\": \"2026-11-17\", \"dispatch\": \"resume: next; the operator's second scope message: entries of the list that are about role text, filed and not taken\", \"decision\": \"Three entries of the list say that a role's text tells a session something a check or the host contradicts, and one more of that kind came out of reading the drive. None is a stop an instance meets, so none is taken into this order (WO-287-D026). One: the executor's role says a worker's shell carries the root session's effort, and on the instance's host a worker read its own definition's effort. This session saw the same from the other side: two readers on the default worker said they could not read their",
           "missing": false
+        },
+        {
+          "hash": "ce92b942958e007674b77699cf2bd5036c19e2670574fc6d12075fc76a9a9c70",
+          "ref": "docs/evidence/WO-287/decisions.md#wo-287-d027--from-the-list-four-places-where-a-roles-text-says-what-a-check-or-the-host-contradicts-filed-for-planning",
+          "title": "WO-287-D027: Role text against what a check or the host does, from an instance's list: (1) say what effort a worker's shell carries on each host, or drop the claim that it carries the root's; (2)…",
+          "summary": "{ \"id\": \"WO-287-D027\", \"date\": \"2026-11-17\", \"dispatch\": \"resume: next; the operator's second scope message: entries of the list that are about role text, filed and not taken\", \"decision\": \"Three entries of the list say that a role's text tells a session something a check or the host contradicts, and one more of that kind came out of reading the drive. None is a stop an instance meets, so none is taken into this order (WO-287-D026). One: the executor's role says a worker's shell carries the root session's effort, and on the instance's host a worker read its own definition's effort. This session saw the same from the other side: two readers on the default worker said they could not read their",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -63986,6 +63993,45 @@
         }
       ],
       "dispositions": []
+    },
+    {
+      "id": "FUP-0d9d6af0e545707a",
+      "key": "decision:docs/evidence/WO-289/decisions.md#wo-289-d009",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "a3e2a5d92918f961abad870de56cefc6b88d2f36fc5385ce6796bcb2a2500434",
+          "ref": "docs/evidence/WO-289/decisions.md#wo-289-d009",
+          "title": "WO-289-D009: Qualify and align the source-only Codex continuation adapter’s completion lookup in instances with relocated control or order roots. Its physical-path cursor preserves the existing…",
+          "summary": "{ \"id\": \"WO-289-D009\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: next\", \"decision\": \"Keep the historical physical event count consumed by the Codex adapter and read the selected order’s configured request in the finish path. Fold a reopened handoff as pending and use its recorded time to start the new steering interval. Accept the id-bearing closing delimiter of a native paste.\", \"evidence\": [ \"At second-round tree bc1b37d84, three added single-case controls failed. The reopened finish returned false where dispatchUnfinished had to be true. The id-bearing bare paste returned direction where null was required. The resumed Codex prompt had no reserved actor where its session’s actor was expec",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-7d32ce63d76df952",
+      "key": "decision:docs/evidence/WO-289/decisions.md#wo-289-d013",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "d81af61a6fe32ae2238c3c2e9c363caa4c982379b2107574a5ad576767a2aa5a",
+          "ref": "docs/evidence/WO-289/decisions.md#wo-289-d013",
+          "title": "WO-289-D013: Name the driven-budget advisory beside the three stops wherever the release text says which advisories now report only what they found, or record why it is left out. Reproduce with the…",
+          "summary": "{ \"id\": \"WO-289-D013\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: verify\", \"decision\": \"Board the drive's budget advisory as a follow-up and return nothing on it. The shared worker-cap producer now gives the driven-budget stop the cap observation alone, so that advisory also leaves out the request sentence, and no criterion, decision or release-note line names it.\", \"evidence\": [ \"docs/evidence/WO-289/verification-001-probes.md, F1: at the candidate the driven-budget advisory built from admitSubagentTool reads the count, the cap and that the work goes on, and its refusal still carries both remedy sentences. At bc428fac4, subagent-budget.ts set exceeded to the whole refusal text.\", \"scripts/l",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Settled by WO-289's final review (docs/final-reviews/WO-289/FINAL-001.md, WO-289-D014): the release notes' Read before upgrading and the pull-request body name the drive's driven-budget advisory beside the three stops and say the accept-overrun route is unchanged.",
+          "reopenWhen": "An instance reports that a drive's budget advisory left its owner without the way to raise the cap.",
+          "targets": [],
+          "at": "2026-12-01T15:23:40.578Z"
+        }
+      ]
     }
   ]
 }
