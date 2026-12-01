@@ -212,6 +212,7 @@ export interface HarnessInput {
   readonly tool_response?: Record<string, unknown>;
   readonly prompt?: string;
   readonly reason?: string;
+  readonly source?: unknown;
   readonly effort?: { readonly level?: string };
   readonly harness_version?: string;
   /** Claude sets this when it re-enters Stop because a Stop hook refused. */
@@ -290,6 +291,7 @@ function decodeHarnessRecord(
     "harness_version",
     "prompt",
     "reason",
+    "source",
     "tool_input",
     "tool_response",
     "effort",
@@ -1821,7 +1823,14 @@ function agentHandback(prompt: unknown): boolean {
   }
   return blocks > 0;
 }
-function promptRoute(input: HarnessInput) {
+const interruptText = (text: string | undefined) =>
+  text === "[Request interrupted by user]" ||
+  text === "[Request interrupted by user for tool use]";
+
+function promptRoute(
+  input: HarnessInput,
+  transcript?: ReturnType<typeof transcriptMessages>,
+) {
   // UserPromptSubmit has no documented route field. A worker's hand-back is
   // the host's by its envelope whatever the transcript says, because the host
   // queues it as a prompt. Otherwise the latest native message with the same
@@ -1838,9 +1847,10 @@ function promptRoute(input: HarnessInput) {
   const queued = (mode: unknown) =>
     mode === "task-notification" ? "host-task-notification" : "operator";
   try {
-    const row = input.transcript_path
-      ? transcriptMessages(input.transcript_path).at(-1)
-      : undefined;
+    const row = (
+      transcript ??
+      (input.transcript_path ? transcriptMessages(input.transcript_path) : [])
+    ).at(-1);
     if (
       row?.type === "queue-operation" &&
       row.operation === "enqueue" &&
@@ -1872,11 +1882,7 @@ function promptRoute(input: HarnessInput) {
       nativeText(row.message.content) === input.prompt
     )
       return {
-        route: /^\[Request interrupted by user(?: for tool use)?\]$/.test(
-          input.prompt ?? "",
-        )
-          ? "interrupt"
-          : "turn-prompt",
+        route: interruptText(input.prompt) ? "interrupt" : "turn-prompt",
         routeSource: "transcript-user",
         attribution: "operator",
       };
@@ -1895,6 +1901,212 @@ function promptRoute(input: HarnessInput) {
     attribution: "unattributed",
   };
 }
+
+type PromptCursor = { dev: number; ino: number; position: number };
+type PromptReceipt = {
+  route?: ReturnType<typeof promptRoute>;
+  cursor?: PromptCursor;
+};
+type Submission = { enqueue: boolean; position: number };
+
+/** A native enqueue and the user row or queued-command attachment that
+ * delivers it are one submission. An enqueue can still be awaiting delivery. */
+function nativeSubmissions(matches: Submission[]) {
+  type NativeSubmission = { position: number; deliveredAt: number | undefined };
+  const submissions: NativeSubmission[] = [];
+  const pending: NativeSubmission[] = [];
+  let nextDelivery = 0;
+  for (const match of matches) {
+    const delivery = !match.enqueue && pending[nextDelivery];
+    if (delivery) {
+      delivery.deliveredAt = match.position;
+      nextDelivery++;
+      continue;
+    }
+    const submission = {
+      position: match.position,
+      deliveredAt: match.enqueue ? undefined : match.position,
+    };
+    submissions.push(submission);
+    if (match.enqueue) pending.push(submission);
+  }
+  return submissions;
+}
+
+/** Each native session hook records its outcome after the typed prompt.
+ * The outcome can survive a torn or missing prompt receipt. */
+function missingPromptReceipts(rows: ReturnType<typeof readJournalRows>) {
+  let missing = 0,
+    sawPrompt = false;
+  for (const row of rows) {
+    if (row.typedEvent === "OperatorMessageObserved") sawPrompt = true;
+    if (
+      row.event === "UserPromptSubmit" &&
+      row.hookTiming?.kind === "session"
+    ) {
+      if (!sawPrompt) missing++;
+      sawPrompt = false;
+    }
+  }
+  return missing;
+}
+
+function openJournalPrompt(
+  rows: ReturnType<typeof readJournalRows>,
+  readableFrom: number,
+) {
+  for (let at = rows.length - 1; at >= Math.max(0, readableFrom); at--) {
+    const row = rows[at]!;
+    if (
+      row.turnReset ||
+      (row.event === "Stop" &&
+        (row.finished === true || row.hookTiming || row.dispatchStopped))
+    )
+      return;
+    if (row.typedEvent === "OperatorMessageObserved") return row;
+  }
+}
+
+/** For matching the journal's digest, an attached image or document adds
+ * no typed words. Tool-result and meta rows are not prompt submissions. */
+function submittedText(row: Record<string, any>) {
+  let content: unknown;
+  if (row.type === "queue-operation" && row.operation === "enqueue")
+    content = row.content;
+  else if (
+    row.type === "attachment" &&
+    row.attachment?.type === "queued_command"
+  )
+    content = row.attachment.prompt;
+  else if (row.type === "user" && row.message?.role === "user" && !row.isMeta)
+    content = row.message.content;
+  if (
+    Array.isArray(content) &&
+    content.every(
+      (part) =>
+        part?.type === "text" ||
+        part?.type === "image" ||
+        part?.type === "document",
+    )
+  )
+    return nativeText(content.filter((part) => part.type === "text"));
+  return nativeText(content);
+}
+
+function precedingPromptObservation(
+  input: HarnessInput,
+  journal: ReturnType<typeof readJournalRows>,
+  readableFrom: number,
+  now: string,
+  receipt: PromptReceipt,
+) {
+  if (
+    input.hook_event_name !== "UserPromptSubmit" ||
+    !input.session_id ||
+    typeof input.prompt !== "string" ||
+    !input.transcript_path
+  )
+    return;
+  const previous = openJournalPrompt(journal, readableFrom);
+  const occurrences = (digest: string) =>
+    journal.filter(
+      (row) =>
+        row.typedEvent === "OperatorMessageObserved" && row.digest === digest,
+    ).length;
+  const currentDigest = textDigest(input.prompt);
+  const current: Submission[] = [],
+    priorMatches: Submission[] = [];
+  let cursor: PromptCursor | undefined,
+    start: number | undefined,
+    gap = -1;
+  let transcript: ReturnType<typeof transcriptMessages>;
+  try {
+    transcript = transcriptMessages(input.transcript_path, {
+      from(file) {
+        cursor = { dev: file.dev, ino: file.ino, position: file.size };
+        const saved = previous?.transcriptCursor;
+        if (
+          saved?.dev === file.dev &&
+          saved.ino === file.ino &&
+          Number.isSafeInteger(saved.position) &&
+          saved.position >= 0 &&
+          saved.position <= file.size
+        )
+          start = saved.position;
+        return previous || readableFrom >= 0 ? (start ?? 0) : Infinity;
+      },
+      unreadable(position) {
+        gap = position;
+      },
+      row(row, position) {
+        if (
+          row.type === "user" &&
+          row.message?.role === "user" &&
+          interruptText(nativeText(row.message.content))
+        )
+          gap = position;
+        const text = submittedText(row);
+        if (text === undefined) return;
+        const submission = {
+          enqueue: row.type === "queue-operation",
+          position,
+        };
+        if (text === input.prompt) current.push(submission);
+        if (
+          previous &&
+          start === undefined &&
+          textDigest(text) === previous.digest
+        )
+          priorMatches.push(submission);
+      },
+    });
+  } catch {
+    return;
+  }
+  receipt.route = promptRoute(input, transcript);
+  if (cursor) {
+    // An unfinished enqueue, or a delivery seen beyond the last interruption,
+    // identifies its native submission. When the only match was already
+    // delivered before the interruption, an earlier missing receipt could
+    // account for it. In that case this prompt starts at the hook's file extent.
+    const matches = nativeSubmissions(current);
+    const latest = matches.at(-1);
+    const possiblyMissing =
+      latest?.deliveredAt !== undefined && latest.deliveredAt <= gap
+        ? Math.max(missingPromptReceipts(journal), readableFrom < 0 ? 0 : 1)
+        : 0;
+    const native =
+      matches.length > occurrences(currentDigest) + possiblyMissing
+        ? latest
+        : undefined;
+    receipt.cursor = native ? { ...cursor, position: native.position } : cursor;
+  }
+  if (
+    !previous ||
+    receipt.route.route === "interrupt" ||
+    (receipt.route.route !== "unknown" &&
+      receipt.route.attribution !== "operator")
+  )
+    return { transcript };
+  if (gap >= 0) {
+    if (start === undefined) {
+      // An intact older journal supplies the occurrence number. An earlier torn
+      // row can erase that count. Distinct incoming words then let the latest
+      // matching submission identify the preceding prompt.
+      const matches = nativeSubmissions(priorMatches);
+      start = (
+        previous.digest === currentDigest || readableFrom < 0
+          ? matches[occurrences(previous.digest) - 1]
+          : matches.at(-1)
+      )?.position;
+    }
+    if (start === undefined || gap >= start) return { transcript };
+  }
+  return {
+    transcript,
+    line: `DotLn: at hook observation time ${now}, this session had no recorded Stop after its preceding prompt.`,
+  };
+}
 export function recordOperatorMessage(
   root: string,
   input: HarnessInput,
@@ -1902,6 +2114,7 @@ export function recordOperatorMessage(
     ? "copilot-prompt-hook"
     : "claude-prompt-hook",
   workerNames: readonly string[] = [],
+  receipt?: PromptReceipt,
 ) {
   if (
     input.hook_event_name !== "UserPromptSubmit" ||
@@ -1937,9 +2150,10 @@ export function recordOperatorMessage(
           routeSource: "dispatch-only",
           attribution: "operator",
         }
-      : promptRoute(input);
+      : (receipt?.route ?? promptRoute(input));
   record(root, input, {
     typedEvent: "OperatorMessageObserved",
+    ...(receipt?.cursor ? { transcriptCursor: receipt.cursor } : {}),
     ...observationContext(session),
     // The host's own notification and a worker's hand-back are journaled
     // under their own sources, which the intervention count leaves out and
@@ -7134,9 +7348,18 @@ export async function evaluateHarnessHook(
   // WO-144: why the session's directory is not this worktree's root, if so.
   moved?: unknown,
   advised: AdvisedStops = [],
+  promptReceipt: PromptReceipt = {},
 ): Promise<Record<string, unknown>> {
   return withAdvisedStops(
-    await judgeHarnessHook(config, input, root, boundary, moved, advised),
+    await judgeHarnessHook(
+      config,
+      input,
+      root,
+      boundary,
+      moved,
+      advised,
+      promptReceipt,
+    ),
     advised,
   );
 }
@@ -7147,6 +7370,7 @@ async function judgeHarnessHook(
   boundary: typeof feedbackBoundary,
   moved: unknown,
   advised: AdvisedStops,
+  promptReceipt: PromptReceipt,
 ): Promise<Record<string, unknown>> {
   if (config.event === "SessionStart") {
     const { snapshot, ...built } = config.runtime;
@@ -7246,6 +7470,7 @@ async function judgeHarnessHook(
       desktop,
       ghRepository?.advisory,
       advised,
+      promptReceipt,
     );
   } catch (error) {
     if (outsideDenied) return outside!;
@@ -7268,6 +7493,7 @@ async function evaluateExistingHarnessHook(
   desktop: Record<string, unknown> | null = null,
   ghAdvisory?: string,
   advised: AdvisedStops = [],
+  promptReceipt: PromptReceipt = {},
 ): Promise<Record<string, unknown>> {
   if (
     config.event === "SessionStart" &&
@@ -7394,7 +7620,11 @@ async function evaluateExistingHarnessHook(
     harnessStateDirectory(root),
     `${sessionKey(input)}.jsonl`,
   );
-  const journalEntries = readJournalRows(journal);
+  // A torn first row reports zero earlier parsed rows; an intact journal reports no gap.
+  let readableFrom = -1;
+  const journalEntries = readJournalRows(journal, (rowCount) => {
+    readableFrom = rowCount;
+  });
   if (journalEntries.length || existsSync(journal)) {
     session.reads = journalEntries.flatMap((row) => row.receipts ?? []);
     session.byteReads = journalEntries.flatMap((row) => row.byteReads ?? []);
@@ -7595,8 +7825,17 @@ async function evaluateExistingHarnessHook(
       input.hook_event_name === "UserPromptSubmit"
         ? await dailyUseLine(root)
         : undefined;
+    const now = new Date().toISOString();
+    const preceding = precedingPromptObservation(
+      input,
+      journalEntries,
+      readableFrom,
+      now,
+      promptReceipt,
+    );
     additionalContext = [
       additionalContext,
+      preceding?.line,
       // A quality pass is requested by the prompt's own first content line,
       // the line every dispatch prefix is read from. A task notification or
       // another agent's report opens with its envelope there, so it never
@@ -7615,6 +7854,8 @@ async function evaluateExistingHarnessHook(
         ? OPERATOR_QUESTION_CONTEXT
         : undefined,
       observationBoundary(root, observationScope(), {
+        now,
+        ...(preceding ? { transcript: preceding.transcript } : {}),
         ...(input.prompt ? { prompt: input.prompt } : {}),
         ...(input.transcript_path
           ? { transcriptPath: input.transcript_path }
@@ -8472,6 +8713,7 @@ export async function runHarnessHook(
   operatorControl?: unknown,
 ): Promise<void> {
   const overrideExit = operatorOverrideExit(operatorControl);
+  const promptReceipt: PromptReceipt = {};
   let observed: { root: string; input: HarnessInput } | undefined;
   let response: Record<string, unknown> = {};
   // An advisory that is journaled but not shown: host permissions decide it.
@@ -8561,6 +8803,7 @@ export async function runHarnessHook(
           boundary,
           moved,
           advised,
+          promptReceipt,
         );
   } catch (error) {
     reasonClass =
@@ -8611,6 +8854,7 @@ export async function runHarnessHook(
               ? "copilot-prompt-hook"
               : "claude-prompt-hook",
             config.workerNames,
+            promptReceipt,
           );
         } catch {
           // Journaling failure cannot withhold the operator's prompt.
@@ -8650,6 +8894,12 @@ export async function runHarnessHook(
                     : {}),
                 },
               }
+            : {}),
+          ...(input.hook_event_name === "SessionStart" &&
+          (input.source === "startup" ||
+            input.source === "resume" ||
+            input.source === "clear")
+            ? { turnReset: true }
             : {}),
           hookTiming: {
             kind: config.kind,

@@ -4926,6 +4926,15 @@ and generated evidence, including fixtures, manifests and installed guidance.
 - **Evidence gates over prose.** Completion claims require the work order's
   evidence: passing tests you ran, output you captured, behavior you witnessed.
   Read your own diff before reporting. Never infer completion.
+- **Reading a follow-up in order.** A prompt may carry the line
+  `DotLn: at hook observation time <time>, this session had no recorded Stop after its preceding prompt.`
+  The UTC time is when the hook observed the current message. The preceding
+  prompt can be an operator message, a task notification or a worker hand-back.
+  The hook omits the line after a Stop, a transcript interrupt or a fresh
+  session start, on host notifications and hand-backs, and when it cannot
+  read the journal or the transcript after that prompt. The operator's send
+  time, whether a turn was running, and what either party had seen remain
+  unknown. [Decision](../evidence/WO-335/decisions.md#wo-335-d003 "Core evidence")
 - **Never guess — observed facts and advisory measurement (WO-141).** The
   briefing, Claude prompt context and Stop advisory print the clock, journaled
   background dispatch times with last observed state and elapsed time, gate

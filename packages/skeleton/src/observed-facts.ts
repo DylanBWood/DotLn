@@ -10,6 +10,7 @@ import {
   readFileSync,
   readSync,
   readdirSync,
+  type Stats,
 } from "node:fs";
 import { join } from "node:path";
 import { readJournalRows } from "./dispatch-journal.mjs";
@@ -509,20 +510,77 @@ export function scanHedges(
   });
 }
 
-// Stream bounded records so early task launches survive a long session. Oversize
-// rows are skipped rather than loading arbitrary tool output into memory.
-export function transcriptMessages(path: string): Row[] {
-  if (!lstatSync(path).isFile() || lstatSync(path).isSymbolicLink())
+interface TranscriptInspection {
+  /** Byte position from which even a large record must be judged. */
+  from: (file: Stats) => number;
+  row: (row: Row, position: number) => void;
+  unreadable: (position: number) => void;
+}
+
+// Ordinary consumers retain only bounded message rows. A prompt judging an
+// interval inspects larger records in that interval one at a time. Their
+// payloads never enter the retained message array.
+export function transcriptMessages(
+  path: string,
+  inspection?: TranscriptInspection,
+): Row[] {
+  if (!lstatSync(path).isFile())
     throw new Error("Transcript is not a regular file");
   const fd = openSync(path, "r");
   try {
-    const size = fstatSync(fd).size;
+    const file = fstatSync(fd);
+    const largeFrom = inspection?.from(file) ?? Infinity;
+    const size = file.size;
     const buffer = Buffer.alloc(65536);
     const result: Row[] = [];
     let position = 0,
       lineStart = 0,
       pending = Buffer.alloc(0),
       oversized = false;
+
+    const finishLine = (end: number, terminated: boolean) => {
+      if (oversized && lineStart < largeFrom) return;
+      let bytes = pending;
+      if (oversized) {
+        // Read the exact extent once. Repeatedly growing a buffer for a large
+        // tool result would copy its earlier chunks at every read.
+        bytes = Buffer.allocUnsafe(end - lineStart);
+        let at = 0;
+        while (at < bytes.length) {
+          const read = readSync(
+            fd,
+            bytes,
+            at,
+            bytes.length - at,
+            lineStart + at,
+          );
+          if (!read) {
+            inspection?.unreadable(lineStart);
+            return;
+          }
+          at += read;
+        }
+      }
+      let row;
+      try {
+        row = JSON.parse(bytes.toString("utf8"));
+      } catch {
+        inspection?.unreadable(lineStart);
+        return;
+      }
+      if (row === null || typeof row !== "object") return;
+      inspection?.row(row, lineStart);
+      if (
+        terminated &&
+        !oversized &&
+        (row.type === "response_item" ||
+          row.message ||
+          (row.type === "queue-operation" && row.operation === "enqueue") ||
+          (row.type === "attachment" &&
+            row.attachment?.type === "queued_command"))
+      )
+        result.push({ ...row, position: lineStart });
+    };
     while (position < size) {
       const length = readSync(
         fd,
@@ -531,7 +589,10 @@ export function transcriptMessages(path: string): Row[] {
         Math.min(buffer.length, size - position),
         position,
       );
-      if (!length) break;
+      if (!length) {
+        inspection?.unreadable(lineStart);
+        break;
+      }
       let from = 0;
       while (from < length) {
         const newline = buffer.indexOf(10, from);
@@ -544,22 +605,7 @@ export function transcriptMessages(path: string): Row[] {
           }
         }
         if (end < length) {
-          if (!oversized) {
-            try {
-              const row = JSON.parse(pending.toString("utf8"));
-              if (
-                row?.type === "response_item" ||
-                row?.message ||
-                (row?.type === "queue-operation" &&
-                  row.operation === "enqueue") ||
-                (row?.type === "attachment" &&
-                  row.attachment?.type === "queued_command")
-              )
-                result.push({ ...row, position: lineStart });
-            } catch {
-              /* Partial or malformed records establish no observation. */
-            }
-          }
+          finishLine(position + end, true);
           pending = Buffer.alloc(0);
           oversized = false;
           lineStart = position + end + 1;
@@ -568,6 +614,8 @@ export function transcriptMessages(path: string): Row[] {
       }
       position += length;
     }
+    if (inspection && position === size && lineStart < size)
+      finishLine(size, false);
     return result;
   } finally {
     closeSync(fd);
@@ -864,6 +912,8 @@ export function observationBoundary(
   scope: ObservationScope,
   options: {
     transcriptPath?: string;
+    /** Rows already read from the explicit path at this prompt boundary. */
+    transcript?: Row[];
     prompt?: string;
     stop?: boolean;
     reentry?: boolean;
@@ -884,7 +934,7 @@ export function observationBoundary(
           ? { transcriptPath: options.transcriptPath }
           : {}),
       });
-      transcript = transcriptMessages(path);
+      transcript = options.transcript ?? transcriptMessages(path);
     } catch {
       /* Missing optional transcript leaves journal facts intact. */
     }

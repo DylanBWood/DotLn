@@ -18364,6 +18364,499 @@ test("WO-142 VER-002 B3 preserves the activation read vocabulary and every outpu
       assert.equal(shellWriteTargets(program + args), null, program + args);
 });
 
+const precedingFixturePrompt = "Read the fixture";
+const precedingFixtureNotice =
+  "<task-notification><task-id>fixture-task</task-id><status>completed</status></task-notification>";
+const precedingFixtureInterrupt = "[Request interrupted by user]";
+
+function precedingPromptCase(
+  name,
+  expected,
+  arrange = () => {},
+  {
+    initial = (f) => f.open(),
+    message = "Read on",
+    withTranscript = true,
+  } = {},
+) {
+  test(`preceding prompt ${name}`, (t) => {
+    const root = fixture();
+    t.after(() => removeFixture(root, { recursive: true, force: true }));
+    const transcript = join(root, "transcript.jsonl");
+    const journal = join(
+      root,
+      "docs/control/local/harness",
+      `${sha256("synthetic-session")}.jsonl`,
+    );
+    writeFileSync(transcript, "");
+    const submit = (prompt, hasTranscript = true) =>
+      invoke(
+        root,
+        "session",
+        input(root, "UserPromptSubmit", {
+          prompt,
+          ...(hasTranscript ? { transcript_path: transcript } : {}),
+        }),
+      );
+    const append = (row) =>
+      appendFileSync(transcript, JSON.stringify(row) + "\n");
+    const user = (text) =>
+      append({
+        type: "user",
+        timestamp: new Date().toISOString(),
+        message: { role: "user", content: [{ type: "text", text }] },
+      });
+    const f = {
+      root,
+      transcript,
+      journal,
+      append,
+      user,
+      submit,
+      open() {
+        submit(precedingFixturePrompt);
+        user(precedingFixturePrompt);
+      },
+      start(source) {
+        invoke(root, "session", input(root, "SessionStart", { source }));
+      },
+      stop() {
+        invoke(
+          root,
+          "finish",
+          input(root, "Stop", { transcript_path: transcript }),
+        );
+      },
+      enqueue(content, commandMode = "prompt") {
+        append({
+          type: "queue-operation",
+          operation: "enqueue",
+          commandMode,
+          content,
+        });
+      },
+      legacy() {
+        // An installed starter can have prompt rows written before the cursor existed.
+        const rows = readFileSync(journal, "utf8")
+          .split("\n")
+          .map((line) => {
+            try {
+              const { transcriptCursor, ...row } = JSON.parse(line);
+              return JSON.stringify(row);
+            } catch {
+              return line;
+            }
+          });
+        writeFileSync(journal, rows.join("\n"));
+      },
+    };
+    initial(f);
+    arrange(f);
+    const started = Date.now();
+    const result = submit(message, withTranscript);
+    const returned = Date.now();
+    assert.ok(allowed(result));
+    const lines = (result.hookSpecificOutput?.additionalContext ?? "")
+      .split("\n")
+      .filter((line) => line.startsWith("DotLn: at hook observation time "));
+    assert.equal(lines.length, expected ? 1 : 0, name);
+    if (expected) {
+      const match =
+        /^DotLn: at hook observation time (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z), this session had no recorded Stop after its preceding prompt\.$/u.exec(
+          lines[0],
+        );
+      assert.ok(match, name);
+      const observed = Date.parse(match[1]);
+      assert.ok(started <= observed && observed <= returned, name);
+    }
+  });
+}
+
+precedingPromptCase("01 shows one observation after an open prompt", true);
+precedingPromptCase("02 timestamps the current hook invocation", true);
+precedingPromptCase(
+  "03 omits the observation after a user interrupt",
+  false,
+  (f) => f.user(precedingFixtureInterrupt),
+);
+precedingPromptCase("04 omits it after a tool-use interrupt", false, (f) =>
+  f.user("[Request interrupted by user for tool use]"),
+);
+precedingPromptCase("05 omits it after a recorded Stop", false, (f) =>
+  f.stop(),
+);
+precedingPromptCase(
+  "06 omits it on the session's first prompt",
+  false,
+  undefined,
+  { initial: (f) => f.start("startup") },
+);
+precedingPromptCase(
+  "07 omits it on a host task notification",
+  false,
+  undefined,
+  { message: precedingFixtureNotice },
+);
+precedingPromptCase("08 omits it with a missing journal", false, (f) =>
+  rmSync(f.journal),
+);
+precedingPromptCase("09 omits it after a malformed journal row", false, (f) =>
+  appendFileSync(f.journal, "{torn\n"),
+);
+precedingPromptCase("10 omits it with a missing transcript", false, (f) =>
+  rmSync(f.transcript),
+);
+precedingPromptCase(
+  "11 omits it after a malformed transcript row",
+  false,
+  (f) => appendFileSync(f.transcript, "{torn\n"),
+);
+precedingPromptCase(
+  "12 counts a host prompt after an earlier Stop",
+  true,
+  (f) => {
+    f.stop();
+    f.submit(precedingFixtureNotice);
+    assert.equal(
+      wo178Rows(f.root).findLast(
+        (row) => row.typedEvent === "OperatorMessageObserved",
+      ).source,
+      "host-task-notification",
+    );
+    f.enqueue(precedingFixtureNotice, "task-notification");
+  },
+);
+
+function repeatAfterEarlierDamage(f) {
+  f.user(precedingFixtureInterrupt);
+  appendFileSync(f.journal, "{torn\n");
+  appendFileSync(f.transcript, "{torn\n");
+  f.open();
+}
+precedingPromptCase(
+  "13 reads a repeated prompt after older damage and an interrupt",
+  true,
+  repeatAfterEarlierDamage,
+);
+precedingPromptCase(
+  "14 distinguishes a queued host notice from operator text",
+  false,
+  (f) => f.enqueue("Read on", "task-notification"),
+);
+precedingPromptCase(
+  "15 omits the observation on a worker hand-back",
+  false,
+  undefined,
+  {
+    message:
+      '<agent-message from="fixture-worker">\n[Subagent hand-back] Worker report\n  Done.\n</agent-message>',
+  },
+);
+function submitQueuedFixturePrompt(f) {
+  f.submit(precedingFixturePrompt);
+  f.enqueue(precedingFixturePrompt);
+}
+precedingPromptCase(
+  "16 keeps an interrupt before queued redelivery visible",
+  false,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    f.append({
+      type: "attachment",
+      attachment: {
+        type: "queued_command",
+        commandMode: "prompt",
+        prompt: precedingFixturePrompt,
+      },
+    });
+  },
+  { initial: submitQueuedFixturePrompt },
+);
+precedingPromptCase(
+  "17 omits it when the input names no transcript",
+  false,
+  undefined,
+  { withTranscript: false },
+);
+precedingPromptCase(
+  "18 counts an enqueue and its user delivery once across an interrupt",
+  true,
+  repeatAfterEarlierDamage,
+  {
+    initial: (f) => {
+      submitQueuedFixturePrompt(f);
+      f.user(precedingFixturePrompt);
+    },
+  },
+);
+precedingPromptCase(
+  "19 admits a valid oversized tool result inside the interval",
+  true,
+  (f) =>
+    f.append({
+      type: "user",
+      message: {
+        role: "user",
+        content: [{ type: "tool_result", content: "x".repeat(1024 * 1024) }],
+      },
+    }),
+);
+precedingPromptCase(
+  "20 omits it on an oversized malformed record",
+  false,
+  (f) =>
+    appendFileSync(f.transcript, '{"value":"' + "x".repeat(1024 * 1024) + "\n"),
+);
+precedingPromptCase(
+  "21 reads an interrupt in a valid oversized user row",
+  false,
+  (f) =>
+    f.append({
+      type: "user",
+      padding: "x".repeat(1024 * 1024),
+      message: { role: "user", content: precedingFixtureInterrupt },
+    }),
+);
+precedingPromptCase(
+  "22 omits it on a torn final record without a newline",
+  false,
+  (f) => appendFileSync(f.transcript, '{"value":'),
+);
+precedingPromptCase(
+  "23 accepts a complete final record without a newline",
+  true,
+  (f) =>
+    appendFileSync(
+      f.transcript,
+      JSON.stringify({
+        type: "assistant",
+        message: { role: "assistant", content: "Done" },
+      }),
+    ),
+);
+precedingPromptCase(
+  "24 uses the preceding hook boundary for a transformed mixed-content submission",
+  true,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    appendFileSync(f.transcript, "{torn\n");
+    f.submit("Read the attachment");
+    f.append({
+      type: "user",
+      message: {
+        role: "user",
+        content: [
+          { type: "text", text: "Read the expanded attachment" },
+          {
+            type: "image",
+            source: { type: "base64", media_type: "image/png", data: "AA==" },
+          },
+        ],
+      },
+    });
+  },
+);
+precedingPromptCase(
+  "25 locates an earlier mixed-content prompt in a legacy journal",
+  true,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    f.submit("Read the attachment");
+    f.append({
+      type: "user",
+      message: {
+        role: "user",
+        content: [
+          { type: "text", text: "Read the attachment" },
+          { type: "document", source: { type: "text", data: "Fixture" } },
+        ],
+      },
+    });
+    f.legacy();
+  },
+);
+precedingPromptCase(
+  "26 keeps an interrupt across queued redelivery in a legacy journal",
+  false,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    f.user(precedingFixturePrompt);
+    f.legacy();
+  },
+  { initial: submitQueuedFixturePrompt },
+);
+precedingPromptCase(
+  "27 opens a new interval on a native session resume",
+  false,
+  (f) => f.start("resume"),
+);
+precedingPromptCase(
+  "28 preserves the interval at native session compaction",
+  true,
+  (f) => f.start("compact"),
+);
+precedingPromptCase(
+  "29 distinguishes a completed phase prune from the host Stop hook",
+  true,
+  (f) => {
+    assert.match(
+      pruneCompletedHarnessSession(f.root, "synthetic-session", {
+        dispatchEnded: true,
+      }),
+      /owned roots removed/u,
+    );
+    assert.ok(
+      wo178Rows(f.root).some((row) => row.event === "Stop" && row.sessionPrune),
+    );
+  },
+);
+precedingPromptCase(
+  "30 omits it when the transcript names a directory",
+  false,
+  (f) => {
+    rmSync(f.transcript);
+    mkdirSync(f.transcript);
+  },
+);
+
+function tearRecordedFixturePrompt(f) {
+  // A cut-short append loses the readable prompt row while its native submission survives.
+  const journal = readFileSync(f.journal, "utf8").trimEnd().split("\n");
+  const at = journal.findLastIndex(
+    (line) => JSON.parse(line).typedEvent === "OperatorMessageObserved",
+  );
+  assert.ok(at >= 0);
+  journal[at] = '{"typedEvent":"OperatorMessageObserved"';
+  writeFileSync(f.journal, journal.join("\n") + "\n");
+}
+precedingPromptCase(
+  "31 reanchors an unflushed repetition after its earlier journal row was torn",
+  true,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    tearRecordedFixturePrompt(f);
+    f.open();
+  },
+);
+precedingPromptCase(
+  "32 selects the native queue after a torn earlier repetition",
+  true,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    tearRecordedFixturePrompt(f);
+    f.enqueue(precedingFixturePrompt);
+    f.append({
+      type: "attachment",
+      attachment: {
+        type: "queued_command",
+        commandMode: "prompt",
+        prompt: precedingFixturePrompt,
+      },
+    });
+    f.submit(precedingFixturePrompt);
+  },
+);
+precedingPromptCase(
+  "33 keeps an interrupt between a native enqueue and its pre-hook delivery",
+  false,
+  (f) => {
+    f.enqueue("Read the queued fixture");
+    f.user(precedingFixtureInterrupt);
+    f.append({
+      type: "attachment",
+      attachment: {
+        type: "queued_command",
+        commandMode: "prompt",
+        prompt: "Read the queued fixture",
+      },
+    });
+    f.submit("Read the queued fixture");
+  },
+);
+
+precedingPromptCase(
+  "34 keeps an interrupt after a queued submission observed before its delivery",
+  false,
+  (f) => {
+    f.enqueue("Read the queued fixture");
+    f.user(precedingFixtureInterrupt);
+    f.submit("Read the queued fixture");
+  },
+);
+precedingPromptCase(
+  "35 ignores a stale delivered enqueue after the same words were submitted again",
+  true,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    tearRecordedFixturePrompt(f);
+    f.open();
+  },
+  {
+    initial: (f) => {
+      submitQueuedFixturePrompt(f);
+      f.user(precedingFixturePrompt);
+    },
+  },
+);
+precedingPromptCase(
+  "36 locates a legacy repetition despite an earlier torn prompt receipt",
+  true,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    tearRecordedFixturePrompt(f);
+    f.open();
+    f.legacy();
+  },
+);
+
+precedingPromptCase(
+  "37 keeps a legacy interrupt despite an unjournaled matching enqueue",
+  false,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    f.enqueue(precedingFixturePrompt);
+    f.legacy();
+  },
+);
+
+precedingPromptCase(
+  "38 keeps a third identical pre-flush prompt after an older torn receipt",
+  true,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    tearRecordedFixturePrompt(f);
+    f.open();
+  },
+  { message: precedingFixturePrompt },
+);
+precedingPromptCase(
+  "39 keeps an interrupt after an already-observed native enqueue with two delivery forms",
+  false,
+  (f) => {
+    const prompt = "Read the queued fixture";
+    f.enqueue(prompt);
+    f.user(precedingFixtureInterrupt);
+    f.submit(prompt);
+    f.append({
+      type: "attachment",
+      attachment: { type: "queued_command", commandMode: "prompt", prompt },
+    });
+    f.user(prompt);
+  },
+);
+
+precedingPromptCase(
+  "40 retains an interrupt after a demonstrably new direct submission in damaged history",
+  false,
+  (f) => {
+    f.user(precedingFixtureInterrupt);
+    tearRecordedFixturePrompt(f);
+    f.user(precedingFixturePrompt);
+    f.user("[Request interrupted by user for tool use]");
+    f.submit(precedingFixturePrompt);
+  },
+);
+
 test("an enqueue with no recorded command mode retains unknown authorship", () => {
   const root = createFixtureRoot(join(tmpdir(), "dotln-prompt-attribution-"));
   const transcript = join(root, "transcript.jsonl");
