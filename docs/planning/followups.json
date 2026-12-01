@@ -63799,6 +63799,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-11-30T14:24:04.177Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "The seam was met again in WO-335: the execution guide's new Discipline passage linked its decision without the Core evidence title, through three review rounds and the verification, so an export would have carried the link to a decisions file an instance does not hold. The final review titled it (WO-335-D012). One treatment for every carried link is still to be chosen. [WO-335's final review (docs/final-reviews/WO-335/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-01T22:22:30.672Z"
         }
       ]
     },
@@ -64032,6 +64040,50 @@
           "at": "2026-12-01T15:23:40.578Z"
         }
       ]
+    },
+    {
+      "id": "FUP-9758e0b927916215",
+      "key": "decision:docs/evidence/WO-335/decisions.md#wo-335-d010",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "d0b8c53b9335d9568d9bf8601dbadeb21c4321f2bff54886a7b416028e79ec0e",
+          "ref": "docs/evidence/WO-335/decisions.md#wo-335-d010",
+          "title": "WO-335-D010: When a recorded host transcript shows a message cancelled from the queue, take it as the case's input. Make the prompt hook leave an enqueue that the host closed without delivering out…",
+          "summary": "{ \"id\": \"WO-335-D010\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: verify\", \"decision\": \"Record a follow-up without failing VER-001 for one input: a queued message removed after an interrupt, with the same words then sent again. The cursor saved for the resent prompt points at the stale enqueue before the interrupt, so the next follow-up in that prompt's turn gets no line. The implementation is left unchanged.\", \"evidence\": [ \"docs/evidence/WO-335/verification-001-probes.md, case V8: an enqueue, an interrupt, a queue-operation remove of that entry and the same words submitted again. The resent message correctly gets no line. The follow-up then also gets none (0 !== 1), because precedingPrompt",
+          "missing": false
+        },
+        {
+          "hash": "9e77b093f71c1b42d21d5c97c7a2695f23e0e06e90ad463da1e96d2366b5e21d",
+          "ref": "docs/evidence/WO-335/decisions.md#wo-335-d010",
+          "title": "WO-335-D010: When a recorded host transcript shows a queued message cancelled before delivery, use its rows as the input of case V8 in docs/evidence/WO-335/verification-001-probes.md. Make WO-335's…",
+          "summary": "{ \"id\": \"WO-335-D010\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: verify\", \"decision\": \"Record a follow-up without failing VER-001 for one input: a queued message removed after an interrupt, with the same words then sent again. The cursor saved for the resent prompt points at the stale enqueue before the interrupt, so the next follow-up in that prompt's turn gets no line. The implementation is left unchanged.\", \"evidence\": [ \"docs/evidence/WO-335/verification-001-probes.md, case V8: an enqueue, an interrupt, a queue-operation remove of that entry and the same words submitted again. The resent message correctly gets no line. The follow-up then also gets none (0 !== 1), because precedingPrompt",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-5bec395bab4df526",
+      "key": "decision:docs/evidence/WO-335/decisions.md#wo-335-d011",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "865011d3b1949f71ff6f162585a7202371e6390b2c43b22bbdf859c146eba5e0",
+          "ref": "docs/evidence/WO-335/decisions.md#wo-335-d011",
+          "title": "WO-335-D011: A planning pass decides the two choices above. The prompt hook then anchors each interval at one recorded boundary, the hook's file extent or the submission it observed, and treats a…",
+          "summary": "{ \"id\": \"WO-335-D011\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: verify\", \"decision\": \"Record a design follow-up. Where the preceding prompt's interval starts now rests on layered heuristics: the journal's occurrence count of a prompt's words, a count of possibly missing receipts, first-in-first-out pairing of enqueues with deliveries, and an ordinal fallback for journals written before the cursor. A simpler rule holds criterion 1. The implementation is left unchanged.\", \"evidence\": [ \"docs/evidence/WO-335/verification-001-probes.md, the extent-only rule: always save the hook's file extent as the cursor, and give no line when the preceding prompt has no saved cursor. Under that rule all twe",
+          "missing": false
+        },
+        {
+          "hash": "d3e65781a93795a387cef77147b275e2fe9efd90539c7c085f274f42f7ee015b",
+          "ref": "docs/evidence/WO-335/decisions.md#wo-335-d011",
+          "title": "WO-335-D011: A planning pass decides two things for WO-335's prompt line: whether a journal row written before the transcript cursor existed gives the line, and whether an interrupt between a queued…",
+          "summary": "{ \"id\": \"WO-335-D011\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: verify\", \"decision\": \"Record a design follow-up. Where the preceding prompt's interval starts now rests on layered heuristics: the journal's occurrence count of a prompt's words, a count of possibly missing receipts, first-in-first-out pairing of enqueues with deliveries, and an ordinal fallback for journals written before the cursor. A simpler rule holds criterion 1. The implementation is left unchanged.\", \"evidence\": [ \"docs/evidence/WO-335/verification-001-probes.md, the extent-only rule: always save the hook's file extent as the cursor, and give no line when the preceding prompt has no saved cursor. Under that rule all twe",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }

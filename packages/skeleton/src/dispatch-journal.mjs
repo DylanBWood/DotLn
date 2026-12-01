@@ -59,23 +59,27 @@ export function readDispatchJournal(file) {
  * the file's order. A missing file has no rows. A line that does not parse,
  * such as a write cut short, is passed over, because the rows around it
  * still stand. Anything but a regular file is refused.
- * @param {string} file @returns {Record<string, any>[]} */
-export function readJournalRows(file) {
+ * A reader that needs an unbroken interval can observe the number of parsed
+ * rows before each unreadable line.
+ * @param {string} file @param {(rowCount: number) => void} [onUnreadableRowCount]
+ * @returns {Record<string, any>[]} */
+export function readJournalRows(file, onUnreadableRowCount) {
   if (!existsSync(file)) return [];
   const entry = lstatSync(file);
   if (!entry.isFile() || entry.isSymbolicLink())
     throw new Error("Observation source is not a regular file");
-  return readFileSync(file, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .flatMap((line) => {
-      try {
-        const value = JSON.parse(line);
-        return value && typeof value === "object" ? [value] : [];
-      } catch {
-        return [];
-      }
-    });
+  const lines = readFileSync(file, "utf8").split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  const rows = [];
+  for (const line of lines) {
+    try {
+      const value = JSON.parse(line);
+      if (value && typeof value === "object") rows.push(value);
+    } catch {
+      onUnreadableRowCount?.(rows.length);
+    }
+  }
+  return rows;
 }
 /** @param {string} dir */
 export function readDispatchJournals(dir) {
