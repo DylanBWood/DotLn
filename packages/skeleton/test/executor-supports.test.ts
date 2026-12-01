@@ -171,7 +171,6 @@ test("WO-276 criteria F1 and F2: with the economy support on and off and in both
     "browser-verification",
     "session-commands",
     "question-pathways",
-    "blocked-turn",
     "operator-words",
     "worker-no-print",
   ];
@@ -263,6 +262,39 @@ const emittedSkillRoots = (planFirst: boolean) => {
     });
   }
 };
+test("the executor announces the next item and goes on in the same turn", async (t) => {
+  const roots = emittedSkillRoots(false);
+  const checkIn =
+    "Operator Check-In: Before starting the next queued item, reach a safe tool boundary, process available operator messages, and reread the queue. Record the observation as actor-attested; never invent an inbox readback. Do not cancel an in-flight command to poll or wait indefinitely for approval. A changed queue invalidates the previous check-in.";
+  const intent =
+    "Then go on in the same turn within existing authority unless the operator vetoes or redirects; this is not a routine permission request.";
+  for (const host of [".claude", ".agents"]) {
+    const file = roots.find(
+      (root) => root.path === `${host}/skills/dotln-executor/SKILL.md`,
+    );
+    assert.ok(file, host);
+    const lines = file.contents.split("\n");
+    await t.test(`${host} check-in reads the available messages`, () =>
+      assert.equal(holds(lines, checkIn), 1),
+    );
+    await t.test(`${host} intent ends with same-turn action`, () =>
+      assert.ok(
+        lines
+          .find((line) => line.startsWith("Intent to Act:"))
+          ?.endsWith(intent),
+      ),
+    );
+    await t.test(
+      `${host} offers no turn boundary or steering opportunity`,
+      () =>
+        assert.equal(
+          /steering opportunity|turn boundary/u.test(file.contents),
+          false,
+        ),
+    );
+  }
+});
+
 test("WO-276 criterion N7: the reviewer's emitted root states the records step as the registration's, and the executor's root carries the plan-first sentence, naming the registration's value, only where plan-first is elected", () => {
   const roots = emittedSkillRoots;
   const records =

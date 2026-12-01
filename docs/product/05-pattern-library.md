@@ -959,7 +959,7 @@ original supports' separation was explicitly directed in the
 | **Decision Receipts** | Record the evidence, choice and rationale, rejected options with reasons, and the reversal condition for a deferred choice in the established durable decision surfaces. | A preference for intervention, permission to act, or a new approval ceremony.                    |
 | **Follow-up Queue**   | Retain diagnosed fixes and apply ordering, veto, scope revision, known-issue and deferral dispositions.                                                                  | Repair preference, chat delivery or an authority grant.                                          |
 | **Intent to Act**     | Announce the concrete next action in chat at the default "I intend to" communication level.                                                                              | A requirement to ask permission again within existing authority.                                 |
-| **Operator Check-In** | Provide a safe opportunity for steering and process available messages before the next queued action.                                                                    | Cancellation of an in-flight command, indefinite waiting or proof of an unobservable inbox.      |
+| **Operator Check-In** | At a safe tool boundary, process available steering and reread the queue before the next action.                                                                    | Cancellation of an in-flight command, indefinite waiting or proof of an unobservable inbox.      |
 
 All are typed support facets using the existing `prompt-fragment` emission.
 Their compiled fragments project into the Contributor executor procedure for
@@ -1038,9 +1038,9 @@ or reaches a safe boundary before the queued fix begins.
 The operator can veto an item, change its priority or scope, mark it a known
 issue, or defer it to another work order or planning session. A scope revision
 requires a fresh intent announcement. Before selecting the next item, Operator
-Check-In uses the available asynchronous input or turn boundary to offer a
-reasonable opportunity for steering, processes available messages, and rereads
-the queue. It does not cancel an in-flight tool call to poll, invent an inbox
+Check-In reaches a safe tool boundary, processes available steering and rereads
+the queue. With Intent to Act equipped, the executor announces the next item
+and goes on in the same turn within its existing authority. It does not cancel an in-flight tool call to poll, invent an inbox
 readback, or wait indefinitely for a reply. A later queue change invalidates
 the previous check-in. Silence does not create authority; the action relies on
 authority already present in the selected work.

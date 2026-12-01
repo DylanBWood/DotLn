@@ -2,7 +2,7 @@
 import { formatDuration } from "./lib/duration.mjs";
 import {
   dispatchStanding,
-  dispatchBoundMessage,
+  dispatchBoundObservation,
   dispatchBoundResult,
   recordBoundStop,
 } from "./lib/dispatch-bound.mjs";
@@ -3612,7 +3612,7 @@ async function runGateChecks(
               ? levelOf("dispatch-bound")
               : "refuse";
           if (standing.state === "exceeded" && boundLevel === "advise")
-            boundAdvisory = `ADVISORY ${stopAdvisory("dispatch-bound", dispatchBoundMessage(standing))}.`;
+            boundAdvisory = `ADVISORY ${stopAdvisory("dispatch-bound", dispatchBoundObservation(standing))}.`;
           if (standing.state === "exceeded" && boundLevel === "refuse") {
             const result = dispatchBoundResult(standing);
             try {

@@ -1420,6 +1420,15 @@ The kit brings two layers, and one of them is yours to keep or remove.
   said which of it another owner wants, and removing it unasked would be as
   much a guess as imposing it.
 
+The author's `blocked-turn` rule tells a dispatched session to take its
+recommended action in the current turn. It waits when you ask it to pause
+or stop, when only you can clear a block, or when its own task is running
+and it has no other step to take. For a block that needs you, it states
+the block and the line that clears it once. You can remove the rule with
+`"unequip": ["blocked-turn"]`. The router has its own instruction for a
+block that needs you.
+[Decision](evidence/WO-289/decisions.md#wo-289-d003 "Core evidence")
+
 `npm run features -- list` prints every rule under **Rules**: the ten
 feedback units, which are all the author's, and the shared role rules, each
 with its layer. A row says how the rule is enforced (a sentence in a role's
@@ -1511,6 +1520,11 @@ selected by `"build": { "overlay": "build/overlay.json" }` in
 `dotln.config.json` (`"version": 1`).
 
 - With no overlay selected, emit preserves the default build.
+- The default executor equips `communication-intent` and `operator-check-in`.
+  It announces the next queued action, reads the messages already available
+  at a safe tool boundary, checks the queue's current revision, and proceeds
+  in the same turn. A veto or redirection applies before the item starts.
+  [Decision](evidence/WO-289/decisions.md#wo-289-d003 "Core evidence")
 - The overlay is instance-owned and stays outside `KIT-MANIFEST.json`; its
   path and file SHA-256 appear in `.claude/harness-manifest.json`.
 - Repositories and classes remain in `dotln.config.json`, independently of
@@ -3181,10 +3195,13 @@ under `SubagentStop` or `UserPromptSubmit`
 
 #### A blocked turn
 
-When only the operator can clear what blocks a session, every role's text
-says to state the block and the one line that clears it in a single message
-and end the turn, since the host holds a `!` command the operator types
-until the turn ends.
+The author’s rule tells the executor, verifier, reviewer, release closer,
+planner and refuter to take their recommended action in the same turn.
+They wait on an operator pause or stop, a block only the operator can clear,
+or their own task when they have no other step. For an operator-only block
+they state what clears it once. The router keeps its own instruction to
+state the block and its clearing line and end the turn so the host can
+deliver the operator’s `!` command.
 
 ## Attestations
 

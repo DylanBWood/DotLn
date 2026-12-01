@@ -4895,13 +4895,13 @@ and generated evidence, including fixtures, manifests and installed guidance.
   Scout, permission and verification supports retain their limits. Evidence of
   ambiguity, excessive risk, an unrelated change or missing authority can still
   justify a named deferral; merely noticing imperfection does not require work.
-  Follow-up Queue records a diagnosed fix as next work, Intent to Act announces
-  the concrete intended action in chat, and Operator Check-In supplies a safe
-  steering opportunity before the next queued item. Apply veto, priority, scope,
-  known-issue and deferral messages before dispatch; a queue change invalidates
-  the prior check-in. Do not cancel an in-flight tool call to poll or wait
-  indefinitely for approval. The current queue is observed with
-  `npm run adjacent -- list`; its chat and channel observations are actor-attested.
+  Follow-up Queue records a diagnosed fix as next work. Intent to Act announces
+  the concrete action in chat. At a safe tool boundary, Operator Check-In reads
+  available messages and runs `npm run adjacent -- list` before starting the
+  next item in the same turn. Apply veto, priority, scope, known-issue and
+  deferral messages first. A queue change invalidates the prior check-in.
+  Chat and channel observations are actor-attested.
+  [WO-289-D003](../evidence/WO-289/decisions.md#wo-289-d003 "Core evidence")
   Equipped duties run at entry, including the initial Intent to Act announcement.
   Settle routine version, waiver-route, live-episode, regeneration and reinstall questions within existing authority. Every phase owns its decision, including no-op or deferred: record the evidence, tradeoffs and reopening condition instead of asking the operator to arbitrate implementation or change criteria [WO-219-D003, 2026-10-23](../evidence/WO-219/decisions.md#wo-219-d003--own-decisions-in-every-phase). An unmet criterion of one of the five defect classes is recorded unmet in the handoff ledger with its class named for the verifier, who records the defect; nothing is asked of the operator [WO-249].
   Ordinary `next`/`fix` projects installed equipment and queue state without
@@ -5159,14 +5159,22 @@ and generated evidence, including fixtures, manifests and installed guidance.
   conversationally and continue the active implementation; pausing requires
   an explicit request to pause or stop
   [[WO-126-D019](../evidence/WO-126/decisions.md#wo-126-d019), 2026-09-10].
-- **Blocked means one message.** A session blocked on an action only the
-  operator can take states the block and the one line that clears it in a
-  single message and ends its turn, because the host holds a `!` command
-  the operator types until the turn ends; reading on while the operator's
-  command waits is the failure
-  [[the 2026-11-03 pass, item 24](../planning/passes/recurring-failures-and-queue-drain-2026-11-03.md)]. Every role root carries the
-  sentence, and its growth is boarded under the cold-start route above
-  ([decision](../evidence/WO-254/decisions.md#wo-254-d013)).
+- **When a dispatched session waits.** Take the recommended action in the
+  current turn. End a turn to wait when the operator asks to pause or stop,
+  when only the operator can clear a block, or when a task of the session's
+  own is running and no other step is available. For an operator-only block,
+  state the block and the line that clears it once. The router keeps its own
+  instruction to end the turn so the host can run the operator's command.
+  [WO-289-D003](../evidence/WO-289/decisions.md#wo-289-d003 "Core evidence")
+- **What Stop records.** The finish row records `dispatchUnfinished` for an
+  executor, verifier or reviewer whose expected completion event is still
+  outstanding, `tasksRunning` for this session's witnessed live tasks, and
+  `operatorSince` for the class of its latest operator message after dispatch.
+  The opening instruction starts the observation. Task notifications and worker
+  hand-backs contribute no operator message. With work owed, zero running tasks
+  and either a question or no subsequent operator message, the hook names the
+  order and phrase in one line and lets the turn end.
+  [WO-289-D004](../evidence/WO-289/decisions.md#wo-289-d004 "Core evidence")
 - **Process budget.** Compare total work and waiting against the failure a
   mechanism prevents [WO-132, 2026-09-15](../evidence/WO-132/decisions.md). `npm run meta` prints each closed
   order's Cost promise beside available observed gate/usage rows and their

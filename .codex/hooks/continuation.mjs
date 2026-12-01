@@ -1,4 +1,4 @@
-// Origin: {"ids":["contributor.executor","contributor.planner","contributor.refuter","contributor.release-close","contributor.reviewer","contributor.router","contributor.verifier"],"loadoutId":"contributor","semanticHash":"fnv1a64:f294438e4b870c21"}
+// Origin: {"ids":["contributor.executor","contributor.planner","contributor.refuter","contributor.release-close","contributor.reviewer","contributor.router","contributor.verifier"],"loadoutId":"contributor","semanticHash":"fnv1a64:fdd350480c3d6b33"}
 const { text } = await import("node:stream/consumers");
 try {
 const source = await text(process.stdin);

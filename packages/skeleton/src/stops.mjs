@@ -1021,10 +1021,11 @@ export function stopRefusal(id, reason, { hook = false, covered } = {}) {
 
 /** What a stop says when it advises and the work goes on: what it found,
  * its id, what it protects and the line that makes it refuse or be quiet.
- * @param {string} id @param {string} reason */
-export function stopAdvisory(id, reason) {
+ * Callers supply the observation before attaching a refusal's remedy.
+ * @param {string} id @param {string} observation */
+export function stopAdvisory(id, observation) {
   const entry = byId.get(id);
-  const found = withoutCode(reason)
+  const found = withoutCode(observation)
     .trimEnd()
     .replace(/[.;]+$/u, "");
   if (!entry) return found;

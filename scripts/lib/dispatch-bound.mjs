@@ -445,8 +445,10 @@ const wallClockShown = (standing) => {
 };
 export const dispatchStandingLine = (standing) =>
   `dispatch standing: ${wallClockShown(standing)} of ${standing.acceptance?.some((event) => event.metric === "wallClockMs" && event.ceiling === null) ? "as needed" : standing.wallClockMs === null ? "unset" : formatDuration(standing.wallClockMs)}; complete runs ${standing.completeRuns ?? "unknown"} of ${standing.acceptance?.some((event) => event.metric === "completeRuns" && event.ceiling === null) ? "as needed" : (standing.bound ?? "unset")}; ${standing.state}`;
+export const dispatchBoundObservation = (standing) =>
+  `DOTLN_DISPATCH_BOUND: ${standing.exceeded.map(({ metric, value, bound }) => `${metric === "wallClockMs" ? "wall clock" : "complete runs"}=${metric === "wallClockMs" ? formatDuration(value) : value}, bound=${metric === "wallClockMs" ? formatDuration(bound) : bound}`).join("; ")}. ${dispatchStandingLine(standing)}.`;
 export const dispatchBoundMessage = (standing) =>
-  `DOTLN_DISPATCH_BOUND: ${standing.exceeded.map(({ metric, value, bound }) => `${metric === "wallClockMs" ? "wall clock" : "complete runs"}=${metric === "wallClockMs" ? formatDuration(value) : value}, bound=${metric === "wallClockMs" ? formatDuration(bound) : bound}`).join("; ")}. ${dispatchStandingLine(standing)}. ${standing.routes}`;
+  `${dispatchBoundObservation(standing)} ${standing.routes}`;
 
 // Retain the first measurement for older consumers, and keep every cause on
 // this one stop so a multi-bound refusal never inflates the intervention count.
@@ -503,7 +505,7 @@ export function requireDispatchBound(root, options = {}) {
       // Nothing is stopped, so no stop is recorded.
       if (level === "advise")
         (options.advise ?? ((line) => console.error(line)))(
-          `DotLn advisory: ${stopAdvisory("dispatch-bound", dispatchBoundMessage(standing))}.`,
+          `DotLn advisory: ${stopAdvisory("dispatch-bound", dispatchBoundObservation(standing))}.`,
         );
       return standing;
     }
