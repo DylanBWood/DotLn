@@ -1,4 +1,4 @@
-# WO-335 — A prompt reports that its session had recorded no end to the turn before it (version assigned at activation)
+# WO-335 — A prompt reports that its session had recorded no end to the turn before it (v1.8.1)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).
