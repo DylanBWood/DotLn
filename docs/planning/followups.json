@@ -60753,6 +60753,14 @@
           "reopenWhen": "The next change to the update guidance in the kit guide or the commands page, or an instance's update meets a modify and delete merge.",
           "targets": [],
           "at": "2026-11-16T17:35:43.255Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Condition occurred: WO-316 rewrote the kit guide's bullet on what update --finish says of a dirty checkout. It changed nothing of this row's subject. WO-277's own repair delivered the page's side (WO-277-D015): the take-release step says to run git rm where the checkout finds no file. The preview's side is left: a row reads 'both changed: <path>' for an edited file and a deleted file alike. [WO-316's final review (docs/final-reviews/WO-316/FINAL-001.md)]",
+          "reopenWhen": "An order next changes how the update's preview lists the files both sides changed or the take-release step's recovery sentences, or an instance's update meets a modify and delete merge.",
+          "targets": [],
+          "at": "2026-12-02T19:43:11.570Z"
         }
       ]
     },
@@ -61187,6 +61195,14 @@
           "reopenWhen": "An order next edits the release's note reader or writes into the kit guide's section on taking upstream updates.",
           "targets": [],
           "at": "2026-11-16T17:35:44.326Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "deferred",
+          "reason": "Condition occurred: WO-316 wrote into the kit guide's section on taking upstream updates. Its final review moved WO-282's three decision links to the Decisions lines of their subsections (WO-316-D010), the second of this row's two asks. The first is left: no suite holds what a release reads of an instance's notes, and WO-316 changed nothing in the release's note reader. [WO-316's final review (docs/final-reviews/WO-316/FINAL-001.md)]",
+          "reopenWhen": "An order next edits the release's note reader, or a release lists an instance's order from the wrong source.",
+          "targets": [],
+          "at": "2026-12-02T19:43:11.554Z"
         }
       ]
     },
@@ -63679,6 +63695,14 @@
           "reopenWhen": "Release close refreshes the starter at v1.4.1; or WO-289's re-cut takes up an observed continuation at the day's figure.",
           "targets": [],
           "at": "2026-11-29T07:05:11.163Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Condition occurred, and not through WO-316: release close refreshed the starter at v1.4.1 on 2026-11-29 (docs/siblings/README.md lists the receipt at 18:36:07Z, for WO-287 and WO-297), after this row was deferred that morning. Nothing records the episode since: WO-297-D005 is named only in WO-297's own evidence, final review and pull-request body, the decisions index and this register. The starter has been refreshed through v1.9.0 since. Opened for planning to place or decline. [WO-316's final review (docs/final-reviews/WO-316/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-02T19:43:11.584Z"
         }
       ]
     },
@@ -63823,6 +63847,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-02T14:49:01.069Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "The seam was met again in WO-316: the kit guide's two new decision links, on the fields of a follow-up request and on the paths that keep an update from finishing, lacked the Core evidence title in the first review round, so an export would have carried two dead links into a decisions file an instance does not hold. The consistency and combined reviewers found it, and the executor titled both links and extended the export case to name them (WO-316-D006). WO-294, WO-335 and WO-292 met the same seam. One treatment for every carried link is still to be chosen. [WO-316's final review (docs/final-reviews/WO-316/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-02T19:43:11.538Z"
         }
       ]
     },
@@ -64201,6 +64233,45 @@
           "ref": "docs/evidence/WO-292/decisions.md#wo-292-d015",
           "title": "WO-292-D015: Decide whether the launchpad's emit also refreshes a registered target worktree whose pinned runtime is not the launchpad's current one, and whether check names such a worktree. Today a…",
           "summary": "{ \"id\": \"WO-292-D015\", \"date\": \"2026-12-02\", \"dispatch\": \"resume: final review. Probe the plain emit on a registered worktree at matching levels after the launchpad's runtime changes.\", \"decision\": \"Record as a follow-up that the launchpad's emit refreshes a registered worktree by its stop levels alone, and state the scoped emit in the release notes' upgrade steps and in the kit guide's passage on the refresh.\", \"evidence\": [ \"Probe P5 in docs/evidence/WO-292/final-review-001-probes.md: after the fixture launchpad's runtime bytes changed, the plain emit printed no line for the worktree and its receipt pinned the same snapshot, check and check --target named nothing, and emit --target changed",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-7a051b4fad417bb5",
+      "key": "decision:docs/evidence/WO-316/decisions.md#wo-316-d006",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "4e77df335c72031dfab6a0f9c54749128fc32c884761dd8d4822cf9371409eff",
+          "ref": "docs/evidence/WO-316/decisions.md#wo-316-d006--keep-the-export-links-usable-and-record-the-usage-maintenance-note",
+          "title": "WO-316-D006: When the follow-up validator next changes its accepted request fields or status values, assess sharing those names with the usage formatter so the help cannot fall behind. Reopen on a…",
+          "summary": "{ \"id\": \"WO-316-D006\", \"date\": \"2026-12-02\", \"dispatch\": \"resume: next\", \"decision\": \"Mark both new kit guide decision links for the existing upstream-pointer rewrite, and extend the export fixture to verify both. Keep the request and status wording under the named controls for this patch.\", \"evidence\": [ \"Round 1 judged tree 1b46a77deaa555647c60af9d60aab2d575a6ff55 against 01da6a1ad51005a64e5fb4701fbccbac8a1d9be7. The criteria report found zero. Design found one maintenance note. Consistency and combined independently found the same broken-link defect.\", \"The export writes docs/KIT.md without core order evidence. kitDocumentBytes in scripts/launchpad.mjs redirects a link titled Core evidenc",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The current usage, request validator and fixture agree on all seven fields and six statuses.",
+          "reopenWhen": "The follow-up validator next changes its field or status list, or the usage and validator disagree on an instance request.",
+          "targets": [],
+          "at": "2026-12-02T16:15:21.186Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-ba25b2c1ac234e91",
+      "key": "decision:docs/evidence/WO-316/decisions.md#wo-316-d012",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "254c5d386cfef26bfe755155f274ff8073e809552ad96c84855be023ff70ba21",
+          "ref": "docs/evidence/WO-316/decisions.md#wo-316-d012--board-two-more-places-where-the-kit-writes-an-order-number-of-cores-into-an-instance",
+          "title": "WO-316-D012: Planning, priority low: take core's order numbers out of two things the kit writes into an instance. (1) The generated history page's Sources and limits section names WO-190 on two lines…",
+          "summary": "{ \"id\": \"WO-316-D012\", \"date\": \"2026-12-02\", \"dispatch\": \"resume: final review\", \"decision\": \"Record that the order's first known issue has its answer, and board it. The order removed core's order number from the decisions a release preparation writes and left other writers unread, to reopen when an instance's record holds another. Two do: the generated history page of every instance, and the release entry of an instance's order that closes without reviewed notes. Neither is in this order's criteria and both behave as on main, so the review changes no source and files a follow-up.\", \"evidence\": [ \"final-review-001/instance-history-page.mjs ran the index generator in an archive copy of the ex",
           "missing": false
         }
       ],

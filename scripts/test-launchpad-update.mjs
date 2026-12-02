@@ -556,6 +556,61 @@ test("WO-226 update finish fast-forwards clean main and preserves every refused 
   refused(/origin/);
 });
 
+test("update finish names dirty paths, preserves main and finishes after they are cleared", async (t) => {
+  const checkout = commitExport(join(scratch, "dirty-finish"));
+  if (!existsSync(join(checkout, "node_modules/typescript")))
+    symlinkSync(
+      join(repository, "node_modules/typescript"),
+      join(checkout, "node_modules/typescript"),
+    );
+  const origin = join(scratch, "dirty-finish-origin");
+  git(scratch, ["clone", "-q", checkout, origin]);
+  configureRepository(origin);
+  git(origin, ["commit", "--allow-empty", "-qm", "Merged update"]);
+  git(checkout, ["remote", "add", "origin", origin]);
+  const main = () => git(checkout, ["rev-parse", "main"]).stdout.trim();
+  const before = main();
+  const incoming = git(origin, ["rev-parse", "main"]).stdout.trim();
+  assert.notEqual(before, incoming);
+  const finish = () =>
+    run(process.execPath, ["scripts/launchpad.mjs", "update", "--finish"], {
+      cwd: checkout,
+    });
+  for (const file of ["README.md", "local draft.txt"]) {
+    const path = join(checkout, file);
+    const original = existsSync(path) ? readFileSync(path) : null;
+    writeFileSync(path, "Work in progress\n");
+    const result = finish();
+    await t.test(`refuses ${file} before main advances`, () => {
+      assert.equal(main(), before, "dirty finish moved main");
+      assert.equal(result.status, 1, result.stdout);
+    });
+    await t.test(`names ${file} and the remedy`, () => {
+      assert.ok(result.stderr.includes(file), result.stderr);
+      assert.match(result.stderr, /commit, move or remove.*(?:run|retry)/isu);
+    });
+    if (original === null) unlinkSync(path);
+    else writeFileSync(path, original);
+  }
+  await t.test(
+    "lists both sides of a rename alongside an untracked file",
+    () => {
+      git(checkout, ["mv", "README.md", "renamed guide.md"]);
+      writeFileSync(join(checkout, "pending.txt"), "Pending\n");
+      const result = finish();
+      git(checkout, ["mv", "renamed guide.md", "README.md"]);
+      unlinkSync(join(checkout, "pending.txt"));
+      assert.equal(result.status, 1, result.stdout);
+      for (const file of ["README.md", "renamed guide.md", "pending.txt"])
+        assert.ok(result.stderr.includes(file), result.stderr);
+    },
+  );
+  await t.test("a clean checkout finishes the update", () => {
+    ok(finish(), "finish clean main");
+    assert.equal(main(), incoming);
+  });
+});
+
 test("WO-246 update --publish opens the update branch's pull request on origin's repository once the merge, the re-emit and the lineage index are committed", () => {
   const destination = commitExport(join(scratch, "publish-update"));
   // An instance has its dependencies installed; the body profile parses with one.

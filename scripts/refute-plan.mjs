@@ -83,8 +83,11 @@ import {
 const toolRoot = findLaunchpad();
 const usage =
   "plan subject | check [--timing] | documents [--cursor <revision>:<row>] | publish --title <title> --body-file <path> | target-publish <repository-id> --base <commit> --from <directory> --branch docs/<slug> --title <title> --body-file <path> | conditions [--slow] | failures […] | refute [--direct] [--scope pass|full] [--model <worker or model>] [--effort <level>] [--provider <provider>] | refute --transport claude-cli-print|codex-cli-exec|fake [--slug <label>] [--model <worker or model>] [--effort <level>] [--dispositions <file>] [--evidence-only] | dispose <receipt-id> <hold-id|known-issue-id> <reason> | amend-order <WO-NNN> <WO-NNN-DNNN> <operator-authorization reason> | amend-order <WO-NNN> --withdraw <row-ordinal> <reason> | override <receipt-id> <hold-id> <reason> --capture <ignored-intake-file> --capture-hash sha256:<digest> [actor-flags]";
-const followupsUsage =
-  "usage: plan followups [--all] [--cursor <cursor>] | --sync | --show <FUP-id> | --apply <request.json or batch.json> | --touching [<path or WO-NNN>…] [--cursor <cursor>] | --touching --work-order <WO-NNN> [--cursor <cursor>] | --export <file> [--all]";
+const followupsUsage = [
+  "usage: plan followups [--all] [--cursor <cursor>] | --sync | --show <FUP-id> | --apply <request.json or batch.json> | --touching [<path or WO-NNN>…] [--cursor <cursor>] | --touching --work-order <WO-NNN> [--cursor <cursor>] | --export <file> [--all]",
+  "Each --apply request has exactly seven fields — expectedRevision (the register revision), id, sourceRevision (the row's source revision), status (open, deferred, allocated, declined, duplicate or settled), reason, reopenWhen and targets.",
+  "A batch is a nonempty JSON array of requests with the same expectedRevision.",
+].join("\n");
 const failuresUsage =
   "usage: plan failures [--all | --since <time>] [--until <time>] [--cursor <cursor>] | failures --export <file> [--all | --since <time>] [--until <time>]";
 const followupExport = {

@@ -90,14 +90,14 @@ const present = (path) => {
   }
 };
 
-function appendDecision(before, workOrderId, row) {
+function appendDecision(before, workOrderId, title, row) {
   const used = [
     ...before.matchAll(new RegExp(`${workOrderId}-D(\\d{3})`, "g")),
   ].map((match) => Number(match[1]));
   const id = `${workOrderId}-D${String(Math.max(0, ...used) + 1).padStart(3, "0")}`;
   return {
     id,
-    text: `${before.trimEnd()}\n\n## ${id}\n\n\`\`\`json\n${json({ id, ...row })}\`\`\`\n`,
+    text: `${before.trimEnd()}\n\n## ${id} — ${title}\n\n\`\`\`json\n${json({ id, ...row })}\`\`\`\n`,
   };
 }
 
@@ -357,7 +357,7 @@ export function planReleasePreparation(
           {
             option: "An activation-completion paragraph in the roadmap",
             reason:
-              "The tag is the record and the roadmap's release history is generated from tags (WO-086); this decision keeps the base and the classification.",
+              "The roadmap derives its release history from tags. This decision records the baseline and classification used to assign the target.",
           },
         ],
         reopenWhen:
@@ -374,7 +374,7 @@ export function planReleasePreparation(
           {
             option: "A dated roadmap or README paragraph",
             reason:
-              "A version collision is recorded once, as this decision (WO-086); product documents and the README carry only the version claim.",
+              "This decision records the collision. The order heading and any README release claim carry the new target.",
           },
         ],
         reopenWhen:
@@ -386,6 +386,9 @@ export function planReleasePreparation(
       : appendDecision(
           recorded ?? `# ${state.workOrderId} decisions\n`,
           state.workOrderId,
+          unassigned
+            ? `Assign application target ${target}`
+            : `Retime application target ${previous} to ${target}`,
           {
             date,
             dispatch: `resume: ${dispatches[state.phase]}; release prepare`,
