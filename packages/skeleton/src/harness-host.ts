@@ -810,6 +810,7 @@ interface HookConfig {
     readonly boundaryContract: "feedback-v1";
     readonly snapshot?: string;
     readonly targetId?: string;
+    readonly installationState?: string;
     readonly files?: readonly {
       readonly path: string;
       readonly hash: string;
@@ -4646,35 +4647,39 @@ export function releaseStoppedDispatch(
   return { held, released };
 }
 
-/** A command aimed at a sibling worktree uses that worktree's writer lock.
- * An existing reservation of this session survives the command; a temporary
- * command reservation is released even when integration needs continuation. */
+export class HarnessWriterOccupied extends Error {}
+
+/** Hold the writer in the same state lane as the worktree's sessions. An
+ * existing reservation of this session survives the command. */
 export async function withHarnessCommandWriter<T>(
   root: string,
   sessionId: string,
-  operation: () => Promise<T>,
+  operation: () => T | Promise<T>,
+  launchpad = root,
 ): Promise<T> {
-  const input: HarnessInput = {
-    cwd: root,
-    session_id: sessionId,
-    hook_event_name: "PreToolUse",
-  };
-  const actorId = sessionKey(input);
-  const prior = harnessWriterView(root);
-  const held = prior.reserved && prior.actorId === actorId;
-  const self = processTable().find((row) => row.pid === process.pid);
-  const writers = reserveHarnessWriter(root, input, actorId, {
-    pid: process.pid,
-    ...(self ? { startedAt: self.startedAt } : {}),
-    source: "parent",
+  return inPhaseWorktree(root, launchpad, async () => {
+    const input: HarnessInput = {
+      cwd: root,
+      session_id: sessionId,
+      hook_event_name: "PreToolUse",
+    };
+    const actorId = sessionKey(input);
+    const prior = harnessWriterView(root);
+    const held = prior.reserved && prior.actorId === actorId;
+    const self = processTable().find((row) => row.pid === process.pid);
+    try {
+      const writers = reserveHarnessWriter(root, input, actorId, {
+        pid: process.pid,
+        ...(self ? { startedAt: self.startedAt } : {}),
+        source: "parent",
+      });
+      const foreign = writers.find((writer) => writer.actorId !== actorId);
+      if (foreign) throw new HarnessWriterOccupied(writerRefusal(foreign));
+      return await operation();
+    } finally {
+      if (!held) releaseHarnessWriter(root, input);
+    }
   });
-  const foreign = writers.find((writer) => writer.actorId !== actorId);
-  if (foreign) throw new Error(writerRefusal(foreign));
-  try {
-    return await operation();
-  } finally {
-    if (!held) releaseHarnessWriter(root, input);
-  }
 }
 export const harnessSubject = gateTreeHash;
 
@@ -6133,6 +6138,8 @@ function desktopControlResponse(
   return on ? protocolAdvisory(reason) : protocolRefusal(event, reason);
 }
 
+const credentialFile = /(?:^|[\\/])\.ssh(?:[\\/]|$)|(?:^|[\\/])\.env(?:\.|$)/;
+
 export function permissionEffect(
   input: HarnessInput,
   root: string,
@@ -6149,8 +6156,7 @@ export function permissionEffect(
         ? args.notebook_path
         : "";
   if (path) {
-    if (/(?:^|[\\/])\.ssh(?:[\\/]|$)|(?:^|[\\/])\.env(?:\.|$)/.test(path))
-      return "credentials.access";
+    if (credentialFile.test(path)) return "credentials.access";
     if (outsideEffect) return outsideEffect;
     if (
       path.startsWith("~") ||
@@ -9077,7 +9083,24 @@ export function pruneCompletedHarnessSession(
     return `Session prune: retained; ${error instanceof Error ? error.message : "ownership observation unavailable"}.`;
   }
 }
-/** Release only the ended phase's own reservation in its actual state lane. */
+export function targetWriterDirectory(root: string, launchpad: string): string {
+  const directory = join(
+    launchpad,
+    "docs/control/local/harness/targets",
+    digest(root),
+  );
+  // Refuse symlinked local state rather than following a target-controlled route.
+  let parent = launchpad;
+  for (const part of relative(launchpad, directory).split(sep)) {
+    parent = join(parent, part);
+    const info = lstatSync(parent, { throwIfNoEntry: false });
+    if (info && (!info.isDirectory() || info.isSymbolicLink()))
+      throw new Error("target state directory unavailable");
+  }
+  return directory;
+}
+
+/** Use the same state directory for a target's hooks and commands. */
 function inPhaseWorktree<T>(root: string, launchpad: string, run: () => T): T {
   return root === launchpad
     ? run()
@@ -9085,11 +9108,7 @@ function inPhaseWorktree<T>(root: string, launchpad: string, run: () => T): T {
         {
           root,
           launchpad,
-          directory: join(
-            launchpad,
-            "docs/control/local/harness/targets",
-            digest(root),
-          ),
+          directory: targetWriterDirectory(root, launchpad),
         },
         run,
       );
@@ -9401,7 +9420,59 @@ function targetWorktreeRoot(
 /** Where a target worktree's refusal sends the line that lowers it: the
  * levels are the launchpad's, and its emit carries them into this bundle. */
 const TARGET_COVERED =
-  "the launchpad's file; node scripts/harness.mjs emit --target <this worktree>, run from the launchpad, then carries the level here";
+  "the launchpad's file; node scripts/harness.mjs emit --target <this worktree>, run from the launchpad after this worktree's writer releases it, carries the level here";
+
+/** Installation receipts can live under a configured control root while
+ * runtime journals use the fixed lane. Protect both spellings and endpoints. */
+function protectedLaunchpadState(
+  launchpad: string,
+  spelled: string,
+  physical: string,
+  installationState?: string,
+): boolean {
+  const named = resolve(spelled);
+  // Both the installation lane and the fixed runtime journals end here.
+  // Ordinary files need no configuration or state lookup.
+  const stateName = /(?:^|\/)local\/harness(?=\/|$)/giu;
+  const namedRoots = [...named.matchAll(stateName)].map((match) =>
+    named.slice(0, match.index + match[0].length),
+  );
+  if (!namedRoots.length && !stateName.test(physical)) return false;
+  // An owner can move the control root after installation. Resolve that
+  // layout only for a possible state path, accepting regular configuration
+  // files reached through symlinks as the launchpad's own loader does.
+  let descriptor: number | undefined;
+  try {
+    const reaches = (directory: string) => {
+      if (withinRoot(directory, named)) return true;
+      const canonical = prospectiveRealpath(directory);
+      return (
+        withinRoot(canonical, physical) ||
+        namedRoots.some(
+          (candidate) => prospectiveRealpath(candidate) === canonical,
+        )
+      );
+    };
+    if (reaches(dispatchJournalDirectory(launchpad))) return true;
+    if (installationState && reaches(resolve(launchpad, installationState)))
+      return true;
+    descriptor = openSync(
+      join(launchpad, "dotln.config.json"),
+      constants.O_RDONLY | constants.O_NONBLOCK,
+    );
+    if (!fstatSync(descriptor).isFile()) return true;
+    const config = JSON.parse(
+      readFileSync(descriptor, "utf8"),
+    ) as PublicationConfiguration;
+    const control =
+      config.roots?.control ?? `${config.roots?.docs ?? "docs"}/control`;
+    return reaches(resolve(launchpad, control, "local/harness"));
+  } catch (error) {
+    return errorCode(error) !== "ENOENT";
+  } finally {
+    if (descriptor !== undefined) closeSync(descriptor);
+  }
+}
 
 /** The target's runtime is in the launchpad snapshot; only Git facts use target cwd.
  * Every judgment is one stop of the table and answers at the level the
@@ -9448,19 +9519,7 @@ export async function runTargetHarnessHook(
     runtimeStage = "runtime-integrity";
     assertHarnessRuntime(config, launchpad);
     runtimeStage = "state-directory";
-    const directory = join(
-      launchpad,
-      "docs/control/local/harness/targets",
-      digest(root),
-    );
-    // Refuse symlinked local state rather than following a target-controlled route.
-    let parent = launchpad;
-    for (const part of relative(launchpad, directory).split(sep)) {
-      parent = join(parent, part);
-      const info = lstatSync(parent, { throwIfNoEntry: false });
-      if (info && (!info.isDirectory() || info.isSymbolicLink()))
-        throw new Error("target state directory unavailable");
-    }
+    const directory = targetWriterDirectory(root, launchpad);
     runtimeStage = "hook-evaluation";
     response = await targetState.run(
       { root, directory, launchpad },
@@ -9654,6 +9713,19 @@ export async function runTargetHarnessHook(
               ? planFirstBoundary(planLaunchpad, planActor.workOrder).candidate
               : undefined;
           const filePath = input.tool_input?.file_path;
+          // For Read, follow links before applying a later "..", from the
+          // directory in which the host actually received the call.
+          const readPath =
+            input.tool_name === "Read" && typeof filePath === "string"
+              ? isAbsolute(filePath)
+                ? filePath
+                : `${standing}${sep}${filePath}`
+              : undefined;
+          let resolvedFile: string | undefined;
+          const physicalFile = (path: string) =>
+            (resolvedFile ??= prospectiveRealpath(
+              readPath ?? resolve(root, path),
+            ));
           // A target phase's one outside write beyond its pair is its own
           // session scratch; a helper may use that and nothing else.
           const scratchWrite =
@@ -9661,23 +9733,20 @@ export async function runTargetHarnessHook(
             typeof filePath === "string" &&
             (withinRoot(
               prospectiveRealpath(harnessSessionScratch(input.session_id)),
-              prospectiveRealpath(resolve(root, filePath)),
+              physicalFile(filePath),
             ) ||
               Boolean(
                 planCandidate &&
                 withinRoot(
                   prospectiveRealpath(planCandidate),
-                  prospectiveRealpath(resolve(root, filePath)),
+                  physicalFile(filePath),
                 ),
               ));
           const outsideEffect = scratchWrite
             ? "outside.write:session-scratch"
             : typeof filePath === "string" &&
                 orderRoots.some((directory) =>
-                  withinRoot(
-                    directory,
-                    prospectiveRealpath(resolve(root, filePath)),
-                  ),
+                  withinRoot(directory, physicalFile(filePath)),
                 )
               ? "outside.write:order-worktree"
               : undefined;
@@ -9774,26 +9843,43 @@ export async function runTargetHarnessHook(
                 : undefined;
             // Every effect of the call is judged, each as its own stop: a
             // stop the root lowers does not carry one it keeps.
-            let effects: readonly string[] = [];
+            const effects = new Set<string>();
+            if (readPath && credentialFile.test(readPath))
+              effects.add("credentials.access");
             try {
-              effects = permissionEffects(
-                pairedGit
-                  ? pairedGit.input
-                  : typeof filePath === "string"
-                    ? {
-                        ...input,
-                        tool_input: {
-                          ...input.tool_input,
-                          file_path: prospectiveRealpath(
-                            resolve(root, filePath),
-                          ),
-                        },
-                      }
-                    : input,
-                pairedGit?.root ?? root,
-                config.tools,
-                outsideEffect,
-              );
+              const physical =
+                typeof filePath === "string"
+                  ? physicalFile(filePath)
+                  : undefined;
+              const classified = physical
+                ? { ...input, tool_input: { ...args, file_path: physical } }
+                : input;
+              if (
+                readPath &&
+                physical &&
+                (withinRoot(launchpad, physical) ||
+                  withinRoot(launchpad, resolve(readPath))) &&
+                protectedLaunchpadState(
+                  launchpad,
+                  readPath,
+                  physical,
+                  config.runtime.installationState,
+                )
+              )
+                effects.add("settings.user");
+              if (readPath && physical && withinRoot(launchpad, physical)) {
+                effects.add(
+                  permissionEffect(classified, launchpad, config.tools),
+                );
+              } else {
+                for (const effect of permissionEffects(
+                  pairedGit?.input ?? classified,
+                  pairedGit?.root ?? root,
+                  config.tools,
+                  outsideEffect,
+                ))
+                  effects.add(effect);
+              }
             } catch (error) {
               if (error instanceof HarnessCommandRefused) throw error;
               // A path the classifier will not resolve (one under the

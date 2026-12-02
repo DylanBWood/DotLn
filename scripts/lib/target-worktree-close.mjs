@@ -58,6 +58,7 @@ import {
 import { dispatchJournalDirectory } from "../../packages/skeleton/src/dispatch-journal.mjs";
 import {
   withWriterReservationLock,
+  writerDirectoryBlocker,
   writerTeardownBlocker,
 } from "../../packages/skeleton/src/writer-teardown.mjs";
 
@@ -945,6 +946,8 @@ export const closeTargetWorktree = async (
     removeTargetHarness,
     runtimeSnapshotContent,
   } = await import("./harness.mjs");
+  const { targetWriterDirectory } =
+    await import("../../packages/skeleton/dist/src/harness-host.js");
   const rerun = () =>
     releaseCloseCommand(root, state.workOrderId, retryMode, { mergedAs });
   const holders = parseWorktrees(entry.clone).filter(
@@ -1301,11 +1304,12 @@ export const closeTargetWorktree = async (
             "writer-held",
             `target worktree: ${blocker}; source retained. Release that writer, then rerun ${rerun()}`,
           );
-        const writer = join(lane, "writer");
+        // The installed hooks use their runtime's fixed lane even when the
+        // owner's installation receipts live under a moved control root.
+        const hookLane = targetWriterDirectory(entry.target, entry.runtimeRoot);
         if (
-          existsSync(join(lane, "writer.json")) ||
-          (existsSync(writer) &&
-            (!lstatSync(writer).isDirectory() || readdirSync(writer).length))
+          writerDirectoryBlocker(hookLane) ||
+          (lane !== hookLane && writerDirectoryBlocker(lane))
         )
           throw closeBlocker(
             "writer-held",

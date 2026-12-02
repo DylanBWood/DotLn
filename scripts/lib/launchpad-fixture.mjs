@@ -486,6 +486,10 @@ write(
   "docs/evidence/WO-294/decisions.md",
   "# Fixture checkout decisions\n\n## WO-294-D003\n\n## WO-294-D016\n",
 );
+write(
+  "docs/evidence/WO-292/decisions.md",
+  "# Fixture target guard decisions\n\n## WO-292-D002\n",
+);
 // Every workspace the root project graph references, so the build compiles
 // inside the copy; the list comes from tsconfig.json rather than a directory
 // listing, which the product read guard counts as a read of the packages tree.
