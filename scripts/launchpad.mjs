@@ -3472,7 +3472,8 @@ export function finishUpdate(
   { fetchTimeoutMs, operatorRequest = null } = {},
 ) {
   root = realpathSync(root);
-  const read = (args) => runGit(root, ["--no-optional-locks", ...args]);
+  const read = (args, options) =>
+    runGit(root, ["--no-optional-locks", ...args], options);
   const ready = () => {
     if (realpathSync(read(["rev-parse", "--show-toplevel"])) !== root)
       throw new Error("update --finish requires the physical Git root");
@@ -3481,9 +3482,12 @@ export function finishUpdate(
       throw new Error(
         `update --finish requires main; current checkout is ${branch}`,
       );
-    if (read(["status", "--porcelain", "--untracked-files=all"]))
+    const dirty = read(["status", "--porcelain", "--untracked-files=all"], {
+      trim: false,
+    });
+    if (dirty)
       throw new Error(
-        "update --finish requires a clean tree; checkout is dirty",
+        `update --finish requires a clean tree; checkout is dirty\n${dirty}Commit, move or remove the listed paths, then run the same command again.`,
       );
   };
   ready();

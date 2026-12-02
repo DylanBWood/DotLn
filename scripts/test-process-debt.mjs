@@ -9430,6 +9430,92 @@ test("WO-169 followups --touching names the pending rows a path, an order or thi
   assert.deepEqual(snapshot(root), before, "the match reads and never writes");
 });
 
+test("followups usage describes request fields, batches and disposition statuses", async (t) => {
+  const root = repo(t);
+  let usage;
+  await assert.rejects(
+    planMain(["followups", "--touching", "--all"], root),
+    (error) => {
+      usage = error.message;
+      return usage.startsWith("usage: plan followups");
+    },
+  );
+  for (const [description, words] of [
+    [
+      "fields",
+      [
+        "expectedRevision",
+        "id",
+        "sourceRevision",
+        "status",
+        "reason",
+        "reopenWhen",
+        "targets",
+      ],
+    ],
+    [
+      "statuses",
+      ["open", "deferred", "allocated", "declined", "duplicate", "settled"],
+    ],
+  ]) {
+    await t.test(`the usage names the ${description}`, () => {
+      for (const word of words)
+        assert.match(usage, new RegExp(`(?<![\\w-])${word}(?![\\w-])`, "u"));
+    });
+  }
+  await t.test("the usage describes a batch", () => {
+    assert.match(
+      usage,
+      /batch[^\n]*(?:array|list)[^\n]*requests[^\n]*revision/iu,
+    );
+  });
+});
+
+test("followups apply accepts the seven documented fields and refuses an eighth", async (t) => {
+  const root = repo(t);
+  write(
+    root,
+    "docs/product/ideas.md",
+    "## Candidate — A fixture change\nA reason to consider it.\n",
+  );
+  const [entry] = syncFollowups(root).entries;
+  const file = "docs/control/local/request.json";
+  const apply = () => planMain(["followups", "--apply", file], root);
+  const request = {
+    expectedRevision: planningFollowups(root).revision,
+    id: entry.id,
+    sourceRevision: entry.revisions.length,
+    status: "open",
+    reason: "The fixture change is under consideration.",
+    reopenWhen: null,
+    targets: [],
+  };
+  await t.test(
+    "applies a request with the listed fields at the current revision",
+    async () => {
+      write(root, file, json(request));
+      const result = await apply();
+      assert.equal(result.id, entry.id);
+      assert.equal(result.status, "open");
+      assert.equal(result.revision, planningFollowups(root).revision);
+      assert.notEqual(result.revision, request.expectedRevision);
+    },
+  );
+  await t.test(
+    "refuses the eighth field without changing the register",
+    async () => {
+      const expectedRevision = planningFollowups(root).revision;
+      write(
+        root,
+        file,
+        json({ ...request, expectedRevision, at: "2026-01-01T00:00:00.000Z" }),
+      );
+      await assert.rejects(apply(), /request shape/u);
+      assert.equal(planningFollowups(root).revision, expectedRevision);
+    },
+  );
+});
+
 test("followups --touching names a row that writes the path with leading parent steps", async (t) => {
   const root = repo(t);
   runGit(root, ["branch", "main"], fixtureGitOptions);

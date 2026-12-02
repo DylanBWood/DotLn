@@ -1921,9 +1921,20 @@ Decisions:
 
 The follow-up register:
 
-- `npm run plan -- followups` pages the register; `--export <file>` exports
-  it; `--apply <batch.json>` applies dispositions against the revision read.
+- `npm run plan -- followups` pages the register. Use `--export <file>` to
+  export it and `--apply <file>` to record a disposition. The apply file
+  holds one JSON request or a nonempty array of requests against the same
+  register revision.
 - `npm run plan -- followups --sync` reconciles changed public sources.
+
+Each request has seven fields. Copy the listing's `revision` into
+`expectedRevision` and the row's `id` and `sourceRevision` into the fields
+of the same names. Set `status` to `open`, `deferred`, `allocated`,
+`declined`, `duplicate` or `settled` and explain the disposition in
+`reason`. For `open`, set `reopenWhen` to `null`. For every other status,
+give the condition for reopening. An `allocated` row's `targets` array
+names its filed work orders. A `duplicate` row names the one follow-up
+that carries it. Use an empty array for the other statuses.
 
 Local evidence:
 
@@ -2012,6 +2023,7 @@ the projections:
   a line.
 
 Decisions:
+[the fields of a follow-up request](evidence/WO-316/decisions.md#wo-316-d003--show-the-request-form-in-follow-up-usage "Core evidence"),
 [a sequence may hold no order](evidence/WO-258/decisions.md#wo-258-d015),
 [a criteria list read as shorter than written is refused](evidence/WO-276/decisions.md#wo-276-d175--a-criteria-list-the-parser-reads-as-shorter-than-written-is-refused-by-every-reader-of-it-and-never-returned-shorter),
 [a wrapped line that opens a block](evidence/WO-276/decisions.md#wo-276-d199--the-block-opener-class-where-a-wrapped-line-opens-a-block-the-moved-readers-return-less-than-the-bases-line-readers-read-in-about-thirty-readers-and-in-no-committed-document-and-the-choice-of-repair-is-the-operators).
@@ -3984,8 +3996,11 @@ opens the pull request without the publish
      `main` to `origin/main` and runs bootstrap; main stays ready for the
      next worktree. Bootstrap prepares local dependencies and harness files
      without generating the tracked lineage index on main.
-   - It refuses a dirty tree, a non-fast-forward or a checkout other than
-     `main`, naming the fact.
+   - A dirty checkout refuses with `update --finish requires a clean tree`
+     and lists each path as Git reports it, including untracked files and
+     both names of a rename. Commit, move or remove the listed changes,
+     then run the same command again. A non-fast-forward or a checkout on
+     another branch also refuses and names the reason.
    - A read or fetch past its bound, ten minutes unless
      `--fetch-timeout <seconds>` says otherwise, is refused with the
      checkout unchanged and prints the by-hand finish:
@@ -4010,6 +4025,7 @@ opens the pull request without the publish
   planning branch.
 
 Decisions:
+[the paths that keep an update from finishing](evidence/WO-316/decisions.md#wo-316-d002--show-gits-status-lines-in-the-update-refusal "Core evidence"),
 [passes take no update unasked, and the opt-out](evidence/WO-258/decisions.md#wo-258-d005),
 [a host's surfaces through an update](evidence/WO-258/decisions.md#wo-258-d004),
 [the emit recognizes the instance's recorded Codex bytes](evidence/WO-282/decisions.md#wo-282-d002--codex-ownership-follows-recorded-bytes-through-a-starter-merge),
@@ -4088,7 +4104,8 @@ Declared instance actions are assessed as manual work after the merge
 Decisions:
 [the host report and the preview's floor lines](evidence/WO-276/decisions.md#wo-276-d060--part-h-as-built-the-host-report-a-kit-roots-host-check-sized-to-its-carried-tasks-the-previews-floor-lines-the-compilers-failure-and-the-attributes-seed),
 [how the report marks a fact it cannot read and what it withholds](evidence/WO-276/decisions.md#wo-276-d131--the-repair-of-ver-002-ten-findings-in-code-each-closed-as-the-class-it-names),
-[the preview lists the files both sides changed, and a surface the instance's emit wrote is re-emitted](evidence/WO-276/decisions.md#wo-276-d065--part-i-as-built-an-updates-merge-keeps-the-instances-bytes-the-preview-lists-the-files-both-sides-changed-a-surface-the-instances-emit-wrote-is-re-emitted-and-every-spelling-of-a-worker-launch-counts).
+[the preview lists the files both sides changed, and a surface the instance's emit wrote is re-emitted](evidence/WO-276/decisions.md#wo-276-d065--part-i-as-built-an-updates-merge-keeps-the-instances-bytes-the-preview-lists-the-files-both-sides-changed-a-surface-the-instances-emit-wrote-is-re-emitted-and-every-spelling-of-a-worker-launch-counts),
+[the preview says which side of the harness manifest to keep](evidence/WO-282/decisions.md#wo-282-d003--the-preview-identifies-the-manifest-side-to-keep).
 
 ### What the update's publish checks
 
@@ -4168,7 +4185,8 @@ These histories cannot be judged:
 
 Decisions:
 [an update's merge keeps the instance's bytes](evidence/WO-276/decisions.md#wo-276-d065--part-i-as-built-an-updates-merge-keeps-the-instances-bytes-the-preview-lists-the-files-both-sides-changed-a-surface-the-instances-emit-wrote-is-re-emitted-and-every-spelling-of-a-worker-launch-counts),
-[the publish takes the revision it is told, and the instance's bytes are those of the commits the branch holds](evidence/WO-276/decisions.md#wo-276-d068--the-thirteenth-critic-the-sixth-attack-on-part-i-and-rolling-review-21-judged-the-publish-takes-the-revision-it-is-told-and-the-instances-bytes-are-those-of-the-commits-the-branch-holds).
+[the publish takes the revision it is told, and the instance's bytes are those of the commits the branch holds](evidence/WO-276/decisions.md#wo-276-d068--the-thirteenth-critic-the-sixth-attack-on-part-i-and-rolling-review-21-judged-the-publish-takes-the-revision-it-is-told-and-the-instances-bytes-are-those-of-the-commits-the-branch-holds),
+[a grafts file that hides the merge base is named in the refusal](evidence/WO-282/decisions.md#wo-282-d005--an-unreadable-grafted-history-names-its-actual-cause).
 
 ### Preview a named starter release
 
@@ -4409,12 +4427,8 @@ Review that re-emit with this instance's configuration and overlay.
 
 Decisions:
 [a surface the instance's emit wrote is re-emitted](evidence/WO-276/decisions.md#wo-276-d065--part-i-as-built-an-updates-merge-keeps-the-instances-bytes-the-preview-lists-the-files-both-sides-changed-a-surface-the-instances-emit-wrote-is-re-emitted-and-every-spelling-of-a-worker-launch-counts),
-[the runtime is compared first](evidence/WO-276/decisions.md#wo-276-d174--kit-verification-and-an-updates-plan-compare-every-carried-compiled-runtime-file-before-any-of-the-instances-code-runs).
-
-The current update rules are recorded in
-[the manifest preview decision](evidence/WO-282/decisions.md#wo-282-d003--the-preview-identifies-the-manifest-side-to-keep),
-[the runtime inventory decision](evidence/WO-282/decisions.md#wo-282-d004--the-runtime-guard-covers-all-three-manifest-inventories)
-and [the grafts diagnostic decision](evidence/WO-282/decisions.md#wo-282-d005--an-unreadable-grafted-history-names-its-actual-cause).
+[the runtime is compared first](evidence/WO-276/decisions.md#wo-276-d174--kit-verification-and-an-updates-plan-compare-every-carried-compiled-runtime-file-before-any-of-the-instances-code-runs),
+[the comparison covers the runtime files of the prior, incoming and pending kits](evidence/WO-282/decisions.md#wo-282-d004--the-runtime-guard-covers-all-three-manifest-inventories).
 
 ## Opting in to instance actions
 
