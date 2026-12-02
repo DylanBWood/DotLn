@@ -12,7 +12,7 @@
 - [x] [WO-289] — A session is told to go on, and a turn that ends with work owed is recorded · **final-reviewed**
 - [x] [WO-335] — A prompt reports that its session had recorded no end to the turn before it · **final-reviewed**
 - [x] [WO-292] — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read · **final-reviewed**
-- [ ] [WO-316] — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds · **queued**
+- [x] [WO-316] — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds · **final-reviewed**
 - [ ] [WO-300] — A worker's result is one whole validated record · **queued**
 - [ ] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **queued**
 - [ ] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **queued**
@@ -53,23 +53,6 @@ None.
 None.
 
 ## Open
-
-### WO-316
-
-[WO-316 — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds (version assigned at activation)](WO-316-a-prepared-releases-decision-has-a-title-an-update-that-cannot-finish-names-what-is-in-its-way-and-the-follow-ups-command-says-what-a-request-holds.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-316-a-prepared-releases-decision-has-a-title-an-update-that-cannot-finish-names-what-is-in-its-way-and-the-follow-ups-command-says-what-a-request-holds.md](WO-316-a-prepared-releases-decision-has-a-title-an-update-that-cannot-finish-names-what-is-in-its-way-and-the-follow-ups-command-says-what-a-request-holds.md)
 
 ### WO-300
 

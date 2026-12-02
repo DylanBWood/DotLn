@@ -1,4 +1,4 @@
-# WO-316 — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds (version assigned at activation)
+# WO-316 — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds (v1.9.1)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).
