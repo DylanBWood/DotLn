@@ -976,6 +976,12 @@ branch has advanced. [Target order bases and activation in the execution guide](
 - The `Next (run manually)` block also starts Codex in the launchpad with
   `--add-dir`; starting inside the target selects its separate worker
   bundle.
+- A drive starts the executor, verifier and final reviewer in the
+  registered target worktree, including any repair. Their calls encounter
+  the guards installed there. Release close runs in the launchpad's main
+  checkout. A target session using the Read tool can read ordinary files
+  in that checkout, including the kit guide and the order's cited sources.
+  [Target guard rules](#what-a-hook-does-in-this-instance)
 - Claude's executor-only `target-worktree` grant reads the current order's
   unique local target registration on each judged write, requires this
   physical launchpad binding and phase `active` or `repairing`, and admits
@@ -1337,10 +1343,10 @@ Set a level with one line of the `stops` section:
 ```
 
 Then run `node scripts/harness.mjs emit`, since a hook carries its levels
-from the emit, and `npm run meta` for the features page. The emit names
-each registered target worktree whose guards still hold the earlier levels
-and the command that brings it current
-([What a hook does in this instance](#what-a-hook-does-in-this-instance)).
+from the emit, and `npm run meta` for the features page. The same emit
+refreshes registered target worktrees whose guard levels differ or were
+never recorded. It names each worktree it writes or skips.
+[What a hook does in this instance](#what-a-hook-does-in-this-instance)
 The gate, and a command that holds a stop itself (the bounded probe
 wrapper, a re-dispatch, the review helper's launch, the driver before a
 phase), read the file when they run.
@@ -2960,9 +2966,8 @@ gives it ([Stops](#stops)). Until you set one:
   advises here, and its message is not judged. Set `target-classification`
   to `refuse` to have such a commit denied.
 
-A registered target worktree's guards answer at the same levels, which
-their bundle takes from this launchpad at
-`node scripts/harness.mjs emit --target <worktree>`:
+A registered target worktree's guards carry the launchpad's levels from
+the most recent emit that wrote its bundle.
 
 | A target worktree's guard | For |
 | --- | --- |
@@ -2998,17 +3003,28 @@ their bundle takes from this launchpad at
   guard cannot read, which is answered as a line the classifier cannot
   read (above).
 - A guard that cannot reach this launchpad's runtime allows the call and
-  says that nothing there is being judged, and that the emit above, run
-  from the launchpad, installs it again. Set `target-runtime` to `refuse`
-  to have every call denied instead.
-- The guards carry the levels of their own last emit. After you change a
-  line of the `stops` section, `node scripts/harness.mjs emit` and
-  `check`, run in the launchpad, name each registered target worktree
-  whose guards still answer at the earlier levels, with the stops that
-  differ and the emit that brings it current; so does
-  `node scripts/harness.mjs check --target <worktree>`. A worktree
-  installed by an earlier kit recorded no levels and is named by neither
-  until its next emit.
+  reports that it could not judge the call. Its message names
+  `node scripts/harness.mjs emit --target <worktree>`, run from the
+  launchpad, to reinstall the guard. Set `target-runtime` to `refuse`
+  to deny calls while the runtime is unavailable.
+- The emit that finishes a launchpad update also refreshes every registered
+  target whose guards have different or unrecorded levels. It takes that
+  worktree's writer reservation while it installs the bundle. The output
+  names each worktree written and each one skipped because its directory
+  is gone, its bundle could not be written, or a session holds the writer.
+  After the directory or bundle is available or the session releases its
+  writer, run `node scripts/harness.mjs emit` in the launchpad to retry.
+  The launchpad's `check` and `check --target <worktree>` report levels
+  still behind. A worktree whose levels match is not written, so its
+  guards go on running the kit release that last installed them. To
+  install the current guards there, run
+  `node scripts/harness.mjs emit --target <worktree>` from the launchpad
+  while no session is working in that worktree.
+- A target's Read tool follows links to determine where a file is. For
+  a file in the launchpad's main checkout it applies the launchpad's file
+  rules. Credential names and harness state retain their protections.
+  A link into a directory outside both checkouts meets the user-settings
+  stop. [Guard refresh and Read decisions](evidence/WO-292/decisions.md#wo-292-d002 "Core evidence")
 - `analysis:` and `operator override:` typed in a target worktree's session
   reach its guards: the bundle's one prompt hook records them, and each
   guard reads them before it judges.

@@ -131,7 +131,11 @@ export function withWriterReservationLock(
  * the existing writer protocol. @param {string} root
  */
 export function writerTeardownBlocker(root) {
-  const directory = join(root, "docs/control/local/harness");
+  return writerDirectoryBlocker(join(root, "docs/control/local/harness"));
+}
+/** Check a local writer lane under the worktree's exclusive transition lock.
+ * @param {string} directory */
+export function writerDirectoryBlocker(directory) {
   try {
     const legacy = join(directory, "writer.json");
     if (lstatSync(legacy, { throwIfNoEntry: false }))

@@ -51,6 +51,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { randomUUID } from "node:crypto";
 
 import {
   canonicalStringify,
@@ -1589,6 +1590,38 @@ function writeTargetExclude(context, next) {
     mode: 0o600,
   });
 }
+// An installation's receipt binds every guard. Restore the previous bundle
+// on a failed refresh so its next emit can verify ownership and retry. The
+// shared exclude and its registry are covered by the same mutation lock.
+function withTargetRollback(paths, write) {
+  const originals = paths.map((path) => {
+    const info = targetStat(path);
+    return { path, bytes: info && readFileSync(path), mode: info?.mode };
+  });
+  try {
+    write();
+  } catch (error) {
+    const unrestored = [];
+    for (const { path, bytes, mode } of originals.reverse()) {
+      try {
+        if (!bytes) {
+          if (targetStat(path)) unlinkSync(path);
+        } else if (!targetStat(path) || !readFileSync(path).equals(bytes)) {
+          writeFileSync(path, bytes, { mode });
+        }
+      } catch {
+        unrestored.push(path);
+      }
+    }
+    if (unrestored.length)
+      throw new Error(
+        `target refresh failed; could not restore ${unrestored.map((path) => JSON.stringify(path)).join(", ")}`,
+        { cause: error },
+      );
+    throw error;
+  }
+}
+
 function emitTargetUnlocked(context, options) {
   const profile = targetWorkerProfiles.find(
     (entry) => entry.profileId === (options.profile ?? "target-worker-claude"),
@@ -1634,6 +1667,10 @@ function emitTargetUnlocked(context, options) {
         files: runtime.runtimeFiles,
         importRoot: context.launchpad,
         targetId: context.id,
+        installationState: relative(
+          context.launchpad,
+          realpathSync.native(dirname(context.registryDir)),
+        ),
       },
     },
   );
@@ -1689,37 +1726,52 @@ function emitTargetUnlocked(context, options) {
   };
   // Validate all paths/ownership before first mutation. Preserve immutable runtime first.
   preserveHarnessRuntime(context.launchpad, runtime);
-  writeTargetExclude(context, nextExclude);
-  for (const file of files) {
-    const path = targetFile(context.root, file.path);
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, file.contents);
-  }
-  for (const path of owned.filter(
-    (path) => !installed.some((file) => file.path === path),
-  ))
-    unlinkSync(targetFile(context.root, path));
-  mkdirSync(dirname(targetFile(context.root, targetManifest)), {
-    recursive: true,
-  });
-  writeFileSync(targetFile(context.root, targetManifest), manifestText);
-  mkdirSync(context.lane, { recursive: true, mode: 0o700 });
-  writeFileSync(context.receiptPath, targetJson(receipt), { mode: 0o600 });
+  const paths = [
+    ...new Set([...owned, ...installed.map((file) => file.path)]),
+  ].map((path) => targetFile(context.root, path));
+  withTargetRollback(
+    [...paths, context.exclude, context.registryPath, context.receiptPath],
+    () => {
+      writeTargetExclude(context, nextExclude);
+      for (const file of files) {
+        const path = targetFile(context.root, file.path);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, file.contents);
+      }
+      for (const path of owned.filter(
+        (path) => !installed.some((file) => file.path === path),
+      ))
+        unlinkSync(targetFile(context.root, path));
+      mkdirSync(dirname(targetFile(context.root, targetManifest)), {
+        recursive: true,
+      });
+      writeFileSync(targetFile(context.root, targetManifest), manifestText);
+      mkdirSync(context.lane, { recursive: true, mode: 0o700 });
+      const temporary = join(context.lane, `installation-${randomUUID()}.tmp`);
+      try {
+        writeFileSync(temporary, targetJson(receipt), {
+          mode: 0o600,
+          flag: "wx",
+        });
+        renameSync(temporary, context.receiptPath);
+      } finally {
+        if (targetStat(temporary)) unlinkSync(temporary);
+      }
+    },
+  );
   return { files: installed.length, localTerms: { status: "not-applicable" } };
 }
-/** The stops a target worktree's guards answer at a level other than the
- * one its launchpad would write now. The guards carry the levels of their
- * last emit, and nothing rewrites them when a line of the launchpad's
- * `stops` section changes. A receipt written before levels were recorded
- * names none: what it was written with is unknown. */
+/** An empty list means the installed levels agree. An older receipt cannot
+ * identify the changed stops, but its guards still need a refresh. */
 function targetLevelsBehind(context, receipt) {
+  if (!receipt) throw new Error("target installation receipt missing");
+  if (!Object.hasOwn(receipt, "stops")) return null;
   if (
-    !receipt ||
     !receipt.stops ||
     typeof receipt.stops !== "object" ||
     Array.isArray(receipt.stops)
   )
-    return [];
+    throw new Error("target installation receipt has invalid stop levels");
   const now =
     withStopLevels(
       withoutRules(
@@ -1741,19 +1793,49 @@ export function targetLevelDrift(launchpad, targets) {
     try {
       const context = targetContext(target, { runtimeRoot: launchpad });
       const stops = targetLevelsBehind(context, readTargetReceipt(context));
-      return stops.length ? [{ target: context.root, stops }] : [];
+      return stops?.length === 0 ? [] : [{ target: context.root, stops }];
     } catch {
       return [];
     }
   });
 }
-/** One line for each of those worktrees, as the launchpad's emit and check
- * print them: the worktree, the stops and the command. */
+/** Each behind worktree, the levels its receipt can identify and the remedy. */
 export const targetLevelDriftLines = (launchpad, targets, action) =>
   targetLevelDrift(launchpad, targets).map(
     (entry) =>
-      `harness ${action}: target worktree ${entry.target} still answers at the levels of its last emit, which differ here for ${entry.stops.join(", ")}; run node scripts/harness.mjs emit --target ${JSON.stringify(entry.target)}`,
+      `harness ${action}: target worktree ${entry.target} ${entry.stops ? `still answers at the levels of its last emit, which differ here for ${entry.stops.join(", ")}` : "has no recorded stop levels"}; run node scripts/harness.mjs emit in the launchpad`,
   );
+
+/** Refresh an existing installation under the reservation its own hooks
+ * acquire. Another emit can finish between selection and admission. */
+export async function refreshTargetLevels(launchpad, target) {
+  const options = { runtimeRoot: launchpad };
+  const context = targetContext(target, options);
+  if (context.root !== target)
+    throw new Error("registered path resolves to another worktree");
+  const { HarnessWriterOccupied, phaseWriterView, withHarnessCommandWriter } =
+    await import("../../packages/skeleton/dist/src/harness-host.js");
+  if (targetLevelsBehind(context, readTargetReceipt(context))?.length === 0) {
+    const holder = phaseWriterView(context.root, context.launchpad);
+    if (holder.reserved && holder.alive !== false)
+      throw new HarnessWriterOccupied("target worktree is occupied");
+    return false;
+  }
+  return withHarnessCommandWriter(
+    context.root,
+    randomUUID(),
+    () =>
+      targetMutation(target, options, (locked) => {
+        if (locked.root !== context.root)
+          throw new Error("registered path resolves to another worktree");
+        const receipt = readTargetReceipt(locked);
+        if (targetLevelsBehind(locked, receipt)?.length === 0) return false;
+        emitTargetUnlocked(locked, { ...options, profile: receipt.profileId });
+        return true;
+      }),
+    context.launchpad,
+  );
+}
 export function checkTargetHarness(target, options = {}) {
   const context = targetContext(target, options);
   const receipt = readTargetReceipt(context);
@@ -1793,7 +1875,7 @@ export function checkTargetHarness(target, options = {}) {
   return {
     files: files.length,
     localTerms: { status: "not-applicable" },
-    ...(levelsBehind.length ? { levelsBehind } : {}),
+    ...(levelsBehind?.length === 0 ? {} : { levelsBehind }),
   };
 }
 function removeTargetUnlocked(context) {

@@ -62391,6 +62391,14 @@
           "reopenWhen": "An instance reports attribution in a target repository's commit, a helper's cleanup refused under a stop its owner lowered, or a target guard that allowed a call after computing its denial.",
           "targets": [],
           "at": "2026-11-23T21:26:30.293Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "WO-292 delivered the seventh of its ten items: the launchpad's emit now refreshes a registered target worktree whose installation recorded no levels, and the launchpad's check names one (criterion 1, rows 1 and 2, met at final review). The other nine stay. [WO-292's final review (docs/final-reviews/WO-292/FINAL-001.md)]",
+          "reopenWhen": "An instance reports attribution in a target repository's commit, a helper's cleanup refused under a stop its owner lowered, or a target guard that allowed a call after computing its denial.",
+          "targets": [],
+          "at": "2026-12-02T14:49:01.085Z"
         }
       ]
     },
@@ -63807,6 +63815,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-01T22:22:30.672Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "The seam was met again in WO-292: the kit guide's new passage on a target's Read linked the order's decision without the Core evidence title, so an export would have carried a dead link into a decisions file an instance does not hold. Three of the four first-round reviewers found it, and the executor titled the link and extended the export case to cover it (WO-292-D006, finding F1). WO-335 met the same seam one order earlier. One treatment for every carried link is still to be chosen. [WO-292's final review (docs/final-reviews/WO-292/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-02T14:49:01.069Z"
         }
       ]
     },
@@ -64080,6 +64096,111 @@
           "ref": "docs/evidence/WO-335/decisions.md#wo-335-d011",
           "title": "WO-335-D011: A planning pass decides two things for WO-335's prompt line: whether a journal row written before the transcript cursor existed gives the line, and whether an interrupt between a queued…",
           "summary": "{ \"id\": \"WO-335-D011\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: verify\", \"decision\": \"Record a design follow-up. Where the preceding prompt's interval starts now rests on layered heuristics: the journal's occurrence count of a prompt's words, a count of possibly missing receipts, first-in-first-out pairing of enqueues with deliveries, and an ordinal fallback for journals written before the cursor. A simpler rule holds criterion 1. The implementation is left unchanged.\", \"evidence\": [ \"docs/evidence/WO-335/verification-001-probes.md, the extent-only rule: always save the hook's file extent as the cursor, and give no line when the preceding prompt has no saved cursor. Under that rule all twe",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-7ac7ad3f20d0548f",
+      "key": "decision:docs/evidence/WO-292/decisions.md#wo-292-d008",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "81d777f942be5e3dad3ed5b459bcd40419922336187e544426b9fbd4ebd671d5",
+          "ref": "docs/evidence/WO-292/decisions.md#wo-292-d008",
+          "title": "WO-292-D008: When editing the target upgrade guidance again, distinguish the Claude target profile's installed Read hook from the flag that preserves a Codex installation.",
+          "summary": "{ \"id\": \"WO-292-D008\", \"date\": \"2026-12-01\", \"dispatch\": \"Executor judged the four second-round reviews.\", \"kind\": \"correction\", \"misread\": \"A second ordinary file lookup on the normalized spelling and a command-wide registration lease were assumed to preserve existing behavior.\", \"meant\": \"The kernel-resolved file determines an ordinary Read. Existing integration commands must still recover after interruption, while target close must see the writer that protects a refresh.\", \"changed\": \"Select the physical file for ordinary classification. Use the existing registration lifetime and inspect the actual target writer during teardown under its exclusive transition lock.\", \"decision\": \"Repair th",
+          "missing": false
+        },
+        {
+          "hash": "4fb21f0ea9ebdbd685e2bf6bccdfb7633f6bf5d510ccadc9a98c129432ec9b8c",
+          "ref": "docs/evidence/WO-292/decisions.md#wo-292-d008",
+          "title": "WO-292-D008: When editing the target upgrade guidance again, distinguish the Claude target profile's installed Read hook from the flag that preserves a Codex installation.",
+          "summary": "{ \"id\": \"WO-292-D008\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: next. Judge the four second-round reviews.\", \"kind\": \"correction\", \"misread\": \"A second ordinary file lookup on the normalized spelling and a command-wide registration lease were assumed to preserve existing behavior.\", \"meant\": \"The kernel-resolved file determines an ordinary Read. Existing integration commands must still recover after interruption, while target close must see the writer that protects a refresh.\", \"changed\": \"Select the physical file for ordinary classification. Use the existing registration lifetime and inspect the actual target writer during teardown under its exclusive transition lock.\", \"decision\": \"Repai",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "The final review rewrote the release notes' upgrade guidance. The Read judgment is stated as the Claude target profile's, whose guards are hooks that run before a tool call, and the --profile target-worker-codex flag as what keeps a Codex installation's profile under a scoped emit (WO-292-D014). [WO-292's final review (docs/final-reviews/WO-292/FINAL-001.md)]",
+          "reopenWhen": "The kit guide or a later release's notes again offer the target Read behavior to a Codex-profile installation.",
+          "targets": [],
+          "at": "2026-12-02T14:49:01.100Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-62a2366f88026c8d",
+      "key": "decision:docs/evidence/WO-292/decisions.md#wo-292-d010",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "70ddd874c61658d8f3e1268e2e1ffcebf7e4804489609394dfbd8c95add4bbaf",
+          "ref": "docs/evidence/WO-292/decisions.md#wo-292-d010",
+          "title": "WO-292-D010: Provide or document recovery of a dead target command writer after interruption between publishing a current receipt and releasing its fixed-lane reservation. Reopen if an interrupted…",
+          "summary": "{ \"id\": \"WO-292-D010\", \"date\": \"2026-12-01\", \"dispatch\": \"Executor judged the final combined delta review.\", \"decision\": \"Complete the review ladder and retain the interrupted-target recovery observation for follow-up.\", \"evidence\": [ \"The final reviewer ran the two repaired behaviors and the normal-exit row individually, checked the emitted runtime, and independently reproduced the interrupted target case.\", \"The target close kept the worktree while it could still see a reservation.\" ], \"roundFindings\": [ { \"id\": \"R3-F1\", \"finders\": [ \"combined\" ], \"class\": \"improvement\", \"disposition\": \"recorded\" } ], \"followup\": \"Provide or document recovery of a dead target command writer after interrupt",
+          "missing": false
+        },
+        {
+          "hash": "7821a7496dced168213ce3889aa30aee7b0ba81e9647e994c1205105bcb64ffe",
+          "ref": "docs/evidence/WO-292/decisions.md#wo-292-d010",
+          "title": "WO-292-D010: Provide or document recovery of a dead target command writer after interruption between publishing a current receipt and releasing its fixed-lane reservation. Reopen if an interrupted…",
+          "summary": "{ \"id\": \"WO-292-D010\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: next. Judge the final combined delta review.\", \"decision\": \"Complete the review ladder and retain the interrupted-target recovery observation for follow-up.\", \"evidence\": [ \"The final reviewer ran the two repaired behaviors and the normal-exit row individually, checked the emitted runtime, and independently reproduced the interrupted target case.\", \"The target close kept the worktree while it could still see a reservation.\" ], \"roundFindings\": [ { \"id\": \"R3-F1\", \"finders\": [ \"combined\" ], \"class\": \"improvement\", \"disposition\": \"recorded\" } ], \"followup\": \"Provide or document recovery of a dead target command writer after inter",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-24f62db6440cd3c5",
+      "key": "decision:docs/evidence/WO-292/decisions.md#wo-292-d012",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "dc33db8ede49f2eda4c55034fb9b81a3e4a7bf353201f1abee0932ebedc8a079",
+          "ref": "docs/evidence/WO-292/decisions.md#wo-292-d012",
+          "title": "WO-292-D012: Refresh and report only registrations whose installation receipt lives under the emitting checkout, or run the loop only in the main checkout, so that an emit in a linked launchpad…",
+          "summary": "{ \"id\": \"WO-292-D012\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: verify. Attack the launchpad emit from a linked launchpad worktree that holds a target order's registration.\", \"decision\": \"Record the misleading skip line as a follow-up. It fails no row of criterion 1 and changes no file.\", \"evidence\": [ \"Probe V1.f ran the emit in the fixture's linked order worktree after a stop level changed. It exited 0, left the target's guard bytes unchanged and printed one line naming the target as skipped because its installation receipt is missing.\", \"Probe V1.h showed that worktree start had written the linked worktree's local target registry, naming the same target.\", \"scripts/harness.mjs enters th",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-cc19f5523a7ebfaa",
+      "key": "decision:docs/evidence/WO-292/decisions.md#wo-292-d013",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "c2390cd1ea1a29db94087d57b199b38ba594d6e238440b9eedf905c091a34660",
+          "ref": "docs/evidence/WO-292/decisions.md#wo-292-d013",
+          "title": "WO-292-D013: Decide whether a target session's Read of ignored launchpad paths outside docs/control/local/harness/, such as drive records, local process records, the private terms list and intake…",
+          "summary": "{ \"id\": \"WO-292-D013\", \"date\": \"2026-12-01\", \"dispatch\": \"resume: verify. Probe the planning receipt's open question on ignored launchpad paths read from a target worktree.\", \"decision\": \"Return the receipt's reopened question to planning as a follow-up. Criterion 2 and the order's design rule hold.\", \"evidence\": [ \"Probe V2 compared the installed target permission hook with the launchpad's own hook over thirteen launchpad paths. The target admitted no path that the launchpad's own hook refused.\", \"Probe V2.c ran a driven verifier session. It admitted tracked launchpad files and a drive context, and refused the launchpad's .env, its harness state and a file outside both checkouts.\", \"package",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-da18148d261438de",
+      "key": "decision:docs/evidence/WO-292/decisions.md#wo-292-d015",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "d6968ca0941ff5c9834c12ce2c1de9c6c9e44c53bf98e056acc1c44c22c440d8",
+          "ref": "docs/evidence/WO-292/decisions.md#wo-292-d015",
+          "title": "WO-292-D015: Decide whether the launchpad's emit also refreshes a registered target worktree whose pinned runtime is not the launchpad's current one, and whether check names such a worktree. Today a…",
+          "summary": "{ \"id\": \"WO-292-D015\", \"date\": \"2026-12-02\", \"dispatch\": \"resume: final review. Probe the plain emit on a registered worktree at matching levels after the launchpad's runtime changes.\", \"decision\": \"Record as a follow-up that the launchpad's emit refreshes a registered worktree by its stop levels alone, and state the scoped emit as an upgrade step in the release notes.\", \"evidence\": [ \"Probe P5 in docs/evidence/WO-292/final-review-001-probes.md: after the fixture launchpad's runtime bytes changed, the plain emit printed no line for the worktree and its receipt pinned the same snapshot, check and check --target named nothing, and emit --target changed the pin.\", \"targetLevelsBehind in scripts",
+          "missing": false
+        },
+        {
+          "hash": "0d73fd1e75d6647f229c2738891f938290389fd4a6cabd379bb8c258549d750a",
+          "ref": "docs/evidence/WO-292/decisions.md#wo-292-d015",
+          "title": "WO-292-D015: Decide whether the launchpad's emit also refreshes a registered target worktree whose pinned runtime is not the launchpad's current one, and whether check names such a worktree. Today a…",
+          "summary": "{ \"id\": \"WO-292-D015\", \"date\": \"2026-12-02\", \"dispatch\": \"resume: final review. Probe the plain emit on a registered worktree at matching levels after the launchpad's runtime changes.\", \"decision\": \"Record as a follow-up that the launchpad's emit refreshes a registered worktree by its stop levels alone, and state the scoped emit in the release notes' upgrade steps and in the kit guide's passage on the refresh.\", \"evidence\": [ \"Probe P5 in docs/evidence/WO-292/final-review-001-probes.md: after the fixture launchpad's runtime bytes changed, the plain emit printed no line for the worktree and its receipt pinned the same snapshot, check and check --target named nothing, and emit --target changed",
           "missing": false
         }
       ],

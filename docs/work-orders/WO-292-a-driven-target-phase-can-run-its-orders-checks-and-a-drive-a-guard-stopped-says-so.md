@@ -1,4 +1,4 @@
-# WO-292 — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read (version assigned at activation)
+# WO-292 — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read (v1.9.0)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

@@ -1,6 +1,7 @@
 {
   "fixture": "target worktree control plane",
   "entries": [
+    "scripts/harness.mjs",
     "scripts/drive.mjs",
     "scripts/worktree.mjs",
     "scripts/resume.mjs",
@@ -15,6 +16,8 @@
     "scripts/meta.mjs"
   ],
   "files": [
+    "scripts/harness.mjs",
+    "scripts/kit/CLAUDE.template.md",
     "scripts/drive.mjs",
     "scripts/features.mjs",
     "scripts/launchpad.mjs",

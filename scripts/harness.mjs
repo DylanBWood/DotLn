@@ -20,6 +20,7 @@ import {
   emitHarness,
   checkHarness,
   emitTargetHarness,
+  refreshTargetLevels,
   checkTargetHarness,
   targetLevelDriftLines,
   adviseUnitStopLines,
@@ -47,6 +48,7 @@ import {
   harnessRoot,
   harnessOutputReadArgs,
   harnessWriterView,
+  HarnessWriterOccupied,
   readHarnessOutput,
   releaseHarnessWriterByOperator,
   runHarnessEvidence,
@@ -438,9 +440,9 @@ try {
           runtimeRoot: resolve(root, options["runtime-root"] ?? "."),
         });
         console.log(`harness ${action}: ${result.files} target surfaces`);
-        if (result.levelsBehind?.length)
+        if (result.levelsBehind !== undefined)
           console.log(
-            `harness ${action}: this worktree's guards answer at the levels of their last emit, which have since changed in the launchpad for ${result.levelsBehind.join(", ")}; node scripts/harness.mjs emit --target <this worktree>, run from the launchpad, brings them current`,
+            `harness ${action}: this worktree's guards ${result.levelsBehind ? `answer at the levels of their last emit, which have since changed in the launchpad for ${result.levelsBehind.join(", ")}` : "have no recorded stop levels"}; node scripts/harness.mjs emit --target <this worktree>, run from the launchpad when the worktree is idle, brings them current`,
           );
       } else {
         if (action === "remove" || options["runtime-root"])
@@ -483,12 +485,8 @@ try {
         // to read beside the entry it matched.
         for (const line of localTermContextLines(result.localTerms))
           console.log(line);
-        // A registered target worktree's guards carry the levels of their
-        // own last emit. After a line of the `stops` section changes, the
-        // launchpad's emit and check name each worktree still behind and
-        // the command that brings it current. An export's own emit, which
-        // names its root's kind, has no worktree registered yet. Loaded on
-        // demand, as below.
+        // An export and a bundle emitted to another directory do not own
+        // the source launchpad's worktrees.
         if (!rootKind && realpathSync(out) === realpathSync(findLaunchpad())) {
           const { registeredTargetWorktrees } =
             await import("./lib/target-worktrees.mjs");
@@ -496,14 +494,34 @@ try {
           try {
             registered = registeredTargetWorktrees(findLaunchpad());
           } catch {
-            /* A registry that cannot be read names no worktree. */
+            console.log(
+              `harness ${action}: target worktree registry unreadable; skipped registered worktrees`,
+            );
           }
-          for (const line of targetLevelDriftLines(
-            findLaunchpad(),
-            registered,
-            action,
-          ))
-            console.log(line);
+          if (action === "check") {
+            for (const line of targetLevelDriftLines(
+              findLaunchpad(),
+              registered,
+              action,
+            ))
+              console.log(line);
+          } else {
+            for (const target of registered) {
+              const label = `harness emit: target worktree ${JSON.stringify(target)}`;
+              try {
+                if (await refreshTargetLevels(findLaunchpad(), target))
+                  console.log(`${label} written`);
+              } catch (error) {
+                const reason =
+                  error instanceof HarnessWriterOccupied
+                    ? "occupied"
+                    : error.code === "ENOENT" && !existsSync(target)
+                      ? "worktree is gone"
+                      : `could not refresh guards (${error instanceof SyntaxError ? "unreadable installation data" : error.message.split(/\r?\n/u)[0]})`;
+                console.log(`${label} skipped: ${reason}`);
+              }
+            }
+          }
         }
         // The literal-rule fallback's sidecars live in the main checkout and
         // name an order's rules; one whose order no longer has a registered

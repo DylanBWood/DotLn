@@ -552,6 +552,7 @@ test("WO-074 criterion 1: the scripts are byte-identical to UPSTREAM.md's commit
   for (const [order, anchors] of [
     ["WO-298", /^## WO-298-D002\n\n## WO-298-D003$/mu],
     ["WO-294", /^## WO-294-D003\n\n## WO-294-D016$/mu],
+    ["WO-292", /^## WO-292-D002$/mu],
   ]) {
     const decision = `docs/evidence/${order}/decisions.md`;
     assert.ok(!existsSync(join(kit, decision)));
@@ -575,6 +576,7 @@ test("WO-074 criterion 1: the scripts are byte-identical to UPSTREAM.md's commit
         "Publication evidence",
         "Publication sign-off decision",
         "Checkout selection",
+        "Guard refresh and Read decisions",
       ],
     ],
     [
@@ -603,7 +605,7 @@ test("WO-074 criterion 1: the scripts are byte-identical to UPSTREAM.md's commit
     assert.ok(
       !links.some(
         (node) =>
-          /evidence\/WO-(?:294|298)\/decisions\.md/u.test(node.url) &&
+          /evidence\/WO-(?:292|294|298)\/decisions\.md/u.test(node.url) &&
           labels.includes(node.children[0]?.value),
       ),
     );
