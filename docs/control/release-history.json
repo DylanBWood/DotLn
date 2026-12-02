@@ -904,6 +904,10 @@
     {
       "name": "v1.8.1",
       "object": "60b24f4d2bcf13ffc39b836a895cf275ae43e63e"
+    },
+    {
+      "name": "v1.9.0",
+      "object": "49f609bc0cdeba71722550e0a58f0d502b58aa06"
     }
   ],
   "table": "v1.0.1"
