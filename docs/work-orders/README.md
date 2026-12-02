@@ -11,7 +11,7 @@
 - [x] [WO-291] — A target order starts from its base branch's tip, and its heading claims no version · **final-reviewed**
 - [x] [WO-289] — A session is told to go on, and a turn that ends with work owed is recorded · **final-reviewed**
 - [x] [WO-335] — A prompt reports that its session had recorded no end to the turn before it · **final-reviewed**
-- [ ] [WO-292] — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read · **queued**
+- [x] [WO-292] — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read · **final-reviewed**
 - [ ] [WO-316] — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds · **queued**
 - [ ] [WO-300] — A worker's result is one whole validated record · **queued**
 - [ ] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **queued**
@@ -53,23 +53,6 @@ None.
 None.
 
 ## Open
-
-### WO-292
-
-[WO-292 — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read (version assigned at activation)](WO-292-a-driven-target-phase-can-run-its-orders-checks-and-a-drive-a-guard-stopped-says-so.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-292-a-driven-target-phase-can-run-its-orders-checks-and-a-drive-a-guard-stopped-says-so.md](WO-292-a-driven-target-phase-can-run-its-orders-checks-and-a-drive-a-guard-stopped-says-so.md)
 
 ### WO-316
 
