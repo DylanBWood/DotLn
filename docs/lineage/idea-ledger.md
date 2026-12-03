@@ -40,6 +40,21 @@ are now declared above. The [decision record](../evidence/WO-084/decisions.md)
 records the legacy ledger write-back; `node scripts/lineage.mjs index` generates
 the index and `index --check` enforces this rule in `npm run test:docs`.
 
+## 2026-12-03 — Planning pass: a session answers the operator first and once, shown on a recorded session of the host, and a prompt no longer reads the whole gate record (WO-341 to WO-343 filed); registration only; the record is the planning document
+
+Dispatch: the `planning:` dispatch of 2026-12-03 for a standard pass,
+journaled at 2026-12-03T00:57:03.743Z (hook time) in Claude Code 2.1.335
+(Fable 5.2 at max, operator-selected), and the operator's 53 messages
+during the pass, captured with it in ignored intake (SHA-256
+`d232b60f8bddbd860afb152f2455d7860dad24c4bf420ad71743d4573a0e927c`). The
+session did not answer the first 44 of them for a quarter of an hour. The
+operator made that failure, together with the work instance's sessions
+that end a turn to ask for a go, the pass's only subject, and the standard
+pass's other inputs were left for the next one. Clean-room screen: the
+readings are this repository's source, this machine's transcripts and
+journals of DotLn's own checkouts, and the host's public reference. Record:
+[the planning document](../planning/passes/standard-pass-2026-12-03.md).
+
 ## 2026-11-29 — Planning pass: a drive reads the bound's level as its root has it when it routes, a correction of WO-293 that the room's signatures showed (WO-293 amended); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-11-25 and the operator's return

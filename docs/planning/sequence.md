@@ -122,7 +122,17 @@ pointers and continuation command. Untouched items persist across passes.
   its completion. It ends a turn to wait only on the operator's pause,
   stop or cancel, or on what only the operator can do, and no text the kit
   gives a session says otherwise (WO-287-D090; operator direction,
-  2026-11-23, the same capture; WO-289 and WO-290).
+  2026-11-23, the same capture; WO-289 and WO-290). It never ends a turn on
+  a step it names and has not started. It answers each message of the
+  operator's first, with no prefix, in its own words where he can see
+  them; messages that reach it together are one message with one answer,
+  read against what he could see as he wrote; then it goes on, and it
+  stops when told. An order that changes what a session is told about
+  his messages or a turn's end passes on a recorded session of the host,
+  and until WO-341 and WO-342 are released nothing is placed ahead of them
+  (operator direction, 2026-12-03, ignored capture SHA-256
+  `d232b60f8bddbd860afb152f2455d7860dad24c4bf420ad71743d4573a0e927c`;
+  [the pass's block](passes/standard-pass-2026-12-03.md#rules-recorded)).
 - **Early access.** The period below `v2.0.0`, the roadmap's Teammate-ready
   rung, is early access (operator direction, 2026-09-30; the rung was
   numbered `v1.0.0` until 2026-11-11,
@@ -161,21 +171,20 @@ pass reads before it weighs a new directive.
 
 ## The orders, one at a time
 
-WO-284 and WO-287 closed as v1.3.0 and v1.4.0 on 2026-11-17 and
-2026-11-18. WO-288 has been open since 2026-11-19, with fifteen
-verifications, of which the twelfth passed, and one final review, which
-failed. The order of the marked list below is the one a room of four
-models signed, at the operator's call
-([the pass](passes/data-is-the-record-2026-11-25.md#the-rooms-plan)), and
-[how work runs](../product/14-how-work-runs.md#4-how-the-queue-runs) says
-what each standing means. Nothing below waits on WO-288.
+The first nine orders of the room's list
+([the pass](passes/data-is-the-record-2026-11-25.md#the-rooms-plan)) closed
+between 2026-11-29 and 2026-12-02 as v1.4.1 to v1.9.1.
+[How work runs](../product/14-how-work-runs.md#4-how-the-queue-runs) says
+what each standing means.
 
-The list's first fourteen lines, WO-297 to WO-307, run in that order, each
-to its release before the next starts. WO-297 and WO-298 are what the work
-instance meets. WO-294 lets one `drive:` phrase carry an order's phases,
-WO-293 bounds failed judgments, and WO-291 is the first order a drive
-carries. WO-319 follows WO-300 and WO-293, which it cannot be built
-without. [The map](work-order-map.md) has each order's reason.
+The list's first eight lines run in that order, each to its release before
+the next starts. The first three come first on the operator's word
+([the pass of 2026-12-03](passes/standard-pass-2026-12-03.md#first-page)):
+WO-341 takes a read of the whole gate record out of every message's way,
+WO-342 has a session answer him first and once, on a recorded session,
+and WO-343 names the publish command the host admits. WO-300, WO-319,
+WO-301, WO-318 and WO-307 follow in the room's order.
+[The map](work-order-map.md) has each order's reason.
 
 ## On a trigger
 
@@ -255,18 +264,14 @@ The room drafted 23 more orders and filed none of them. Each is kept as a
 record with the observation that files it
 ([the drafts](passes/archive/data-is-the-record-2026-11-25/README.md)),
 and [how work runs](../product/14-how-work-runs.md#1-what-programs-read)
-says why. None is an order, and none has a line below.
+says why. None is an order, and none has a line below. The pass of
+2026-12-03 decided two more and filed neither
+([its document](passes/standard-pass-2026-12-03.md#noops)).
 
 <!-- dotln-work-order-sequence:start -->
-- WO-297 — A day's figure that is reached ends no turn
-- WO-298 — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off
-- WO-294 — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main
-- WO-293 — The third failed judgment of an activation holds the order
-- WO-291 — A target order starts from its base branch's tip, and its heading claims no version
-- WO-289 — A session is told to go on, and a turn that ends with work owed is recorded
-- WO-335 — A prompt reports that its session had recorded no end to the turn before it
-- WO-292 — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read
-- WO-316 — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds
+- WO-341 — A prompt reads no gate evidence older than its session
+- WO-342 — A session answers the operator's messages first and once, and a recorded session is what passes it
+- WO-343 — A reviewer is told to publish in the spelling the host admits
 - WO-300 — A worker's result is one whole validated record
 - WO-319 — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair
 - WO-301 — A handoff and a judgment are records the command validates: PhaseResult v1

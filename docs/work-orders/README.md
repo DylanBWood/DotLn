@@ -4,15 +4,9 @@
 
 ## Proposed order
 
-- [x] [WO-297] — A day's figure that is reached ends no turn · **final-reviewed**
-- [x] [WO-298] — A reviewed branch that was never pushed is named, and an instance's publish is not refused over a sign-off · **final-reviewed**
-- [x] [WO-294] — Main works on an order's worktree whatever its configuration holds, and a drive starts from a checkout off main · **final-reviewed**
-- [x] [WO-293] — The third failed judgment of an activation holds the order · **final-reviewed**
-- [x] [WO-291] — A target order starts from its base branch's tip, and its heading claims no version · **final-reviewed**
-- [x] [WO-289] — A session is told to go on, and a turn that ends with work owed is recorded · **final-reviewed**
-- [x] [WO-335] — A prompt reports that its session had recorded no end to the turn before it · **final-reviewed**
-- [x] [WO-292] — A target worktree's guards follow the launchpad's levels, and a session there reads what the launchpad lets it read · **final-reviewed**
-- [x] [WO-316] — A prepared release's decision has a title, an update that cannot finish names what is in its way, and the follow-ups command says what a request holds · **final-reviewed**
+- [ ] [WO-341] — A prompt reads no gate evidence older than its session · **queued**
+- [ ] [WO-342] — A session answers the operator's messages first and once, and a recorded session is what passes it · **queued**
+- [ ] [WO-343] — A reviewer is told to publish in the spelling the host admits · **queued**
 - [ ] [WO-300] — A worker's result is one whole validated record · **queued**
 - [ ] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **queued**
 - [ ] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **queued**
@@ -53,6 +47,58 @@ None.
 None.
 
 ## Open
+
+### WO-341
+
+[WO-341 — A prompt reads no gate evidence older than its session (version assigned at activation)](WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor high; verifier high; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Inherited ledger duty: discharge with this order's decisions file when recorded and its row in [the decisions index](../lineage/decisions-index.md); no lifecycle ledger append.
+- Authority: [docs/work-orders/WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md](WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md)
+
+### WO-342
+
+[WO-342 — A session answers the operator's messages first and once, and a recorded session is what passes it (version assigned at activation)](WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: WO-341: not-control-closed.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md](WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md)
+
+### WO-343
+
+[WO-343 — A reviewer is told to publish in the spelling the host admits (version assigned at activation)](WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor high; verifier high; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md](WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
 
 ### WO-300
 
@@ -399,22 +445,16 @@ None.
 [WO-207]: WO-207-update-rollback.md
 [WO-244]: WO-244-paired-planning-passes-and-the-synthesis-pass.md
 [WO-288]: WO-288-cores-own-tooling-lands-as-one-order.md
-[WO-289]: WO-289-a-session-is-told-to-go-on-and-ends-its-turn-only-for-what-the-operator-must-do.md
 [WO-290]: WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md
-[WO-291]: WO-291-a-target-order-starts-from-its-base-branchs-tip-and-its-heading-claims-no-version.md
-[WO-292]: WO-292-a-driven-target-phase-can-run-its-orders-checks-and-a-drive-a-guard-stopped-says-so.md
-[WO-293]: WO-293-a-verification-ends-a-repairs-verification-reads-the-repair-and-a-criterion-returned-twice-names-its-ways-out.md
-[WO-294]: WO-294-main-works-on-an-orders-worktree-whatever-its-configuration-holds-and-a-drive-starts-from-a-checkout-off-main.md
 [WO-295]: WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md
-[WO-297]: WO-297-a-days-figure-that-is-reached-ends-no-turn.md
-[WO-298]: WO-298-a-reviewed-branch-that-was-never-pushed-is-named-and-an-instances-publish-is-not-refused-over-a-sign-off.md
 [WO-299]: WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md
 [WO-300]: WO-300-a-workers-result-is-one-whole-validated-record.md
 [WO-301]: WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md
 [WO-307]: WO-307-a-read-of-gate-evidence-starts-nothing.md
 [WO-315]: WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md
-[WO-316]: WO-316-a-prepared-releases-decision-has-a-title-an-update-that-cannot-finish-names-what-is-in-its-way-and-the-follow-ups-command-says-what-a-request-holds.md
 [WO-317]: WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md
 [WO-318]: WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md
 [WO-319]: WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md
-[WO-335]: WO-335-a-prompt-reports-that-its-session-had-recorded-no-end-to-the-turn-before-it.md
+[WO-341]: WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md
+[WO-342]: WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md
+[WO-343]: WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md
