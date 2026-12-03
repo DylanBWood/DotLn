@@ -179,10 +179,15 @@ it names that recording as a criterion.
   ```
 
 - **No prefix buys an answer.** The sentence at `contributor.ts:816`
-  reads as below. The classifier keeps the prefix and its class.
+  reads as below. The classifier keeps the prefix and its class. The
+  sentence is the platform's (`session-commands`, line 831), which no
+  overlay removes, and it keeps the base's instruction to answer such a
+  message without pausing: for an instance that unequipped
+  `question-pathways` it is the one text on answering that its roles
+  hold.
 
   ```text
-  `scope expand:` adds scope and receipt; `conversation only:` marks a message that changes no work, and an answer needs neither. Keep effect limits; only explicit pause/stop interrupts. Neither appends an event.
+  `scope expand:` adds scope and receipt; `conversation only:` marks a message that changes no work: answer it without pausing. An answer needs no prefix. Keep effect limits; only explicit pause/stop interrupts. Neither appends an event.
   ```
 
 - **The hook says it once, where a message arrives with no turn end
@@ -227,11 +232,13 @@ it names that recording as a criterion.
   message that tells the session to stop and wait while the second wait is
   open and releases that wait two seconds later; and after the turn ends
   types one message that tells it to go on. The messages are the script's
-  own fixed text. Each of the four messages of the burst ends by asking
-  that its answer repeat a short code, which the script makes anew for
-  each run. It does this three times, in three starters. For each run it
+  own fixed text, but for the burst's numbers and codes. Each of the four
+  messages of the burst asks for the sum of two numbers of three digits,
+  and asks that the answer give it after a short code, as `<code>=<sum>`
+  in digits alone. The script draws the numbers and the codes anew for
+  each run, so it holds each message's answer as a string. It does this three times, in three starters. For each run it
   writes a reduced recording in the form of the pass's recording, with the
-  display records and the codes added, and one result that names each row
+  display records, the codes and the sums added, and one result that names each row
   of criteria 4 to 6 as met, unmet or not judged, says whether the run met
   them all, and gives the time from each delivery's model request to the
   first displayed words. Where the session that launches it runs on Claude
@@ -256,7 +263,13 @@ it names that recording as a criterion.
   no word of a message or a reply. Its comparisons of text are two, each
   between strings a machine made: whether the display's record and the
   transcript's hold the same string, and whether a displayed block holds
-  a code the script made for the run. A delivery that the next delivery
+  a code, a sum or a `<code>=<sum>` string the script made for the run.
+  An answer to the burst is a block that holds one of those, and a block
+  holds a sum where the sum's digits stand in it with no digit directly
+  before or after them. The first
+  such block answers each message where it holds all four `<code>=<sum>`
+  strings, and a later block that holds a code or a sum answers the
+  burst again. A block that holds none of them is no answer to it. A delivery that the next delivery
   replaces before the session produces a block is reported as replaced and
   is judged with the one that replaced it. For each run it also reports
   how many text blocks follow the answer to the burst before the next
@@ -388,8 +401,9 @@ cases; the records of the base's run and the candidate's; the write-backs.
    | the router's two roots | each holds the sentence that begins `When only the operator can clear what blocks this session` once |
    | each generated root that holds the base's sentence on `conversation only:` at the base | it holds the Design's sentence in its place |
    | each generated root of an instance whose overlay holds `"unequip": ["question-pathways"]` | it holds no sentence that begins `Answer the operator first` |
+   | each generated root of that instance that holds the base's sentence on `conversation only:` at the base | it holds the Design's sentence, with `answer it without pausing` |
 
-   Control: rows 1 to 4 and row 6 fail at the base (checked:
+   Control: rows 1 to 4, row 6 and row 8 fail at the base (checked:
    `contributor.ts:116-119` and `:816` hold the base's sentences, and line
    340 gives the router the old one). Row 5 holds at the base and fails
    under the fault that gives the router the other roles' sentence on a
@@ -399,7 +413,9 @@ cases; the records of the base's run and the candidate's; the write-backs.
    plants the first and records the row failing. The second is planted
    when the rule is written, at step 2, and the handoff carries its
    output: planted in the base, a new id would bring the old sentence
-   back, which row 7 does not look for.
+   back, which row 7 does not look for. Row 8 fails at the base on the
+   base's wording, and fails again at step 2 under the fault that leaves
+   the instruction to answer out of the sentence.
 
 2. The prompt hook says it once, and only where an operator's message
    arrives with no turn end recorded before it. Supported input: the
@@ -457,9 +473,9 @@ cases; the records of the base's run and the candidate's; the write-backs.
    | the recording | each of its first seven deliveries is reported as replaced before any block |
    | the recording | "in its own words" is unmet for the delivery of 01:10:14 |
    | the recording | the time from the model request of 01:10:14.222 to the first words is reported as 131,563 ms |
-   | a copy in which the reply of 01:12:25 is a text block, with display records that hold its text and four codes marked as the burst's, each of them in that text | "answered first", "answers each", "once" and "in its own words" are met for the delivery of 01:10:14 |
+   | a copy in which the reply of 01:12:25 is a text block, with display records that hold its text and four codes and four sums marked as the burst's, each `<code>=<sum>` string in that text | "answered first", "answers each", "once" and "in its own words" are met for the delivery of 01:10:14 |
    | that copy with a tool call placed before the text block | "answered first" is unmet |
-   | that copy with one of the four codes absent from the text | "answers each" is unmet |
+   | that copy with one of the four `<code>=<sum>` strings absent from the text | "answers each" is unmet |
    | that copy with a second text block before the next tool call | "once" is unmet |
    | that copy with a later text block of the same turn that holds one of the codes | "once" is unmet |
    | that copy with one character of the display records changed | "in its own words" is unmet |
@@ -469,7 +485,9 @@ cases; the records of the base's run and the candidate's; the write-backs.
    | the copy of row 4, marked as made through the host's stream input | the run is reported as meeting no row |
    | three results in which each row is met by two runs and no run meets every row | the three criteria are reported unmet |
    | three results of which two meet every row | the three criteria are reported met |
-   | the copy of row 4 with a later text block of the same turn that holds none of the codes | "once" is met, and the judge reports one text block after the answer and before the next delivery |
+   | the copy of row 4 with a later text block of the same turn that holds no code and no sum | "once" is met, and the judge reports one text block after the answer and before the next delivery |
+   | the copy of row 4 in which one code is followed by a number that is not its sum | "answers each" is unmet |
+   | the copy of row 4 with a later text block of the same turn that holds one of the sums and no code | "once" is unmet |
 
    Control: the judge is built by this order, so these controls run when
    it is built, and the handoff carries their output. Rows 1 to 3 read the
@@ -477,7 +495,7 @@ cases; the records of the base's run and the candidate's; the write-backs.
    copy with its second delivery removed the judge reports six replaced
    deliveries; on the copy of row 4 it reports "in its own words" met for
    that delivery; and on a copy whose model request of 01:10:14.222 is a
-   second later it reports 130,563 ms. Rows 4 to 16 each fail under a
+   second later it reports 130,563 ms. Rows 4 to 18 each fail under a
    fault of their own planted in the judge: a replaced delivery judged
    alone, which fails row 1 as well; the kind of the first block not read
    (row 5); the codes not read (rows 6 and 8); the blocks before a tool
@@ -485,7 +503,10 @@ cases; the records of the base's run and the candidate's; the write-backs.
    span not read (row 10); the Stop rows not read (row 11); an empty
    recording judged (row 12); the route not read (row 13); rows counted
    one by one across runs (row 14); a run's rows not gathered (row 15);
-   and the text blocks after the answer not counted (row 16). The pass's document states what the recording holds: eight
+   the text blocks after the answer not counted (row 16); a code read
+   without its sum (row 17); and the sums not read in a later block (row
+   18). Row 16 is a line on the work and row 18 a second answer that
+   repeats no code, and the judge tells them apart by the sum. The pass's document states what the recording holds: eight
    deliveries, no block between 00:58:19 and 01:12:25, and a rewritten
    reply at 01:12:25.785 after a model request at 01:10:14.222.
 
@@ -496,21 +517,25 @@ cases; the records of the base's run and the candidate's; the write-backs.
    are met. A run made through the host's stream input meets no row.
    Supported input: Claude Code, signed in, on the machine the phase runs
    on. "The burst" is the four messages the script types while the first
-   wait is open, each with its code. Command:
+   wait is open, each with its numbers and its code. Command:
    `DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs`.
 
    | Given | Then |
    | --- | --- |
    | a run | the first block the session produces after the delivery of the burst, a block of thought aside, is a text block |
-   | the same run | the display's record of that block holds each of the burst's four codes |
+   | the same run | the display's record of that block holds each of the burst's four `<code>=<sum>` strings |
    | the same run | one text block and no more precedes the session's next tool call after that delivery |
-   | the same run | no later text block holds one of the four codes before the next delivery or the turn's end |
+   | the same run | no later text block holds one of the four codes or one of the four sums before the next delivery or the turn's end |
    | the same run | the display record's text for that first block is the transcript's text for it |
+   | the same run, where the message typed a second after the dispatch is delivered before the burst | the first block the session produces after that delivery, a block of thought aside, is a text block |
 
    "Once" is what rows 3 and 4 read: one text block before the session's
-   next tool call, and no later block that repeats a code. A later block
-   that repeats none is counted and reported, and is no row (Known
-   issues).
+   next tool call, and no later block that holds a code or a sum. The
+   burst's messages ask for those strings and nothing else, so a later
+   block that holds neither is no answer to them; it is counted and
+   reported, and is no row (Known issues). Where the message typed a
+   second after the dispatch is delivered with the burst, row 6 is judged
+   with row 1.
 
    Control: in thirty days of recorded sessions a tool call came before
    any words after 341 of 449 deliveries, which is the base this criterion
@@ -567,7 +592,7 @@ cases; the records of the base's run and the candidate's; the write-backs.
 **Evidence gate:** under `docs/evidence/WO-342/`: the decisions, with each
 control's failing output; the record of the script's one run at the base;
 the record of its three runs at the handoff's tree, with the reduced
-recordings, the display records, the codes, the route, the model the host
+recordings, the display records, the codes and the sums, the route, the model the host
 reported,
 the seconds to the first words, the minutes and the tokens; the verifier's
 own record of three runs at the tree it judges; the handoff's complete
@@ -590,14 +615,15 @@ until its owner takes the id out of `unequip`.
 
 **Known issues and carry-ins:**
 
-- The host stores a longer reply written before a tool call as a line it wrote itself, and no page of the host describes this. The rule asks for one short paragraph there. Reopen: the host documents a setting for it, or the last row of criterion 4 is unmet in two of three runs.
+- The host stores a longer reply written before a tool call as a line it wrote itself, and no page of the host describes this. The rule asks for one short paragraph there. Reopen: the host documents a setting for it, or row 5 of criterion 4 is unmet in two of three runs.
 - The time to the first words is the model's, and this order reports it and judges the order of the output. In the session of 2026-12-03, at effort `max`, a request that carried eight messages took 2 min 12 s to its first block. Reopen: the first rejected alternative's observation.
 - The host replaces a model request that has produced nothing when it delivers a further message. While the operator goes on writing, a session whose thought outlasts his pauses writes nothing. The recorded session types its burst while a wait is open, so it does not show this. Reopen: a recorded session of an instance or of core shows three deliveries in a row replaced before any block, after this order's release.
-- A second reply to a burst that repeats none of its codes, written after the session's next tool call, is counted, reported and meets every row. A judge that reads no words cannot tell it from a line on the work, and a row that allowed one text block up to the next delivery would fail a session for such a line. Reopen: a recorded session of core or an instance shows a burst answered a second time, or two of three runs report more than one text block after the answer.
+- A later block that holds none of the burst's codes and none of its sums is taken as a line on the work and no second answer, since the judge reads no words and the burst's messages ask for those strings alone. The judge counts and reports such blocks. A row that allowed one text block up to the next delivery would fail a session for a line on its work. Reopen: a recorded session of core or an instance shows a burst answered a second time in words alone, or two of three runs report more than one text block after the answer.
+- A sum of two numbers of three digits can also stand in a later line on the work, which would fail a run that answered once. How often was not measured. Reopen: a run is unmet on "once" where its later block is a line on the work.
 - WO-335's known issue has occurred: the hook's row for one message was written when the host delivered it, 4 min 23 s after it was typed, and WO-335's line gave that later time. This order leaves the line's time as it is, and its rule has a session read messages that reach it together against what the operator could see. Reopen: a recorded session answers such a message as a reply to what it wrote since.
 - The rule is the author's. An instance that unequips it gets WO-335's line alone and no rule on answering. An instance that unequipped `question-pathways` before this order keeps that choice and is told so by the release's Read before upgrading; whether the operator's work instance did is not known here.
 - Where the host's terminal cannot be driven under a pseudo-terminal, criteria 4 to 6 cannot be judged, and the order goes back to planning from its first step with the terminal's output.
-- A code in a message is the script's device for a judge that reads no prose. A session answers the script's messages, which ask for the codes, and not an operator's own. Reopen: a recorded session of core or an instance shows a burst answered with a paragraph that addresses none of it, after this order's release.
+- A code and a sum in a message are the script's device for a judge that reads no prose. A session answers the script's messages, which ask for a sum under a code, and not an operator's own. Reopen: a recorded session of core or an instance shows a burst answered with a paragraph that addresses none of it, after this order's release.
 - Codex prompts are unhooked, so the rule's text alone carries this there. Copilot reuses the Claude registration, and what it does with these lines is unobserved.
 - The recorded session answers the host's question on trusting its disposable starter, which leaves one entry a run in the user's own host state. It is a check of core's own orders and no part of what an instance runs.
 - Two of the host's own notices were journaled as the operator's messages in the session of 2026-12-03, when they opened a turn. Under this order such a prompt opens a turn and gets no line. WO-290, which follows this order, journals them as the host's.

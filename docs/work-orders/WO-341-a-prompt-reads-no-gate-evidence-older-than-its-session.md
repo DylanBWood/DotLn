@@ -16,7 +16,7 @@ of one session. In this checkout on 2026-12-03 that is a hot index of
 36,964,037 bytes and 3,381 archive files of 581,150,273 bytes, and 2,964 ms
 of a profiled 3,809 ms run of the prompt hook, and a Stop hook that took
 between 7,134 and 8,144 ms. Adds one reader with a lower bound, one field
-on the scopes the hooks build and thirteen cases. Adds no command, no
+on the scopes the hooks build and fifteen cases. Adds no command, no
 record type and no stop.
 `packages/skeleton/src/gate-evidence.mjs`,
 `packages/skeleton/src/observed-facts.ts` and
@@ -181,23 +181,26 @@ Rejected:
 1. The controls, before any source changes. Write the cases of criterion
    1 in `scripts/test-harness.mjs` and run each alone. Rows 1, 2, 4, 5, 6,
    10, 11 and 12 fail at the base, and rows 3 and 7 are each shown failing
-   under their named fault. Rows 8 and 9 are shown failing at the steps
-   that build what their faults are planted in. A row that does neither
+   under their named fault. Rows 8, 9 and 13 are shown failing at the
+   steps their control names. A row that does neither
    goes back to planning with its output, and the order stops. Then time
    the prompt hook and the Stop hook five times each by the Observed gap's
    method and record the ten figures with the record's size.
 2. `packages/skeleton/src/gate-evidence.mjs`: `readGateChecksSince`.
    Check: a case of the reader alone, called on the root of row 4 with the
    time its dispatch began, which returns that row. The prompt's cases
-   cannot pass until steps 3 and 4 have joined the reader to the hook.
-   Then row 8's fault, planted in the reader, with the row's failing
-   output.
+   cannot pass until steps 3 and 4 have joined the reader to the hook. A
+   second case of the reader alone, on the root of row 8, returns that
+   row, and is shown returning none under the fault that compares a
+   file's time with the bound and no margin.
 3. `packages/skeleton/src/observed-facts.ts`, `observedFacts`: the bounded
    read where the scope carries `gatesSince`. Check: row 10's case. Then
    row 9's fault, with the row's failing output.
 4. `packages/skeleton/src/harness-host.ts`, `observationScope` and the
    scope of `pruneCompletedHarnessSession`: the field and its three
    sources, from one function. Check: the cases of rows 1, 4, 6 and 11.
+   Then, with the prompt and the Stop now reading through the bound, the
+   faults of rows 8 and 13, each with its row's failing output.
 5. `node scripts/harness.mjs emit`, `npm run sync`, `npm run meta`.
 6. Time both hooks five times again by step 1's method. Write-backs, then
    the handoff sequence of §Discipline.
@@ -229,6 +232,7 @@ the two timings; the write-back.
    | `observedFacts` called in the root of row 1 with a scope whose `gatesSince` is the time the dispatch began | it returns facts that hold no gate row |
    | a Stop of the session of row 6, in the root of row 6 | the message holds `Gate durations: unknown (no-session-gate-row).`, no `unknown (session-observation-unavailable)` and no line that begins `Session prune: retained;` |
    | a Stop of the dispatched session of row 1, in the root of row 1 | the message holds `Gate durations: unknown (no-session-gate-row).`, no `unknown (session-observation-unavailable)` and no line that begins `Session prune: retained;` |
+   | a Stop of the dispatched session of row 3, in the root of row 3 | the message holds that row's line |
 
    Control: rows 1, 2, 4, 5, 6, 10, 11 and 12 fail at the base, where
    `observedFacts` parses every file of the record whatever its scope
@@ -242,16 +246,21 @@ the two timings; the write-back.
    The planner ran row 11 there as well, with the hot index that was not
    JSON: the Stop hook's message held the unavailable line and
    `Session prune: retained;` with the parser's error. Row 12 was not run.
-   Rows 3, 7, 8 and 9 hold at the base. Row 3 fails under the fault that
-   reads no file. Row 7 fails under the fault that passes over a file it
-   cannot parse. Row 8 fails under the fault that compares a file's time
-   with the bound and no margin. Row 9 fails under the fault that gives
-   every caller the hooks' bound. The executor's first step plants the
-   first two in the base's reader and records each row failing. The last
-   two are faults in what this order builds: each is planted when its part
-   is built, at steps 2 and 3, and the handoff carries its output. The
-   behaviours that must still hold are the facts' lines for a session that
-   ran a gate (row 3) and a damaged record being reported (row 7).
+   Rows 3, 7, 8, 9 and 13 hold at the base. Row 3 fails under the fault
+   that reads no file. Row 7 fails under the fault that passes over a file
+   it cannot parse. Row 8 fails under the fault that compares a file's
+   time with the bound and no margin. Row 9 fails under the fault that
+   gives every caller the hooks' bound. Row 13 fails under the fault that
+   gives a turn's end its own time of observation as its bound, which the
+   old-file rows 11 and 12 would pass. The executor's first step plants
+   the first two in the base's reader and records each row failing. The
+   other three are faults in what this order builds, and the handoff
+   carries their output. Row 8's is planted in the reader at step 2,
+   against the reader's own case, and again at step 4, where the prompt
+   of row 8 first reads through the reader. Row 9's is planted at step 3
+   and row 13's at step 4. The behaviours that must still hold are the
+   facts' lines for a session that ran a gate, at a prompt and at a turn's
+   end (rows 3 and 13), and a damaged record being reported (row 7).
 
 2. Write-backs land in the affected product document and in
    `docs/evidence/WO-341/decisions.md`; the decisions index is refreshed.

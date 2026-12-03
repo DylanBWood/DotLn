@@ -98,7 +98,8 @@ occurred.
   so a stop holds. What you wrote in an earlier turn no longer decides a later
   one: as filed, one message of yours that was not a question switched the
   continuation off for the rest of a dispatch. The order also has the
-  journal record a host's notice as the host's. Today a notice that opens
+  journal record a host's notice as the host's, where the journal saw the
+  notice's task start and had not seen it end. Today a notice that opens
   a turn is recorded as a message of yours, and the check is left out
   after it. The behaviour is off until a root turns it on with one line of
   its `dotln.config.json`, which the order gives, and core turns it on. It
@@ -410,6 +411,20 @@ For WO-290 the planner ran the prompt hook on five prompts at the base,
 and on two more after the second criteria review
 ([the table](#the-order-for-the-idle-half)).
 
+After the third criteria review the planner read this session's own
+transcript and journal, to test the rule that review led to: a notice is
+the host's where the journal holds the dispatch of the task it names and
+no end of that task from before the notice was queued. By 05:53 UTC the
+host had queued 24 notices, each with no command mode on its enqueue. The
+journal held the dispatch of every one's task. Twenty-two have a journal
+row with the notice's digest: 17 are journaled as the host's and 5 as the
+operator's. Those five are the ones that opened a turn, at 01:22:01,
+02:16:45, 05:06:54, 05:08:56 and 05:52:48 UTC. For none of them did the
+journal hold an end of the task from before the enqueue, so the rule gives
+all five to the host. For three of the other nineteen it did hold one. The
+two scripts and their output are kept in the ignored planning lane; they
+print times, sources and counts, and no text of a message.
+
 ### What this session got wrong
 
 - It ran a command of more than three minutes in the foreground, having
@@ -485,6 +500,23 @@ and on two more after the second criteria review
 - It told the operator that the Stop hook makes three full reads of the
   gate record. It had measured the time, 7.1 to 8.1 s, and had counted
   call sites in the source and no reads in a run.
+- The third criteria review found eight more faults, each in text this
+  session wrote or amended after the first round, and each against a case
+  or a function that was already in the tree. In WO-290 a notice enqueued
+  with no command mode was given to the host on its form alone, against a
+  case of the suite; a turn was bounded by the last Stop row, which an
+  interrupt does not write; a row took any completion in the order's log
+  for the dispatch's own; and no row covered a journal with one row that
+  cannot be parsed. In WO-341 a fault was planted a step before the code
+  it tests was joined to the hook, and no row kept a session's own gate
+  at a turn's end. In WO-342 the rewritten sentence on
+  `conversation only:` dropped the instruction to answer, and a case
+  scored a second answer to a burst as one.
+- It launched the third round twice with arguments the helper refused,
+  and each counted as a worker use.
+- At 05:38 UTC it told the operator that the time left was unknown and
+  that its estimate was about an hour. Nothing had measured the estimate,
+  and the kit's advisory on a hedged quantity flagged it.
 
 ### What was not read
 
@@ -556,7 +588,12 @@ and none that meets the trigger, and had not read the episode.
   no work. Any other message of his in the turn decides it, whatever he
   asks after it. A turn he did not write in is sent back, whatever he
   wrote before it. The Stop row gains a field for that reading, and
-  WO-289's line is printed on the same reading.
+  WO-289's line is printed on the same reading. Since the third criteria
+  review the order also says where a turn begins: after the latest of the
+  dispatch, the journal's last row that ends a turn, and the last
+  interrupt the transcript holds. An interrupt ends a turn with no Stop
+  row, and a session's prune writes a row under the Stop event that ends
+  none.
 - _A host's notice is the host's._ A task notification that opens a turn
   is journaled as a message of the operator's. `promptRoute`
   (`packages/skeleton/src/harness-host.ts:1831-1904`) reads the
@@ -568,9 +605,14 @@ and none that meets the trigger, and had not read the episode.
   notice opens then reads as a turn he wrote in, and neither WO-289's line
   nor a continuation follows it. A session that ends a turn to wait on a
   background task is opened next by such a notice. The order has the hook
-  attribute such a prompt to the host, and has the notice's form ask for
-  one closing tag: a whole notice, a further line and a second closing
-  tag pass for a notice today (the last row of the table below).
+  attribute such a prompt to the host where the session's journal holds
+  the dispatch of the task the notice names, and no end of that task from
+  before the notice was queued. A notice he pastes is one the host has
+  already delivered, so it stays his, whatever he adds inside it: the
+  third criteria review found that the first amended text would have read
+  such a paste as the host's. The order also has the notice's form ask
+  for one closing tag: a whole notice, a further line and a second
+  closing tag pass for a notice today (the last row of the table below).
 - _Whose hold of the writer is read._ As filed, the hook asked only where
   the session held the worktree's writer. The Stop path releases the
   writer at every turn's end (`harness-host.ts:8021`), a prompt takes it
@@ -608,10 +650,16 @@ after its second round. The output is kept in the ignored planning lane.
 | A whole notice, a further line and a second closing tag; its enqueue, naming no command mode | `claude-prompt-hook` |
 | The same message; a row that matches nothing | `host-task-notification` |
 
-The first row is the fault, and it is the first row of the order's fifth
-criterion. The fourth, fifth and sixth are what must not change. The
-seventh is a second fault, which the second criteria review found and the
-planner then ran: the base takes that message for the host's.
+Each notice in these runs named a task that the copy's journal did not
+hold. Since the third criteria review the order keeps the first row's
+prompt as his: it is the eighth row of the order's fifth criterion. The
+fault is the same prompt for a task whose dispatch the journal holds, the
+criterion's first row. That was not run in the copy, and this session's
+own journal shows it five times
+([the check](#controls-the-planner-ran)). The fourth, fifth and sixth rows
+are what must not change. The seventh is a second fault, which the second
+criteria review found and the planner then ran: the base takes that
+message for the host's.
 
 **What it does not settle.** One continuation for a dispatch is what the
 order had and keeps: no record holds two such stops in one dispatch, and
@@ -625,7 +673,7 @@ from here.
 | --- | --- | --- |
 | [WO-341](../../work-orders/WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md) | Filed. First in the sequence | 3 |
 | [WO-342](../../work-orders/WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md) | Filed. Second, after WO-341 | 8 |
-| [WO-290](../../work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md) | Amended, and placed third, after WO-342: its trigger was on record. It now reads the turn that is ending, journals a host's notice as the host's, asks unless another session holds the worktree's writer, and names two scenarios of the recorded session as a criterion | 7 |
+| [WO-290](../../work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md) | Amended, and placed third, after WO-342: its trigger was on record. It now reads the turn that is ending, journals a host's notice as the host's where the journal saw its task start, asks unless another session holds the worktree's writer, and names two scenarios of the recorded session as a criterion | 7 |
 | [WO-343](../../work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md) | Filed from WO-297-D012. Fourth | 4 |
 
 WO-290 is the one open order whose text was amended. As filed it had four
@@ -966,6 +1014,47 @@ reads a question; the planner found that while fixing F3. And the planner
 applied what it had found before the round: rows for a verifier's and a
 reviewer's dispatch, and what the script reports where fewer than three
 of six runs can be judged.
+
+### The third round
+
+The same worker read the third commit, tree `2c2132b53`, against the
+second round's tree, with the first round's report to recheck: the second
+round's refused report has no record that a later round can recheck. It
+ran 17 min, from 05:35 to 05:52 UTC, on 3,796,767 tokens, and the helper
+took its report, which is in the ignored reviews lane. The report holds no
+model that the host read back. The helper had refused two launches before
+it for their arguments, one that named the refused report and one that
+named none.
+
+It held eleven of the first round's twelve findings as answered; the
+twelfth is its F1 below. It returned eight findings, all blocking. The
+planner checked each against the source and the cases it cites, and held
+all eight.
+
+| Finding | Order | What it found | What was done |
+| --- | --- | --- | --- |
+| F1 | WO-342 | A second answer to the burst that repeats no code still met every row, and a case scored it as answered once | Each message of the burst asks for the sum of two numbers the script draws, given under its code. The judge holds each answer as a string: the first answer holds all four, and a later block that holds a code or a sum is a second answer. A line on the work holds neither, and a case shows each. A second answer in words alone is still not seen, which the order says |
+| F2 | WO-290 | Any notice enqueued with no command mode became the host's. A case of the suite keeps such a prompt unattributed, and a notice the operator pasted with a line of his own inside it would have left the turn's reading | The hook gives such a notice to the host only where the session's journal holds the dispatch of the task it names and no end of it from before the enqueue. Three rows, and the check on this session's journal ([the run](#controls-the-planner-ran)) |
+| F3 | WO-290 | A turn was bounded by the session's last Stop row. An interrupt ends a turn with no Stop row, so a message from before it would decide the next turn, and a prune's row could be read as a turn's end | A turn begins after the latest of the dispatch, the journal's last row that ends a turn as the base reads one, and the transcript's last interrupt. Three rows |
+| F4 | WO-290 | A row took any expected event in the order's log for the dispatch's completion, and a repair after an earlier repair has one | The row names the dispatch's own attempt, as the base's reader does, and a row sends back a repair whose log holds an earlier repair's completion |
+| F5 | WO-290 | The row on a journal that cannot be read passed while a journal with one torn row still allowed a continuation | A row that cannot be parsed, with no row after it from before the dispatch, makes the reading unavailable: the Stop row says so, nothing is asked and WO-289's line is not printed. Four rows |
+| F6 | WO-341 | The fault of the reader's margin was planted at a step where the prompt did not yet read through the reader | It is planted against the reader's own case at that step, and against the prompt at the step that joins them |
+| F7 | WO-341 | The rows on a turn's end passed for a hook that takes its own time as the bound, and so drops a gate the session ran | A row: a turn's end in a session that ran a gate still holds that gate's line, with its fault |
+| F8 | WO-342 | The rewritten sentence on `conversation only:` no longer said to answer. For an instance that unequipped the answering rule it is the one text that does | The sentence keeps the instruction to answer without pausing, and says that an answer needs no prefix. A row reads it in such an instance |
+
+The report's note for the handoff said that WO-342 measures the message
+typed a second after the dispatch and scores no reply to it. A row of its
+fourth criterion now reads that the first block after that delivery is
+text, where the host delivers it apart from the burst.
+
+Two more changes came with these. The planner took out a clause of WO-290
+that no row read, on a reservation that cannot be taken, and added two
+cases of its judge: a last Stop row that asks again, and a tool call
+between a stop and the turn's end.
+
+No fourth round was run, as the planner had told the operator before the
+third. What was written after the third round was read by no criteria
+reviewer.
 
 ## Process cost
 

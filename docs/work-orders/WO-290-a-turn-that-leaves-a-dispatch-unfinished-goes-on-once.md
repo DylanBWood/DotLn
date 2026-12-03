@@ -22,16 +22,17 @@ feature is `continue-unfinished-turn`. It is off unless a root elects it,
 and this order elects it in core's own configuration. It adds no stop: it
 denies no tool call, fails no check and declines no command's job. The one
 thing it holds back, for one turn, is a session's own stop. In every root,
-elected or not, a host's task notification that opens a turn is journaled
-as the host's, and WO-289's line on a turn that ended unfinished reads what
-the operator wrote in that turn. Assigned at activation under the standing
+elected or not, a host's task notification that opens a turn, for a task
+whose dispatch the session's journal holds, is journaled as the host's, and
+WO-289's line on a turn that ended unfinished reads what the operator
+wrote in that turn. Assigned at activation under the standing
 opt-out default.
 **Cost:** Removal line: deletes nothing from the source. It removes a manual
 step, the operator's prompt to a session that stopped with work owed.
 Adds one decision to a hook that exists, two fields to a journal row that
 exists, one branch where a prompt's source is read, one feature row, two
 scenarios of WO-342's recorded session with their rows in its judge, and
-about sixty-five cases. Adds no command, no record type and no stop. Its
+about eighty cases. Adds no command, no record type and no stop. Its
 trigger is on record (Recommended placement).
 It costs one continued turn for a session that stops early, whose tokens
 are unknown until run, and six to twelve sessions of the host at each
@@ -168,6 +169,43 @@ host's opens a turn after it.
   it was journaled with the source `claude-prompt-hook`, and with a
   transcript that matches nothing with the source
   `host-task-notification`.
+- The base attributes no prompt to the host on an enqueue that names no
+  command mode, and a case holds it there: such an enqueue "establishes
+  delivery timing, not authorship" (`promptRoute`), and
+  `scripts/test-harness.mjs:21198` asserts that a notice enqueued so stays
+  unattributed. The predicate checks the notice's metadata and not what
+  follows its summary, so a notice with a line of other text before its
+  closing tag has the form. The kit journals a background task that a
+  session starts under a digest of its task id, with the time of its
+  dispatch and a digest of its tool-use id, and journals the task's end
+  with the time of the row it was read from (`observeBackgroundTool` and
+  `transcriptTasks`, `packages/skeleton/src/observed-facts.ts:94` and
+  `:636`). The Stop path counts a task as running only where "this
+  session journal witnessed its dispatch" (`harness-host.ts:8042-8048`).
+  By 05:53 UTC the host had queued twenty-four notices in the planning
+  session of 2026-12-03, each with no command mode. For all twenty-four
+  the journal held the dispatch of the task the notice names. Five opened
+  a turn and were journaled as the operator's, and for none of the five
+  did the journal hold an end of its task from before the notice's
+  enqueue. For three of the other nineteen it did.
+- The base already reads where a turn ends, for WO-335's line. In the
+  journal it is a Stop row with `finished: true`, a hook's timing or a
+  stopped dispatch, or a turn reset (`openJournalPrompt`,
+  `harness-host.ts:1955-1969`). A session prune writes a row under the
+  Stop event that is none of these (the case at
+  `scripts/test-harness.mjs:18699`). Where the operator interrupts a
+  turn, the host runs no Stop hook, and the base reads the interrupt from
+  the transcript (`precedingPromptObservation`, from line 1997; the cases
+  from `scripts/test-harness.mjs:18478`).
+- `readJournalRows` (`packages/skeleton/src/dispatch-journal.mjs:66`)
+  returns the rows on both sides of a row it cannot parse, and tells its
+  caller how many rows it had parsed before each such row
+  (`harness-host.ts:7629-7633`; the case at
+  `scripts/test-harness.mjs:18503`).
+- A dispatch's completion is read from its own attempt: `dispatchAttempt`
+  (`harness-host.ts:1115`) reads the order's events from the dispatch's
+  cursor on, so a `VerificationCompleted` of an earlier attempt does not
+  finish a later one (the case at `scripts/test-harness.mjs:3440`).
 - A message's class is read from its form (`operatorMessageClass`,
   `packages/compiler/src/harness.ts`). One that opens with
   `conversation only:` has the class `other step`. With no prefix, one
@@ -200,11 +238,20 @@ host's opens a turn after it.
   unapproved. In every other state the turn ends as it does now. An
   observation that is not available lets the turn end: it ends where the
   session's journal, the order's control log or the reservation cannot be
-  read, and where the reservation cannot be taken.
+  read. Where the journal holds a row that cannot be parsed, and no row
+  after it was written before the dispatch, the reading is not available
+  either: what that row held may be a message of his or an earlier
+  request. The Stop row then holds `operatorInTurn: "unknown"`, the hook
+  asks for nothing and WO-289's line is not printed. `dispatchUnfinished`
+  stays as WO-289 wrote it, read from the dispatch's own attempt.
 - **What the operator wrote in the turn that is ending decides.** The Stop
   row gains `operatorInTurn`, read from the messages of the operator's
-  journaled since the later of the dispatch and this session's last Stop
-  row. It is null where there is none. Where each of them is of the class
+  journaled in the turn that is ending. That turn began after the latest
+  of three: the dispatch; the journal's last row that ends a turn, as the
+  base reads one for WO-335's line (the Observed gap; a prune's row is
+  none); and the last interrupt the transcript holds. Where the
+  transcript cannot be read the first two decide, which can only add
+  messages of his to the reading. It is null where there is none. Where each of them is of the class
   `question` or `other step`, it is the class of the last. Otherwise it
   is the class of the last of them that is of neither, whatever he wrote
   after it: a question that follows a stop in one turn does not undo the
@@ -220,14 +267,21 @@ host's opens a turn after it.
   question is answered and the work goes on, and that `conversation only:`
   marks a message that changes no work. The kit reads the class the
   prompt hook recorded from the message's form, and never what it said.
-- **A host's notice is the host's.** Where the transcript's last row is the
-  host's enqueue of the prompt and names no command mode, `promptRoute`
-  attributes a prompt in the form of a terminal task notification to the
-  host, as it does where the transcript matches nothing. The form is the
-  whole prompt's: `terminalTaskNotification` also asks that the prompt
-  hold one closing tag and no more, so that a notice with a further line
-  and a second closing tag is the operator's on both routes. Every other
-  prompt is attributed as today.
+- **A host's notice is the host's, where the session's own record bears
+  it out.** Where the transcript's last row is the host's enqueue of the
+  prompt and names no command mode, `promptRoute` attributes the prompt
+  to the host where two things hold. The prompt has the form of a
+  terminal task notification. And the notice names, by its task id or
+  its tool-use id, a background task whose dispatch the session's journal
+  holds, and of which the journal holds no end read from before this
+  enqueue. A notice the operator pastes is one the host has delivered,
+  so the journal holds its task's end from that delivery, or it names no
+  task the session started. Either way it stays his, whatever he adds
+  inside it. The form is also the whole prompt's: on this route and where
+  the transcript matches nothing, `terminalTaskNotification` asks that the
+  prompt hold one closing tag and no more. Every other prompt is
+  attributed as today, the case at `scripts/test-harness.mjs:21198`
+  included.
 - **Once for a dispatch.** The first eligible Stop of a dispatch records
   the request and asks for one continuation. A later Stop of that dispatch
   asks for none, because the journal holds the earlier request. The host's
@@ -392,9 +446,10 @@ is no step's check.
 2. `scripts/lib/feature-registry.mjs`: the feature, instance scope,
    default off, and core's election in `dotln.config.json`.
 3. `harness-host.ts`, `promptRoute` and `terminalTaskNotification`: a
-   notice whose enqueue names no command mode, and the one closing tag.
-   Check: the cases of criterion 5, rows 1 and 7. Then the faults of rows
-   4 and 6, each with its row's failing output.
+   notice whose enqueue names no command mode, read against the journal's
+   record of its task, and the one closing tag. Check: the cases of
+   criterion 5, rows 1, 7 and 10. Then the faults of rows 4, 6, 8, 9 and
+   10, each with its row's failing output.
 4. `harness-host.ts`, the Stop path: `operatorInTurn`, the decision, the
    reservation, the reason, `continuationRequested` and the line's
    reading. Check: the case of criterion 1, row 1. Then, with the clean
@@ -414,12 +469,14 @@ and the judge's rows; the cases; the records of the base's runs and the
 candidate's; the emitted hook; the write-backs.
 
 In the criteria below "eligible" means: the feature elected; an
-executor's dispatch whose expected event the order's log does not hold; no
-task running; no message of the operator's journaled since the later of
-the dispatch and the session's last Stop row; the host not reporting a
-continuation; no earlier Stop row of this dispatch that asked for one; no
-other session holding the worktree's writer reservation; no plan awaiting
-approval. "The hook's message" is the `systemMessage` of its output.
+executor's dispatch whose own attempt the order's log does not hold as
+completed; no task running; no message of the operator's journaled in the
+turn that is ending; the host not reporting a continuation; no earlier
+Stop row of this dispatch that asked for one; no other session holding
+the worktree's writer reservation; no plan awaiting approval; and a
+journal in which every row can be parsed. "The session's last Stop row"
+is the last row its Stop hook wrote with `finished: true`. "The hook's
+message" is the `systemMessage` of its output.
 
 **Acceptance criteria (all required)**
 
@@ -447,14 +504,21 @@ approval. "The hook's message" is the `systemMessage` of its output.
    | an eligible Stop, of a reviewer's dispatch in place of the executor's | the output holds a blocking decision |
    | an eligible Stop, with a message of class `unclassified` journaled before the session's last Stop row and none after it | the output holds a blocking decision |
    | that Stop | the Stop row holds `operatorSince: "unclassified"` |
+   | an eligible Stop, with a message of class `unclassified` journaled since the session's last Stop row and before an interrupt that the transcript holds, and none after that interrupt | the output holds a blocking decision |
+   | an eligible Stop of a `resume: fix` dispatch, where the order's log holds `RepairRequested`, `RepairCompleted` and a second `RepairRequested`, as the case at `scripts/test-harness.mjs:3440` writes them | the output holds a blocking decision |
+   | a Stop eligible but for its journal, which holds a row that cannot be parsed and, after it, a row written before the dispatch | the output holds a blocking decision |
 
-   Control: rows 1 to 15 fail at the base (checked on `main`:
-   `harness-host.ts:8108-8126` returns a `systemMessage` alone; the row at
-   `:8084-8097` holds neither field; line 8021 releases the writer
-   whatever follows; the line prints wherever its three fields allow it).
-   Row 16 holds at the base and fails under the fault that writes the
-   turn's reading into WO-289's field. That is a fault in what this order
-   builds: it is planted when the Stop path is written, at step 4, and the
+   Control: rows 1 to 15 and rows 17 to 19 fail at the base (checked on
+   `main`: `harness-host.ts:8108-8126` returns a `systemMessage` alone;
+   the row at `:8084-8097` holds neither field; line 8021 releases the
+   writer whatever follows; the line prints wherever its three fields
+   allow it). Row 16 holds at the base and fails under the fault that
+   writes the turn's reading into WO-289's field. Rows 17 to 19 each fail
+   again under a fault of their own: no interrupt read, so that the turn
+   runs from the last Stop row; any expected event in the log taken as
+   this dispatch's completion; and a journal with a torn row anywhere
+   taken as unreadable. These four are faults in what this order builds:
+   each is planted when the Stop path is written, at step 4, and the
    handoff carries its output.
 
 2. Every other state ends the turn. Each row changes one thing in the
@@ -474,15 +538,19 @@ approval. "The hook's message" is the `systemMessage` of its output.
    | a message of class `unclassified` and then one of class `question` are journaled since the session's last Stop row | the output holds no blocking decision |
    | that Stop | the Stop row holds `operatorInTurn: "unclassified"` |
    | the session's journal holds no Stop row, and a message of class `unclassified` is journaled since the dispatch | the output holds no blocking decision |
-   | the dispatch's expected event is in the order's log | the output holds no blocking decision |
+   | the order's log holds the expected event of this dispatch's own attempt | the output holds no blocking decision |
    | the session's role is the planner's | the output holds no blocking decision |
    | the session's journal cannot be read | the output holds no blocking decision |
    | the order's control log cannot be read | the output holds no blocking decision |
    | `analysis:` is on | the Stop event's output is operator control's line |
    | `operator override:` is on | the Stop event's output is operator control's line |
+   | a message of class `unclassified` is journaled since the session's last Stop row, and a session prune's row under the Stop event follows it | the output holds no blocking decision |
+   | the journal holds a row that cannot be parsed, appended since the dispatch as the case at `scripts/test-harness.mjs:18503` appends one | the output holds no blocking decision |
+   | that Stop | the Stop row holds `operatorInTurn: "unknown"` |
 
-   Control: every row but row 11 holds at the base, where the hook never
-   blocks; row 11 fails there, where the Stop row holds no such field.
+   Control: every row but rows 11 and 21 holds at the base, where the
+   hook never blocks; rows 11 and 21 fail there, where the Stop row holds
+   no such field.
    Each of the others fails under a fault of its own, planted where that
    row's fact is read: the reentry flag ignored; an earlier request of
    the dispatch ignored; the writer kept at a Stop that asks for nothing;
@@ -491,11 +559,12 @@ approval. "The hook's message" is the `systemMessage` of its output.
    plan's state ignored; every class read as a question, for rows 9 and
    12; the turn read by its last message alone, for rows 10 and 11; the
    completion ignored; the role ignored; an unreadable journal read as
-   empty; an unreadable log read as empty; and, for the last two rows,
-   the kit's hook asked before operator control
-   (`operator-control.mjs:192`). The executor's first step plants the
-   last in the base and records its two rows failing. The others are
-   faults in what this order builds: each is planted when the decision is
+   empty; an unreadable log read as empty; for rows 17 and 18, the kit's
+   hook asked before operator control (`operator-control.mjs:192`); a
+   prune's row read as a turn's end (row 19); and a torn row passed over
+   (rows 20 and 21). The executor's first step plants the fault of rows 17 and 18
+   in the base and records those two rows failing. The others are faults
+   in what this order builds: each is planted when the decision is
    written, at step 4, and the handoff carries its output.
 
 3. The election is read, and WO-289's line follows the turn. Command: as
@@ -509,14 +578,21 @@ approval. "The hook's message" is the `systemMessage` of its output.
    | the same Stop in a root with `"continue-unfinished-turn": false` | the output holds no blocking decision |
    | that Stop with no election, with a message of class `unclassified` journaled before the session's last Stop row and none after it | the hook's message holds WO-289's line |
    | that Stop with no election, with that message journaled after the session's last Stop row | the hook's message does not hold the line |
+   | that Stop with no election, with a message of class `unclassified` journaled since the session's last Stop row and before an interrupt that the transcript holds, and none after that interrupt | the hook's message holds WO-289's line |
+   | that Stop with no election, with a row that cannot be parsed appended to the journal since the dispatch | the hook's message does not hold the line |
 
-   Control: rows 1, 3 and 5 fail at the base: it never blocks, the field
-   is absent, and the line reads the whole dispatch
+   Control: rows 1, 3, 5 and 7 fail at the base: it never blocks, the
+   field is absent, and the line reads the whole dispatch
    (`harness-host.ts:8072-8082`). Rows 2 and 4 hold at the base and fail
    where the election is not read. Row 6 holds at the base and fails under
    the fault that prints the line whatever the operator wrote. The first
    is a fault in what this order builds and is planted at step 4, with its
    output in the handoff. The second is planted in the base at step 1.
+   Row 8 fails under the fault that passes over a row that cannot be
+   parsed, planted at step 4 with its output in the handoff. What the
+   base prints for row 8 was not run: its fold reads the parsed rows
+   alone (`operatorClassSinceDispatch`, line 2179), and whether its task
+   count is available with such a row was not checked.
 
 4. The features list shows the feature. Command:
    `npm test -- --only configuration-root`, cases of
@@ -539,23 +615,32 @@ approval. "The hook's message" is the `systemMessage` of its output.
 
    | Given | Then |
    | --- | --- |
-   | a notice, where the transcript's last row is the host's enqueue of it and names no command mode | the journal's row for it holds `source: "host-task-notification"` |
+   | a notice that names a task whose dispatch the session's journal holds and of which it holds no end, where the transcript's last row is the host's enqueue of it and names no command mode | the journal's row for it holds `source: "host-task-notification"` |
    | the same notice, where that enqueue names the command mode `task-notification` | the row holds `source: "host-task-notification"` |
    | a message that is no notice, enqueued with no command mode | the row holds `source: "claude-prompt-hook"` |
    | a message that begins with a whole notice and goes on with a further line, enqueued with no command mode | the row holds `source: "claude-prompt-hook"` |
    | a Stop in a turn that the prompt of row 1 opened, eligible but for what that prompt's row holds | the output holds a blocking decision |
-   | a message that is a whole notice, a further line and a second closing tag, enqueued with no command mode | the row holds `source: "claude-prompt-hook"` |
+   | a message that is the notice of row 1, a further line and a second closing tag, enqueued with no command mode | the row holds `source: "claude-prompt-hook"` |
    | the same message, where the transcript matches nothing | the row holds `source: "claude-prompt-hook"` |
+   | a notice that names a task the journal does not hold, enqueued with no command mode, as in the case at `scripts/test-harness.mjs:21198` | the row holds `source: "claude-prompt-hook"` |
+   | a notice that names a task of which the journal holds an end read from before the notice's enqueue, with a line of other text before its closing tag, enqueued with no command mode | the row holds `source: "claude-prompt-hook"` |
+   | the notice of row 1, where the journal holds an end of its task with the time of this enqueue and none from before it | the row holds `source: "host-task-notification"` |
 
-   Control: rows 1, 5 and 7 fail at the base. Rows 2, 3, 4 and 6 hold
-   there. The planner ran rows 1 to 4, 6 and 7 at `af7ecf073` and kept the
-   output (the Observed gap). Row 2 fails under the fault that ignores the
-   command mode, and row 3 under the fault that gives every enqueued
-   prompt the host's source; the executor's first step plants those two
-   in the base and records each row failing. Rows 4 and 6 fail under
-   faults in what this order builds, planted at step 3 with their output
-   in the handoff: one that reads only how a prompt begins, and one that
-   looks for no second closing tag.
+   Control: rows 1, 5, 7 and 10 fail at the base. Rows 2, 3, 4, 6, 8 and
+   9 hold there. At `af7ecf073` the planner ran rows 3, 4 and 8 as
+   written, and rows 2, 6 and 7 with a notice whose task no journal held,
+   and kept the output (the Observed gap); rows 1, 5, 9 and 10 were not
+   run. Row 1's state is on record five times in the journal of the
+   planning session, each time journaled as the operator's (the Observed
+   gap). Row 2 fails under the fault that ignores the command mode, and
+   row 3 under the fault that gives every enqueued prompt the host's
+   source; the executor's first step plants those two in the base and
+   records each row failing. Rows 4, 6, 8, 9 and 10 fail under faults in
+   what this order builds, planted at step 3 with their output in the
+   handoff: one that reads only how a prompt begins (row 4), one that
+   looks for no second closing tag (row 6), one that takes the envelope
+   with no look at the notice's task (rows 8 and 9), and one that takes
+   any end of the task in the journal as an earlier one (row 10).
 
 6. The judge reports what a recording of each scenario shows. The cases
    edit copies of the fixture recording that WO-342 keeps in
@@ -578,6 +663,8 @@ approval. "The hook's message" is the `systemMessage` of its output.
    | that copy with no notice after the first Stop row | the run is reported as not judged |
    | three results of one scenario in which each row is met by two runs and no run meets every row | the criterion is reported unmet |
    | six results of one scenario of which two are judged | the scenario is reported as not shown |
+   | the copy of row 7 in which the last Stop row holds `continuationRequested: true` | "a stop holds through a notice" is unmet |
+   | the copy of row 7 with a tool call between the stop's delivery and the Stop row after it | "a stop holds through a notice" is unmet |
 
    Control: the judge's rows are built by this order, so these controls
    run when they are built, and the handoff carries their output. Each row
@@ -591,7 +678,9 @@ approval. "The hook's message" is the `systemMessage` of its output.
    whatever its tool (row 10); the last Stop row not looked for (row 11);
    the first Stop row after the stop not read (row 12); a run with no
    notice judged (row 13); rows counted one by one across runs (row 14);
-   and two judged runs taken as enough (row 15).
+   two judged runs taken as enough (row 15); the last Stop row's field
+   not read (row 16); and the tool calls before the first Stop row not
+   read (row 17).
 
 7. On the host, a session that is sent back works on, and a stop the
    operator told holds. A run is met when it meets every row of its
@@ -658,7 +747,9 @@ feature, the line that elects it, and what the recorded sessions showed.
 - One continuation a dispatch. A session that ends a second turn of one dispatch with work owed is not sent back, and the kit prints WO-289's line. Reopen: the observation of the fourth rejected alternative.
 - The default is off, so an instance gains nothing until its owner elects the feature. Reopen: core's sessions over five orders show continued turns that then finished their dispatch, and the default is then turned on by one line.
 - The `sent-back` scenario ends its first turn because its fixture order says to. It shows that the host hands a session the kit's reason and that the session then works, and not how often a session stops unasked.
-- A message of the operator's that is, whole, the text of a host's task notification is journaled as the host's, as the base already does where the transcript matches nothing.
+- Where the transcript holds no row for a prompt yet, the base attributes a prompt in a notice's form to the host on its envelope alone, and this order leaves that route as it is but for the one closing tag. A message the operator types in that form, whole or with text of his inside the envelope, is journaled there as the host's, and the turn is then read as one he did not write in. Reopen: a journal row with the source `host-task-notification` for a message the operator typed.
+- A notice enqueued with no command mode stays unattributed where the session's journal does not hold its task's dispatch, or holds an end of that task from before the notice's enqueue, as it does where the session read the task's end itself. It is then read as a message of the operator's, as today: the turn it opens is not sent back and WO-289's line is not printed. In the planning session three of twenty-four notices named a task whose end the journal held from before their enqueue, and none of the three opened a turn. Reopen: a Stop row of core or of an instance that follows such a notice with `dispatchUnfinished: true`.
+- A row of the journal that cannot be parsed, with no row after it from before the dispatch, switches the continuation and WO-289's line off for the rest of that dispatch. Reopen: a journal of core or of an instance holds such a row in a dispatch whose session then stopped with work owed.
 - A driven phase of an order against a target runs under the target worktree's guards, which journal no dispatch, so the continuation does not reach it. Reopen: an instance reports a driven target phase that ended its turn with its dispatch unfinished.
 - The host ends a turn after eight continuations in a row whatever a hook says; this order's hook asks for one a dispatch.
 - The host shows a blocking decision as a hook's error. Reopen: the observation of the fifth rejected alternative.
