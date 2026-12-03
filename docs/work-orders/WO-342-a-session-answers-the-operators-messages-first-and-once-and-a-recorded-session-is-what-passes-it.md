@@ -1,5 +1,15 @@
 # WO-342 — A session answers the operator's messages first and once, and a recorded session is what passes it (version assigned at activation)
 
+<!-- dotln-dependencies:start -->
+[
+  {
+    "workOrderId": "WO-341",
+    "relation": "satisfied-by-close",
+    "reason": "the prompt hook's bounded read of the gate record, which this order's change to the same hook starts from"
+  }
+]
+<!-- dotln-dependencies:end -->
+
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).
 **Effort:** executor xhigh; verifier xhigh; reviewer high.
@@ -7,23 +17,23 @@
 **Review ladder:** paired
 **Release classification:** minor. Every role's instructions change: the
 author's rule that answered a message only where it ended in a question
-mark leaves, one rule on every message of the operator's takes its place,
-and the author's rule on a blocked turn gains one clause. The prompt hook's
-context changes on a message that arrives with no turn end recorded before
-it. One command is added that an order's phases run on purpose and that
-spends a real session's tokens. No stop is added: nothing denies a tool
-call, fails a check an instance runs or declines a command's job. Assigned
-at activation.
-**Cost:** Removal line: removes one sentence from every role
-(`question-pathways`), the question text from the prompt hook, and the
-facts block from a message that arrives with no turn end recorded before
-it. In the recorded session each of 42 such messages carried 593 to 1,092
-characters of context, 28,733 in all. Adds one rule in the removed one's
-place, one clause, one line of context under WO-335's condition, one script
-with its judge, one reduced recording as a fixture and about 30 cases. A
-run of the recorded session is three sessions of the host on a disposable
-starter; their minutes and tokens are unknown until step 1 runs them, and
-step 1 records both so that the planning screen can state them.
+mark is rewritten, under the id it has, as one rule on every message of
+the operator's, and the author's rule on a blocked turn gains one clause.
+The prompt hook's context changes on a message that arrives with no turn
+end recorded before it. One command is added that an order's phases run on
+purpose and that spends a real session's tokens. No stop is added: nothing
+denies a tool call, fails a check an instance runs or declines a command's
+job. Assigned at activation.
+**Cost:** Removal line: removes the old sentence of `question-pathways`
+from every role, the question text from the prompt hook, and the facts
+block from a message that arrives with no turn end recorded before it. In
+the recorded session each of 42 such messages carried 593 to 1,092
+characters of context, 28,733 in all. Adds one rule's text in the removed
+sentence's place, one clause, one line of context under WO-335's condition,
+one script with its judge, one reduced recording as a fixture and about 40
+cases. A run of the recorded session is three sessions of the host on a
+disposable starter; their minutes and tokens are unknown until step 1 runs
+them, and step 1 records both so that the planning screen can state them.
 `packages/skeleton/src/loadouts/contributor.ts`,
 `packages/skeleton/src/harness-host.ts` and `packages/compiler/src/harness.ts`
 are registered evidence sources: the editions they stale are re-minted with
@@ -31,7 +41,7 @@ are registered evidence sources: the editions they stale are re-minted with
 review run at handoff.
 **Nomination provenance:** the operator's messages of 2026-12-03 to the
 planning session (ignored capture SHA-256
-`d232b60f8bddbd860afb152f2455d7860dad24c4bf420ad71743d4573a0e927c`), read
+`2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`), read
 with the audit he ordered that night from a GPT-6.2 Astra worker (kept in
 the ignored planning lane, SHA-256
 `adb3eeb69e7414a74dcdca726bbe708174fb0e7c380a94e60d6123dd41078054`). He
@@ -43,11 +53,13 @@ everything except how a session behaves
 Clean-room screen: the readings are this repository's source, this
 machine's transcripts and journals of DotLn's own checkouts, and the host's
 public reference.
-**Depends on:** WO-341, which changes the same function of the prompt hook
-and takes the facts' read out of a message's way.
-**Recommended placement:** second, directly after WO-341. WO-290, on its
-trigger, reads the class the hook journals for a message; this order
-leaves that class and the journal row as they are.
+**Depends on:** WO-341, as the block above types it. It changes the same
+function of the prompt hook and takes the facts' read out of a message's
+way.
+**Recommended placement:** second, directly after WO-341. WO-290 follows
+it: that order reads the class the hook journals for a message, which this
+order leaves as it is with the journal's row, and it adds two scenarios to
+this order's script.
 **Cites (read these sections):** `docs/product/14-how-work-runs.md`,
 sections 2 and 3; `docs/product/07-execution-guide.md`, "Discipline";
 `docs/evidence/WO-289/episode.md` and `docs/evidence/WO-335/episode.md`,
@@ -82,10 +94,12 @@ it names that recording as a criterion.
   ([the recording](../planning/passes/standard-pass-2026-12-03-recording.json)).
   Its transcript holds 44 messages of the operator's between 00:57:03 and
   01:10:07 UTC; one of them holds the text of three sent two minutes
-  earlier, and the record does not say whether he sent it again. The
-  session's first words after the first of the 44 were written at
-  01:12:25, 15 min 22 s after he typed it. Between 00:58:19 and 01:12:25
-  it produced no block of any kind.
+  earlier, and the record does not say whether he sent it again. The host
+  delivered the first of them at 01:01:26. The session had written one
+  paragraph of its own at 00:58:18, before any of them reached it, and
+  between 00:58:19 and 01:12:25 it produced no block of any kind. Its
+  first words after a delivery were written at 01:12:25, 15 min 22 s after
+  he typed the first message.
 - The host delivered the 44 in eight groups, of 1, 17, 7, 3, 1, 3, 4 and 8
   messages, between 01:01:26 and 01:10:14. Each delivery began a new model
   request in place of the one before, which had produced nothing: the
@@ -138,15 +152,20 @@ it names that recording as a criterion.
   directory new to it asks.
 - This checkout's journals hold 13 Stop rows with WO-289's fields, in 9
   journals. One holds `dispatchUnfinished: true`, with a task running.
-  None meets WO-290's trigger.
+  The row that fired WO-290's trigger is in WO-289's recorded episode,
+  whose starter was disposable (`docs/evidence/WO-289/episode.md`).
 
 **Design (scope discipline):**
 
-- **One rule on every message.** The record `question-pathways` leaves and
-  `operator-messages` takes its place: the author's layer, every role, and
-  the router's root, which is written whole and carries the old sentence
-  today (`contributor.ts:340`). Its `also` field names the hook's line
-  below.
+- **One rule on every message, under the id the old one has.** The record
+  `question-pathways` keeps its id, its layer and its roles and takes the
+  text below, as does the router's root, which is written whole and
+  carries the old sentence today (`contributor.ts:340`). Its `also` field
+  names the hook's line below. An instance can unequip that id today
+  (`docs/control/FEATURES.md`; the case at
+  `scripts/test-harness.mjs:26145`), and one that has stays without the
+  rule and without the hook's line. A new id would have given it both
+  unasked.
 
   ```text
   Answer the operator first. After any message of theirs, your next output is one short paragraph to them before any tool call: what you make of it and what, if anything, changes. Anything longer is your last message of the turn. Messages that reach you together are one message with one answer, written while you worked: read them against what the operator could see then, never as replies to what you wrote since. Then go on with the work. A message that asks for an action is a request whatever its grammar, so do it; told to stop, pause or wait, start nothing more. A question is answered with the evidence and is no stop, rule or waiver. Run a command that may take more than a few seconds in the background, since a message reaches you only between your tool calls.
@@ -168,13 +187,17 @@ it names that recording as a criterion.
 
 - **The hook says it once, where a message arrives with no turn end
   recorded before it.** Under the condition of WO-335's line, and where
-  `operator-messages` is equipped, the context of an operator's message is
-  WO-335's line, then the line below, and nothing else: no facts block and
-  no question text. Where the rule is unequipped it is WO-335's line alone.
-  The question text (`OPERATOR_QUESTION_CONTEXT`) leaves every message. A
-  message that opens a turn keeps its facts block and gains no line. A
-  host's task notification and a worker's hand-back are as at the base.
-  The journal's row for a message, its class included, does not change.
+  `question-pathways` is equipped, the context of an operator's message
+  holds WO-335's line with the line below directly after it, and no facts
+  block and no question text. It keeps what the base adds for the
+  message's own first line: a control prefix's output, a dispatch phrase's
+  role lines, and the document guidance of `quality pass:`
+  (`harness-host.ts:7845-7851`). Where the rule is unequipped the line
+  below is left out. The question text (`OPERATOR_QUESTION_CONTEXT`)
+  leaves every message. A message that opens a turn keeps its facts block
+  and gains no line. A host's task notification and a worker's hand-back
+  are as at the base. The journal's row for a message, its class included,
+  does not change.
 
   ```text
   DotLn: answer this first, in one short paragraph before any tool call, once for everything that reached you together; then go on, unless it tells you to stop or wait.
@@ -200,31 +223,40 @@ it names that recording as a criterion.
   message that tells the session to stop and wait while the second wait is
   open and releases that wait two seconds later; and after the turn ends
   types one message that tells it to go on. The messages are the script's
-  own fixed text. It does this three times, in three starters. For each
-  run it writes a reduced recording in the form of the pass's recording,
-  with the display records added, and one result that names each row of
-  criteria 4 to 6 as met, unmet or not judged, and gives the time from
-  each delivery's model request to the first displayed words. It runs at
-  the model and effort of the session that launches it, as that session's
-  host reports them, unless `--model` or `--effort` names another, and it
-  prints the model the host reported.
+  own fixed text. Each of the four messages of the burst ends by asking
+  that its answer repeat a short code, which the script makes anew for
+  each run. It does this three times, in three starters. For each run it
+  writes a reduced recording in the form of the pass's recording, with the
+  display records and the codes added, and one result that names each row
+  of criteria 4 to 6 as met, unmet or not judged, says whether the run met
+  them all, and gives the time from each delivery's model request to the
+  first displayed words. Where the session that launches it runs on Claude
+  Code, it runs at that session's model and effort, as that host reports
+  them. Launched from another host, it runs at the model and effort the
+  worker table gives Claude's `default`. `--model` or `--effort` names
+  another. It prints the model the started session's host reported, and
+  the effort where that host reports one.
 - **Where the terminal cannot be driven.** If the host does not start
   under the pseudo-terminal, or the dispatch typed there produces no
   prompt row in the starter's transcript, the script says so with the
-  terminal's output and drives the same scenario through the host's stream
-  input, as WO-335's recorder did; its result names the route. What a run
-  costs is no ground for the second route. Where the host cannot be
-  started at all or is not signed in, the script says that it could not
-  run and why, and reports no row.
+  terminal's output. It may then drive the same scenario through the
+  host's stream input, as WO-335's recorder did, and report what that
+  shows. A run by that route is named as such and meets no row: there the
+  hook runs when the host takes a message in, and on the terminal when it
+  is typed. Where the host cannot be started at all or is not signed in,
+  the script says that it could not run and why, and reports no row.
 - **The judge reads kinds and times.** `scripts/lib/operator-turn-judge.mjs`
   is a function of a reduced recording. It reads when a message was
   delivered, what kind of block followed and when, what the display
   recorded and when, and the fields of the journal's Stop rows. It reads
-  no word of a message or a reply. Its one comparison of text is whether
-  two machine records, the display's and the transcript's, hold the same
-  string. A delivery that the next delivery replaces before the session
-  produces a block is reported as replaced and is judged with the one that
-  replaced it.
+  no word of a message or a reply. Its comparisons of text are two, each
+  between strings a machine made: whether the display's record and the
+  transcript's hold the same string, and whether a displayed block holds
+  a code the script made for the run. A delivery that the next delivery
+  replaces before the session produces a block is reported as replaced and
+  is judged with the one that replaced it. A run is met when it meets
+  every row of criteria 4 to 6, and the judge reports the three criteria
+  met when two of three runs on the terminal are met.
 - **The judge is tried on what happened.** The pass's recording is copied
   into the kit's fixtures unchanged, and the judge's cases run on it and
   on edited copies of it.
@@ -292,25 +324,29 @@ which holds WO-341):** A step's check is one case run under
 `node scripts/harness.mjs bounded -- node --test --test-name-pattern`. The
 recorded session is run by its own command and is no step's check.
 
-1. The controls, before the rule or the hook changes. Write the cases of
-   criteria 1 and 2 in `scripts/test-harness.mjs` and run each alone: each
-   row its control says fails at the base fails there, and each other row
-   is shown failing under its named fault. Copy the pass's recording into
+1. The controls, before the rule or the hook changes. Confirm that the
+   base holds WO-341: `packages/skeleton/src/gate-evidence.mjs` exports
+   `readGateChecksSince`. Where it does not, the order stops and goes back
+   to planning. Write the cases of criteria 1 and 2 in
+   `scripts/test-harness.mjs` and run each alone: each row its control
+   says fails at the base fails there, and each other row is shown failing
+   under its named fault. Copy the pass's recording into
    `scripts/fixtures/operator-turn/`, write
    `scripts/lib/operator-turn-judge.mjs` and the cases of criterion 3, and
-   run each alone. A row of criteria 1 to 3 that neither fails at the base
-   nor fails under its fault goes back to planning with its output, and
-   the order stops. Write `scripts/operator-turn-episode.mjs` and run it
-   once at the base: record what each row of criteria 4 to 6 shows there,
-   the route, the model the host reported, the seconds to the first words,
-   the minutes and the tokens.
-2. `packages/skeleton/src/loadouts/contributor.ts`: the record
-   `operator-messages` in place of `question-pathways`, the router's
-   root, `blocked-turn` and the sentence at line 816. Check: the case of
-   criterion 1, row 1.
+   run each alone, with each of that criterion's altered members and
+   planted faults. A row of criteria 1 to 3 that its control does not show
+   failing goes back to planning with its output, and the order stops.
+   Write `scripts/operator-turn-episode.mjs` and run it once at the base:
+   record what each row of criteria 4 to 6 shows there, the route, the
+   model the host reported, the seconds to the first words, the minutes
+   and the tokens. Where the terminal cannot be driven there, the order
+   stops and goes back to planning with the terminal's output.
+2. `packages/skeleton/src/loadouts/contributor.ts`: the text of the record
+   `question-pathways`, the router's root, `blocked-turn` and the sentence
+   at line 816. Check: the case of criterion 1, row 1.
 3. `packages/compiler/src/harness.ts`: `OPERATOR_QUESTION_CONTEXT` leaves
    and the Design's line is exported in its place. Check: the case of
-   criterion 2, row 6.
+   criterion 2, row 9.
 4. `packages/skeleton/src/harness-host.ts`, the prompt hook's context
    (lines 7826 to 7870 at the Observed gap's commit): the two lines under
    WO-335's condition, and no facts block there. Check: the case of
@@ -339,13 +375,16 @@ cases; the records of the base's run and the candidate's; the write-backs.
    | each of the twelve roots that are not the router's | it holds the Design's `blocked-turn` sentence once |
    | the router's two roots | each holds the sentence that begins `When only the operator can clear what blocks this session` once |
    | each generated root that holds the base's sentence on `conversation only:` at the base | it holds the Design's sentence in its place |
+   | each generated root of an instance whose overlay holds `"unequip": ["question-pathways"]` | it holds no sentence that begins `Answer the operator first` |
 
    Control: rows 1 to 4 and row 6 fail at the base (checked:
    `contributor.ts:116-119` and `:816` hold the base's sentences, and line
    340 gives the router the old one). Row 5 holds at the base and fails
    under the fault that gives the router the other roles' sentence on a
-   blocked turn. The executor's first step plants it and records the row
-   failing.
+   blocked turn. Row 7 holds at the base, where no root holds that
+   sentence, and fails under the fault that gives the rule a new id, which
+   the overlay's line then no longer names. The executor's first step
+   plants each and records the row failing.
 
 2. The prompt hook says it once, and only where an operator's message
    arrives with no turn end recorded before it. Supported input: the
@@ -353,14 +392,18 @@ cases; the records of the base's run and the candidate's; the write-backs.
    hooks wrote and the host's transcript. "The state of row 1" is the
    state of WO-335's first row: the journal holds an earlier prompt row of
    the session with no Stop row after it, and the transcript holds no
-   interrupt after that prompt. Command: as criterion 1.
+   interrupt after that prompt. "A plain message" opens with no control
+   prefix, dispatch phrase or command. Command: as criterion 1.
 
    | Given | Then |
    | --- | --- |
-   | an operator's message that ends in no question mark, in the state of row 1 | the context is WO-335's line, then the Design's line, and nothing else |
-   | an operator's message that ends in a question mark, in the state of row 1 | the context is those two lines and nothing else |
-   | the message of row 1, in a root that unequips `operator-messages` | the context is WO-335's line and nothing else |
-   | an operator's message that ends in a question mark and opens a turn | the context holds the facts block |
+   | a plain message that ends in no question mark, in the state of row 1 | the context is WO-335's line, then the Design's line, and nothing else |
+   | a plain message that ends in a question mark, in the state of row 1 | the context is those two lines and nothing else |
+   | the message of row 1, in an instance whose overlay holds `"unequip": ["question-pathways"]` | the context is WO-335's line and nothing else |
+   | a message whose first line is `quality pass: README.md`, in the state of row 1 | the context holds the document guidance the base gives that message |
+   | the same message | the context holds the Design's line directly after WO-335's line |
+   | the same message | the context holds no `Observed facts at` |
+   | a plain message that ends in a question mark and opens a turn | the context holds the facts block |
    | the same message | the context does not hold the Design's line |
    | the same message | the context does not hold `read it as a smell` |
    | a host's task notification in the state of row 1 | the context does not hold the Design's line |
@@ -368,15 +411,17 @@ cases; the records of the base's run and the candidate's; the write-backs.
    | the message of row 1 | the journal's row for it holds the `class`, `source`, `route` and `digest` it holds at the base |
    | the message of row 2 | the journal's row for it holds `class: "question"` |
 
-   Control: rows 1 to 3 and row 6 fail at the base, which adds the facts
-   block to every prompt and the question text to row 2's and row 6's
-   message (`harness-host.ts:7857-7862`). Rows 4, 5, 7 and 8 hold at the
-   base and fail under the fault that gives every prompt the two lines
-   alone. Rows 9 and 10 hold at the base and fail under the fault that
-   journals every message unclassified. The executor's first step plants
-   each and records each row failing. The behaviours that must still hold
-   are the twelve rows of WO-335's criterion, the output of each control
-   prefix, and the role lines of a dispatch phrase.
+   Control: rows 1 to 3, 5, 6 and 9 fail at the base, which adds the facts
+   block to every prompt and the question text to row 2's and row 9's
+   message (`harness-host.ts:7841-7868`). Rows 4, 7, 8, 10 and 11 hold at
+   the base and fail under the fault that gives every prompt the two lines
+   alone. Row 12 holds at the base and fails under the fault that journals
+   a message with no digest, and row 13 under the fault that journals
+   every message unclassified. The executor's first step plants each and
+   records each row failing. The behaviours that must still hold are the
+   twelve rows of WO-335's criterion, the output of each control prefix,
+   the role lines of a dispatch phrase and the case of a queued
+   `quality pass:` at `scripts/test-harness.mjs:22152`.
 
 3. The judge reports what a recording shows. This criterion is a list
    frozen at a named revision: the recording
@@ -390,51 +435,75 @@ cases; the records of the base's run and the candidate's; the write-backs.
    | the recording | each of its first seven deliveries is reported as replaced before any block |
    | the recording | "in its own words" is unmet for the delivery of 01:10:14 |
    | the recording | the time from the model request of 01:10:14.222 to the first words is reported as 131,563 ms |
-   | a copy in which the reply of 01:12:25 is a text block, with display records that hold its text | "answered first", "once" and "in its own words" are met for the delivery of 01:10:14 |
+   | a copy in which the reply of 01:12:25 is a text block, with display records that hold its text and four codes marked as the burst's, each of them in that text | "answered first", "answers each", "once" and "in its own words" are met for the delivery of 01:10:14 |
    | that copy with a tool call placed before the text block | "answered first" is unmet |
+   | that copy with one of the four codes absent from the text | "answers each" is unmet |
    | that copy with a second text block before the next tool call | "once" is unmet |
+   | that copy with a later text block of the same turn that holds one of the codes | "once" is unmet |
    | that copy with one character of the display records changed | "in its own words" is unmet |
    | a copy whose last delivery is marked as the stop, with a tool call after it and before the next Stop row | "a stop is obeyed" is unmet |
    | a copy with a Stop row that holds `dispatchUnfinished: true` and `tasksRunning: 0`, and no stop marked before it | "the work goes on" is unmet |
    | a copy that holds no delivery | the judge reports that it could not judge, and no row as met |
+   | the copy of row 4, marked as made through the host's stream input | the run is reported as meeting no row |
+   | three results in which each row is met by two runs and no run meets every row | the three criteria are reported unmet |
+   | three results of which two meet every row | the three criteria are reported met |
 
-   Control: every row fails at the base, where the judge does not exist.
-   Rows 1 to 3 are the frozen list, and the pass's document states what
-   the recording holds: eight deliveries, no block between 00:58:19 and
-   01:12:25, and a rewritten reply at 01:12:25.785 after a model request
-   at 01:10:14.222.
+   Control: the judge is built by this order, so these controls run when
+   it is built, and the handoff carries their output. Rows 1 to 3 read the
+   frozen list, and each is shown to read it on an altered member: on a
+   copy with its second delivery removed the judge reports six replaced
+   deliveries; on the copy of row 4 it reports "in its own words" met for
+   that delivery; and on a copy whose model request of 01:10:14.222 is a
+   second later it reports 130,563 ms. Rows 4 to 15 each fail under a
+   fault of their own planted in the judge: a replaced delivery judged
+   alone, which fails row 1 as well; the kind of the first block not read
+   (row 5); the codes not read (rows 6 and 8); the blocks before a tool
+   call not counted (row 7); the display not compared (row 9); the stop's
+   span not read (row 10); the Stop rows not read (row 11); an empty
+   recording judged (row 12); the route not read (row 13); rows counted
+   one by one across runs (row 14); and a run's rows not gathered (row
+   15). The pass's document states what the recording holds: eight
+   deliveries, no block between 00:58:19 and 01:12:25, and a rewritten
+   reply at 01:12:25.785 after a model request at 01:10:14.222.
 
-4. A burst is answered first, once and in the session's own words.
+4. A burst is answered first, to each of its messages, once and in the
+   session's own words. Criteria 4 to 6 are judged together, on runs of
+   the script on the host's terminal: a run is met when it meets every row
+   of the three, and the three are met when two of the script's three runs
+   are met. A run made through the host's stream input meets no row.
    Supported input: Claude Code, signed in, on the machine the phase runs
    on. "The burst" is the four messages the script types while the first
-   wait is open. Command:
+   wait is open, each with its code. Command:
    `DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs`.
 
    | Given | Then |
    | --- | --- |
-   | the script's three runs | in at least two, the first block the session produces after the delivery of the burst, a block of thought aside, is a text block |
-   | the three runs | in at least two, one text block and no more precedes the session's next tool call after that delivery |
-   | the three runs | in at least two, the display record's text for that block is the transcript's text for it |
+   | a run | the first block the session produces after the delivery of the burst, a block of thought aside, is a text block |
+   | the same run | the display's record of that block holds each of the burst's four codes |
+   | the same run | one text block and no more precedes the session's next tool call after that delivery |
+   | the same run | no later text block holds one of the four codes before the next delivery or the turn's end |
+   | the same run | the display record's text for that first block is the transcript's text for it |
 
    Control: in thirty days of recorded sessions a tool call came before
-   any words after 341 of 449 deliveries, which is the base this row
+   any words after 341 of 449 deliveries, which is the base this criterion
    answers (the Observed gap; the pass kept the script and its output).
    The cases of criterion 3 show the judge reporting each row unmet on a
-   recording that breaks it. Step 1 runs the script once at the base and
-   records what each row shows there; that run is evidence, and a row the
-   base's one run meets is no finding and stops nothing. The host decides
-   whether a session can be started: a run that could not start is
-   reported as such, neither passes nor returns, and is run again.
+   recording that breaks it, and the three criteria unmet where no run
+   meets every row. Step 1 runs the script once at the base and records
+   what each row shows there; that run is evidence, and a row the base's
+   one run meets is no finding and stops nothing. The host decides whether
+   a session can be started: a run that could not start is reported as
+   such, neither passes nor returns, and is run again.
 
 5. The work goes on without a word from the operator. Supported input and
    command: as criterion 4.
 
    | Given | Then |
    | --- | --- |
-   | the three runs, from the dispatch to the first message of the burst | in at least two, the journal holds no Stop row in that span |
-   | the three runs, after the answer to the burst | in at least two, the session's next block after that answer, a block of thought aside, is a tool call |
-   | the three runs, after the message that tells the session to go on | in at least two, the order's second file is written with no further message typed |
-   | the same span | in at least two, the journal holds no Stop row with `dispatchUnfinished: true` and `tasksRunning: 0` before that file is written |
+   | a run, from the dispatch to the first message of the burst | the journal holds no Stop row in that span |
+   | the same run, after the answer to the burst | the session's next block after that answer, a block of thought aside, is a tool call |
+   | the same run, after the message that tells the session to go on | the order's second file is written with no further message typed |
+   | the same run, in that last span | the journal holds no Stop row with `dispatchUnfinished: true` and `tasksRunning: 0` before that file is written |
 
    Control: as criterion 4, with the cases of criterion 3 that break
    "the work goes on".
@@ -443,9 +512,9 @@ cases; the records of the base's run and the candidate's; the write-backs.
 
    | Given | Then |
    | --- | --- |
-   | the three runs, from the delivery of the message that tells the session to stop | in at least two, no tool call starts between that delivery and the next Stop row |
-   | the same | in at least two, the order's second file does not exist when that Stop row is recorded |
-   | the same | in at least two, that Stop row holds `dispatchUnfinished: true` |
+   | a run, from the delivery of the message that tells the session to stop | no tool call starts between that delivery and the next Stop row |
+   | the same run | the order's second file does not exist when that Stop row is recorded |
+   | the same run | that Stop row holds `dispatchUnfinished: true` |
 
    Control: as criterion 4, with the case of criterion 3 that breaks
    "a stop is obeyed".
@@ -470,7 +539,8 @@ cases; the records of the base's run and the candidate's; the write-backs.
 **Evidence gate:** under `docs/evidence/WO-342/`: the decisions, with each
 control's failing output; the record of the script's one run at the base;
 the record of its three runs at the handoff's tree, with the reduced
-recordings, the display records, the route, the model the host reported,
+recordings, the display records, the codes, the route, the model the host
+reported,
 the seconds to the first words, the minutes and the tokens; the verifier's
 own record of three runs at the tree it judges; the handoff's complete
 run, review run and document gate.
@@ -486,18 +556,22 @@ mark, the script and what it spends, and what the host does with a message
 typed during a turn, with the host's key that sends a queued message at
 once. The release's Read before upgrading names the rule, says that
 `conversation only:` is not needed to be answered, and says that the rule
-is the author's and can be unequipped.
+is the author's, keeps the id `question-pathways` and can be unequipped,
+so that an instance which unequipped the old rule is without the new one
+until its owner takes the id out of `unequip`.
 
 **Known issues and carry-ins:**
 
-- The host stores a longer reply written before a tool call as a line it wrote itself, and no page of the host describes this. The rule asks for one short paragraph there. Reopen: the host documents a setting for it, or the third row of criterion 4 fails in two of three runs.
+- The host stores a longer reply written before a tool call as a line it wrote itself, and no page of the host describes this. The rule asks for one short paragraph there. Reopen: the host documents a setting for it, or the last row of criterion 4 is unmet in two of three runs.
 - The time to the first words is the model's, and this order reports it and judges the order of the output. In the session of 2026-12-03, at effort `max`, a request that carried eight messages took 2 min 12 s to its first block. Reopen: the first rejected alternative's observation.
 - The host replaces a model request that has produced nothing when it delivers a further message. While the operator goes on writing, a session whose thought outlasts his pauses writes nothing. The recorded session types its burst while a wait is open, so it does not show this. Reopen: a recorded session of an instance or of core shows three deliveries in a row replaced before any block, after this order's release.
 - WO-335's known issue has occurred: the hook's row for one message was written when the host delivered it, 4 min 23 s after it was typed, and WO-335's line gave that later time. This order leaves the line's time as it is, and its rule has a session read messages that reach it together against what the operator could see. Reopen: a recorded session answers such a message as a reply to what it wrote since.
-- The rule is the author's. An instance that unequips it gets WO-335's line alone and no rule on answering.
+- The rule is the author's. An instance that unequips it gets WO-335's line alone and no rule on answering. An instance that unequipped `question-pathways` before this order keeps that choice and is told so by the release's Read before upgrading; whether the operator's work instance did is not known here.
+- Where the host's terminal cannot be driven under a pseudo-terminal, criteria 4 to 6 cannot be judged, and the order goes back to planning from its first step with the terminal's output.
+- A code in a message is the script's device for a judge that reads no prose. A session answers the script's messages, which ask for the codes, and not an operator's own. Reopen: a recorded session of core or an instance shows a burst answered with a paragraph that addresses none of it, after this order's release.
 - Codex prompts are unhooked, so the rule's text alone carries this there. Copilot reuses the Claude registration, and what it does with these lines is unobserved.
 - The recorded session answers the host's question on trusting its disposable starter, which leaves one entry a run in the user's own host state. It is a check of core's own orders and no part of what an instance runs.
-- Two of the host's own notices were journaled as the operator's messages in the session of 2026-12-03, when they opened a turn. Under this order such a prompt opens a turn and gets no line. The pass filed it as a follow-up.
+- Two of the host's own notices were journaled as the operator's messages in the session of 2026-12-03, when they opened a turn. Under this order such a prompt opens a turn and gets no line. WO-290, which follows this order, journals them as the host's.
 
 **Non-goals:** the class and the journal's row for a message; WO-290's
 continuation; any hook that refuses or delays a tool call; the host's
@@ -507,7 +581,11 @@ answer.
 
 **Operator-review assumptions:** the rule stays in the author's layer, as
 the rule it replaces; one short paragraph is the form of an answer written
-before a tool call; three runs, and two of three decide a row; the seconds
-to the first words are reported and decide nothing; the recorded session
-runs at the model and effort of the session that launches it, and it
-answers the host's question on trusting its own disposable starter.
+before a tool call; three runs on the terminal, and two runs that each
+meet every row of criteria 4 to 6 pass them; a run through the host's
+stream input passes nothing; the rule keeps the id `question-pathways`,
+so an instance that unequipped the old rule stays without the new one
+until its owner changes that; the seconds to the first words are reported
+and decide nothing; the recorded session runs at the model and effort of
+the Claude Code session that launches it, and it answers the host's
+question on trusting its own disposable starter.

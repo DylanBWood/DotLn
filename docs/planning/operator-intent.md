@@ -17,7 +17,7 @@ His nine messages of 2026-11-28, on finding that pass unfinished, were read
 into it the same day, and so were his messages of 2026-12-03, written to a
 planning session that did not answer him for a quarter of an hour (ignored
 capture SHA-256
-`d232b60f8bddbd860afb152f2455d7860dad24c4bf420ad71743d4573a0e927c`;
+`2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`;
 [that pass](passes/standard-pass-2026-12-03.md)).
 
 ## In five sentences
@@ -206,7 +206,7 @@ impossible to write in the form of a record or a command.
 | Code reading prose | A screening rule; one parser for all readers | Twice |
 | Machinery stopping work | Two removals, a reset order, stops demoted to advisories in an instance | Yes |
 | Gate time | A mechanism each time, over eight passes | Yes |
-| Sessions stopping to ask, or working on past him | Role sentences, then hooks, each pushing one way: by 2026-12-03 a session told to go on left him unanswered for a quarter of an hour while an instance's sessions still asked for a go. That pass filed one rule that holds both sides, and a recorded session of the host as what passes it (WO-342) | Yes, on 3 December, from both sides |
+| Sessions stopping to ask, or working on past him | Role sentences, then hooks, each pushing one way: by 2026-12-03 a session told to go on left him unanswered for a quarter of an hour while an instance's sessions still asked for a go. That pass filed one rule that holds both sides, with a recorded session of the host as what passes it (WO-342), and placed the order that sends a session which stops with work owed back to it once (WO-290), whose trigger had been on record for two days | Yes, on 3 December, from both sides |
 | Decisions handed back to him | A new rule each time, over eight passes; on 2026-11-25 a plan that left him a list of choices for his return | Yes, on 28 November |
 | Findings nobody acts on | A triage mechanism each time | Yes |
 | Documents that bloat | Size ceilings and checks | Yes |

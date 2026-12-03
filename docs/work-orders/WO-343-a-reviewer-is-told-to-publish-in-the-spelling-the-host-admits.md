@@ -5,19 +5,20 @@
 **Effort:** executor high; verifier high; reviewer high.
 **Track:** delivery
 **Review ladder:** paired
-**Release classification:** patch. The reviewer's instructions, the lines
-two commands print and one stop of a drive name another spelling of the
-same command. No command behaves differently, the emitted allow list does
+**Release classification:** patch. The reviewer's instructions, the line
+one command prints for a launchpad order and the route's stop name another
+spelling of the same command. No command behaves differently, the emitted
+allow list does not change, what a target order's reviewer is printed does
 not change, the hook's grant for a target's publish does not change and no
 stop is added. Assigned at activation.
 **Cost:** Removal line: removes a spelling. After this order the kit writes
-the publish of a reviewed branch one way, where today the reviewer's root,
-three lines of one command, the route's stop and two guides write it in a
-form that the emitted allow list does not admit and that the kit's own hook
-tells a session to replace. Changes one sentence of the reviewer's root,
-the command in four source lines that print it, four expected strings in
-three test files and three passages of two guides, and adds about ten
-cases.
+the publish that is run in the launchpad checkout one way, where today the
+reviewer's root, one line of one command, the route's stop and two guides
+write it in a form that the emitted allow list does not admit and that the
+kit's own hook tells a session to replace. Changes one sentence of the
+reviewer's root, the command in two source lines that print it, four
+expected strings in three test files and three passages of two guides, and
+adds about twelve cases.
 `packages/skeleton/src/loadouts/contributor.ts` is a registered evidence
 source: the editions it stales are re-minted with `npm run sync`. No file
 of `FEEDBACK_SOURCE_PATHS` is edited. One complete review run at handoff.
@@ -29,11 +30,11 @@ on 2026-11-29 for the next planning session. That session is the pass of
 ([its document](../planning/passes/standard-pass-2026-12-03.md#what-is-filed-and-why-three-orders)),
 whose own subject is sessions that end a turn to ask or work on past the
 operator (ignored capture SHA-256
-`d232b60f8bddbd860afb152f2455d7860dad24c4bf420ad71743d4573a0e927c`).
+`2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`).
 Clean-room screen: the readings are this repository's source and its own
 records.
 **Depends on:** none.
-**Recommended placement:** third, after WO-342. WO-342 changes other
+**Recommended placement:** fourth, after WO-290. WO-342 changes other
 sentences of `contributor.ts`, and each order's sentences stand whichever
 lands first.
 **Cites (read these sections):** `docs/product/14-how-work-runs.md`,
@@ -43,8 +44,8 @@ section 3; WO-297's decision D012; `packages/compiler/src/harness.ts`,
 
 **Objective:** A reviewer who follows its instructions, or the line a
 command prints, publishes the reviewed branch without the host stopping
-the command. Every publish command the kit writes for a reviewed branch is
-one the emitted allow list admits.
+the command. Every publish command the kit writes to be run in the
+launchpad checkout is one the emitted allow list admits.
 
 **Observed gap (dated 2026-12-03 at `main` `af7ecf073`, v1.9.1):**
 
@@ -64,21 +65,29 @@ one the emitted allow list admits.
 - Of the fourteen generated role roots, the reviewer's two hold the `npm`
   spelling, once each, and no root holds the `node` spelling of this
   command (read on 2026-12-03).
-- `scripts/resume.mjs` prints the `npm` spelling in three lines: the
-  final-review briefing of an order against a registered target (line
-  1662, for the target's publish and for its records'), the line a passing
-  final review of such an order prints (line 2732, the same two) and the
-  line a passing final review of any other order prints (line 2733).
+- `scripts/resume.mjs` holds the `npm` spelling in three lines. One is
+  printed as written: the line a passing final review of a launchpad order
+  prints (line 2733). The other two are a target order's, its final-review
+  briefing (line 1662) and the line its passing final review prints (line
+  2732, reached only where the order names a repository, lines 2596 to
+  2602). Both pass through `briefingCommands` (line 1536), which prints
+  each `npm run <script> --` of a target order's text as the launchpad's
+  own script under its absolute path (`launchpadInvocation`,
+  `scripts/lib/target-worktrees.mjs:241`), because a target session works
+  in the target worktree. What a target order's reviewer reads therefore
+  holds no `npm` form, and the `npm` form in those two lines' source is
+  what that function looks for.
 - The route's stop for a branch that awaits its publish, which a drive and
-  `resume status` both print, gives the `npm` spelling for a launchpad
-  branch and for a target branch (`publishStep`,
-  `scripts/lib/drive-route.mjs:75-79`).
+  `resume status` both print, tells its reader to run the `npm` spelling
+  in the launchpad checkout, for a launchpad branch and for a target
+  branch (`publishStep`, `scripts/lib/drive-route.mjs:75-79`). It passes
+  through no such function.
 - For a target's publish the kit's own hook grants the `node` spelling
   alone, and its advisory tells a session that used another to use the
   node spelling (`packages/skeleton/src/harness-host.ts:3088`;
   `docs/product/07-execution-guide.md`, line 674; `docs/KIT.md`, line
-  939). The two lines of `scripts/resume.mjs` and the route's stop tell a
-  session to use the other.
+  939). The route's stop for a target branch tells a session to use the
+  other.
 - Four expected strings hold the `npm` spelling in place:
   `scripts/test-drive.mjs:2023` and `:2025`, `scripts/test-resume.sh:564`
   and `scripts/test-worktree.sh:247`. So do `docs/PLAYBOOK.md:480` and
@@ -103,11 +112,17 @@ one the emitted allow list admits.
 - **One spelling.** The reviewer's root names
   `node scripts/worktree.mjs publish <id> --title <reviewed-title> --body-file <contained-committed-PR.md>`
   and calls it the spelling the emitted allow rule admits, as the
-  planner's root does of its own. The three lines of `scripts/resume.mjs`
-  and the route's stop print `node scripts/worktree.mjs publish` where
-  they print `npm run worktree -- publish` today, with the words after it
-  unchanged, and the three passages of the guides give it. The four
-  expected strings follow.
+  planner's root does of its own. The line a launchpad order's passing
+  final review prints (`scripts/resume.mjs:2733`) and the route's stop
+  print `node scripts/worktree.mjs publish` where they print
+  `npm run worktree -- publish` today, with the words after it unchanged,
+  and the three passages of the guides give it. The four expected strings
+  follow.
+- **A target order's two lines stay as they are written.** Their source
+  keeps the `npm` form that `briefingCommands` reads, and a target order's
+  reviewer is printed the launchpad's script under its absolute path, as
+  today. Written into those lines, the `node` spelling would name a path
+  under the target worktree, which holds no such script.
 - **The sentence on a declined publish stays** as WO-298 fixed it. Once
   the root names the admitted spelling, a publish the host declines is one
   that the operator's own settings declined.
@@ -149,17 +164,18 @@ for a shell suite the script itself under
 
 1. The controls, before any source changes. Write the cases of criteria 1
    and 2 and run each alone. Each row its control says fails at the base
-   fails there, and rows 5 and 6 of criterion 1 are each shown failing
-   under their named fault. A row that does neither goes back to planning
-   with its output, and the order stops.
+   fails there, and rows 5 and 6 of criterion 1 and rows 5 to 8 of
+   criterion 2 are each shown failing under their named fault. A row that
+   does neither goes back to planning with its output, and the order
+   stops.
 2. `packages/skeleton/src/loadouts/contributor.ts`, the reviewer's rule.
    Check: the case of criterion 1, row 1.
 3. `scripts/lib/drive-route.mjs`, `publishStep`, with the two expected
    strings of `scripts/test-drive.mjs` and the one of
    `scripts/test-worktree.sh`. Check: the case of criterion 2, row 1.
-4. `scripts/resume.mjs`, lines 1662, 2732 and 2733, with the expected
-   string of `scripts/test-resume.sh`. Check: the case of criterion 2,
-   row 5.
+4. `scripts/resume.mjs`, line 2733 alone, with the expected string of
+   `scripts/test-resume.sh`. Check: the suite's script, for row 4, and
+   the case of criterion 2, row 5, which still holds.
 5. `node scripts/harness.mjs emit`, `npm run sync`, `npm run meta`.
 6. Write-backs, then the handoff sequence of §Discipline.
 
@@ -190,14 +206,16 @@ expected strings; the cases; the write-backs.
    base and fails under the fault that drops the sentence. The executor's
    first step plants each and records each row failing.
 
-2. A publish command that the kit prints for a reviewed branch is in that
-   spelling. Supported input: fixture orders in the states the rows name,
-   made by the kit's own lifecycle commands. Commands:
+2. A publish command that the kit prints to be run in the launchpad
+   checkout is in that spelling, and a target order's reviewer is printed
+   what it is printed today. Supported input: fixture orders in the states
+   the rows name, made by the kit's own lifecycle commands. "The absolute
+   form" is the launchpad's `scripts/worktree.mjs` under its absolute
+   path, as `launchpadInvocation` writes it. Commands:
    `npm test -- --only harness-fixtures` (rows 1 and 2, cases of
    `scripts/test-drive.mjs`), `npm test -- --only worktree` (row 3),
    `npm test -- --only resume` (row 4) and
-   `npm test -- --only target-worktree` (rows 5 to 8, cases of
-   `scripts/test-target-worktree-publish.mjs`).
+   `npm test -- --only target-worktree` (rows 5 to 8).
 
    | Given | Then |
    | --- | --- |
@@ -205,19 +223,23 @@ expected strings; the cases; the write-backs.
    | the route of a fixture order whose target branch has no record of a publish | its stop's text holds `node scripts/worktree.mjs publish WO-999 --target-worktree --branch` |
    | `resume status` for the fixture order of `scripts/test-worktree.sh`, after its passing final review | the output holds `node scripts/worktree.mjs publish WO-099 --title` |
    | the passing final review of the fixture order of `scripts/test-resume.sh` | the line the command prints holds `node scripts/worktree.mjs publish WO-099 --title` |
-   | the final-review briefing of a fixture order against a registered target | it holds `node scripts/worktree.mjs publish` followed by the order's id and ` --target-worktree` |
-   | the same briefing | it holds no `npm run worktree -- publish` |
-   | the passing final review of that order | the line the command prints holds `node scripts/worktree.mjs publish` followed by the order's id and ` --target-worktree` |
-   | the same line | it holds no `npm run worktree -- publish` |
+   | the final-review briefing of a fixture order against a registered target, printed in its target worktree | it holds the absolute form followed by ` publish`, the order's id and ` --target-worktree` |
+   | the same briefing | it holds no `node scripts/worktree.mjs publish` |
+   | the line the passing final review of that order prints | it holds the absolute form followed by ` publish`, the order's id and ` --target-worktree` |
+   | the same line | it holds no `node scripts/worktree.mjs publish` |
 
-   Control: every row fails at the base (checked:
-   `scripts/lib/drive-route.mjs:78` and `scripts/resume.mjs:1662`, `:2732`
-   and `:2733` hold the `npm` spelling; the expected strings of rows 1 to
-   4 hold it today at `scripts/test-drive.mjs:2023` and `:2025`,
-   `scripts/test-worktree.sh:247` and `scripts/test-resume.sh:564`). The
-   behaviours that must still hold are the other commands those lines
-   print and the hook's cases on a target's publish, which this order does
-   not edit.
+   Control: rows 1 to 4 fail at the base (checked:
+   `scripts/lib/drive-route.mjs:78` and `scripts/resume.mjs:2733` hold the
+   `npm` spelling; the expected strings hold it today at
+   `scripts/test-drive.mjs:2023` and `:2025`,
+   `scripts/test-worktree.sh:247` and `scripts/test-resume.sh:564`). Rows
+   5 to 8 hold at the base (read: `briefingCommands`,
+   `scripts/resume.mjs:1536-1548`) and fail under the fault that writes
+   the `node` spelling into a target order's two lines, lines 1662 and
+   2732, which that function then passes over. The executor's first step
+   plants it and records each row failing. The behaviours that must still
+   hold are the other commands those lines print and the hook's cases on a
+   target's publish, which this order does not edit.
 
 3. Write-backs land in the affected product documents and in
    `docs/evidence/WO-343/decisions.md`; the decisions index is refreshed.
@@ -251,7 +273,8 @@ nothing.
 - That the host runs the `node` form with no prompt rests on the publishes this repository has recorded: WO-297's and WO-291's final reviews and the planning passes'. No case can show a host's permission decision. Reopen: a reviewer's publish in the `node` form is declined in a root whose settings are the emitted ones.
 - An instance's own settings can still decline the publish. The root's next sentence then has the session hand the operator the command, as WO-298 decided.
 - Codex takes its permissions from its own configuration, and what it does with this command is the host's. Copilot reuses the emitted settings.
-- `node scripts/worktree.mjs` names the script by a path from the launchpad checkout's root, where the route's stop says its command is run and where the guide says a target's publish is spelled. The two lines of `scripts/resume.mjs` for a target order name no directory, today and after this order. The hook also grants the script by its absolute path (`harness-host.ts`, `registeredTargetAdmission`); from which directory a target order's reviewer runs the printed command was not read. Reopen: a target order's reviewer reports that the printed command did not resolve from its working directory.
+- A target order's reviewer is printed the publish with the launchpad's absolute path and an environment prefix, and the emitted allow rules name the relative spelling of the launchpad checkout. The host's own permission therefore decides that command, today and after this order. Reopen: a recorded denial of a target order's printed publish.
+- The reviewer's root names the launchpad's spelling. A target order's reviewer works in the target worktree and takes the command its briefing prints, as it does today.
 
 **Non-goals:** the emitted allow list; the hook's grant and advisory for a
 target's publish; the sentence on a declined publish; release close's own
@@ -259,5 +282,6 @@ publish; the publish command's usage lines; a general rule on acts the
 host denies.
 
 **Operator-review assumptions:** one spelling, the `node` one, for every
-publish of a reviewed branch that the kit writes; the sentence on a
-declined publish stands as it is.
+publish that the kit writes to be run in the launchpad checkout; a target
+order's printed publish stays as it is; the sentence on a declined publish
+stands as it is.

@@ -40,13 +40,13 @@ are now declared above. The [decision record](../evidence/WO-084/decisions.md)
 records the legacy ledger write-back; `node scripts/lineage.mjs index` generates
 the index and `index --check` enforces this rule in `npm run test:docs`.
 
-## 2026-12-03 — Planning pass: a session answers the operator first and once, shown on a recorded session of the host, and a prompt no longer reads the whole gate record (WO-341 to WO-343 filed); registration only; the record is the planning document
+## 2026-12-03 — Planning pass: a session answers the operator first and once, shown on a recorded session of the host, and a prompt no longer reads the whole gate record (WO-341 to WO-343 filed, WO-290 placed and amended); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-12-03 for a standard pass,
 journaled at 2026-12-03T00:57:03.743Z (hook time) in Claude Code 2.1.335
-(Fable 5.2 at max, operator-selected), and the operator's 53 messages
+(Fable 5.2 at max, operator-selected), and the operator's 54 messages
 during the pass, captured with it in ignored intake (SHA-256
-`d232b60f8bddbd860afb152f2455d7860dad24c4bf420ad71743d4573a0e927c`). The
+`2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`). The
 session did not answer the first 44 of them for a quarter of an hour. The
 operator made that failure, together with the work instance's sessions
 that end a turn to ask for a go, the pass's only subject, and the standard

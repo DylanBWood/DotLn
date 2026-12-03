@@ -15,7 +15,7 @@ every turn's end parse the repository's whole gate record to list the gates
 of one session. In this checkout on 2026-12-03 that is a hot index of
 36,964,037 bytes and 3,381 archive files of 581,150,273 bytes, and 2,964 ms
 of a profiled 3,809 ms run of the prompt hook. Adds one reader with a lower
-bound, one field on the scope the hooks build and eight cases. Adds no
+bound, one field on the scope the hooks build and eleven cases. Adds no
 command, no record type and no stop.
 `packages/skeleton/src/gate-evidence.mjs`,
 `packages/skeleton/src/observed-facts.ts` and
@@ -24,7 +24,7 @@ the editions they stale are re-minted with `npm run sync`. No file of
 `FEEDBACK_SOURCE_PATHS` is edited. One complete review run at handoff.
 **Nomination provenance:** the operator's messages of 2026-12-03 to the
 planning session (ignored capture SHA-256
-`d232b60f8bddbd860afb152f2455d7860dad24c4bf420ad71743d4573a0e927c`): he
+`2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`): he
 wrote to a session for a quarter of an hour and was not answered, and he
 placed nothing in this repository ahead of that
 ([the pass](../planning/passes/standard-pass-2026-12-03.md#why-he-waited-a-quarter-of-an-hour)).
@@ -118,11 +118,16 @@ the gate record written since the session's bound.
   some do by as much.
 - **The hooks give the bound.** The scope the prompt hook and the Stop
   hook build (`observationScope`, `harness-host.ts:7638`) carries
-  `gatesSince`: the scope's `startedAt` where it has one, and otherwise
-  the `recordedAt` of the session journal's first row. `observedFacts`
-  reads with `readGateChecksSince` where its scope carries `gatesSince`,
-  and keeps the rows of the scope's order recorded at or after it. Where a
-  scope carries none it reads with `readGateChecks` and filters as today.
+  `gatesSince`: the scope's `startedAt` where it has one; otherwise the
+  `recordedAt` of the session journal's first row; and where the journal
+  holds no row, the hook's own time of observation. The hook writes a
+  prompt's row after it has built the context
+  (`harness-host.ts:8853-8862`), so the first prompt of a session with no
+  dispatch finds no row, and a session that has journaled nothing has run
+  no gate. `observedFacts` reads with `readGateChecksSince` where its
+  scope carries `gatesSince`, and keeps the rows of the scope's order
+  recorded at or after it. Where a scope carries none it reads with
+  `readGateChecks` and filters as today.
 - **What a session reads does not change** for a record the kit's writers
   wrote. A scope with a `startedAt` keeps the rows it keeps today. A scope
   without one matches only a row whose `workOrder` is null, and the hot
@@ -159,18 +164,20 @@ Rejected:
 `node scripts/harness.mjs bounded -- node --test --test-name-pattern`.
 
 1. The controls, before any source changes. Write the cases of criterion
-   1 in `scripts/test-harness.mjs` and run each alone. Rows 1, 2, 4 and 5
-   fail at the base, and rows 3, 6, 7 and 8 are each shown failing under
-   their named fault. A row that does neither goes back to planning with
-   its output, and the order stops. Then time the prompt hook five times
-   by the Observed gap's method and record the five figures with the
+   1 in `scripts/test-harness.mjs` and run each alone. Rows 1, 2, 4, 5, 6
+   and 10 fail at the base, and rows 3, 7, 8 and 9 are each shown failing
+   under their named fault. A row that does neither goes back to planning
+   with its output, and the order stops. Then time the prompt hook five
+   times by the Observed gap's method and record the five figures with the
    record's size.
 2. `packages/skeleton/src/gate-evidence.mjs`: `readGateChecksSince`.
-   Check: row 4's case.
+   Check: a case of the reader alone, called on the root of row 4 with the
+   time its dispatch began, which returns that row. The prompt's cases
+   cannot pass until steps 3 and 4 have joined the reader to the hook.
 3. `packages/skeleton/src/observed-facts.ts`, `observedFacts`: the bounded
-   read where the scope carries `gatesSince`. Check: row 8's case.
-4. `packages/skeleton/src/harness-host.ts`, `observationScope`: the field.
-   Check: row 1's case.
+   read where the scope carries `gatesSince`. Check: row 10's case.
+4. `packages/skeleton/src/harness-host.ts`, `observationScope`: the field
+   and its three sources. Check: the cases of rows 1, 4 and 6.
 5. `node scripts/harness.mjs emit`, `npm run sync`, `npm run meta`.
 6. Time the hook five times again by step 1's method. Write-backs, then
    the handoff sequence of §Discipline.
@@ -194,25 +201,29 @@ the two timings; the write-back.
    | the same prompt, in a root whose hot index was written after the dispatch began and holds a row of the session's order recorded after it | the context holds that row's line, `Gate <checkId>: <durationMs> ms; recorded <recordedAt>.` |
    | the same prompt, in a root with an archive file written after the dispatch began that holds such a row, and a hot index written before it that is not JSON | the context holds that row's line |
    | a prompt of a session with no dispatch, whose journal's first row was recorded at a time T, in a root whose gate files were all written before T and are not JSON | the context holds `Gate durations: unknown (no-session-gate-row).` |
+   | the first prompt of a session with no dispatch and no journal, in a root whose gate files were all written before the prompt and are not JSON | the context holds `Gate durations: unknown (no-session-gate-row).` |
    | the prompt of row 1, in a root whose hot index was written after the dispatch began and is not JSON | the context holds `unknown (session-observation-unavailable)` |
    | the prompt of row 3, in a root whose hot index holds that row and carries a modification time one second before the dispatch began | the context holds that row's line |
    | `observedFacts` called in the root of row 1 with a scope that carries no `gatesSince` | it throws |
+   | `observedFacts` called in the root of row 1 with a scope whose `gatesSince` is the time the dispatch began | it returns facts that hold no gate row |
 
-   Control: rows 1, 2, 4 and 5 fail at the base, where `observedFacts`
-   parses every file of the record, the parse throws and the hook prints
+   Control: rows 1, 2, 4, 5, 6 and 10 fail at the base, where
+   `observedFacts` parses every file of the record whatever its scope
+   holds, the parse throws and the hook prints
    `Observed facts at <time>: unknown (session-observation-unavailable).`
-   The planner ran this at `af7ecf073` in a copy of the checkout, for a
-   session with no dispatch: a hot index that was not JSON and carried a
-   time a month old, and then one such archive file, each gave that line
+   The planner ran row 6 at `af7ecf073` in a copy of the checkout, on the
+   first prompt of a session with no dispatch and no journal: a hot index
+   that was not JSON and carried a time a month old, and then one such
+   archive file, each gave that line
    ([the pass](../planning/passes/standard-pass-2026-12-03.md#controls-the-planner-ran)).
-   Rows 3, 6, 7 and 8 hold at the base. Row 3 fails under the fault that
-   reads no file. Row 6 fails under the fault that passes over a file it
-   cannot parse. Row 7 fails under the fault that compares a file's time
-   with the bound and no margin. Row 8 fails under the fault that gives
+   Rows 3, 7, 8 and 9 hold at the base. Row 3 fails under the fault that
+   reads no file. Row 7 fails under the fault that passes over a file it
+   cannot parse. Row 8 fails under the fault that compares a file's time
+   with the bound and no margin. Row 9 fails under the fault that gives
    every caller the hooks' bound. The executor's first step plants each
    and records each row failing. The behaviours that must still hold are
    the facts' lines for a session that ran a gate (row 3) and a damaged
-   record being reported (row 6).
+   record being reported (row 7).
 
 2. Write-backs land in the affected product document and in
    `docs/evidence/WO-341/decisions.md`; the decisions index is refreshed.
@@ -253,4 +264,5 @@ and its other callers; what a session is told about the operator's
 messages (WO-342); the day's-use line; the Stop hook's second call.
 
 **Operator-review assumptions:** the facts' lines do not change; the bound
-of a session with no dispatch is its journal's first row.
+of a session with no dispatch is its journal's first row, and the hook's
+own time where the journal holds none.

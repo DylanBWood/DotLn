@@ -7,11 +7,13 @@ the name it was opened under.
 
 ## First page
 
-You wrote to this session for 15 min 22 s before it wrote one word back,
-and you said that the work instance's sessions do the opposite and stop to
-be told to go on. This pass files three orders for that and for nothing
-else. Nothing is in force until you merge this pull request, and nothing
-was merged or started for you.
+You wrote to this session for 15 min 22 s before it wrote one word in
+answer, and you said that the work instance's sessions do the opposite and
+stop to be told to go on. This pass files three orders for that, moves a
+fourth that was already filed into the line with them, and does nothing
+else. This pull request holds documents only. Merging it puts the four
+orders at the head of the line. The kit changes when each is run and
+released, and nothing was merged or started for you.
 
 **Why you were not answered.** Four things, each in the session's own
 record ([the times](#why-he-waited-a-quarter-of-an-hour)):
@@ -56,6 +58,13 @@ criterion, and they sent their messages through an input that the terminal
 does not use. The complete gate, whose median over thirty days is
 47 min 30 s, starts no session of the host at all.
 
+The idle side had an order waiting. WO-290 sends a session that stops with
+work owed back to it once, and it was filed on 28 November to wait for one
+recorded event. WO-289's own recorded session showed that event on
+1 December. Three orders were released after it with WO-290 still listed
+as waiting, and this pass's first text said that the event had not
+occurred.
+
 **What is filed, in the order it runs.**
 
 - [WO-341](../../work-orders/WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md)
@@ -75,13 +84,33 @@ does not use. The complete gate, whose median over thirty days is
   session's own words; the work goes on with no word from you; a stop is
   obeyed. Every later order that changes these texts names that script as
   a criterion.
+- [WO-290](../../work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
+  is the order for the idle side, and it was already filed: on
+  28 November, to wait for one recorded event, which was on record on
+  1 December ([the reading](#the-order-for-the-idle-half)). When a
+  dispatched session ends a turn with its dispatch unfinished, nothing
+  running and nothing recorded that needs you, the Stop hook sends it back
+  to work, once for that dispatch, with a reason that names what is
+  unfinished. A turn you wrote in is not sent back, a question aside, so a
+  stop holds. What you wrote in an earlier turn no longer decides a later
+  one: as filed, one message of yours that was not a question switched the
+  continuation off for the rest of a dispatch. The order also has the
+  journal record a host's notice as the host's. Today a notice that opens
+  a turn is recorded as a message of yours, and the check is left out
+  after it. The behaviour is off until a root turns it on with one line of
+  its `dotln.config.json`, which the order gives, and core turns it on. It
+  passes on two scenarios of WO-342's recorded session: a session that is
+  sent back works on, and a stop you told holds when a notice opens a turn
+  after it.
 - [WO-343](../../work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
   is the follow-up you classified critical on 29 November, which no pass
-  had taken up. The reviewer's instructions, three lines that the resume
-  command prints and a drive's stop spell the publish in a form the allow
-  list does not admit, beside a sentence that has the reviewer hand you
-  the command once it is declined. The order gives it one spelling, the
-  admitted one.
+  had taken up. The reviewer's instructions, the line that the resume
+  command prints when a final review passes and a drive's stop spell the
+  publish in a form the allow list does not admit, beside a sentence that
+  has the reviewer hand you the command once it is declined. The order
+  gives the publish that is run in the launchpad checkout one spelling,
+  the admitted one. A target order's reviewer is printed the launchpad's
+  script under its full path, and that stays as it is.
 
 **What works today, before any of it ships.**
 
@@ -99,13 +128,14 @@ does not use. The complete gate, whose median over thirty days is
 **What is not known.**
 
 - Which release or setting has the work instance's sessions stop to be
-  told to go on. Core cannot read that instance, and none of core's own
-  Stop rows since v1.8.0 shows it. WO-342's recorded session is the first
-  check here that can: it fails where a dispatched session ends its turn
-  with work owed. WO-290, the filed order that makes such a turn go on
-  once, stays on its trigger, which that recording can fire.
-  [Why](#noops), and the one line that moves it up if you know the
-  instance runs v1.8.0 or later and still stops.
+  told to go on. Core cannot read that instance. Core's own record holds
+  one stop of that kind: in WO-289's recorded session of 1 December a
+  dispatched session, in a run whose host permissions were restricted,
+  ended its first turn with both of its edits pending and nothing recorded
+  that needed you. WO-342's recorded session fails where a session does
+  that, and WO-290 sends such a session back once. Whether one
+  continuation for a dispatch is enough for what the instance's sessions
+  do is not known, and WO-290 says what reopens it.
 - Whether the host holds a message that is typed while a prompt's hook is
   running, as two cases in this session suggest. No page of the host says
   it.
@@ -123,15 +153,18 @@ ahead of this.
 **What is yours.** The merge. Each new rule is listed once under
 [Rules recorded](#rules-recorded), with the message of yours it answers.
 Strike one by removing its entry and the text it names before you merge.
+Once WO-290 is released, whether the work instance turns its behaviour on
+is yours as well: one line of that instance's `dotln.config.json`, which
+the order gives.
 
 ## Dispatch and capture
 
 The dispatch was the phrase for a standard planning pass, journaled at
 2026-12-03T00:57:03.743Z (hook time) in Claude Code 2.1.335, on Fable 5.2
-at max effort, which the operator had selected. Fifty-three messages of
-his followed during the pass. The capture in ignored intake holds all 54
+at max effort, which the operator had selected. Fifty-four messages of
+his followed during the pass. The capture in ignored intake holds all 55
 (SHA-256
-`d232b60f8bddbd860afb152f2455d7860dad24c4bf420ad71743d4573a0e927c`). Its
+`2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`). Its
 compaction-safety sibling is a record and no source.
 
 What he said, paraphrased:
@@ -164,6 +197,8 @@ What he said, paraphrased:
 - **02:03.** Question marks, at the session's statement that it had not
   written that line.
 - **02:40.** To continue.
+- **04:48.** He did not understand what was happening, and said that he
+  had opened the pass four hours before.
 
 The directions that became text in a standing document are under
 [Rules recorded](#rules-recorded), each against its journal row.
@@ -185,13 +220,14 @@ text.
 | 00:57:03.153 | He types his first message, 4.1 s after the dispatch and inside that hook's time. The host writes it to its queue with no content |
 | 00:57:10 to 01:01:22 | He types 17 more. The hook observes each within 0.11 s, and the host queues each when the hook returns, 3.2 to 3.5 s later |
 | 00:57:16 to 00:58:19 | Ten model requests go out with the results of 15 tool calls. None carries a queued message |
+| 00:57:10 and 00:58:18 | The session writes two short texts about its own work, the second of 144 characters. No message of his has reached it. The transcript holds a line of the host's in place of the first |
 | 00:58:19.158 | The session runs `npm run plan -- start` in the foreground. It produces no block of any kind from here until 01:12:25 |
 | 01:01:26.008 | The host moves that command to the background, in its own words so that a message that arrived while it was running could reach the session |
 | 01:01:26.227 | The first message is delivered as the prompt of a new turn, 4 min 23 s after he typed it |
 | 01:01:40.321 | The 17 are delivered, 14 s later |
 | 01:01:26 to 01:10:14 | Eight deliveries of his messages, of 1, 17, 7, 3, 1, 3, 4 and 8, and one of a host's notice. Each begins a new model request in place of the one before, which had produced nothing. The longest of those ran 2 min 29 s |
 | 01:10:14.222 | The last request begins. It carries his order for the audit and his order to stop |
-| 01:12:25.785 | Its first block, 2 min 12 s later: the session's first words to him, 15 min 22 s after his first message. The transcript holds a line of the host's in their place |
+| 01:12:25.785 | Its first block, 2 min 12 s later: the session's first words after a message of his had reached it, 15 min 22 s after he typed the first. The transcript holds a line of the host's in their place |
 
 **The hook's time is the gate record.** `observedFacts` reads the gate
 record with no tree, which parses the hot index and every archive file
@@ -340,9 +376,10 @@ lane.
 | Restored | As the first row | 4.2 s |
 
 So a file of the record that no gate of the session could have written
-still decides what the session is told, which is what rows 1, 2, 4 and 5
-of WO-341's first criterion fail on at the base, and a damaged file
-written now is reported, which is what its row 6 must keep.
+still decides what the session is told, which is what rows 1, 2, 4, 5, 6
+and 10 of WO-341's first criterion fail on at the base. The probe's
+session had no dispatch and no journal, which is row 6 itself. A damaged
+file written now is reported, which is what its row 7 must keep.
 
 For WO-342 the planner ran the two measurements of thirty days above, and
 built the recording that the judge's first three rows are frozen on. It
@@ -351,8 +388,12 @@ new to the host asks whether to trust it, and answering leaves an entry in
 the user's own host state, which this pass was not authorized to change.
 The order's script does so, and says so in its Design.
 
-For WO-343 the planner read each line the order names at the base and the
-emitted allow list, and ran nothing.
+For WO-343 the planner read each line the order names at the base, the
+emitted allow list and, after the criteria review, the function that
+renders a target order's lines, and ran nothing.
+
+For WO-290 the planner ran the prompt hook on five prompts at the base
+([the table](#the-order-for-the-idle-half)).
 
 ### What this session got wrong
 
@@ -382,7 +423,29 @@ emitted allow list, and ran nothing.
   the hot index, that takes the hook's time.
 - Its first text of WO-343 named one printed line of three and left out
   the target order's lines and the tests that hold the spelling in place.
-  The file as filed has them.
+  Its second text then changed the target order's lines as well, having
+  read their `npm` spelling as what a target's reviewer is printed. The
+  resume command renders those lines as the launchpad's script under its
+  full path, and the change would have named a script that the target
+  worktree does not hold. The criteria review found it.
+- It wrote that WO-290's trigger had not occurred, after reading this
+  checkout's journals and not the record that WO-289 had filed. Its first
+  commit, the sequence and WO-342 carried that. The event was on record on
+  1 December ([the reading](#the-order-for-the-idle-half)).
+- It gave as a reason for leaving WO-290 where it was that the order's
+  criteria could not be written before WO-342's script exists. WO-342's
+  own criteria are written against that script.
+- It called its line of 01:12:25 the session's first words. The session
+  had written two short texts about its work before any message of his
+  reached it, at 00:57:10 and 00:58:18.
+- A control it wrote for WO-342's second criterion could not fail: the
+  fault it named left the row as it was at the base.
+- In WO-290's amended text it wrote that the host had sent seventeen
+  notices. The journal held fourteen.
+- At 04:48 UTC, 3 h 52 min after the dispatch, he wrote that he did not
+  understand what was happening. The session's five lines to him before
+  that named documents and order numbers, and none said in plain words
+  where the pass stood or how long remained.
 
 ### What was not read
 
@@ -410,11 +473,93 @@ has an order be one design.
 - **WO-342 depends on it**, since both change the same function of the
   prompt hook, and it carries the weight: the rule, and the recorded
   session that every later order on these texts must name. Its three
-  scored criteria are decided by two of three runs because one session is
-  one sample of a model.
+  scored criteria are met when two of three runs each meet every row,
+  because one session is one sample of a model.
 - **WO-343 is separate work** in another subsystem. It is here because he
   classified it critical for the next planning session and this is that
   session.
+
+WO-290 is the third order of the line and is not one of the three: it was
+filed on 2026-11-28, and this pass placed and amended it.
+
+### The order for the idle half
+
+WO-290 was filed on 2026-11-28 to wait for one event: a Stop row that
+holds `dispatchUnfinished: true`, `tasksRunning: 0` and `operatorSince`
+null or `question`, written once WO-289's record of a turn's end existed.
+[How work runs](../../product/14-how-work-runs.md#4-how-the-queue-runs)
+gives such an order the next slot once its event is on record.
+
+**The event was on record on 1 December.** WO-289's recorded session holds
+it (`docs/evidence/WO-289/episode.md`, under its heading on Stop rows). In
+a disposable starter, a session whose host permissions were restricted
+ended its first turn with both of its edits pending. Its Stop row of
+08:25:12.200 UTC holds the three values, and WO-289's line was printed.
+The episode says that the row fires WO-290's trigger, which that order's
+text allowed for WO-289's own episode, and WO-289-D005 says the same.
+WO-335, WO-292 and WO-316 were then released with WO-290 still listed as
+waiting. This pass's first text repeated that. It had looked for the row
+in this checkout's journals, which hold 13 Stop rows with WO-289's fields
+and none that meets the trigger, and had not read the episode.
+
+**What the pass changed in the order, and why.** Each is from a reading of
+`main` at `af7ecf073`.
+
+- _The turn, and not the dispatch._ As filed, the order asked for a
+  continuation only where the operator's last message since the dispatch
+  was absent or a question. Once he had written anything else into a
+  dispatch, no later turn of it was continued until he wrote a question.
+  On 2026-12-03 he wrote 44 messages into one dispatch in a quarter of an
+  hour. The amended order reads the turn that is ending: a turn he wrote
+  in is not sent back, a question aside, and a turn he did not write in
+  is, whatever he wrote before it. The Stop row gains a field for that
+  reading, and WO-289's line is printed on the same reading.
+- _A host's notice is the host's._ A task notification that opens a turn
+  is journaled as a message of the operator's. `promptRoute`
+  (`packages/skeleton/src/harness-host.ts:1831-1904`) reads the
+  transcript's last row first, and the host's enqueue of such a notice
+  names no command mode, so the prompt is left unattributed. By 04:13 UTC
+  this session's journal held fourteen such notices. Twelve arrived while
+  a turn ran and are journaled as the host's. The two that opened a turn,
+  at 01:22:01.537 and 02:16:45.142, are journaled as his. A turn that a
+  notice opens then reads as a turn he wrote in, and neither WO-289's line
+  nor a continuation follows it. A session that ends a turn to wait on a
+  background task is opened next by such a notice. The order has the hook
+  attribute such a prompt to the host.
+- _A stop he told in an earlier turn._ Read by the turn alone, a notice
+  that opens a turn after he said stop would have the session sent back.
+  The reason the hook gives therefore says first that a session told to
+  stop or wait, and not since told to go on, says so in one line and ends
+  its turn. Whether a session does that is what the order's `stop-held`
+  scenario records.
+- _The recorded session is a criterion._ The sequence's rule of this pass
+  has an order that changes what a session is told at a turn's end pass on
+  a recorded session of the host. The order adds two scenarios to
+  WO-342's script: one in which a session that ends its turn with work
+  owed is sent back and writes the second file with no word from the
+  operator, and the one above.
+
+**The control the planner ran.** At `af7ecf073`, in the copy of the
+checkout, the prompt hook was run on five prompts, each with a transcript
+whose last row was set for it. The output is kept in the ignored planning
+lane.
+
+| The prompt and the transcript's last row | The journal row's source |
+| --- | --- |
+| A notice; its enqueue, naming no command mode | `claude-prompt-hook` |
+| A notice; its enqueue, naming the command mode `task-notification` | `host-task-notification` |
+| A notice; a row that matches nothing | `host-task-notification` |
+| A plain message; its enqueue, naming no command mode | `claude-prompt-hook` |
+| A message that begins as a notice and ends in other text; its enqueue, naming no command mode | `claude-prompt-hook` |
+
+The first row is the fault, and it is the first row of the order's fifth
+criterion. The last two are what must not change.
+
+**What it does not settle.** One continuation for a dispatch is what the
+order had and keeps: no record holds two such stops in one dispatch, and
+the order names what reopens it. The behaviour is off until a root turns
+it on. Whether the work instance's stops are of this kind is not known
+from here.
 
 ## Orders filed and amended
 
@@ -422,9 +567,11 @@ has an order be one design.
 | --- | --- | --- |
 | [WO-341](../../work-orders/WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md) | Filed. First in the sequence | 3 |
 | [WO-342](../../work-orders/WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md) | Filed. Second, after WO-341 | 8 |
-| [WO-343](../../work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md) | Filed from WO-297-D012. Third | 4 |
+| [WO-290](../../work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md) | Amended, and placed third, after WO-342: its trigger was on record. It now reads the turn that is ending, journals a host's notice as the host's, and names two scenarios of the recorded session as a criterion | 7 |
+| [WO-343](../../work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md) | Filed from WO-297-D012. Fourth | 4 |
 
-No open order's text was amended. WO-290 keeps its trigger and its text.
+WO-290 is the one open order whose text was amended. As filed it had four
+criteria.
 
 ## Register
 
@@ -452,15 +599,24 @@ One batch of sixteen dispositions was then applied at register revision
   without delivery. The second's choices were not taken up, since WO-342
   leaves the condition's logic alone.
 
-The register now holds 1,906 rows at revision
-`aa48d44e0cad2766d9d17783089030e0c4ea6533d06ec96246ffbf642371d2f2`, 357 of
+After the criteria review and WO-290's placement the candidates changed.
+The host's notice went to WO-290, the candidate on the host's stored line
+names another row of WO-342's criterion, and a twelfth was added, on a
+fired trigger that no pass had read. A second sync minted that row, and
+five more dispositions were applied in two batches: the notice's row
+allocated to WO-290, the stored line's row deferred again, the publish
+spelling's row restated for WO-343's narrower scope, and the twelfth
+deferred, and deferred again once its text was corrected.
+
+The register now holds 1,907 rows at revision
+`ebad90d2fa1fa24fe9c4e0cb3176946446207ed2bb609cfe0e40bfe3bff458ae`, 357 of
 them pending: 17 untriaged, 1 open, 2 that need review and 337 deferred.
 The 17, the 1 and the 2 were at entry as they are now, and this pass did
 not read them, nor the deferred rows by class. `followups --touching`, run
 on the files the orders change, listed eleven pending rows for WO-341 and
-WO-342 and eight for WO-343. None is on an order's seam, and no order's
-edit is the event that reopens one. The batch is kept in the ignored
-planning lane.
+WO-342, eight for WO-343 and seven for WO-290. None is on an order's seam,
+and no order's edit is the event that reopens one. The batches are kept in
+the ignored planning lane.
 
 ## Red tags
 
@@ -509,20 +665,17 @@ reverses it.
   host has delivered it, so a session would be given most messages twice.
   Reverses: WO-342's recorded session shows the message typed one second
   after its dispatch held until the turn ends.
-- **Placing WO-290 in the line now, on his report that the work instance's
-  sessions stop to be told to go on.** Weighed: it is the filed order for
-  the idle half. Evidence: its trigger is a Stop row that holds
-  `dispatchUnfinished: true`, `tasksRunning: 0` and `operatorSince` null
-  or `question`; this checkout's journals hold 13 Stop rows with WO-289's
-  fields in 9 journals, and none meets it; which release the instance runs
-  is unknown, so his report does not say whether WO-289's text failed
-  there or has not arrived; and WO-290 changes the Stop hook's decision,
-  so under WO-342's screen it must name the recorded session as a
-  criterion, which cannot be written until that session exists. Reverses:
-  WO-342's script records such a row at its base run or its candidate's,
-  which is the trigger; or he moves WO-290's line above WO-300 in
-  [the sequence's marked list](../sequence.md), which is his placement to
-  make at any time.
+- **WO-290's behaviour on in every root.** Weighed: his report is of an
+  instance, and an instance gains nothing until it turns the behaviour
+  on. Evidence: the record holds one stop of this kind and no continued
+  turn; a default that sends every root's sessions back to work is the
+  other swing he named; and the order's recorded scenarios are the first
+  thing that will show a continued turn. Reverses: core's sessions over
+  five orders show continued turns that then finished their dispatch, and
+  one line then turns the default on (the order's known issue). The
+  order's own list of what it rejected holds the rest, each with what
+  reopens it: one continuation for each turn, the host's feedback form,
+  and reading every message since the dispatch.
 - **The gate's time.** Weighed: four named thresholds hold on
   `FUP-e96221b106cd136a`: the thirty-day median of a complete gate is
   47 min 30 s against six minutes, and the latest runs of three tasks are
@@ -547,24 +700,27 @@ reverses it.
 ## Sequence
 
 The nine orders that closed between 2026-11-29 and 2026-12-02 left the
-marked list. WO-341, WO-342 and WO-343 lead it, and WO-300, WO-319,
-WO-301, WO-318 and WO-307 follow in the order the room of 2026-11-25
-signed. The four orders on a trigger, the held WO-288 and the ten parked
-orders are as they were. The Turns rule gained what he directed tonight,
-and the section on what was decided and not filed points here. The
-document is 18,022 bytes against the 18,028 accepted for it.
+marked list. WO-341, WO-342, WO-290 and WO-343 lead it, and WO-300,
+WO-319, WO-301, WO-318 and WO-307 follow in the order the room of
+2026-11-25 signed. WO-290 left the orders on a trigger, where three
+remain. Those, the held WO-288 and the ten parked orders are as they were.
+The Turns rule gained what he directed on 2026-12-03, and the section on
+what was decided and not filed points here. The document is 17,962 bytes
+against the 18,028 accepted for it.
 
 ## Write-backs
 
 - [The sequence](../sequence.md): the Turns rule, the paragraph on the
-  orders that run one at a time, the marked list.
-- [The map](../work-order-map.md): three catalog rows, WO-297's row
-  reworded as WO-297-D011 asked, and
+  orders that run one at a time, the orders on a trigger, the marked list.
+- [The map](../work-order-map.md): three new catalog rows, WO-290's row,
+  WO-297's row reworded as WO-297-D011 asked, and
   [this pass's candidates](../work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03).
 - [What the operator wants](../operator-intent.md): what he avoids, what
   he wants to experience, and the two tables of what keeps coming back.
 - [The idea ledger](../../lineage/idea-ledger.md): the registration.
-- The generated order pages and the register, by their commands.
+- The generated order pages and the register, by their commands. The
+  index command also recorded v1.9.1 in the release history it keeps and
+  on WO-316's entry, which `main` did not yet hold.
 
 No product document changed. The orders name their own write-backs.
 
@@ -679,6 +835,36 @@ before he merges.
 The rule that every role is to carry is WO-342's text and is in force only
 when that order is released. Until then the sequence's rule binds what a
 pass files and no session reads it.
+
+## The criteria review
+
+One worker read the three orders as first committed: `gpt-6.2-sol` at
+`max` through the Codex CLI, the worker table's `default`, launched by
+`npm run worker -- review --kind criteria` on the planning subject with
+the capture as it then stood. The report holds no model that the host
+read back. The worker read tree `3712a030b` against `af7ecf073` and ran
+18 min, from 04:13 to 04:31 UTC, on 6,963,167 tokens. Its report is in the
+ignored reviews lane. It returned twelve findings, seven of them blocking.
+The planner checked each against the source and held all twelve.
+
+| Finding | Order | What it found | What was done |
+| --- | --- | --- | --- |
+| F1, blocking | WO-343 | A target order's two printed lines are rendered as the launchpad's script under its full path, so the `node` spelling written into them would name a script that the target worktree does not hold | The order changes only what is run in the launchpad checkout, and four rows now guard the target's printed form |
+| F2, blocking | WO-342 | A context of exactly two lines would drop the document guidance of a `quality pass:` message typed during a turn | The hook keeps what the base adds for a message's own first line. Three rows |
+| F3, blocking | WO-342 | A new id for the rule would put the rule back into an instance that had unequipped it | The id is kept. Two rows |
+| F4, blocking | WO-342 | A reply that answered nothing of the burst met the row, and a second answer later in the turn went unseen | Each message of the burst carries a code the script makes for the run. The answer holds all four, and no later block holds one |
+| F5, blocking | WO-342 | Two of three runs decided each row apart, so the criteria could be met with no run that met them all | A run is met when it meets every row, and two met runs of three pass |
+| F6, blocking | WO-342 | The fallback through the host's stream input could supply every scored run | A run through the stream input meets no row. Where the terminal cannot be driven the order returns to planning |
+| F7, blocking | WO-341 | The first prompt of a session with no dispatch finds no journal row, so the whole record was still read there | A third bound, the hook's own time of observation, and a row for it |
+| F8, should fix | WO-341 | The plan's second step named a check that could not pass before its third | The reader is checked alone at the second step |
+| F9, should fix | WO-342 | The dependency on WO-341 was prose, which holds no order back | A typed dependency, and the first step confirms that the base holds WO-341 |
+| F10, should fix | WO-342 | That the judge does not exist yet is no control | Altered members of the frozen recording, and one planted fault for each row, run when the judge is built |
+| F11, should fix | WO-342 | The script's default model was undefined when a Codex phase runs it | The launching Claude Code session's model, or else the worker table's Claude default. The started session's model is recorded |
+| F12, note | The pass | The session's line of 01:12:25 was called its first words, and a text block of 00:58:18 precedes it | Reworded in WO-342 and in the timeline above |
+
+The planner carried four of these into WO-290's recorded scenarios before
+a reviewer read them: a typed dependency, runs judged whole, the terminal
+alone, and judge controls planted when the judge is built.
 
 ## Process cost
 
