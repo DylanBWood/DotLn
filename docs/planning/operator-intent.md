@@ -14,7 +14,11 @@ of ignored intake, bound by the manifest with SHA-256
 `befbfc5ed4930873b83c39e9d4972e8eccf9656108ad8a506e26fd497e9b6e0b`
 ([how it was read](passes/data-is-the-record-2026-11-25.md#what-the-operator-wants)).
 His nine messages of 2026-11-28, on finding that pass unfinished, were read
-into it the same day.
+into it the same day, and so were his messages of 2026-12-03, written to a
+planning session that did not answer him for a quarter of an hour (ignored
+capture SHA-256
+`2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`;
+[that pass](passes/standard-pass-2026-12-03.md)).
 
 ## In five sentences
 
@@ -54,7 +58,14 @@ Claude, and it has to stay something he enjoys using in six months.
 ## Avoid
 
 - Being the babysitter: sessions that idle, end a turn with a question,
-  hand him commands or chores, or wait on a decision that was theirs.
+  hand him commands or chores, wait on a decision that was theirs, or name
+  a next step and stop before taking it.
+- Not being answered: a session that works on past what he writes, an
+  answer he cannot see, a prefix he has to type to get one, and a reply to
+  each line of a burst as though that line answered what the session wrote
+  after it.
+- The swing between those two. A fix for sessions that stop made sessions
+  that do not listen, and he asks why those are the only two.
 - Orders, verifications and planning passes that do not end, and loops
   over counterexamples that someone can construct but nobody has met.
 - Stops that have nothing to do with the work, gates that fail on what is
@@ -97,6 +108,10 @@ Claude, and it has to stay something he enjoys using in six months.
 - He types a phrase, leaves for hours and returns to progress. He can stop
   or steer anything at any moment, and a side question does not derail the
   work.
+- When he writes to a working session it answers him first, in words he
+  can see, once for everything he wrote together and against what he could
+  see when he wrote it. Then it goes on without being told to, and it
+  stops when he says stop.
 - When he questions a choice, a session that is sure explains its reasons
   and one that is unsure treats the question as evidence. Neither stops,
   and neither flips.
@@ -146,11 +161,12 @@ pointing the kit at a task. He would still enjoy using it in six months.
 | --- | --- | --- |
 | He supervises less, and work goes on without him | September | 28 November |
 | Orders and verifications end | late September | 25 November |
-| Sessions do not idle or hand work back | late October | 23 November |
+| Sessions do not idle or hand work back | late October | 3 December |
+| A session answers him while the work goes on | 10 September | 3 December |
 | The kit does not stop work that is not at risk | early November | 23 November |
 | No custom parsing; contracts for what code reads | 8 November | 25 November |
 | Documents and the register stop growing | September | November |
-| He is read correctly: no oscillation, no invented decisions | September | 28 November |
+| He is read correctly: no oscillation, no invented decisions | September | 3 December |
 
 ## Tensions he has not resolved, and how he has leaned
 
@@ -190,9 +206,9 @@ impossible to write in the form of a record or a command.
 | Code reading prose | A screening rule; one parser for all readers | Twice |
 | Machinery stopping work | Two removals, a reset order, stops demoted to advisories in an instance | Yes |
 | Gate time | A mechanism each time, over eight passes | Yes |
-| Sessions stopping to ask | Role sentences, then hooks | Still open |
+| Sessions stopping to ask, or working on past him | Role sentences, then hooks, each pushing one way: by 2026-12-03 a session told to go on left him unanswered for a quarter of an hour while an instance's sessions still asked for a go. That pass filed one rule that holds both sides, with a recorded session of the host as what passes it (WO-342), and placed the order that sends a session which stops with work owed back to it once (WO-290), whose trigger had been on record for two days | Yes, on 3 December, from both sides |
 | Decisions handed back to him | A new rule each time, over eight passes; on 2026-11-25 a plan that left him a list of choices for his return | Yes, on 28 November |
 | Findings nobody acts on | A triage mechanism each time | Yes |
 | Documents that bloat | Size ceilings and checks | Yes |
 | Steps left to his hands | A mechanism for each step | Yes |
-| Releases that break an instance | A fixture and checks | Yes |
+| Releases that break an instance | A fixture and checks, none of which ran a session; on 2026-12-03 a recorded session that later orders on the same texts must name (WO-342) | Yes, on 3 December |

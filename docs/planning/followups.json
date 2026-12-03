@@ -63703,6 +63703,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-02T19:43:11.584Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "WO-342 files, as a script, the recorded session this episode asked for, for the texts on the operator's messages and a turn's end. A run with a reached day's figure is not among its scenarios; the candidate of 2026-12-03 on a check at every release carries that.",
+          "reopenWhen": "WO-342 is released, or an instance reports a session that ended its turn at a reached day's figure.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.546Z"
         }
       ]
     },
@@ -63734,7 +63742,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "The pass of 2026-12-03 reworded the map's WO-297 row: the executor's rule no longer names the day's figure as a reason to end a turn.",
+          "reopenWhen": "A reader of the map takes the rule to say nothing of the day's figure.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.557Z"
+        }
+      ]
     },
     {
       "id": "FUP-f6686358b769fef3",
@@ -63749,7 +63766,18 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-343 gives the publish one spelling, the node one, in the reviewer's root, the printed lines and the guides. The sentence this follow-up also asked for, on an act the host denies after approval in advance, is left out there with its reopening.",
+          "reopenWhen": "WO-343 is withdrawn, or the host again denies a session's publish of a reviewed branch.",
+          "targets": [
+            "WO-343"
+          ],
+          "at": "2026-12-03T04:09:35.509Z"
+        }
+      ]
     },
     {
       "id": "FUP-8e6b297706605609",
@@ -64109,7 +64137,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Its condition has not occurred. The planning session of 2026-12-03 holds 66 enqueues, 48 dequeues and 18 removals as absorbed mid-turn, with no interrupt and no queue entry closed without delivery.",
+          "reopenWhen": "A recorded Claude Code session shows a message still queued when its turn is interrupted, or a follow-up observed without the line while the preceding prompt's turn had recorded no Stop and no interrupt after its own submission.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.534Z"
+        }
+      ]
     },
     {
       "id": "FUP-5bec395bab4df526",
@@ -64131,7 +64168,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "The pass of 2026-12-03 took up neither choice. WO-342 changes what the hook adds under WO-335's condition and leaves the condition's logic and precedingPromptObservation as they are.",
+          "reopenWhen": "A repair touches the cursor or the interval logic in precedingPromptObservation, a planning pass takes up either choice, or WO-342's recorded session shows WO-335's line given or withheld against that order's criterion.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.521Z"
+        }
+      ]
     },
     {
       "id": "FUP-7ac7ad3f20d0548f",
@@ -64276,6 +64322,357 @@
         }
       ],
       "dispositions": []
+    },
+    {
+      "id": "FUP-87c6a8075d058b4a",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::20c3cf0e2fb16b14cdadbea75fdb42ee502e36d126d89ed723a94d24ad0094b3",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "b0c3fc220f897d5fb93f36db0d1eafe4864c9289f015798530ad797d971e2d89",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "npm run plan -- start ran for 3 min 7 s in the foreground",
+          "summary": "10. **`npm run plan -- start` ran for 3 min 7 s in the foreground** of the pass's session before the host moved it to the background, and no message reached the session in that time. What the command spent the time on was not read. Deferred. Reopen: a second planning pass records the command taking more than a minute.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "What the command spent 3 min 7 s on was not read. WO-342's rule has a session run such a command in the background.",
+          "reopenWhen": "A second planning pass records the command taking more than a minute.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.485Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b528dbe95acf7e6f",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::6c364d33ca266bc306a0cb419653c66fa475f260af5f161447286b49e5f04ae8",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "9e54df60f6a98256419ee64c335509b401f2eb0c7ddcb86e537e12f844c1c2d6",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "A host's notice that opens a turn is journaled as a message of the operator's.",
+          "summary": "6. **A host's notice that opens a turn is journaled as a message of the operator's.** In the pass's session the journal's rows of 01:22:01.537 and 02:16:45.142 UTC hold a host's task notification with the class `unclassified` and the source `claude-prompt-hook`, as the rows for his own messages do. WO-290's trigger reads that class through `operatorSince`. Deferred. Reopen: WO-290 is activated, or a Stop row's `operatorSince` holds a row that the transcript shows to be a host's notice.",
+          "missing": false
+        },
+        {
+          "hash": "f94969c5a4e93d2be08985f61f870bbd18c0d69fe665fa62cf28df62077f8c1f",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "A host's notice that opens a turn is journaled as a message of the operator's.",
+          "summary": "6. **A host's notice that opens a turn is journaled as a message of the operator's.** In the pass's session the journal's rows of 01:22:01.537 and 02:16:45.142 UTC hold a host's task notification with the class `unclassified` and the source `claude-prompt-hook`, as the rows for his own messages do. The host's enqueue of such a notice names no command mode, and the planner's run of the hook at the base gave the same source. A Stop row's `operatorSince` then holds that class, and the line WO-289 prints for a turn that ended with work owed is left out. Allocated to WO-290, which journals such a notice as the host's.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Recorded by the pass of 2026-12-03 from two rows of its own session's journal. WO-342 leaves the journal's row and class as they are, and such a prompt opens a turn and gets none of its lines.",
+          "reopenWhen": "WO-290 is activated, or a Stop row's operatorSince holds a row that the transcript shows to be a host's notice.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.430Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "WO-290, placed third by the pass of 2026-12-03, journals a host's task notification as the host's where its enqueue names no command mode. Its fifth criterion's first row fails at the base, which the planner ran.",
+          "reopenWhen": "WO-290 is withdrawn, or closes with a row of its fifth criterion waived.",
+          "targets": [
+            "WO-290"
+          ],
+          "at": "2026-12-03T04:45:29.583Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-1ad615aeccebef79",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::87740d79b6f27d61a607a5dd6a5950ac878de759d047a716f0d2a122a020a45a",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "3ed979b5aa87de5a1d8e58d0c5934706d538586e00d50335eca9b70c30f85b37",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "The host stores a longer reply written before a tool call as a line of its own.",
+          "summary": "9. **The host stores a longer reply written before a tool call as a line of its own.** The operator quoted two such lines back as the session's words; the transcript holds the host's lines and not what the session wrote. No page of the host describes it and no setting for it was found; WO-342's rule asks for one short paragraph there. Deferred. Reopen: the host documents a setting for it, or the third row of WO-342's criterion 4 fails in two of three runs.",
+          "missing": false
+        },
+        {
+          "hash": "a895273954c43c7579bf71a07d16f222a04f8ef482d1ce3be3f28344b168c739",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "The host stores a longer reply written before a tool call as a line of its own.",
+          "summary": "9. **The host stores a longer reply written before a tool call as a line of its own.** The operator quoted two such lines back as the session's words; the transcript holds the host's lines and not what the session wrote. No page of the host describes it and no setting for it was found; WO-342's rule asks for one short paragraph there. Deferred. Reopen: the host documents a setting for it, or the last row of WO-342's criterion 4 is unmet in two of three runs.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Nothing in the kit changes what the host stores. WO-342's rule asks for one short paragraph before a tool call, and its recorded session compares what was displayed with what the transcript holds.",
+          "reopenWhen": "The host documents a setting for it, or the third row of WO-342's criterion 4 fails in two of three runs.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.471Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Nothing in the kit changes what the host stores. WO-342's rule asks for one short paragraph before a tool call, and its recorded session compares what was displayed with what the transcript holds.",
+          "reopenWhen": "The host documents a setting for it, or the last row of WO-342's criterion 4 is unmet in two of three runs.",
+          "targets": [],
+          "at": "2026-12-03T04:45:29.598Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-d4f763fcc1d8b7a4",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::acb3bfd22b8f4f63050e4100c3fb084a95dbb33ede4e168d1a2a8b7a21cb6d23",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "eec06febe1a7431cf8eb4700835a51c6980f48a2c4e6b53f4b33d6344e23b649",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "A prompt's facts parse the whole gate record.",
+          "summary": "1. **A prompt's facts parse the whole gate record.** Every prompt and every turn's end read 618 MB of gate history in core's checkout to list one session's gates, and the host queued a message only when that hook returned. Filed as WO-341.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-341 has a prompt and a turn's end open only the gate files written since the session's bound. Its first criterion fails at the base on a planted record, which the planner ran.",
+          "reopenWhen": "WO-341 is withdrawn, or closes with a row of its first criterion waived.",
+          "targets": [
+            "WO-341"
+          ],
+          "at": "2026-12-03T04:09:35.358Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-3aee695a7d647994",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::bbd2417b2b2131198b44b999da843f6d6ef91c8c52fb6c83a4801c835fb02520",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "d62fe62d149ba0ea58a20d180095294f62520c7e2b6ec7a2127107bc50e5eef7",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "The reviewed branch's publish is written in a spelling the emitted allow list does not admit",
+          "summary": "3. **The reviewed branch's publish is written in a spelling the emitted allow list does not admit** (WO-297-D012, which the operator classified critical on 2026-11-29). Filed as WO-343.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-343 gives the reviewed branch's publish the node spelling in the reviewer's root, in the lines scripts/resume.mjs prints and in the route's stop.",
+          "reopenWhen": "WO-343 is withdrawn, or the host declines a reviewer's publish in the node spelling in a root whose settings are the emitted ones.",
+          "targets": [
+            "WO-343"
+          ],
+          "at": "2026-12-03T04:09:35.389Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-343 gives the publish that is run in the launchpad checkout the node spelling: in the reviewer's root, in the line scripts/resume.mjs prints for a launchpad order and in the route's stop. A target order's printed publish stays as it is.",
+          "reopenWhen": "WO-343 is withdrawn, or the host declines a reviewer's publish in the node spelling in a root whose settings are the emitted ones.",
+          "targets": [
+            "WO-343"
+          ],
+          "at": "2026-12-03T04:45:29.625Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-1f029b122e897fa9",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::c9ae083066f0b7e17ed02410bf88639be348d0c52244b56a14a8389f90031d01",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "010c19c2c8dc44fe683c6ed0ae02bd968ebc3f4f97f02faa657a3b0769815d47",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "The failures reading prints no page when one item is larger than a page.",
+          "summary": "7. **The failures reading prints no page when one item is larger than a page.** `npm run plan -- failures` exits 1 with one line and no rows; its `--export` writes the record, and this pass read that. Deferred. Reopen: a second planning pass meets the refusal, or the export is refused as well.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The export of the failures reading works and the pass of 2026-12-03 read it; the paged command exits 1 where one item is larger than a page.",
+          "reopenWhen": "A second planning pass meets the refusal, or the export is refused as well.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.445Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-d39a919bc00ba3ca",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::d02d594af94991dbf760a31da13df291b145e9671bfd8f02b9728b5b90448bb9",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "2dd023faae0f3bdc1c8812792ac6e36d3cbf3c9db66e5682ae1bbdd3ade8fff4",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "The recorded session as a check of every release, on the starter the release refreshes",
+          "summary": "11. **The recorded session as a check of every release, on the starter the release refreshes**, and not only of an order that changes what a session is told. It would answer the operator's objection that the kit's tests show everything except how a session behaves, and it would record the episode WO-297 left out (`FUP-0272bb45029d327c`). Deferred: what a run costs is unknown until WO-342's first step records its minutes and tokens. Reopen: WO-342 is released, or an instance reports that a release which changed none of the texts WO-342 names changed how its sessions answer or stop.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "What a run of the recorded session costs is unknown until WO-342's first step records its minutes and tokens.",
+          "reopenWhen": "WO-342 is released, or an instance reports that a release which changed none of the texts WO-342 names changed how its sessions answer or stop.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.497Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-3e2ecbcfadcdbd8f",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::d06ff0712ac09328f82840d4194984c90e7c01a7568309a291f7649a9b429ae2",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "eb3931ee26301a313c160e70054d9caf20b15bf7e43fecb5f9bebe33ab988d99",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "No text the kit gives a session says to answer a message that ends in no question mark, and no release was passed on a session answering one.",
+          "summary": "2. **No text the kit gives a session says to answer a message that ends in no question mark, and no release was passed on a session answering one.** In thirty days of this machine's transcripts a session's next output after a delivered message was a tool call in 341 of 449 deliveries. Filed as WO-342: one rule, the hook's line and a recorded session on the host's terminal that later orders name.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-342 files one rule on every message of the operator's, the hook's line, and a recorded session on the host's terminal with its judge. Its criteria 4 to 6 are read from that session, and later orders on the same texts name its script.",
+          "reopenWhen": "WO-342 is withdrawn, or closes with one of its criteria 4 to 6 waived.",
+          "targets": [
+            "WO-342"
+          ],
+          "at": "2026-12-03T04:09:35.373Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-142289568e43ee2b",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::d92e35396d350202e5a9a250a844036d1e8f481b536ad5bdce39676b1a53c0a8",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "8ca740cf8c777fdaea36db39c634f574496fd62d31add701b0ee794b116d5b41",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "A line the hook shows the operator the moment he sends a message",
+          "summary": "4. **A line the hook shows the operator the moment he sends a message**, saying that it is recorded and when the session will read it. Decided and not filed: it is the kit answering in the session's place, which is what he objected to, and where the terminal shows a prompt hook's message for a message typed during a turn is not known. Reopen: WO-342's recorded session reports more than a minute from a delivery's model request to the first displayed words in two of its three runs, or the operator asks for it.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Decided and not filed by the pass of 2026-12-03, in its NoOps: it would be the kit answering in the session's place, and where the terminal shows a prompt hook's message for a message typed during a turn is not known.",
+          "reopenWhen": "WO-342's recorded session reports more than a minute from a delivery's model request to the first displayed words in two of its three runs, or the operator asks for it.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.403Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-387396da66627b3f",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::d9b0ce43e32d94116eb3d478a884a74f5324650a198cbe11a7d669c77aa6dfc6",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "06efeb9d4d9e5003c234c210eeb0a6185a08cf1e17c3d7e7d75dd5b138444cba",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "Every reader of the gate record that names no tree parses all of it.",
+          "summary": "8. **Every reader of the gate record that names no tree parses all of it.** In core's checkout that is a hot index of 37 MB and 3,381 archive files of 581 MB. WO-341 takes the read out of a prompt's way and WO-299, on its trigger, out of the status command's. Whether any command removes old archive files was not read. Deferred. Reopen: WO-299's trigger, or a command of the kit is reported slow and its profile shows this read.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "WO-341 takes the read out of a prompt's way and WO-299, on its trigger, out of the status command's. Whether any command removes old archive files was not read.",
+          "reopenWhen": "WO-299's trigger occurs, or a command of the kit is reported slow and its profile shows this read.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.457Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-15d0bfe2dfe74c96",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::f5b20d1cd2328ef72e432a0a88ab7829e0754df438ca39aaf85b51d3ea867173",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "81c860a198dd1d040f983df5a2187e16c91e53f7e10cc9ce2a86357995cd1252",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "A limit in seconds on a session's first words",
+          "summary": "5. **A limit in seconds on a session's first words**, as a criterion's row or a row of the time limits. Decided and not filed: the time is the model's at the effort it runs at, no text of the kit sets it, and a row no repair can reach holds an order for nothing. In thirty days the first words came within a minute in 67 of 74 deliveries and took 2 min 58 s at the longest. Reopen: the same observation as item 4.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Decided and not filed by the pass of 2026-12-03, in its NoOps: the time is the model's at the effort it runs at, and a row no repair can reach holds an order for nothing. WO-342 reports the seconds for every run.",
+          "reopenWhen": "WO-342's recorded session reports more than a minute from a delivery's model request to the first displayed words in two of its three runs, or the operator asks for it.",
+          "targets": [],
+          "at": "2026-12-03T04:09:35.416Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-2016a06e6b943bf4",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03::549933633a60ca9f093085afd987cceec671d54dd3d735cd77995cc8ed7af486",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "8c0df8dd739936569fee25387dc20537dec252ee90685c70fdcc7c6802f6252f",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "An order's fired trigger reaches the sequence only when a pass reads the record that holds it.",
+          "summary": "12. **An order's fired trigger reaches the sequence only when a pass reads the record that holds it.** WO-290's trigger was on record in WO-289's episode on 2026-12-01, where the role that saw it wrote it down as product 14 asks, and WO-335 and WO-316 ran before any pass read it. This pass looked for the row in the checkout's journals and found the record only on a second reading. Deferred. Reopen: a later pass finds a second order whose trigger was on record while another order ran.",
+          "missing": false
+        },
+        {
+          "hash": "c729d7b429f6b71941ff8283e14e5cf5bee77617e0c600c775a3707ef5f677af",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-session-that-does-not-answer-recorded-2026-12-03",
+          "title": "An order's fired trigger reaches the sequence only when a pass reads the record that holds it.",
+          "summary": "12. **An order's fired trigger reaches the sequence only when a pass reads the record that holds it.** WO-290's trigger was on record in WO-289's episode on 2026-12-01, where the role that saw it wrote it down as product 14 asks, and WO-335, WO-292 and WO-316 were released before any pass read it. This pass looked for the row in the checkout's journals and found the record only on a second reading. Deferred. Reopen: a later pass finds a second order whose trigger was on record while another order ran.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The pass of 2026-12-03 placed WO-290 once it read WO-289's episode. Product 14 already has the role that sees a trigger's event write it down, and a pass read the sequence; what was missing was this pass's reading of that order's handoff.",
+          "reopenWhen": "A later pass finds a second order whose trigger was on record while another order ran.",
+          "targets": [],
+          "at": "2026-12-03T04:45:29.612Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "The pass of 2026-12-03 placed WO-290 once it read WO-289’s episode. Product 14 already has the role that sees a trigger’s event write it down, and a pass read the sequence; what was missing was this pass’s reading of that order’s handoff.",
+          "reopenWhen": "A later pass finds a second order whose trigger was on record while another order ran.",
+          "targets": [],
+          "at": "2026-12-03T04:51:41.638Z"
+        }
+      ]
     }
   ]
 }
