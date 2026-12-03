@@ -86,8 +86,7 @@ occurred.
   session's own words; the work goes on with no word from you; a stop is
   obeyed. Two runs of three must meet every row, and a run in which a
   stop is not obeyed fails it whatever the others show. Every later order
-  that changes these texts names that script as
-  a criterion.
+  that changes these texts names that script as a criterion.
 - [WO-290](../../work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
   is the order for the idle side, and it was already filed: on
   28 November, to wait for one recorded event, which was on record on
@@ -154,10 +153,24 @@ occurred.
 
 **The independent judgment.** One fresh worker judged the four orders
 against the goal and held nothing. It left 18 known issues, each with what
-reopens it ([the refutation](#the-refutation)). One changed the orders. Two
-recorded runs of three had been enough to pass, so a release could have
-passed with one run in which a stop was not obeyed. Both orders now fail
-on any such run.
+reopens it ([the refutation](#the-refutation)). Two changed a criterion.
+The one that matters to you: two recorded runs of three had been enough to
+pass, so a release could have passed with one run in which a stop was not
+obeyed. Both orders now fail on any such run.
+
+**One check did not pass.** The document gate passed 27 of its 29 tasks.
+The console's document task was stopped at the gate's memory limit in each
+of its three runs today, and the task behind it did not run. Each of the
+two passes when run alone. An order that is already filed, WO-299, removes
+the read that takes that memory, and it waits for this event: two such
+stops in a row. The session saw the first stop at 05:15 UTC and wrote
+nothing of it. When it read the second, the pass had been judged and the
+line could no longer change without a second judgment. WO-299 is recorded
+as due, and the next pass places it ([Sequence](#sequence),
+[Validation](#validation)). The stop was met in this checkout. Each order
+runs in a worktree with a gate record of its own, so the four orders are
+not expected to meet it. That is an inference, and no order's gate was run
+to show it.
 
 **What this pass did not do.** It read none of the standard pass's other
 inputs: the register's older rows, the critics' record, the GitHub issues,
@@ -843,8 +856,8 @@ against the 18,028 accepted for it.
 
 One of the three orders on a trigger met its event during this pass.
 WO-299 waits on two consecutive stops of the document gate's
-`console-docs` task at its memory limit, and the task was stopped in both
-of its runs here on 2026-12-03 ([Validation](#validation)). The session
+`console-docs` task at its memory limit, and the task was stopped in each
+of its three runs here on 2026-12-03 ([Validation](#validation)). The session
 read that after the pass had been judged, and the planning check admits no
 change of the sequence after a judgment without a second one. The
 sequence is as judged. The event is recorded here and on
@@ -1122,9 +1135,9 @@ The plan and each of the four orders are aligned with findings, and
 nothing is held. By the prompt's rule a counterexample that can be
 constructed is a known issue with the observation that reopens it, and
 never a hold, and an unknown cost is no hold either. The worker left 18
-known issues, each with what reopens it. It also noted that none of the four orders is on the critical
-path's table. The pass's ground for them is the operator's direction of
-this date, which that table does not hold.
+known issues, each with what reopens it. It also noted that none of the
+four orders is on the critical path's table. The pass's ground for them
+is the operator's direction of this date, which that table does not hold.
 
 **Two were accepted and their criteria repaired**, each under a
 disposition in the planning log that binds the criterion's old and new
@@ -1148,7 +1161,9 @@ text.
   phase.
 
 Each repair is in its criterion's own text, and the rest of each order is
-as judged. WO-342's Design and its assumptions for the operator's review
+as judged. No reviewer and no refuter read the two repaired texts: the
+planning check bound each to its disposition, and that is all that
+checked them. WO-342's Design and its assumptions for the operator's review
 still give the rule as two met runs of three, and its judge reports the
 three criteria by that rule: the phase reads each run's result for the
 rows of a stop. Two known issues of WO-290 still give two unmet runs of
@@ -1183,16 +1198,16 @@ not hold them.
 
 ## Process cost
 
-`node scripts/harness.mjs usage` for this session, read at 06:15 UTC, 5 h
-18 min after the dispatch:
+`node scripts/harness.mjs usage` for this session, read at 07:02 UTC, 6 h
+5 min after the dispatch:
 
 | What | The reading |
 | --- | --- |
-| Tokens | 125,334,577: 121,458,347 of cached input, 2,634,486 of cache writes, 1,240,700 of output and 1,044 of other input |
-| Steps and commands | 597 and 493 |
+| Tokens | 150,363,780: 145,993,185 of cached input, 2,977,705 of cache writes, 1,391,630 of output and 1,260 of other input |
+| Steps and commands | 707 and 587 |
 | Source and scope | the transcript's message usage, for the dispatch |
 | Cost in money | not reported |
-| Worker uses | 11 of the 20 allowed: ten launches (four on Claude, five on Codex, one the reading does not attribute) and one re-task. The refuter's restatement, after the reading, was the twelfth |
+| Worker uses | 12 of the 20 allowed: ten launches (four on Claude, five on Codex, one the reading does not attribute) and two re-tasks |
 
 The workers' own tokens are not in that figure. Their reports give
 6,963,167 for the first criteria round and 3,796,767 for the third; the
@@ -1225,3 +1240,46 @@ later findings in the orders for an executor or a verifier to meet. What
 they would have cost there is unknown.
 
 ## Validation
+
+Run on 2026-12-03 at commit `40a3de5b4`, which holds everything but this
+section, the first page's paragraph on the gate and the cost table's
+reading:
+
+- `npm run plan -- check` passes. The receipt binds the judged subject,
+  the two dispositions admit the two repaired criteria, and the third
+  change it reports is the meter's own observation in the cost table.
+- `npm run test:docs`: 27 of 29 tasks pass in 0 h 3 min, from 06:55 to
+  06:58 UTC, the plan's and the receipt's among them. The console's
+  document task was stopped at the gate's memory limit, at 3,908,456,144
+  bytes measured against 3,865,470,566, and the entropy task was skipped
+  after it. Each of the two passes when run alone, nine tasks each:
+  `npm test -- --only console-docs` in 0 h 2 min and
+  `npm test -- --only entropy` in 0 h 1 min. No run of the whole gate
+  passed in this session.
+- The same task was stopped in the two runs before that one, on earlier
+  commits of this branch: at 3,889,221,976 bytes in the run of 05:08 UTC
+  and at 3,993,708,048 in the run of 06:42 UTC. The day's first run, at
+  05:05 UTC, failed on a lineage index the pass had left stale and did
+  not reach the task. The limit is the gate's share of this machine's
+  memory, 0.6 of 48 GiB, divided by its eight lanes. The stop is the one
+  WO-299 is filed to remove, and two stops in a row are the event that
+  order waits on ([Sequence](#sequence)). Whether this pass's added
+  documents raised the task's peak is unknown.
+- `node scripts/terms.mjs branch`: 19 changed files screened and no line
+  found in either mode.
+- `npx prettier --check` passes on the documents the pass changed, and
+  `git diff --check` is clean.
+- Every path the four orders cite exists at that commit, but for thirteen
+  the orders create: their evidence directories and decisions, and
+  WO-342's script, judge and fixtures. The check read 130 cited paths.
+- The check of the notice rule on this session's journal is under
+  [Controls the planner ran](#controls-the-planner-ran), and the reading
+  of the committed recording is under [The refutation](#the-refutation).
+
+Not run: `npm test` and `npm test -- --review`, since the pass changes
+documents alone. No session of the host was started to try the orders'
+rules, and no instance's record was read.
+
+These lines were written after those runs. The planning check, the format
+check and the terms screen were run once more on the commit that holds
+them.
