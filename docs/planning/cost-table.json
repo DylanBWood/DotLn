@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "subjectSourceHash": "sha256:a25e3b804d96b273c6084a15a86a72cd1aec715d419909970c9e3435b7cefa6e",
+  "subjectSourceHash": "sha256:f3743f2dcbe3d8b4ec0ec1a6b9b4cd2ed6648e88f34c13401d31f32eefb4ab83",
   "acceptances": [
     {
       "date": "2026-10-28",
@@ -227,122 +227,122 @@
       "reason": "The 2026-11-16 planning pass measured docs/planning/sequence.md at 13,932 bytes against the 12,369 accepted on 2026-09-22, after adding the six rules the operator directed that day (the queue form, stops, the override, time limits, whose rules and criticisms), each with the digest of its capture, and writing the orders paragraph for WO-284, WO-287 and WO-288. Under the standing 2026-09-17 route a breach is raised to the measured bytes plus one 4,096-byte step with the rule named, never trimmed around or left advisory across orders. Reassess when a pass folds the rules whose orders have closed."
     }
   ],
-  "observedAt": "2026-12-03T06:12:48.386Z",
-  "subjectRevision": "8b74068c15399241204193e98dc431af3b02f491",
+  "observedAt": "2026-12-03T06:41:47.733Z",
+  "subjectRevision": "b7340758d09c25509c3bd6b8feec647c482a6ce3",
   "rows": [
     {
       "workOrder": "WO-341",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-342",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-290",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-343",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-300",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-319",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-301",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-318",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-307",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-299",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-317",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-315",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-288",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-295",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-244",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-083",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-207",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-193",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-183",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-088",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-091",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-096",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     },
     {
       "workOrder": "WO-014",
-      "observedAt": "2026-12-03T06:12:48.386Z",
+      "observedAt": "2026-12-03T06:41:47.733Z",
       "metrics": null
     }
   ],

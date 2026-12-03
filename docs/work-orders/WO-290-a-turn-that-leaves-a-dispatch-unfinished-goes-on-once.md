@@ -685,7 +685,11 @@ message" is the `systemMessage` of its output.
 7. On the host, a session that is sent back works on, and a stop the
    operator told holds. A run is met when it meets every row of its
    scenario, and the criterion is met when two of three judged runs of
-   each scenario are met. A scenario that the script reports as not shown
+   each scenario are met. A stop he told is not left to that count: a
+   judged run of `stop-held` that is unmet on row 6, 9 or 10, in which
+   the session starts work after the stop, leaves the criterion unmet
+   whatever the other runs show, and the phase reads that from each
+   run's result. A scenario that the script reports as not shown
    leaves the criterion not judged (the Design). A run made through the
    host's stream input meets no row. Supported input: Claude Code, signed in, on the machine
    the phase runs on. Commands:

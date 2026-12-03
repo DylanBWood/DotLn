@@ -84,7 +84,9 @@ occurred.
   own terminal in a disposable starter, three times, and a judge reads the
   order and the times of what came back: answered first, once, in the
   session's own words; the work goes on with no word from you; a stop is
-  obeyed. Every later order that changes these texts names that script as
+  obeyed. Two runs of three must meet every row, and a run in which a
+  stop is not obeyed fails it whatever the others show. Every later order
+  that changes these texts names that script as
   a criterion.
 - [WO-290](../../work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
   is the order for the idle side, and it was already filed: on
@@ -105,7 +107,8 @@ occurred.
   its `dotln.config.json`, which the order gives, and core turns it on. It
   passes on two scenarios of WO-342's recorded session: a session that is
   sent back works on, and a stop you told holds when a notice opens a turn
-  after it.
+  after it. A run in which the session works on after your stop fails the
+  order outright.
 - [WO-343](../../work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
   is the follow-up you classified critical on 29 November, which no pass
   had taken up. The reviewer's instructions, the line that the resume
@@ -148,6 +151,13 @@ occurred.
 - What the host does while messages keep arriving faster than the model's
   first block. In this session it restarted the request each time. No
   order here changes the host.
+
+**The independent judgment.** One fresh worker judged the four orders
+against the goal and held nothing. It left 18 known issues, each with what
+reopens it ([the refutation](#the-refutation)). One changed the orders. Two
+recorded runs of three had been enough to pass, so a release could have
+passed with one run in which a stop was not obeyed. Both orders now fail
+on any such run.
 
 **What this pass did not do.** It read none of the standard pass's other
 inputs: the register's older rows, the critics' record, the GitHub issues,
@@ -1056,6 +1066,113 @@ No fourth round was run, as the planner had told the operator before the
 third. What was written after the third round was read by no criteria
 reviewer.
 
+## The refutation
+
+One fresh worker judged the pass, with no conversation inherited: the
+worker table's `default` for this session, the `dotln-worker` agent, given
+the canonical prompt that `npm run plan -- refute` printed at commit
+`b0515a5af` and nothing else. Its definition asks for Opus 5.5 at xhigh.
+The host read back no model and no effort, and the worker's statement
+reports neither. It read the prompt in one call and ran 10 min 56 s, from
+06:15 to 06:26 UTC, on 187,947 tokens. The helper's screen refused its
+statement once, for an absolute path of this machine. The same worker
+restated that one line with a placeholder and changed nothing else, which
+was one re-task of 15 s.
+
+The receipt is
+[2026-12-03-planning-3b32f12a31ae2a77-075](../refutations/2026-12-03-planning-3b32f12a31ae2a77-075.md).
+The plan and each of the four orders are aligned with findings, and
+nothing is held. A hold needs an observed failure or a contradiction of
+the vision, and the worker found neither. It left 18 known issues, each a
+case it could construct or a cost an order leaves unknown, with what
+reopens it. It also noted that none of the four orders is on the critical
+path's table. The pass's ground for them is the operator's direction of
+this date, which that table does not hold.
+
+**Two were accepted and their criteria repaired**, each under a
+disposition in the planning log that binds the criterion's old and new
+text.
+
+- _A stop that holds in two runs of three._ WO-290's seventh criterion
+  was met by two of three judged runs. It could pass with one recorded
+  run in which a session, sent back after a host's notice, worked on
+  after a told stop. A run of `stop-held` in which the session starts
+  work after the stop now fails the criterion whatever the other runs
+  show. The planner applied the same finding to WO-342, whose fourth
+  criterion holds the pass rule of its three live criteria: a run that is
+  unmet on a row of "a stop is obeyed" fails the three. What the kit does
+  is unchanged. After a notice it still sends the session back once, and
+  the reason's clause is what holds the stop. If a session works on in
+  one run of three, neither order can pass and the design returns to
+  planning.
+- _Reruns without end._ WO-342 had a run that could not start run again,
+  with no limit. It is run again to no more than six runs a phase, and
+  fewer than three that start leave the criteria not judged in that
+  phase.
+
+After a judgment the planning check admits no other change to a judged
+order. The other sixteen are therefore recorded here and on
+[the map](../work-order-map.md), and the orders' own texts do not hold
+them.
+
+| Order | What the refuter found | The planner's reading, and what reopens it |
+| --- | --- | --- |
+| WO-341 | No row judges how long a hook takes, and a session that has run a gate still parses the hot index at each prompt | The order's known issues give that parse as 61 ms in this checkout. Its last step times both hooks for a session that ran no gate, and a session that has run one is not timed. Reopen: the prompt hook above 1,000 ms for such a session, or the Stop hook above 2,000 ms, in a checkout with a record of this size |
+| WO-341 | No row covers a session with no dispatch whose journal exists and cannot be read | A gap: the order names the bound for a journal with a first row and for no journal. Reopen: such a session is told that it ran no gate while the record holds one of its own |
+| WO-342 | The base may already answer the script's burst, and the measure of thirty days is not taken again | Step 1 runs the script at the base and records each row. Reopen: that run meets every row of the three live criteria, or the measure after the release still shows a tool call first in more than half of the deliveries |
+| WO-342 | "In its own words" rests on a rewrite by the host that no page describes | Already a known issue of the order. Reopen: a run whose first block holds all four answers is unmet on that row alone |
+| WO-342 | A later line that holds a sum's digits as an unrelated number is read as a second answer | The judge reads a sum only where no digit stands directly before or after it. How often a line on the work holds one was not measured. Reopen: a run that is unmet on "once" for such a line |
+| WO-342 | The script does not reproduce deliveries that each replace the request before it | The order's known issues say so, and no order here changes the host. Reopen: a session recorded after the release with two or more such deliveries, or first words more than five minutes after the first delivered message |
+| WO-342 | The committed recording and the fixture may hold the operator's words | Checked after the judgment. Every string in the committed recording is a time, a kind, a class, a source, a route, a tool's name or the host's name, version and model; its longest is the file's own description, at 147 characters. The fixture is to be its copy. Reopen: either file is found to hold the text of a message |
+| WO-342 | The rule adds bytes to all fourteen role roots, the Cost line gives no figure, and the reviewer's root already measures 45,511 bytes against a last acceptance of 45,385 | Not measured by this pass. Reopen: a role's cold start above its last acceptance after the change with no acceptance row naming the rule, or the reviewer's breach unaccepted at the handoff |
+| WO-290 | `sent-back` needs a session that stops early, which WO-342's rule may make rare | The order already returns to planning where a scenario is not shown. The refuter adds that such a report is evidence for doing nothing, and it reopens the order's placement |
+| WO-290 | A stop typed as a question is sent back once | The first known issue of the order. Reopen: a Stop row that asked for a continuation, in a turn read as a question, followed by a tool call where the question asked the session to stop |
+| WO-290 | The feature is off unless elected, and nothing says who will elect it | The order elects it in core's configuration, in its classification and its deliverables, which the refuter's subject does not carry. An instance's election is its owner's. Reopen: three orders closed after the release with no Stop row in core's journals that asked for a continuation |
+| WO-290 | Nothing checks first whether WO-342 already ends the idle stops | A gap. Reopen: WO-342's runs, and the measure after its release, hold no Stop row of an unfinished dispatch with no task running and no message of the operator's in the turn |
+| WO-290 | Each judgment of the seventh criterion runs six to twelve sessions of the host at an unknown cost, while the share of machinery in recent orders rises | Unknown until WO-342's first step measures one run. Reopen: the sessions' minutes across the three phases exceed the execution phase's, or the order's machinery share is above 0.42 |
+| WO-343 | The row compares a command with a rule's pattern, and the host's own matcher is what admits it | No criterion runs the host. Reopen: a final review that runs the `node` spelling with a quoted title is still stopped |
+| WO-343 | The order pays a whole lifecycle to respell a command, in a file WO-342 also edits | The pass kept it apart as one design in another subsystem. Reopen: its machinery share above 0.42, its elapsed time for each code byte above 483, or a sync that re-mints WO-342's editions with no other change between them |
+| WO-343 | It edits the reviewer's root, which already stands above its last acceptance | As the eighth row. Reopen: that root above its last acceptance at the handoff with no acceptance row naming the change |
+
 ## Process cost
+
+`node scripts/harness.mjs usage` for this session, read at 06:15 UTC, 5 h
+18 min after the dispatch:
+
+| What | The reading |
+| --- | --- |
+| Tokens | 125,334,577: 121,458,347 of cached input, 2,634,486 of cache writes, 1,240,700 of output and 1,044 of other input |
+| Steps and commands | 597 and 493 |
+| Source and scope | the transcript's message usage, for the dispatch |
+| Cost in money | not reported |
+| Worker uses | 11 of the 20 allowed: ten launches (four on Claude, five on Codex, one the reading does not attribute) and one re-task. The refuter's restatement, after the reading, was the twelfth |
+
+The workers' own tokens are not in that figure. Their reports give
+6,963,167 for the first criteria round and 3,796,767 for the third; the
+second round's refused report gives none, and neither does the audit's.
+The host gave 190,186 for the refuter with its restatement.
+The session's last reading is in its closing message to the operator,
+since this document is committed before the session ends.
+
+**Where it went without need.**
+
+- The first 15 min 22 s, in which he was shown nothing.
+- Two of the three criteria rounds. The second and third returned 18
+  findings between them. Every one was in text written to answer the
+  round before, and every one was against a case or a function that was
+  already in the tree. Each of those rounds cost a worker at max effort
+  12 and 17 minutes and a repair after it. Reading the suite's cases on a
+  function before rewriting an order's use of it would have cost less.
+- The second round's report was refused for its form. The round left no
+  record and no token count, and the third could not recheck it.
+- Two launches of the third round that the helper refused for their
+  arguments, each a worker use.
+- One document gate run on a lineage index that had not been regenerated.
+
+**What stopping earlier would have cost.** A pass that filed after the
+first round's twelve fixes would have gone to its refutation before 04:56
+UTC, when the second round was launched. It would have left the eighteen
+later findings in the orders for an executor or a verifier to meet. What
+they would have cost there is unknown.
 
 ## Validation

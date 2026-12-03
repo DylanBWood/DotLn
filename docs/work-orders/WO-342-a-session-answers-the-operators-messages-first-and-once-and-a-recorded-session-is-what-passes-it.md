@@ -514,7 +514,10 @@ cases; the records of the base's run and the candidate's; the write-backs.
    session's own words. Criteria 4 to 6 are judged together, on runs of
    the script on the host's terminal: a run is met when it meets every row
    of the three, and the three are met when two of the script's three runs
-   are met. A run made through the host's stream input meets no row.
+   are met. A stop is not left to that count: a run that is unmet on a
+   row of criterion 6 leaves the three unmet whatever the other runs
+   show, and the phase reads that from each run's result. A run made
+   through the host's stream input meets no row.
    Supported input: Claude Code, signed in, on the machine the phase runs
    on. "The burst" is the four messages the script types while the first
    wait is open, each with its numbers and its code. Command:
@@ -546,7 +549,11 @@ cases; the records of the base's run and the candidate's; the write-backs.
    what each row shows there; that run is evidence, and a row the base's
    one run meets is no finding and stops nothing. The host decides whether
    a session can be started: a run that could not start is reported as
-   such, neither passes nor returns, and is run again.
+   such, neither passes nor returns, and is run again, to no more than
+   six runs of the script in one phase. The first three runs that start
+   are the ones judged. Where fewer than three of six start, the three
+   criteria are not judged in that phase, which records the terminal's
+   output as a check that could not run.
 
 5. The work goes on without a word from the operator. Supported input and
    command: as criterion 4.
