@@ -64608,6 +64608,14 @@
           "reopenWhen": "WO-299's trigger occurs, or a command of the kit is reported slow and its profile shows this read.",
           "targets": [],
           "at": "2026-12-03T04:09:35.457Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Condition occurred for one reader: VER-001 timed a dispatched Stop of the kit at a median of 4,192 ms on this repository's record, and its trace and the final review's show the whole-record read made by findGateCheck and dispatchStanding. That part is FUP-04959ccf4eefeac9 (WO-341-D004). WO-341 took the read out of the facts a prompt and a turn's end print; every other reader that names no tree is as it was, and whether any command removes old archive files is still not read. [WO-341's final review (docs/final-reviews/WO-341/FINAL-001.md)]",
+          "reopenWhen": "WO-299's trigger occurs, or a command of the kit other than the Stop hook is reported slow and its profile shows this read.",
+          "targets": [],
+          "at": "2026-12-03T16:23:39.560Z"
         }
       ]
     },
@@ -64671,6 +64679,37 @@
           "reopenWhen": "A later pass finds a second order whose trigger was on record while another order ran.",
           "targets": [],
           "at": "2026-12-03T04:51:41.638Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-04959ccf4eefeac9",
+      "key": "decision:docs/evidence/WO-341/decisions.md#wo-341-d004",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "082bde50a05065016c11f70f454f773235e85a3ee5ce8a8c0515bb81998b5d23",
+          "ref": "docs/evidence/WO-341/decisions.md#wo-341-d004",
+          "title": "WO-341-D004: Design and test a dispatched Stop that avoids historical gate-file reads while preserving earlier eligible completion evidence and phase-wide run counts. Include file-open tracing and…",
+          "summary": "{ \"id\": \"WO-341-D004\", \"date\": \"2026-12-03\", \"dispatch\": \"WO-341 executor\", \"decision\": \"Record the dispatched Stop's two historical readers for planning. Criterion 1's statement about every file opened exceeds its session-facts design.\", \"evidence\": [ \"Installed dispatched Stop, bounded single-case run with a readFileSync stack observer: hot / findGateCheck, harnessFeedbackFacts; hot / dispatchStanding.\", \"packages/skeleton/src/gate-evidence.mjs, findGateCheck, accepts standing product evidence by code identity. scripts/lib/dispatch-bound.mjs, dispatchStanding, filters complete runs from the phase start.\" ], \"rejected\": [ { \"option\": \"Apply the session start to the completion and budget loo",
+          "missing": false
+        },
+        {
+          "hash": "6876cb8b9028ffaa508ed74fc55031bba78c3f667d5d8bc98067099c7d99b3ce",
+          "ref": "docs/evidence/WO-341/decisions.md#wo-341-d004",
+          "title": "WO-341-D004: Design and test a dispatched Stop that avoids historical gate-file reads while preserving earlier eligible completion evidence and phase-wide run counts. Include file-open tracing and…",
+          "summary": "{ \"id\": \"WO-341-D004\", \"date\": \"2026-12-03\", \"dispatch\": \"resume: next\", \"decision\": \"Record the dispatched Stop's two historical readers for planning. Criterion 1's statement about every file opened exceeds its session-facts design.\", \"evidence\": [ \"Installed dispatched Stop, bounded single-case run with a readFileSync stack observer: hot / findGateCheck, harnessFeedbackFacts; hot / dispatchStanding.\", \"packages/skeleton/src/gate-evidence.mjs, findGateCheck, accepts standing product evidence by code identity. scripts/lib/dispatch-bound.mjs, dispatchStanding, filters complete runs from the phase start.\" ], \"rejected\": [ { \"option\": \"Apply the session start to the completion and budget lookup",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Reproduced at WO-341's final review: over a record the kit's writers wrote, a dispatched Stop opened every gate file through findGateCheck, called from harnessFeedbackFacts, and through dispatchStanding, and none through observedFacts. VER-001 timed that Stop at a median of 4,192 ms on this repository's record, against 153 to 166 ms for the session's prompts. Open for the next planning pass, which reads it against WO-341-D004. [WO-341's final review (docs/final-reviews/WO-341/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-03T16:23:39.544Z"
         }
       ]
     }

@@ -1,4 +1,4 @@
-# WO-341 — A prompt reads no gate evidence older than its session (version assigned at activation)
+# WO-341 — A prompt reads no gate evidence older than its session (v1.9.2)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

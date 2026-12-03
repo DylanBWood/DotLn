@@ -45,7 +45,9 @@ import {
   appendObservation,
   correctionCounts,
   observationBoundary,
+  observedFacts,
 } from "../packages/skeleton/dist/src/observed-facts.js";
+import { readGateChecksSince } from "../packages/skeleton/dist/src/gate-evidence.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
@@ -3682,6 +3684,228 @@ test("a resumed Codex prompt still reserves its writer with configured order pat
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout), {});
   assert.equal(harnessWriterView(root).actorId, sha256(id));
+});
+
+const noSessionGate = "Gate durations: unknown (no-session-gate-row).";
+const unavailableObservation = /unknown \(session-observation-unavailable\)/u;
+
+function sessionGateFixture(t, entry = "dispatch") {
+  const root = fixture();
+  t.after(() => removeFixture(root, { recursive: true, force: true }));
+  const session_id = randomUUID();
+  const sessionKey = sha256(session_id);
+  const directory = join(root, "docs/control/local/harness");
+  const hot = join(directory, "checks.json");
+  const treeHash = "a".repeat(40);
+  const archive = join(directory, "check-history", `${treeHash}.json`);
+  const prompt = (message = "Continue the work") =>
+    invoke(
+      root,
+      "session",
+      input(root, "UserPromptSubmit", { session_id, prompt: message }),
+    ).hookSpecificOutput.additionalContext;
+  const stop = () =>
+    invoke(root, "finish", input(root, "Stop", { session_id })).systemMessage;
+  let bound = new Date().toISOString();
+  const scope = { sessionKey, workOrder: null, phase: "unknown" };
+  if (entry === "dispatch") {
+    prompt("resume: next");
+    const session = JSON.parse(
+      readFileSync(join(directory, `${sessionKey}.json`), "utf8"),
+    );
+    assert.equal(session.workOrder, control.workOrder);
+    bound = session.startedAt;
+    Object.assign(scope, {
+      workOrder: session.workOrder,
+      phase: "implementation",
+      startedAt: bound,
+    });
+  } else if (entry === "journal") {
+    bound = new Date(Date.now() - 60_000).toISOString();
+    appendObservation(root, scope, { toolStep: true }, bound);
+    appendObservation(root, scope, { toolStep: true });
+  }
+  const row = {
+    checkId: "npm test",
+    treeHash,
+    workOrder: scope.workOrder,
+    subject: "fixture",
+    evidenceRef: "npm test",
+    executed: true,
+    exitCode: 0,
+    durationMs: 125,
+    recordedAt: new Date(
+      Math.max(Date.now(), Date.parse(bound) + 1),
+    ).toISOString(),
+  };
+  const setTime = (file, offsetMs) => {
+    const time = new Date(Date.parse(bound) + offsetMs);
+    utimesSync(file, time, time);
+  };
+  const damage = (file, offsetMs) => {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, "damaged gate record\n");
+    setTime(file, offsetMs);
+  };
+  const oldFiles = () => {
+    damage(hot, -3_600_000);
+    damage(archive, -3_600_000);
+  };
+  const writeHot = () => recordGateChecks(root, [row]);
+  const writeArchive = () => {
+    mkdirSync(dirname(archive), { recursive: true });
+    writeFileSync(archive, JSON.stringify([row]) + "\n");
+  };
+  const gateLine = `Gate ${row.checkId}: ${row.durationMs} ms; recorded ${row.recordedAt}.`;
+  return {
+    root,
+    scope,
+    bound,
+    row,
+    hot,
+    archive,
+    setTime,
+    damage,
+    oldFiles,
+    writeHot,
+    writeArchive,
+    prompt,
+    stop,
+    gateLine,
+  };
+}
+
+const hasGateLine = (message, line) =>
+  assert.ok(message.split("\n").includes(line), `expected ${line}\n${message}`);
+
+test("session gate evidence reports no gate at a dispatched prompt with old damaged files", (t) => {
+  const f = sessionGateFixture(t);
+  f.oldFiles();
+  hasGateLine(f.prompt(), noSessionGate);
+});
+
+test("session gate evidence keeps observations available at a prompt with old damaged files", (t) => {
+  const f = sessionGateFixture(t);
+  f.oldFiles();
+  assert.doesNotMatch(f.prompt(), unavailableObservation);
+});
+
+test("session gate evidence prints a recent hot row at a dispatched prompt", (t) => {
+  const f = sessionGateFixture(t);
+  f.writeHot();
+  hasGateLine(f.prompt(), f.gateLine);
+});
+
+test("session gate evidence prints a recent archive row beside an old damaged index", (t) => {
+  const f = sessionGateFixture(t);
+  f.damage(f.hot, -3_600_000);
+  f.writeArchive();
+  hasGateLine(f.prompt(), f.gateLine);
+});
+
+test("session gate evidence uses the first journal row before any dispatch", (t) => {
+  const f = sessionGateFixture(t, "journal");
+  f.oldFiles();
+  hasGateLine(f.prompt(), noSessionGate);
+  // Damage written between the two journal entries is in this session.
+  f.damage(f.hot, 10_000);
+  assert.match(f.prompt(), unavailableObservation);
+});
+
+test("session gate evidence reports no gate at a first prompt with old damaged files", (t) => {
+  const f = sessionGateFixture(t, "fresh");
+  f.oldFiles();
+  hasGateLine(f.prompt(), noSessionGate);
+});
+
+test("session gate evidence reports a damaged recent index at a dispatched prompt", (t) => {
+  const f = sessionGateFixture(t);
+  f.damage(f.hot, 1);
+  assert.match(f.prompt(), unavailableObservation);
+});
+
+test("session gate evidence prints a hot row with a rounded file time at a prompt", (t) => {
+  const f = sessionGateFixture(t);
+  f.writeHot();
+  f.setTime(f.hot, -1000);
+  hasGateLine(f.prompt(), f.gateLine);
+});
+
+test("session gate evidence reads every file for a caller without a gate bound", (t) => {
+  const f = sessionGateFixture(t);
+  f.oldFiles();
+  assert.throws(() => observedFacts(f.root, f.scope), SyntaxError);
+});
+
+test("session gate evidence skips old damaged files for a caller with a gate bound", (t) => {
+  const f = sessionGateFixture(t);
+  f.oldFiles();
+  const scope = { ...f.scope, gatesSince: f.bound };
+  assert.deepEqual(observedFacts(f.root, scope).gates, []);
+  // File times select candidates. A recently written file can still hold
+  // rows from before the journal began or from another order.
+  writeFileSync(
+    f.hot,
+    JSON.stringify([
+      {
+        ...f.row,
+        recordedAt: new Date(Date.parse(f.bound) - 1000).toISOString(),
+      },
+      { ...f.row, workOrder: "WO-998" },
+      f.row,
+    ]),
+  );
+  assert.deepEqual(
+    observedFacts(f.root, { ...scope, startedAt: undefined }).gates,
+    [f.row],
+  );
+});
+
+test("session gate evidence keeps facts and pruning available at an undispatched Stop", (t) => {
+  const f = sessionGateFixture(t, "fresh");
+  f.oldFiles();
+  f.prompt();
+  const message = f.stop();
+  hasGateLine(message, noSessionGate);
+  assert.doesNotMatch(message, unavailableObservation);
+  assert.doesNotMatch(message, /^Session prune: retained;/mu);
+});
+
+test("session gate evidence keeps facts and pruning available at a dispatched Stop", (t) => {
+  const f = sessionGateFixture(t);
+  f.oldFiles();
+  const message = f.stop();
+  hasGateLine(message, noSessionGate);
+  assert.doesNotMatch(message, unavailableObservation);
+  assert.doesNotMatch(message, /^Session prune: retained;/mu);
+  assert.match(
+    message,
+    /pending .*verify-app-before-done, application evidence unavailable/u,
+  );
+  const finished = journalRows(f.root, f.scope).findLast(
+    (entry) => entry.finished,
+  );
+  assert.equal(finished.completionReady, false);
+});
+
+test("session gate evidence prints a recent hot row at a dispatched Stop", (t) => {
+  const f = sessionGateFixture(t);
+  f.writeHot();
+  hasGateLine(f.stop(), f.gateLine);
+});
+
+test("session gate evidence reader finds a recent archive beside an old damaged index", (t) => {
+  const f = sessionGateFixture(t);
+  f.damage(f.hot, -3_600_000);
+  f.writeArchive();
+  assert.deepEqual(readGateChecksSince(f.root, f.bound), [f.row]);
+});
+
+test("session gate evidence reader includes a hot index with a rounded file time", (t) => {
+  const f = sessionGateFixture(t);
+  f.writeHot();
+  f.setTime(f.hot, -1000);
+  assert.deepEqual(readGateChecksSince(f.root, f.bound), [f.row]);
 });
 
 test("WO-178 Stop names only journaled dispatches without terminal observations", () => {

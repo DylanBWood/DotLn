@@ -27,6 +27,7 @@ import {
   realpathSync,
   renameSync,
   rmdirSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -1118,12 +1119,13 @@ function readChecksFile(path) {
   if (!Array.isArray(rows)) throw new Error("Malformed host gate evidence");
   return rows;
 }
-/** @param {string} root @param {string} [treeHash] @returns {GateCheck[]} */
-export function readGateChecks(root, treeHash) {
+/** @param {string} root @param {(path: string) => GateCheck[]} readFile
+ * @param {string} [treeHash] @returns {GateCheck[]} */
+function readGateRecord(root, readFile, treeHash) {
   const path = checksPath(root);
   // Writers archive evictions before replacing the hot index. Reading the
   // hot rows first therefore cannot miss a row moved during this observation.
-  const hot = readChecksFile(path);
+  const hot = readFile(path);
   const directory = archiveDirectory(root);
   const archives = treeHash
     ? /^[a-f0-9]{40,64}$/.test(treeHash)
@@ -1135,13 +1137,30 @@ export function readGateChecks(root, treeHash) {
         )
       : [];
   const rows = uniqueChecks([
-    ...archives.flatMap((name) => readChecksFile(join(directory, name))),
+    ...archives.flatMap((name) => readFile(join(directory, name))),
     ...hot,
   ]);
   return (
     treeHash ? rows.filter((row) => row.treeHash === treeHash) : rows
   ).sort((a, b) => (a.recordedAt ?? "").localeCompare(b.recordedAt ?? ""));
 }
+/** @param {string} root @param {string} [treeHash] @returns {GateCheck[]} */
+export function readGateChecks(root, treeHash) {
+  return readGateRecord(root, readChecksFile, treeHash);
+}
+
+/** Read files that could contain a row recorded since the bound. The writer
+ * stamps a row before writing it. Allow for file systems that round a write
+ * time down by up to two seconds. Callers select individual rows by time.
+ * @param {string} root @param {string} since @returns {GateCheck[]} */
+export function readGateChecksSince(root, since) {
+  const earliest = Date.parse(since) - 2000;
+  return readGateRecord(root, (path) => {
+    const file = statSync(path, { throwIfNoEntry: false });
+    return file && file.mtimeMs >= earliest ? readChecksFile(path) : [];
+  });
+}
+
 /** @param {string} root @param {GateCheck[]} additions
  * @param {{sourceRoot?: string}} [options] */
 export function recordGateChecks(root, additions, { sourceRoot } = {}) {

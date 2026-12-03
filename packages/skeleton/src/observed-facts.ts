@@ -14,7 +14,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { readJournalRows } from "./dispatch-journal.mjs";
-import { readGateChecks } from "./gate-evidence.mjs";
+import { readGateChecks, readGateChecksSince } from "./gate-evidence.mjs";
 import { sessionTranscript, usageSessionKey } from "./usage-observation.mjs";
 
 type Row = Record<string, any>;
@@ -23,6 +23,7 @@ export interface ObservationScope {
   workOrder: string | null;
   phase: string;
   startedAt?: string;
+  gatesSince?: string;
   usageKey?: string;
 }
 const digest = (value: string) =>
@@ -197,10 +198,13 @@ export function observedFacts(
         (!scope.startedAt || row.startedAt === scope.startedAt),
     )
     .at(-1);
-  const gates = readGateChecks(root).filter(
+  const gateRows = scope.gatesSince
+    ? readGateChecksSince(root, scope.gatesSince)
+    : readGateChecks(root);
+  const since = scope.gatesSince ?? scope.startedAt;
+  const gates = gateRows.filter(
     (row: Row) =>
-      row.workOrder === scope.workOrder &&
-      (!scope.startedAt || row.recordedAt >= scope.startedAt),
+      row.workOrder === scope.workOrder && (!since || row.recordedAt >= since),
   );
   const labelled = [...tasks.values()].map((task, index): Row => ({
     ...task,
