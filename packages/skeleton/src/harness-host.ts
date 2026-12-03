@@ -1737,6 +1737,29 @@ const unprefixedQuestion = (prompt: string | undefined) => {
 };
 const observationPhase = (session: HarnessSession): string =>
   harnessSessionPhase(session);
+function hookObservationScope(
+  root: string,
+  key: string,
+  session: HarnessSession,
+  now?: string,
+  journal?: ReturnType<typeof readJournalRows>,
+): ObservationScope {
+  const gatesSince =
+    session.startedAt ??
+    (journal ??
+      readJournalRows(join(harnessStateDirectory(root), `${key}.jsonl`)))[0]
+      ?.recordedAt ??
+    now ??
+    new Date().toISOString();
+  return {
+    sessionKey: key,
+    usageKey: session.usageSessionKey ?? key,
+    workOrder: session.workOrder ?? null,
+    phase: observationPhase(session),
+    ...(session.startedAt ? { startedAt: session.startedAt } : {}),
+    gatesSince,
+  };
+}
 const observationContext = (session: HarnessSession) => ({
   workOrder: session.workOrder ?? null,
   role: session.role ?? "unknown",
@@ -7635,24 +7658,8 @@ async function evaluateExistingHarnessHook(
     session.reads = journalEntries.flatMap((row) => row.receipts ?? []);
     session.byteReads = journalEntries.flatMap((row) => row.byteReads ?? []);
   }
-  const observationScope = (): ObservationScope => ({
-    sessionKey: sessionKey(input),
-    usageKey: session.usageSessionKey ?? sessionKey(input),
-    workOrder: session.workOrder ?? null,
-    phase:
-      session.intent === "resume: fix"
-        ? "repair"
-        : ((
-            {
-              executor: "implementation",
-              verifier: "verification",
-              reviewer: "finalReview",
-            } as Record<string, string>
-          )[session.role ?? ""] ??
-          session.role ??
-          "unknown"),
-    ...(session.startedAt ? { startedAt: session.startedAt } : {}),
-  });
+  const observationScope = (now?: string) =>
+    hookObservationScope(root, sessionKey(input), session, now, journalEntries);
   if (config.kind === "session") {
     if (!input.agent_id)
       initializeSubagentCounter(harnessStateDirectory(root), input.session_id);
@@ -7859,7 +7866,7 @@ async function evaluateExistingHarnessHook(
       unprefixedQuestion(input.prompt)
         ? OPERATOR_QUESTION_CONTEXT
         : undefined,
-      observationBoundary(root, observationScope(), {
+      observationBoundary(root, observationScope(now), {
         now,
         ...(preceding ? { transcript: preceding.transcript } : {}),
         ...(input.prompt ? { prompt: input.prompt } : {}),
@@ -8009,7 +8016,17 @@ async function evaluateExistingHarnessHook(
         )
           continue;
         const policy = compileFeedbackUnits([{ ...unit, enforcement: "hard" }]);
-        const facts = harnessFeedbackFacts(policy, input, root, session);
+        let facts: readonly FeedbackBoundaryRequest[];
+        try {
+          facts = harnessFeedbackFacts(policy, input, root, session);
+        } catch (error) {
+          // A completion check may depend on evidence from an earlier
+          // session. If its lookup fails, keep the check pending and still
+          // deliver this session's observed facts at the end of the turn.
+          if (unit.trigger !== "application-evidence") throw error;
+          unmet.push(unit.unitId, "application evidence unavailable");
+          continue;
+        }
         try {
           for (const fact of facts) boundary(policy, fact, () => {});
         } catch (error) {
@@ -8032,7 +8049,10 @@ async function evaluateExistingHarnessHook(
           record(root, input, { usage: "collection-failed" });
         }
       }
-      observation = observationBoundary(root, observationScope(), {
+      const now = new Date().toISOString();
+      const stopScope = observationScope(now);
+      observation = observationBoundary(root, stopScope, {
+        now,
         stop: true,
         reentry: input.stop_hook_active === true,
         ...(input.transcript_path
@@ -8043,7 +8063,7 @@ async function evaluateExistingHarnessHook(
       // only counts here when this session journal witnessed its dispatch.
       let tasksRunning: number | null = null;
       try {
-        const tasks = observedFacts(root, observationScope()).tasks.filter(
+        const tasks = observedFacts(root, stopScope, now).tasks.filter(
           (task) => task.dispatchedAt && !terminalTaskState(task.state),
         );
         tasksRunning = tasks.length;
@@ -9049,13 +9069,10 @@ export function pruneCompletedHarnessSession(
       hook_event_name: "Stop",
     };
     const session = readJson(statePath(root, input), initialSession(), true);
-    const facts = observedFacts(root, {
-      sessionKey: digest(sessionId),
-      usageKey: session.usageSessionKey ?? digest(sessionId),
-      workOrder: session.workOrder ?? null,
-      phase: observationPhase(session),
-      ...(session.startedAt ? { startedAt: session.startedAt } : {}),
-    });
+    const facts = observedFacts(
+      root,
+      hookObservationScope(root, digest(sessionId), session),
+    );
     if (
       facts.tasks.some(
         (task) =>
