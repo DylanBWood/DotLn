@@ -4,7 +4,7 @@
 
 ## Proposed order
 
-- [ ] [WO-341] — A prompt reads no gate evidence older than its session · **queued**
+- [x] [WO-341] — A prompt reads no gate evidence older than its session · **final-reviewed**
 - [ ] [WO-342] — A session answers the operator's messages first and once, and a recorded session is what passes it · **queued**
 - [ ] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **queued**
 - [ ] [WO-343] — A reviewer is told to publish in the spelling the host admits · **queued**
@@ -48,32 +48,14 @@ None.
 
 ## Open
 
-### WO-341
-
-[WO-341 — A prompt reads no gate evidence older than its session (version assigned at activation)](WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor high; verifier high; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Inherited ledger duty: discharge with this order's decisions file when recorded and its row in [the decisions index](../lineage/decisions-index.md); no lifecycle ledger append.
-- Authority: [docs/work-orders/WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md](WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md)
-
 ### WO-342
 
 [WO-342 — A session answers the operator's messages first and once, and a recorded session is what passes it (version assigned at activation)](WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md)
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-341.
-- References: WO-341: satisfied-by-close (unmet) — the prompt hook's bounded read of the gate record, which this order's change to the same hook starts from.
+- Dependencies: typed; dependency-ready.
+- References: WO-341: satisfied-by-close (met) — the prompt hook's bounded read of the gate record, which this order's change to the same hook starts from.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.

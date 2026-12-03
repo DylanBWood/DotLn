@@ -1,0 +1,64 @@
+{
+  "workOrder": "WO-341",
+  "measuredOn": "2026-12-03",
+  "platform": "Darwin arm64",
+  "nodeVersion": "v26.9.0",
+  "method": "Wall time from spawning node on the installed .claude/hooks/session.mjs or finish.mjs through process exit. Each invocation had a fresh synthetic session, no dispatch and no prior journal. The prompt was ordinary text. Each run returned the expected no-session-gate-row line. The driver also checked for observation and prune errors.",
+  "checkout": "A local clone of the work-order base with intake excluded. Gate files copied once from the main checkout with their modification times preserved. The emitted hook directory, its manifest and the selected installed runtime were refreshed for the second arm.",
+  "environmentNames": [
+    "CLAUDE_PROJECT_DIR",
+    "HOME",
+    "PATH",
+    "TMPDIR"
+  ],
+  "sampleUnit": "ms",
+  "gateRecord": {
+    "hotBytes": 37103834,
+    "archiveBytes": 581663332,
+    "archiveFiles": 3386,
+    "sha256": "f40511fb0f837699d2f8fed4542cffbb8efaa06b9841dd0218e00e722bf6f1cb",
+    "digestMethod": "SHA-256 over the hot file, then eligible archive files in name order. Each input is its basename, a NUL byte and its contents."
+  },
+  "before": {
+    "runtime": [
+      ".runtime/harness/fda9750f4e20d1af"
+    ],
+    "promptMs": [
+      3725,
+      3792,
+      3808,
+      3822,
+      3730
+    ],
+    "stopMs": [
+      7040,
+      6985,
+      6919,
+      7052,
+      6961
+    ],
+    "promptMedianMs": 3792,
+    "stopMedianMs": 6985
+  },
+  "after": {
+    "runtime": [
+      ".runtime/harness/24ebf2aa099ea119"
+    ],
+    "promptMs": [
+      185,
+      184,
+      185,
+      185,
+      185
+    ],
+    "stopMs": [
+      195,
+      193,
+      197,
+      193,
+      196
+    ],
+    "promptMedianMs": 185,
+    "stopMedianMs": 195
+  }
+}
