@@ -186,7 +186,10 @@ expected strings; the cases; the write-backs.
 
 1. The reviewer's root names a publish command that the emitted allow list
    admits. Supported input: the role roots and the settings that
-   `node scripts/harness.mjs emit` writes. Command:
+   `node scripts/harness.mjs emit` writes. A rule's "shell pattern" is
+   the text between its `Bash(` and the `*)` that ends it: for
+   `Bash(node scripts/worktree.mjs publish *)` it is
+   `node scripts/worktree.mjs publish` and one space. Command:
    `npm test -- --only harness-fixtures`, cases of
    `scripts/test-harness.mjs`.
 
@@ -195,13 +198,16 @@ expected strings; the cases; the write-backs.
    | the reviewer's generated root for Claude | it holds `node scripts/worktree.mjs publish <id> --title <reviewed-title> --body-file <contained-committed-PR.md>` |
    | the reviewer's generated root for Codex | it holds that command |
    | each of the fourteen generated role roots | it holds no `npm run worktree -- publish` |
-   | the reviewer's command with `WO-999`, a title and a body path in its three places | it begins with the text before the `*` of one rule in the emitted `permissions.allow` |
-   | the planner's publish command with a title and a body path in its places | it begins with the text before the `*` of one such rule |
+   | the reviewer's command with `WO-999`, a title and a body path in its three places | it begins with the shell pattern of one rule in the emitted `permissions.allow` |
+   | the planner's publish command with a title and a body path in its places | it begins with the shell pattern of one such rule |
    | the reviewer's generated root for Claude | it holds the sentence that begins `A publish that a stop or the host declines is not tried again` once |
 
    Control: rows 1 to 4 fail at the base (checked: `contributor.ts:427`
-   holds the `npm` spelling and no rule of `PUBLISH_HELPER_ALLOW_RULES`
-   begins it). Row 5 holds at the base and fails under the fault that
+   holds the `npm` spelling, and the shell pattern of no rule of
+   `PUBLISH_HELPER_ALLOW_RULES` begins it). Row 5 holds at the base by
+   the same comparison (the emitted list holds
+   `Bash(node scripts/refute-plan.mjs publish *)`, this checkout's
+   `.claude/settings.json`, line 12) and fails under the fault that
    takes the planner's rule out of the emitted list. Row 6 holds at the
    base and fails under the fault that drops the sentence. The executor's
    first step plants each and records each row failing.
