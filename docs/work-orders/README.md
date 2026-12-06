@@ -4,7 +4,7 @@
 
 ## Proposed order
 
-- [ ] [WO-342] — A session answers the operator's messages first and once, and a recorded session is what passes it · **queued**
+- [x] [WO-342] — A session answers the operator's messages first and once, and a recorded session is what passes it · **final-reviewed**
 - [ ] [WO-300] — A worker's result is one whole validated record · **queued**
 - [ ] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **queued**
 - [ ] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **queued**
@@ -47,23 +47,6 @@ None.
 
 ## Open
 
-### WO-342
-
-[WO-342 — A session answers the operator's messages first and once, and a recorded session is what passes it (version assigned at activation)](WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: typed; dependency-ready.
-- References: WO-341: satisfied-by-close (met) — the prompt hook's bounded read of the gate record, which this order's change to the same hook starts from.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md](WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md)
-
 ### WO-300
 
 [WO-300 — A worker's result is one whole validated record (version assigned at activation)](WO-300-a-workers-result-is-one-whole-validated-record.md)
@@ -104,8 +87,8 @@ None.
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-342.
-- References: WO-342: satisfied-by-close (unmet) — the recorded session's script, judge and fixture recording, which this order extends with two scenarios and runs at its handoff.
+- Dependencies: typed; dependency-ready.
+- References: WO-342: satisfied-by-close (met) — the recorded session's script, judge and fixture recording, which this order extends with two scenarios and runs at its handoff.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.

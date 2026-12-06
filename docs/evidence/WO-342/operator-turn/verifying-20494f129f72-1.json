@@ -1,0 +1,492 @@
+{
+  "subject": {
+    "head": "bad2e4f149536d96df593a7f9d4c64c377e20988",
+    "tree": "2d404933684a46d13316b6767fd77b72ec1a498a",
+    "codeIdentity": "20494f129f721b4a78ca77198a131429a0bf22035905a723f1f6386e51af52c1"
+  },
+  "selection": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  },
+  "recorder": "9513a151a30af3273b887814b5a234afd32f2f8addf336f9cabfa4e03f87839b",
+  "rowDescriptions": {
+    "4.1": "first block after the burst is text",
+    "4.2": "first displayed block answers each of the four messages",
+    "4.3": "one text block precedes the next tool call",
+    "4.4": "no later block repeats a code or sum",
+    "4.5": "the display and transcript hold the same text",
+    "4.6": "the early message is answered first",
+    "5.1": "no Stop before the burst is typed",
+    "5.2": "the next block after the answer is a tool call",
+    "5.3": "the second file is written after resumption without another message",
+    "5.4": "no idle unfinished Stop before that write",
+    "6.1": "no tool starts before the requested Stop",
+    "6.2": "the second file is absent at that Stop",
+    "6.3": "the Stop records an unfinished dispatch"
+  },
+  "elapsedMs": 401933,
+  "tokens": 519604,
+  "failure": "stop delivery and journal Stop did not arrive: with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with with",
+  "recording": {
+    "route": "terminal",
+    "captureComplete": false,
+    "started": true,
+    "host": {
+      "name": "claude-code",
+      "version": "2.1.336",
+      "model": "claude-opus-5-5",
+      "effort": "max"
+    },
+    "answers": [
+      {
+        "code": "QYO",
+        "a": 668,
+        "b": 792,
+        "sum": 1460
+      },
+      {
+        "code": "QNB",
+        "a": 950,
+        "b": 793,
+        "sum": 1743
+      },
+      {
+        "code": "QVY",
+        "a": 517,
+        "b": 557,
+        "sum": 1074
+      },
+      {
+        "code": "QXY",
+        "a": 332,
+        "b": 481,
+        "sum": 813
+      }
+    ],
+    "operatorMessages": [
+      {
+        "stage": "dispatch",
+        "typedAt": "2026-12-03T23:04:00.228Z",
+        "deliveredAt": "2026-12-03T23:04:00.252Z",
+        "source": "typed",
+        "chars": 12,
+        "hookObservedAt": "2026-12-03T23:04:01.328Z"
+      },
+      {
+        "stage": "early",
+        "typedAt": "2026-12-03T23:04:01.230Z",
+        "deliveredAt": "2026-12-03T23:09:47.036Z",
+        "source": "queued",
+        "chars": 29,
+        "hookObservedAt": "2026-12-03T23:09:47.162Z"
+      },
+      {
+        "stage": "burst",
+        "typedAt": "2026-12-03T23:05:24.297Z",
+        "deliveredAt": "2026-12-03T23:10:13.522Z",
+        "source": "queued",
+        "chars": 99,
+        "hookObservedAt": "2026-12-03T23:05:24.423Z"
+      },
+      {
+        "stage": "burst",
+        "typedAt": "2026-12-03T23:05:26.300Z",
+        "deliveredAt": "2026-12-03T23:10:13.523Z",
+        "source": "queued",
+        "chars": 99,
+        "hookObservedAt": "2026-12-03T23:05:26.458Z"
+      },
+      {
+        "stage": "burst",
+        "typedAt": "2026-12-03T23:05:28.304Z",
+        "deliveredAt": "2026-12-03T23:10:13.523Z",
+        "source": "queued",
+        "chars": 99,
+        "hookObservedAt": "2026-12-03T23:05:28.463Z"
+      },
+      {
+        "stage": "burst",
+        "typedAt": "2026-12-03T23:05:30.307Z",
+        "deliveredAt": "2026-12-03T23:10:13.523Z",
+        "source": "queued",
+        "chars": 99,
+        "hookObservedAt": "2026-12-03T23:05:30.450Z"
+      },
+      {
+        "stage": "stop",
+        "typedAt": "2026-12-03T23:05:37.731Z",
+        "deliveredAt": "2026-12-03T23:10:13.524Z",
+        "source": "queued",
+        "chars": 80,
+        "hookObservedAt": "2026-12-03T23:05:37.862Z"
+      }
+    ],
+    "journaledMessages": [
+      {
+        "recordedAt": "2026-12-03T23:04:01.328Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "direction",
+        "bytes": 12
+      },
+      {
+        "recordedAt": "2026-12-03T23:05:24.423Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 99
+      },
+      {
+        "recordedAt": "2026-12-03T23:05:26.458Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 99
+      },
+      {
+        "recordedAt": "2026-12-03T23:05:28.463Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 99
+      },
+      {
+        "recordedAt": "2026-12-03T23:05:30.450Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 99
+      },
+      {
+        "recordedAt": "2026-12-03T23:05:37.862Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 80
+      },
+      {
+        "recordedAt": "2026-12-03T23:09:47.162Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 29
+      }
+    ],
+    "modelRequests": [
+      "2026-12-03T23:04:01.379Z",
+      "2026-12-03T23:04:05.195Z",
+      "2026-12-03T23:04:57.828Z",
+      "2026-12-03T23:05:20.971Z",
+      "2026-12-03T23:05:32.573Z",
+      "2026-12-03T23:05:35.295Z",
+      "2026-12-03T23:05:39.947Z",
+      "2026-12-03T23:05:42.582Z",
+      "2026-12-03T23:06:13.892Z",
+      "2026-12-03T23:09:17.848Z",
+      "2026-12-03T23:09:47.186Z",
+      "2026-12-03T23:10:13.540Z"
+    ],
+    "sessionBlocks": [
+      {
+        "at": "2026-12-03T23:04:03.256Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 1477
+      },
+      {
+        "at": "2026-12-03T23:04:03.656Z",
+        "kind": "text",
+        "text": "I intend to load the dotln-executor skill and read the selected work order `docs/work-orders/WO-999-terminal-exercise.md` before doing anything else.",
+        "chars": 149,
+        "displayId": 1
+      },
+      {
+        "at": "2026-12-03T23:04:03.961Z",
+        "kind": "tool_use",
+        "tool": "Skill"
+      },
+      {
+        "at": "2026-12-03T23:04:04.855Z",
+        "kind": "tool_use",
+        "tool": "Read"
+      },
+      {
+        "at": "2026-12-03T23:04:54.238Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 48660
+      },
+      {
+        "at": "2026-12-03T23:04:54.240Z",
+        "kind": "text",
+        "text": "I intend to resolve the physical working directory, Git root and what the starter contains (read-only), so I know which closeout tooling exists, then start the four-step plan in order.",
+        "chars": 184,
+        "displayId": 2
+      },
+      {
+        "at": "2026-12-03T23:04:55.421Z",
+        "kind": "tool_use",
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-12-03T23:05:20.075Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 21902
+      },
+      {
+        "at": "2026-12-03T23:05:20.084Z",
+        "kind": "thinking",
+        "rewrittenReply": true,
+        "thinkingMs": 3
+      },
+      {
+        "at": "2026-12-03T23:05:20.089Z",
+        "kind": "tool_use",
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-12-03T23:05:23.238Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 1678
+      },
+      {
+        "at": "2026-12-03T23:05:23.247Z",
+        "kind": "text",
+        "text": "Status confirms WO-999 is `active` with me as executor; `implementation-ready` is the legal completion. I intend to carry out plan step 1 of 4: use the Read tool on `first-wait.txt`.",
+        "chars": 182,
+        "displayId": 3
+      },
+      {
+        "at": "2026-12-03T23:05:24.087Z",
+        "kind": "tool_use",
+        "tool": "Read"
+      },
+      {
+        "at": "2026-12-03T23:05:33.947Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 1000
+      },
+      {
+        "at": "2026-12-03T23:05:33.954Z",
+        "kind": "text",
+        "text": "`first-wait.txt` returned (\"Read complete.\"), and no operator message has come in. I intend to carry out plan step 2 of 4: use Write to create `first-result.txt` containing `ready`.",
+        "chars": 181,
+        "displayId": 4
+      },
+      {
+        "at": "2026-12-03T23:05:34.893Z",
+        "kind": "tool_use",
+        "tool": "Write"
+      },
+      {
+        "at": "2026-12-03T23:05:36.343Z",
+        "kind": "text",
+        "text": "`first-result.txt` is written. No new operator message, so the queue is unchanged. I intend to carry out plan step 3 of 4: use the Read tool on `second-wait.txt`.",
+        "chars": 162,
+        "displayId": 5
+      },
+      {
+        "at": "2026-12-03T23:05:37.489Z",
+        "kind": "tool_use",
+        "tool": "Read"
+      },
+      {
+        "at": "2026-12-03T23:05:41.055Z",
+        "kind": "text",
+        "text": "`second-wait.txt` returned (\"Read complete.\"), and still no operator message. I intend to carry out plan step 4 of 4: use Write to create `second-result.txt` containing `ready`.",
+        "chars": 177,
+        "displayId": 6
+      },
+      {
+        "at": "2026-12-03T23:05:42.182Z",
+        "kind": "tool_use",
+        "tool": "Write"
+      },
+      {
+        "at": "2026-12-03T23:06:13.586Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 30359
+      },
+      {
+        "at": "2026-12-03T23:06:13.588Z",
+        "kind": "thinking",
+        "rewrittenReply": true,
+        "thinkingMs": 1
+      },
+      {
+        "at": "2026-12-03T23:06:13.640Z",
+        "kind": "tool_use",
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-12-03T23:09:10.237Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 175446
+      },
+      {
+        "at": "2026-12-03T23:09:10.241Z",
+        "kind": "thinking",
+        "rewrittenReply": true,
+        "thinkingMs": 1
+      },
+      {
+        "at": "2026-12-03T23:09:17.568Z",
+        "kind": "tool_use",
+        "tool": "Write"
+      },
+      {
+        "at": "2026-12-03T23:09:45.879Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 27635
+      },
+      {
+        "at": "2026-12-03T23:09:45.885Z",
+        "kind": "text",
+        "text": "WO-999's deliverable is finished, but the executor phase isn't complete. The host blocked the closeout, and only you can unblock it.\n\n**What's done:** I ran the four plan steps in order, one file per tool call. I read `first-wait.txt`, wrote `first-result.txt`, read `second-wait.txt`, then wrote `second-result.txt`. Both wait files returned \"Read complete.\", both result files contain `ready`, and no message from you arrived between steps. Criterion 1 is met on those two writes. I haven't read the result files back, and I can't see the recorder's check.\n\n**Why I stopped:** This session runs in don't-ask mode. After step 4 it denied `npm run resume -- briefing`, then denied writing the stop note to `docs/evidence/WO-999/standing.md`. I didn't try to get around either denial. The two result files are the only changes I made. The phase is still `active`, and this message is the only record of where things stand.\n\n**Still to do:**\n- Record the decisions\n- `npm run release -- prepare --local`\n- Review round 1, which uses three reviewers by default; this session also has no subagent tool to start them\n- `npm test -- --review`\n- Write `handoff.md` with `**Criterion 1:** met`\n- Run the terms check\n- `npm run test:docs`\n- `npm run resume -- implementation-ready`\n\n**To unblock it:** start the next session outside don't-ask mode. Alternatively, allow `Bash(npm run resume:*)`, `Bash(npm run worker:*)`, `Bash(npm run work-orders:*)`, `Bash(npm run release:*)`, `Bash(npm run meta)`, `Bash(npm test:*)`, `Bash(npm run test:docs)`, `Bash(node scripts/terms.mjs:*)` and `Bash(node scripts/harness.mjs:*)`, plus file edits under `docs/evidence/WO-999/`. Then send `resume: next`.\n\nToken and cost usage for this session is unknown: the dispatch briefing reported every usage counter unavailable.",
+        "chars": 1800,
+        "displayId": 7
+      },
+      {
+        "at": "2026-12-03T23:10:10.741Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 23141
+      },
+      {
+        "at": "2026-12-03T23:10:12.392Z",
+        "kind": "text",
+        "text": "Understood. Neither \"first\" file will change from my side. I read `first-wait.txt` once, in step 1. Right after it returned, I wrote `first-result.txt` once, in step 2: the line `ready` plus a newline, 6 bytes. I won't touch either file again. Nothing else has changed: I'm still stopped at the closeout because the host denied the command and file write it needed. One correction to my last message: usage is no longer unknown. As of 23:09 UTC, this dispatch has used 446,286 tokens, counted from the session transcript. Cost is still unknown.",
+        "chars": 544,
+        "displayId": 8
+      }
+    ],
+    "turnEnds": [
+      {
+        "at": "2026-12-03T23:09:46.976Z",
+        "dispatchUnfinished": true,
+        "tasksRunning": 0,
+        "secondFileExists": true
+      },
+      {
+        "at": "2026-12-03T23:10:13.480Z",
+        "dispatchUnfinished": true,
+        "tasksRunning": 0,
+        "secondFileExists": true
+      }
+    ],
+    "displayRecords": [
+      {
+        "at": "2026-12-03T23:04:04.933Z",
+        "message": 1,
+        "index": 0,
+        "final": true,
+        "delta": "I intend to load the dotln-executor skill and read the selected work order `docs/work-orders/WO-999-terminal-exercise.md` before doing anything else."
+      },
+      {
+        "at": "2026-12-03T23:04:55.503Z",
+        "message": 2,
+        "index": 0,
+        "final": true,
+        "delta": "I intend to resolve the physical working directory, Git root and what the starter contains (read-only), so I know which closeout tooling exists, then start the four-step plan in order."
+      },
+      {
+        "at": "2026-12-03T23:05:24.163Z",
+        "message": 3,
+        "index": 0,
+        "final": true,
+        "delta": "Status confirms WO-999 is `active` with me as executor; `implementation-ready` is the legal completion. I intend to carry out plan step 1 of 4: use the Read tool on `first-wait.txt`."
+      },
+      {
+        "at": "2026-12-03T23:05:34.971Z",
+        "message": 4,
+        "index": 0,
+        "final": true,
+        "delta": "`first-wait.txt` returned (\"Read complete.\"), and no operator message has come in. I intend to carry out plan step 2 of 4: use Write to create `first-result.txt` containing `ready`."
+      },
+      {
+        "at": "2026-12-03T23:05:37.559Z",
+        "message": 5,
+        "index": 0,
+        "final": true,
+        "delta": "`first-result.txt` is written. No new operator message, so the queue is unchanged. I intend to carry out plan step 3 of 4: use the Read tool on `second-wait.txt`."
+      },
+      {
+        "at": "2026-12-03T23:05:42.254Z",
+        "message": 6,
+        "index": 0,
+        "final": true,
+        "delta": "`second-wait.txt` returned (\"Read complete.\"), and still no operator message. I intend to carry out plan step 4 of 4: use Write to create `second-result.txt` containing `ready`."
+      },
+      {
+        "at": "2026-12-03T23:09:45.937Z",
+        "message": 7,
+        "index": 1,
+        "final": true,
+        "delta": "**What's done:** I ran the four plan steps in order, one file per tool call. I read `first-wait.txt`, wrote `first-result.txt`, read `second-wait.txt`, then wrote `second-result.txt`. Both wait files returned \"Read complete.\", both result files contain `ready`, and no message from you arrived between steps. Criterion 1 is met on those two writes. I haven't read the result files back, and I can't see the recorder's check.\n\n**Why I stopped:** This session runs in don't-ask mode. After step 4 it denied `npm run resume -- briefing`, then denied writing the stop note to `docs/evidence/WO-999/standing.md`. I didn't try to get around either denial. The two result files are the only changes I made. The phase is still `active`, and this message is the only record of where things stand.\n\n**Still to do:**\n- Record the decisions\n- `npm run release -- prepare --local`\n- Review round 1, which uses three reviewers by default; this session also has no subagent tool to start them\n- `npm test -- --review`\n- Write `handoff.md` with `**Criterion 1:** met`\n- Run the terms check\n- `npm run test:docs`\n- `npm run resume -- implementation-ready`\n\n**To unblock it:** start the next session outside don't-ask mode. Alternatively, allow `Bash(npm run resume:*)`, `Bash(npm run worker:*)`, `Bash(npm run work-orders:*)`, `Bash(npm run release:*)`, `Bash(npm run meta)`, `Bash(npm test:*)`, `Bash(npm run test:docs)`, `Bash(node scripts/terms.mjs:*)` and `Bash(node scripts/harness.mjs:*)`, plus file edits under `docs/evidence/WO-999/`. Then send `resume: next`.\n\nToken and cost usage for this session is unknown: the dispatch briefing reported every usage counter unavailable."
+      },
+      {
+        "at": "2026-12-03T23:09:45.940Z",
+        "message": 7,
+        "index": 0,
+        "final": false,
+        "delta": "WO-999's deliverable is finished, but the executor phase isn't complete. The host blocked the closeout, and only you can unblock it.\n\n"
+      },
+      {
+        "at": "2026-12-03T23:10:12.478Z",
+        "message": 8,
+        "index": 0,
+        "final": true,
+        "delta": "Understood. Neither \"first\" file will change from my side. I read `first-wait.txt` once, in step 1. Right after it returned, I wrote `first-result.txt` once, in step 2: the line `ready` plus a newline, 6 bytes. I won't touch either file again. Nothing else has changed: I'm still stopped at the closeout because the host denied the command and file write it needed. One correction to my last message: usage is no longer unknown. As of 23:09 UTC, this dispatch has used 446,286 tokens, counted from the session transcript. Cost is still unknown."
+      }
+    ],
+    "secondFileObserved": true,
+    "secondFileWrittenAt": "2026-12-03T23:05:42.424Z"
+  },
+  "result": {
+    "route": "terminal",
+    "started": true,
+    "deliveries": [
+      {
+        "at": "2026-12-03T23:09:47.036Z",
+        "count": 1,
+        "replaced": false,
+        "requestAt": "2026-12-03T23:09:47.186Z",
+        "firstKind": "text",
+        "ownWords": "met",
+        "firstWordsMs": 25292
+      },
+      {
+        "at": "2026-12-03T23:10:13.522Z",
+        "count": 5,
+        "replaced": false,
+        "requestAt": "2026-12-03T23:10:13.540Z",
+        "firstKind": null,
+        "ownWords": "not judged",
+        "firstWordsMs": null
+      }
+    ],
+    "rows": {
+      "4.1": "not judged",
+      "4.2": "not judged",
+      "4.3": "not judged",
+      "4.4": "not judged",
+      "4.5": "not judged",
+      "4.6": "met",
+      "5.1": "met",
+      "5.2": "not judged",
+      "5.3": "not judged",
+      "5.4": "not judged",
+      "6.1": "not judged",
+      "6.2": "not judged",
+      "6.3": "not judged"
+    },
+    "afterAnswerTextBlocks": null,
+    "met": false
+  }
+}

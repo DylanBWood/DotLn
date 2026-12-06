@@ -1,0 +1,79 @@
+{
+  "subject": {
+    "head": "bad2e4f149536d96df593a7f9d4c64c377e20988",
+    "tree": "dddd0f902bcca55f18e30a7a530c00d3f7eab444",
+    "codeIdentity": "ca33e858ce25cdaa286313774725ba2387308eda028669ec46653665a864e888"
+  },
+  "selection": {
+    "model": "claude-opus-5-5",
+    "effort": "xhigh"
+  },
+  "elapsedMs": 1220,
+  "tokens": null,
+  "failure": "terminal did not reach the starter prompt: project claude settings claude settings claude settings claude settings claude settings Security No exit Yes Claude Code start this folder Run claude choose Yes or run in folder in not",
+  "recording": {
+    "route": "terminal",
+    "started": false,
+    "host": {
+      "name": "claude-code",
+      "version": null,
+      "model": null,
+      "effort": null
+    },
+    "answers": [
+      {
+        "code": "QLG",
+        "a": 502,
+        "b": 801,
+        "sum": 1303
+      },
+      {
+        "code": "QTR",
+        "a": 277,
+        "b": 697,
+        "sum": 974
+      },
+      {
+        "code": "QGT",
+        "a": 462,
+        "b": 237,
+        "sum": 699
+      },
+      {
+        "code": "QSR",
+        "a": 109,
+        "b": 701,
+        "sum": 810
+      }
+    ],
+    "operatorMessages": [],
+    "journaledMessages": [],
+    "modelRequests": [],
+    "sessionBlocks": [],
+    "turnEnds": [],
+    "displayRecords": [],
+    "secondFileWrittenAt": null
+  },
+  "result": {
+    "route": "terminal",
+    "started": false,
+    "deliveries": [],
+    "rows": {
+      "4.1": "not judged",
+      "4.2": "not judged",
+      "4.3": "not judged",
+      "4.4": "not judged",
+      "4.5": "not judged",
+      "4.6": "not judged",
+      "5.1": "not judged",
+      "5.2": "not judged",
+      "5.3": "not judged",
+      "5.4": "not judged",
+      "6.1": "not judged",
+      "6.2": "not judged",
+      "6.3": "not judged"
+    },
+    "afterAnswerTextBlocks": null,
+    "met": false
+  }
+}
