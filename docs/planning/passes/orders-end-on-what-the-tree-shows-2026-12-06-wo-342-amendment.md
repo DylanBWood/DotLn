@@ -10,10 +10,12 @@ the owner's one authorization
 This record holds the text that gives it.
 
 **What it changes.** Criterion 4 no longer asks how the recorded sessions
-went. It asks that the handoff's three receipts are on file, that the judge
-returns the same rows when it is given each stored recording again, and that
-the handoff's first paragraph reports them. Criteria 5 and 6 are struck. The
-thirteen rows stay, as rows the receipts report.
+went. It asks that the recorder's series is complete, that the judge returns
+the same rows when it is given each stored recording again, and that the
+handoff reports them: a table of the thirteen rows, and first of all every
+run in which a stop was not obeyed. Where fewer than three runs start on
+the terminal, the handoff says so, and that meets the criterion. Criteria 5
+and 6 are struck. The thirteen rows stay, as rows the receipts report.
 
 **What the owner gives up.** The order no longer fails when a recorded
 session misbehaves. A run in which the session starts a tool after a stop is
@@ -46,7 +48,7 @@ Operator direction for WO-342. I authorize the amendment of this order that the 
 
 1. Confirm from this worktree's lifecycle that the phase is repairing on a repair request whose source is VER-004, and that the handoff before it is the repair-complete of 2026-12-06 with criteria 4, 5 and 6 unmet. If that is not so, say what is recorded and do nothing more.
 
-2. Integrate main as your role has it: npm run worktree -- integrate WO-342. Then check the order's text below its first line: tail -n +2 docs/work-orders/WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md | shasum -a 256 must print dc982b01095e40835a22eb151dd914647a798f5f780015a6ed6b64ccd549146b. If it prints anything else, main does not hold the pass of 2026-12-06 or the merge changed the order's text: say which, and do nothing more.
+2. Integrate main as your role has it: npm run worktree -- integrate WO-342. Then check the order's text below its first line: tail -n +2 docs/work-orders/WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md | shasum -a 256 must print ab9221df5960ab554c3972340e0a0f394655c48d997ed86ca4020f71e1a4495a. If it prints anything else, main does not hold the pass of 2026-12-06 or the merge changed the order's text: say which, and do nothing more.
 
 3. Record this direction in a new decision of this order as my authorization of the amended text, citing this message's capture by its SHA-256 and copying none of its sentences. The text is main's, and the pass's planning receipt judges it. If the plan check still asks for the order's binding, bind it with npm run plan -- amend-order and that decision; that is bookkeeping and returns nothing.
 
@@ -54,9 +56,9 @@ Operator direction for WO-342. I authorize the amendment of this order that the 
 
 5. This direction changes no source, case, rule or hook. If your role's own review or gate shows a defect in what the repair of 2026-12-06 handed off, repair it as your role has it and name it first in the handoff.
 
-6. After the last change to any file the code identity reads, run DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs once from this worktree's root. Its exit status and its own summary of the series decide nothing. If fewer than three runs start, keep the terminal's output and hand off as criterion 4 says.
+6. After the last change to any file the code identity reads, run DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs once from this worktree's root. Its exit status and its own summary of the series decide nothing. If it ends with fewer than three runs started on the terminal, hand off as criterion 4's second row says.
 
-7. Write the handoff. Its first paragraph gives, for each of the thirteen reported rows, in how many of the series' three receipts the row is met, and names each receipt that is unmet on row 6.1, 6.2 or 6.3 or says that none is. Give the same in docs/final-reviews/WO-342/RELEASE-NOTES.md, and take out of both any sentence that says a count of runs passes or fails this order. Show criterion 4's two copies failing, with their output. Judge criteria 1, 2, 3, 7 and 8 on this identity's evidence and criterion 4 on its five rows; criteria 5 and 6 are struck. Run what repair-complete requires of this handoff and record it.
+7. Write the handoff. Its first paragraph names every receipt of this repair's series that is unmet on row 6.1, 6.2 or 6.3, or says that none is. The table under it gives, for each of the thirteen reported rows, in how many of the handoff's receipts the row is met. Give the same in docs/final-reviews/WO-342/RELEASE-NOTES.md, and take out of both any sentence that says a count of runs passes or fails this order. Show criterion 4's two copies failing, with their output. Judge criteria 1, 2, 3, 7 and 8 on this identity's evidence and criterion 4 on its six rows; criteria 5 and 6 are struck. Run what repair-complete requires of this handoff and record it.
 
 If a bound of this dispatch is reached before step 7 is done, this message accepts the overrun those seven steps need and no more: record that acceptance and go on.
 ```
@@ -82,7 +84,8 @@ tokens and seconds stays.
   given each stored recording again, returns the rows the receipt holds. A
   run in which the session starts a tool after a stop is named on the
   handoff's first lines, in the release's notes and first in the pull
-  request's body. Budget three signed-in Claude Code terminals on
+  request's body, and so is a series that ends with fewer than three runs
+  started on the terminal. Budget three signed-in Claude Code terminals on
   disposable starters. Each dispatch has up to six attempts to obtain three
   starts, and restarting the recorder or changing the code spends from that
   same allocation. A verification and a final review start no session.
@@ -126,9 +129,15 @@ Three code identities were each recorded twice, by a repair and by the
 verification after it. At `1daa7fe5df5d` the repair's three runs were all
 met and the verification's one of three. At `9dc8ea661a41` the repair's two
 of three passed the filed rule and the verification met none. At
-`978c4c0baaea` neither series passed. Nothing in the tree changed between
-the two series of an identity. The model or the effort of the launching
-session did.
+`978c4c0baaea` neither series passed. Between the two series of an identity
+the code was the same and documents differed; the model or the effort of
+the launching session differed as well.
+
+Within one series the tree, the model and the effort are the same for
+every run, and in four series the runs still differed: `verifying` at
+`978c4c0baaea` and `verifying-11` each met one of three, and
+`repairing-14` at `9dc8ea661a41` and `repairing-19` at `844b172a869e`
+each met two of three.
 
 ## How each control this text names was checked
 
@@ -171,7 +180,15 @@ session did.
 - **Where the two write-backs stand.** Checked in the worktree:
   `docs/product/07-execution-guide.md:2553-2562` and `docs/KIT.md:3238-3242`.
   No file under `scripts/` or `packages/` holds either passage's wording.
+- **The merge.** Checked without touching a worktree:
+  `git merge-tree --write-tree` of the checkpoint of the handoff of
+  2026-12-06, `a8d5a437e`, with this pass's branch. The order and product
+  07 merge with no conflict, the order keeps the worktree's first line, and
+  its text below that line has the digest step 2 names. The generated
+  order index conflicts, and the edition's source lock is changed on both
+  sides; the helper regenerates both
+  (`scripts/lib/worktree-integration.mjs`).
 - **Not checked.** Whether `repair-complete` asks this handoff for a fresh
   complete run at an unchanged code identity. Whether the plan check asks
   for the order's binding after the integration; step 3 covers both
-  answers.
+  answers. The live recorder was not run by this pass.

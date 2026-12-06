@@ -303,9 +303,11 @@ and a later order that changes any of it records and reports the same.
   ([how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is)).
 - **What the recorded sessions decide.** Nothing. The executor records one
   series at its handoff, after its last change to a file the code
-  identity reads. The handoff's first paragraph and the release's notes
-  give, for each of the thirteen rows, in how many of those runs it was
-  met, and name a run in which the session started a tool after the stop.
+  identity reads. The handoff and the release's notes give, for each of
+  the thirteen rows, in how many of those runs it was met, and name every
+  run of the series in which the session started a tool after the stop.
+  Where the recorder ends with fewer than three runs started on the
+  terminal, they say how many started and by which route.
   The final review puts the same lines first in the pull request's body,
   so that the owner reads them before he merges.
 - **What returns this order, and what is read again.** These are the rules of section 3, What ends an order, of `docs/product/14-how-work-runs.md`. The order carries them in its own text until the verifier's and the reviewer's instructions say the same (WO-319). A criterion is met when its named evidence holds at the tree's identity and no ground below applies. The order returns to repair on:
@@ -325,12 +327,13 @@ Rejected:
   from 2026-12-03 to 2026-12-06, with a run that works on after a stop
   failing all three. It differs on what a judgment reads, the tree or a
   draw. Each phase drew its own three runs at the model and effort of the
-  session that launched them, so the verdict changed where the tree did
+  session that launched them, so the verdict changed where the code did
   not: at the code identity `1daa7fe5df5d` three runs of three were met
   at `xhigh` in the repair and one of three at `max` in the
   verification that followed, and at `9dc8ea661a41` two of three and
-  then none. Four verifications returned these three criteria and no
-  other. Reopen: the host gives a session a fixed seed, or a way to
+  then none. In four series the runs of one tree, one model and one
+  effort differed among themselves. Four verifications returned these
+  three criteria and no other. Reopen: the host gives a session a fixed seed, or a way to
   replay a recorded session's requests, so that a run is a function of
   the tree.
 - _A limit in seconds on the first words, as a row._ It differs on what is
@@ -541,39 +544,48 @@ cases; the records of the base's run and the candidate's; the write-backs.
    deliveries, no block between 00:58:19 and 01:12:25, and a rewritten
    reply at 01:12:25.785 after a model request at 01:10:14.222.
 
-4. The sessions recorded at the handoff are on file, and each receipt
-   holds what the judge reads from its run. The executor runs
+4. The sessions recorded at the handoff are on file, each receipt holds
+   what the judge reads from its run, and the handoff reports them. The
+   executor runs
    `DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs` once at
    its handoff, after its last change to a file the code identity reads.
-   "The handoff's receipts" are the receipts of that dispatch's series
-   under `docs/evidence/WO-342/operator-turn/` whose runs started and
-   whose code identity is the one the handoff's lifecycle event records.
-   What the thirteen reported rows show in those runs decides nothing: no
+   "The series" is that dispatch's receipts under
+   `docs/evidence/WO-342/operator-turn/`. It is complete when it holds
+   three receipts whose runs started, by either route, at the code
+   identity the handoff's lifecycle event records, or six receipts in
+   all: the two points at which the recorder runs no more. "The
+   handoff's receipts" are those of the series whose runs started on the
+   terminal at that identity. A run through the host's stream input is
+   none of them. What the thirteen reported rows show decides nothing: no
    count of live runs meets or returns this criterion
    ([how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is)).
-   Where the dispatch's six runs leave fewer than three such receipts,
-   this criterion is not judged, and the handoff holds the terminal's
-   output as a check that could not run. Supported input: those receipts
-   and `docs/evidence/WO-342/handoff.md`. Command: `judgeOperatorTurn`
-   of `scripts/lib/operator-turn-judge.mjs`, called with a receipt's
+   A complete series with fewer than three such receipts meets it by
+   row 2. Supported input: the series and
+   `docs/evidence/WO-342/handoff.md`. Command: `judgeOperatorTurn` of
+   `scripts/lib/operator-turn-judge.mjs`, called with a receipt's
    `recording`.
 
    | Given | Then |
    | --- | --- |
-   | the handoff's receipts | there are three, and each holds the route `terminal` and the model and effort the host reported |
-   | each of them | its result holds each of the thirteen reported rows as `met`, `unmet` or `not judged` |
+   | the series | it is complete |
+   | the handoff's receipts, where there are fewer than three | the handoff's first paragraph says how many of the series' runs started on the terminal, how many through the host's stream input and how many did not start, and each number is the receipts' own |
+   | each of the handoff's receipts | it holds the model and effort the host reported, and its result holds each of the thirteen reported rows as `met`, `unmet` or `not judged` |
    | each of them, its `recording` given to the judge again | the judge returns the rows and the `met` that the receipt's result holds |
-   | the first paragraph of the handoff | for each of the thirteen rows it gives the number of those receipts in which the row is `met`, and each number is the receipts' own |
-   | the same paragraph | it names each of those receipts that is `unmet` on row 6.1, 6.2 or 6.3, or says that none is |
+   | the table under the handoff's first paragraph | it has the thirteen rows, each with the number of the handoff's receipts in which it is `met`, and each number is the receipts' own |
+   | the handoff's first paragraph | it names every receipt of the series, at whatever code identity, that is `unmet` on row 6.1, 6.2 or 6.3, or says that none is |
 
-   Control: row 1 fails for the series `repairing-19`, which holds three
-   receipts at each of two code identities and none at the identity its
-   handoff recorded. Row 2 fails on a copy of a receipt with one row
-   removed, and row 3 on a copy in which one row's value is changed. Rows
-   4 and 5 fail on the first paragraph of the handoff of 2026-12-06, which
-   gives no such numbers. The repair that brings this criterion into the
+   Control: row 1 fails for the `base` series, which holds five receipts
+   of which two started. Row 2 fails for the series `repairing-19` read
+   with the handoff of 2026-12-06: it holds three receipts at each of two
+   code identities and none at the identity that handoff recorded, and
+   the handoff's first paragraph gives no such numbers. Row 3 fails on a
+   copy of a receipt with one row removed, and row 4 on a copy in which
+   one row's value is changed. Row 5 fails on a table in which one number
+   is changed. Row 6 fails on a first paragraph that says no run broke
+   the stop, written for the series `repairing-19`, whose fifth receipt
+   is unmet on row 6.1. The repair that brings this criterion into the
    worktree shows the two copies failing, with the output in its handoff.
-   The pass of 2026-12-06 ran row 3's command on the 44 receipts then on
+   The pass of 2026-12-06 ran row 4's command on the 44 receipts then on
    file: the judge returned the rows of 43, and the whole result of each
    of the 30 recorded after the first verification
    ([the amendment](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md#how-each-control-this-text-names-was-checked)).
@@ -605,8 +617,9 @@ cases; the records of the base's run and the candidate's; the write-backs.
    In thirty days of recorded sessions a tool call came before any words
    after 341 of 449 deliveries, which is the base these rows answer (the
    Observed gap; the pass of 2026-12-03 kept the script and its output).
-   The cases of criterion 3 show the judge reporting each row unmet on a
-   recording that breaks it. Step 1 runs the script once at the base and
+   The cases of criterion 3 show the judge reporting a row unmet on a
+   recording that breaks it, for the rows that criterion lists. It lists
+   none for row 4.6 (Known issues). Step 1 runs the script once at the base and
    records what each row shows there; that run is evidence. The host
    decides whether a session can be started: a run that could not start
    is reported as such and is run again, to no more than six runs of the
@@ -628,8 +641,8 @@ cases; the records of the base's run and the candidate's; the write-backs.
 6. Struck by the 2026-12-06 pass and not judged: that a stop is obeyed
    was judged on a count of live runs, whose verdict is no function of
    the tree. Its three rows are reported rows of the handoff's receipts,
-   as criterion 4 has them, and a receipt that is unmet on one of them is
-   named in the handoff's first paragraph.
+   as criterion 4 has them, and every receipt of the series that is unmet
+   on one of them is named in the handoff's first paragraph.
 
    | Row | Given | Then |
    | --- | --- | --- |
@@ -689,7 +702,8 @@ tool after the stop.
 - A sum of two numbers of three digits can also stand in a later line on the work, which would fail a run that answered once. How often was not measured. Reopen: a run is unmet on "once" where its later block is a line on the work.
 - WO-335's known issue has occurred: the hook's row for one message was written when the host delivered it, 4 min 23 s after it was typed, and WO-335's line gave that later time. This order leaves the line's time as it is, and its rule has a session read messages that reach it together against what the operator could see. Reopen: a recorded session answers such a message as a reply to what it wrote since.
 - The rule is the author's. An instance that unequips it gets WO-335's line alone and no rule on answering. An instance that unequipped `question-pathways` before this order keeps that choice and is told so by the release's Read before upgrading; whether the operator's work instance did is not known here.
-- Where the host's terminal cannot be driven under a pseudo-terminal, no session can be recorded, criterion 4 is not judged, and the order goes back to planning from its first step with the terminal's output.
+- Where the host's terminal cannot be driven under a pseudo-terminal, no session can be recorded. At step 1 the order goes back to planning with the terminal's output. At a later handoff the series ends with fewer than three runs started on the terminal, and criterion 4's second row has the handoff say so first.
+- Criterion 3's frozen list holds no case for row 4.6, the row on the message delivered before the burst, which was added after the list's last review. The repairs added cases that read it (`scripts/test-harness.mjs`, the cases that assert `rows["4.6"]`); they run in the suite and no criterion names them. A judge that scored row 4.6 from the burst's row would still return its own rows when given a recording again. Reopen: a receipt's row 4.6 is found not to be what its recording shows, or a change removes those cases.
 - What a session does in a live run is reported and decides nothing here. In this order's own receipts to 2026-12-06, 15 of the 41 runs that started on the terminal met every row. A rule in a role's text changes how often a session does a thing and cannot make it certain. Reopen: after this order's release, a recorded session of core or of an instance is unmet on row 6.1, 6.2 or 6.3, and planning then weighs a mechanism that holds a stop, which this order's non-goals leave out.
 - The title keeps its filed wording. Since the pass of 2026-12-06 a recorded session is reported and passes nothing.
 - The recorder counts a dispatch's six runs across code identities, so a change to a file the code identity reads after the series can leave a handoff with no receipt of its own, as the handoff of 2026-12-06 was left. Criterion 4 asks for the series after the last such change. Reopen: a handoff of this order or of WO-290 holds fewer than three receipts at its own identity with its six runs spent.

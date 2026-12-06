@@ -123,9 +123,9 @@ A control must reach the observation it names. A setup that stops early, a
 case that was not selected and a command that does not exist yet show nothing.
 A control built on a planted fault passes on its clean arm first.
 
-**A criterion's verdict is a function of the tree.** Run again at one code
-identity, its command gives the same verdict, whoever runs it and at whatever
-model and effort. What a model or a host does in a live session is no such
+**A criterion's verdict is a function of the tree.** Run again on one tree,
+with the same inputs and limits, its command gives the same verdict, whoever
+runs it and at whatever model and effort. What a model or a host does in a live session is no such
 function, so a count of live runs is never a criterion: a repair cannot make
 that verdict hold, and each judgment draws it again. An order that changes
 what a session is told records sessions of the host at its handoff. Its

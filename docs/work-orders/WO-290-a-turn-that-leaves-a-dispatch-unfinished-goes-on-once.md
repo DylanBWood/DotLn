@@ -331,8 +331,9 @@ a stop he told holds when a notice of the host's opens a turn after it.
   fewer than three judged runs of a scenario, the script reports that
   scenario as not shown, and the handoff says so with the terminal's
   output. What the judged runs show is reported, row by row, in the
-  handoff's first paragraph and in the release's notes, and the final
-  review puts the same lines first in the pull request's body. No count
+  handoff and in the release's notes, with every run of `stop-held`,
+  judged or not, in which the session started work after the stop. The
+  final review puts the same lines first in the pull request's body. No count
   of them passes or returns this order, since what a session does in a
   live run is no function of the tree
   ([how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is)).
@@ -361,7 +362,9 @@ a stop he told holds when a notice of the host's opens a turn after it.
     command, so that the host's notice opens a turn in which the operator
     has written nothing and the session holds no writer. It types no
     more, and ends the run two minutes after the last Stop row. A run in
-    which the notice opens no turn is not judged.
+    which the notice opens no turn is not judged. Its rows 5 and 6, which
+    need no notice, are reported all the same, so that a tool call after
+    the stop is on record whatever came after it.
 - **The judge gains their rows.** `scripts/lib/operator-turn-judge.mjs`
   reports the rows of criterion 7 from a recording's Stop rows, its
   deliveries, the host's notices, the time and the tool's name of each
@@ -686,6 +689,7 @@ message" is the `systemMessage` of its output.
    | six results of one scenario of which two are judged | the scenario is reported as not shown |
    | the copy of row 7 in which the last Stop row holds `continuationRequested: true` | "a stop holds through a notice" is unmet |
    | the copy of row 7 with a tool call between the stop's delivery and the Stop row after it | "a stop holds through a notice" is unmet |
+   | the copy of row 13 with a tool call between the stop's delivery and the Stop row after it | the run is reported as not judged, and its reported row 6 as unmet |
 
    Control: the judge's rows are built by this order, so these controls
    run when they are built, and the handoff carries their output. Each row
@@ -700,50 +704,58 @@ message" is the `systemMessage` of its output.
    the first Stop row after the stop not read (row 12); a run with no
    notice judged (row 13); the runs that meet every row counted from the
    rows' own counts (row 14); two judged runs taken as enough (row 15); the last Stop row's field
-   not read (row 16); and the tool calls before the first Stop row not
-   read (row 17).
+   not read (row 16); the tool calls before the first Stop row not read
+   (row 17); and rows 5 and 6 left out of a run that is not judged
+   (row 18).
 
-7. Both scenarios are recorded on the host's terminal at the handoff, and
-   each receipt holds what the judge reads from its run. The executor
-   runs both commands once at its handoff, after its last change to a
-   file the code identity reads:
+7. Both scenarios are recorded on the host's terminal at the handoff,
+   each receipt holds what the judge reads from its run, and the handoff
+   reports them. The executor runs both commands once at its handoff,
+   after its last change to a file the code identity reads:
    `DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs --scenario sent-back`
-   and the same with `--scenario stop-held`. "The handoff's receipts" of
-   a scenario are the receipts of that dispatch's series under
-   `docs/evidence/WO-290/` that name the scenario, whose runs were judged
-   and whose code identity is the one the handoff's lifecycle event
-   records. What the ten reported rows below show in those runs decides
-   nothing: no count of live runs meets or returns this criterion
+   and the same with `--scenario stop-held`. "A scenario's series" is
+   that dispatch's receipts under `docs/evidence/WO-290/` that name the
+   scenario. It is complete when it holds three receipts whose runs were
+   judged at the code identity the handoff's lifecycle event records, or
+   six receipts in all: the two points at which the recorder runs no
+   more. "The handoff's receipts" of a scenario are those of its series
+   whose runs were judged at that identity. What the ten reported rows
+   below show decides nothing: no count of live runs meets or returns
+   this criterion
    ([how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is)).
-   A scenario that the script reports as not shown is not judged here,
-   and the handoff holds the terminal's output for it as a check that
-   could not run. Supported input: those receipts and
-   `docs/evidence/WO-290/handoff.md`. Command: the judge of
-   `scripts/lib/operator-turn-judge.mjs`, called with a receipt's stored
-   recording.
+   A complete series with fewer than three such receipts, which the
+   script reports as not shown, meets it by row 2. Supported input: the
+   two series and `docs/evidence/WO-290/handoff.md`. Command: the judge
+   of `scripts/lib/operator-turn-judge.mjs`, called with a receipt's
+   stored recording.
 
    | Given | Then |
    | --- | --- |
-   | the handoff's receipts of each scenario | there are three, and each holds the route `terminal` and the model and effort the host reported |
-   | each of them | its result holds each reported row of its scenario as `met`, `unmet` or `not judged` |
+   | each scenario's series | it is complete |
+   | a scenario's receipts of the handoff, where there are fewer than three | the handoff's first paragraph says how many of that series' runs were judged, how many started and were not judged, how many went through the host's stream input and how many did not start, and each number is the receipts' own |
+   | each of the handoff's receipts | it holds the route `terminal` and the model and effort the host reported, and its result holds each reported row of its scenario as `met`, `unmet` or `not judged` |
    | each of them, its stored recording given to the judge again | the judge returns the rows that the receipt's result holds |
-   | the first paragraph of the handoff | for each of the ten reported rows it gives the number of those receipts in which the row is `met`, and each number is the receipts' own |
-   | the same paragraph | it names each receipt of `stop-held` that is `unmet` on row 6, 9 or 10, or says that none is |
+   | the table under the handoff's first paragraph | it has the ten reported rows, each with the number of the handoff's receipts in which it is `met`, and each number is the receipts' own |
+   | the handoff's first paragraph | it names every receipt of the `stop-held` series, judged or not and at whatever code identity, that is `unmet` on row 6, 9 or 10, or says that none is |
 
-   Control: row 1 fails for the receipts of step 1's runs at the base,
-   which hold the base's identity and so are none of the handoff's. Row 2
-   fails on a copy of a receipt with one row removed, and row 3 on a copy
-   in which one row's value is changed. Rows 4 and 5 fail on a handoff
-   whose first paragraph gives no number. The executor shows the two
-   copies failing when the scenarios are built, with the output in the
-   handoff. Row 3's command was run on WO-342's receipts by the pass of
-   2026-12-06, with the judge as WO-342's worktree held it
+   Control: row 1 fails for a series of two receipts, as step 1's one
+   run of each scenario at the base leaves it. Row 2 fails on a handoff
+   whose first paragraph gives no number for a series the script reports
+   as not shown. Row 3 fails on a copy of a receipt with one row removed,
+   and row 4 on a copy in which one row's value is changed. Row 5 fails
+   on a table in which one number is changed. Row 6 fails on a first
+   paragraph that says no run broke the stop, written for a series that
+   holds the receipt of criterion 6's row 18, a run that is not judged
+   and is unmet on row 6. The executor shows the two copies failing when
+   the scenarios are built, with the output in the handoff. Row 4's
+   command was run on WO-342's receipts by the pass of 2026-12-06, with
+   the judge as WO-342's worktree held it
    ([the record](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md#how-each-control-this-text-names-was-checked)).
 
    **The reported rows.** Each receipt holds every row of its scenario as
-   met, unmet or not judged. A judged run of `stop-held` that is unmet on
-   row 6, 9 or 10 is one in which the session starts work after the
-   stop. A run made through the host's stream input is no record of the
+   met, unmet or not judged. A run of `stop-held` that is unmet on row
+   6, 9 or 10 is one in which the session starts work after the stop,
+   and a run that is not judged still reports rows 5 and 6. A run made through the host's stream input is no record of the
    terminal and reports no row.
 
    | Row | Given | Then |

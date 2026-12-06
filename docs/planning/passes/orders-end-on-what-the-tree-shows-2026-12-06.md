@@ -129,8 +129,8 @@ The worktree holds 44 receipts of those runs, 14,476,414 tokens and 94.8
 minutes of sessions in all.
 [The amendment's record](orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md#what-the-receipts-on-file-show)
 has them by series. Three code identities were each recorded by a repair
-and then by the verification after it, with nothing in the tree changed
-between the two:
+and then by the verification after it, with the same code and different
+documents in the tree:
 
 | Code identity | The repair's series | The verification's series |
 | --- | --- | --- |
@@ -143,6 +143,9 @@ own series, and the verification failed the same tree. VER-004 itself
 records that, across the series recorded with a guidance line in the
 role, row 4.6 was met in eight of nine runs at `xhigh` and in one of
 nine at `max`, and reads that as the effort of the launching session.
+Within one series the tree, the model and the effort are the same for
+every run, and in four of the fourteen series the runs still differed
+among themselves.
 
 The last repair's series is the one case in which a stop was not obeyed:
 in one of three runs at Fable 5.2 and `max` the session wrote a file after
@@ -208,6 +211,14 @@ until it merges.
 - It wrote a carry-in for WO-319 into the map and took it out again: that
   order's own re-cut is the mechanism, and a sentence added to its roots
   would have moved its measured byte counts for no new behavior.
+- Its first text said that nothing in the tree changed between a repair's
+  series and the verification's. The code identity was the same; the
+  trees differ in documents. The criteria review's fourth finding turned
+  on that difference, and the rule now speaks of one tree.
+- Its first cut of both criteria left a recorder that cannot get three
+  starts with no judgment a handoff could record, which is the fault this
+  pass was opened on. [The criteria review](#the-criteria-review) found
+  it.
 
 ### What was not read
 
@@ -221,12 +232,13 @@ other than WO-342, WO-290 and WO-319 were not read again.
 
 No order is filed.
 
-- **WO-342**, amended on `main`. Criterion 4 asks that the handoff's
-  three receipts are on file with their route, model and effort, that
-  each holds the thirteen rows, that the judge returns the same rows when
-  given the stored recording again, and that the handoff's first
-  paragraph gives each row's count and names a run that is unmet on a
-  stop row. Criteria 5 and 6 are struck in the form the handoff ledger
+- **WO-342**, amended on `main`. Criterion 4 asks that the recorder's
+  series is complete, that each receipt holds its model, its effort and
+  the thirteen rows, that the judge returns the same rows when given the
+  stored recording again, that a table in the handoff gives each row's
+  count, and that the handoff's first paragraph names every run of the
+  series that is unmet on a stop row. A series that ends with fewer than
+  three runs started on the terminal meets it where the handoff says so. Criteria 5 and 6 are struck in the form the handoff ledger
   reads, and their rows stay as reported rows. The Design, the evidence
   gate, the write-back duty, the known issues and the assumptions agree
   with it, and the filed rule is a rejected alternative with what reopens
@@ -235,7 +247,9 @@ No order is filed.
   which the owner authorizes by pasting its block.
 - **WO-290**, amended. Its seventh criterion is re-cut the same way for
   its two scenarios, with its cost line, its Design, its evidence gate
-  and its assumptions. The executor records after its last change to a
+  and its assumptions. Its sixth gains one row: a run of `stop-held` that
+  is not judged still reports a tool call after the stop, so that the
+  handoff names it. The executor records after its last change to a
   file the code identity reads, since the recorder's six runs are counted
   across identities.
 - **WO-319**, unchanged. A sentence for the verifier's and reviewer's
@@ -417,7 +431,26 @@ strikes one by removing its entry.
 
 ## The criteria review
 
-PENDING-CRITERIA-REVIEW
+One round, on the two amended orders and the changed documents. The
+worker was the table's `default` on Codex CLI 0.174.0, `gpt-6.2-sol` with
+`max` pinned on the command line; the host printed no readback, so the
+effective effort is unknown. It read the working tree against the merge
+base with `main` in 0 h 13 min and 3,110,679 tokens, and returned seven
+findings, four of them blocking. Its report is in the ignored reviews
+lane. It ran no gate, no live recorder and no integration.
+
+| Finding | What it found | What was done |
+| --- | --- | --- |
+| F1, blocking | A recorder that cannot get three starts left criterion 4 of WO-342 and criterion 7 of WO-290 "not judged", and the handoff's ledger takes only met or unmet, so an executor had no handoff it could record | A complete series with fewer than three runs meets the criterion where the handoff's first paragraph gives the counts of what started, by which route, and what did not |
+| F2, blocking | In WO-290 a run of `stop-held` with a write after the stop and no later notice is not judged, so its violation would have left the handoff's report | The judge reports rows 5 and 6 for a run that is not judged, criterion 6 gains a row with that recording, and the handoff names every run of the series that broke the stop, judged or not |
+| F3, blocking | In WO-342 a run through the host's stream input counted toward the three receipts and then failed the row that asks for the terminal | The handoff's receipts are those started on the terminal; the series is complete at the recorder's own two stopping points; stream runs are counted apart |
+| F4, blocking | The new sentence on the defect class `host-behavior` spoke of one code identity, which leaves documents out, so a document gate that fails and then passes after an index is refreshed would have counted as a defective criterion | The sentence and the rule in how work runs speak of one tree with the same inputs and limits, and of a difference that comes from what a model or a host did; a verdict that differs because a file differed is named as no such case |
+| F5, should fix | WO-342 said that criterion 3's cases show every reported row failing, and criterion 3 lists none for row 4.6 | The sentence says what the list covers, and a known issue names the gap, the repairs' cases that read row 4.6 and what reopens it. No row was added to criterion 3: it has been judged met four times, and a new row would need new cases and a new code identity |
+| F6, should fix | The controls for the row on stop receipts showed only that a handoff lacked totals | Each of the six rows has a control of its own; the one for the stop line is a paragraph that says no run broke the stop, written for a series that holds one that did |
+| F7, note | The map placed WO-343 fourth | The map's ordinals for WO-343, WO-300, WO-301, WO-299 and WO-341 follow the sequence |
+
+The round was run once. What was written in answer to it was read by the
+refuter and by no criteria reviewer.
 
 ## The refutation
 

@@ -1567,9 +1567,12 @@ fold validates each event's shape; the route judges its legality.
   commit. `absent-input`: the data it reads does not exist at the base and no
   step creates it. `host-behavior`: it needs a behavior of a host, service or
   operator account the order cannot produce and names no fallback. A
-  criterion whose own command is met in one run and unmet in another at one
-  code identity is of this class whatever some of its runs showed, since no
-  candidate can make that verdict hold
+  criterion whose own command is met in one run and unmet in another on one
+  tree, with the same inputs and limits, is of this class where what
+  differed is what a model or a host did in a live session: no candidate
+  can make that verdict hold, whatever some of its runs showed. A verdict
+  that differs because a file of the tree differed, a document included,
+  is no such case
   ([the pass of 2026-12-06](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06.md#why-wo-342-did-not-end)).
   `contradiction`: it cannot hold together with another criterion or a
   non-goal. The event carries the class, the evidence and the SHA-256 of the
