@@ -51,8 +51,9 @@ line in which each order waits for the one before it.
   started. It is re-cut the same way.
 - [The sequence](../sequence.md) no longer says that such an order passes
   on a recorded session. WO-300 and WO-319 come before WO-290.
-- A criterion whose own command gives two verdicts at one code identity is
-  a defective criterion, which a verifier may record without the owner
+- A criterion whose own command gives two verdicts on one tree, by what a
+  model or a host did in a live session, is a defective criterion, which a
+  verifier may record without the owner
   ([product 07](../../product/07-execution-guide.md#operator-recovery-controls)).
 
 **What the owner gives up.** An order no longer fails when a recorded
@@ -73,6 +74,15 @@ of runs made it so.
 - WO-288's: the order has been held since 2026-11-25, after fifteen
   verifications. Nothing waits on it. It leaves the list of
   open worktrees when he has it withdrawn.
+
+**What checked it.** One criteria review found seven faults in the two
+re-cut criteria and the rule, four of them blocking, and each is answered
+in the texts ([The criteria review](#the-criteria-review)). One refutation
+held nothing and left nine known issues, each with what reopens it
+([The refutation](#the-refutation)). The document gate passed 27 of its 29
+tasks: one was stopped at the gate's memory limit and one skipped behind
+it, and both pass when run alone ([Validation](#validation)). The live
+recorder was not run, and the text for the owner was not pasted anywhere.
 
 ## Dispatch and capture
 
@@ -558,4 +568,33 @@ next standard pass reads it.
 
 ## Validation
 
-PENDING-VALIDATION
+Run on 2026-12-06 at commit `30d46e528`, which holds everything but this
+section:
+
+- `npm run plan -- check` passes. The receipt binds the judged subject,
+  and the committed and the workspace subjects are that subject. Six rules
+  are recorded. Its two criteria advisories are on WO-244 and WO-317,
+  which this pass did not touch.
+- `npm run test:docs`: 27 of 29 tasks pass in 0 h 2 min, the plan's and
+  the receipt's among them. The console's document task was stopped at the
+  gate's memory limit, at 3,942,798,400 bytes measured against
+  3,865,470,566, and the entropy task was skipped after it. Each passes
+  when run alone, nine tasks each: `npm test -- --only console-docs` in
+  0 h 2 min and `npm test -- --only entropy` in 0 h 1 min. No run of the
+  whole document gate passed in this session. It is the stop the pass of
+  2026-12-03 met three times and the one WO-299 is filed to remove, which
+  is why that order has its slot ([Sequence](#sequence)).
+- `npm run publication:check` passes, after the engineer edition's source
+  lock was refreshed for the changed product documents.
+- `node scripts/docs-check.mjs`: no failure.
+- `node scripts/terms.mjs branch`: 18 changed files screened and no
+  line found in either mode.
+- `npx prettier --check` passes on the documents the pass changed, and
+  `git diff --check` is clean.
+- The merge into WO-342's worktree and the judge's reading of the 44
+  receipts are in
+  [the amendment record](orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md#how-each-control-this-text-names-was-checked).
+
+Not run: `npm test` and `npm test -- --review`, since the pass changes
+documents alone. The live recorder was not run, nothing was typed in an
+order's worktree, and the text for the owner was not pasted anywhere.
