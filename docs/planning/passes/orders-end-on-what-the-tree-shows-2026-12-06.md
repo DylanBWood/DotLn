@@ -79,9 +79,10 @@ of runs made it so.
 re-cut criteria and the rule, four of them blocking, and each is answered
 in the texts ([The criteria review](#the-criteria-review)). One refutation
 held nothing and left nine known issues, each with what reopens it
-([The refutation](#the-refutation)). The document gate passed 27 of its 29
-tasks: one was stopped at the gate's memory limit and one skipped behind
-it, and both pass when run alone ([Validation](#validation)). The live
+([The refutation](#the-refutation)). The document gate passes whole on one
+lane, 29 of 29 tasks. On its eight lanes it passed 27: the console's
+document task was stopped at the gate's memory limit, as on 2026-12-03,
+and one task was skipped behind it ([Validation](#validation)). The live
 recorder was not run, and the text for the owner was not pasted anywhere.
 
 ## Dispatch and capture
@@ -569,21 +570,26 @@ next standard pass reads it.
 ## Validation
 
 Run on 2026-12-06 at commit `30d46e528`, which holds everything but this
-section:
+section and the first page's paragraph on what checked the pass. The
+gate's passing run was at `9ee77a159`, which lacks only what those two
+places say of that run:
 
 - `npm run plan -- check` passes. The receipt binds the judged subject,
   and the committed and the workspace subjects are that subject. Six rules
   are recorded. Its two criteria advisories are on WO-244 and WO-317,
   which this pass did not touch.
-- `npm run test:docs`: 27 of 29 tasks pass in 0 h 2 min, the plan's and
-  the receipt's among them. The console's document task was stopped at the
+- `npm run test:docs -- --serial`: 29 of 29 tasks pass in 0 h 5 min, the
+  whole document gate on one lane, the plan's and the receipt's tasks
+  among them.
+- `npm run test:docs` on the gate's eight lanes, run before it: 27 of 29
+  tasks pass in 0 h 2 min. The console's document task was stopped at the
   gate's memory limit, at 3,942,798,400 bytes measured against
-  3,865,470,566, and the entropy task was skipped after it. Each passes
+  3,865,470,566, and the entropy task was skipped after it. Each passed
   when run alone, nine tasks each: `npm test -- --only console-docs` in
-  0 h 2 min and `npm test -- --only entropy` in 0 h 1 min. No run of the
-  whole document gate passed in this session. It is the stop the pass of
-  2026-12-03 met three times and the one WO-299 is filed to remove, which
-  is why that order has its slot ([Sequence](#sequence)).
+  0 h 2 min and `npm test -- --only entropy` in 0 h 1 min. It is the stop
+  the pass of 2026-12-03 met three times and the one WO-299 is filed to
+  remove, which is why that order has its slot ([Sequence](#sequence)).
+  That pass's record shows no run on one lane.
 - `npm run publication:check` passes, after the engineer edition's source
   lock was refreshed for the changed product documents.
 - `node scripts/docs-check.mjs`: no failure.
