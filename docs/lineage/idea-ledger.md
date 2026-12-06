@@ -40,6 +40,22 @@ are now declared above. The [decision record](../evidence/WO-084/decisions.md)
 records the legacy ledger write-back; `node scripts/lineage.mjs index` generates
 the index and `index --check` enforces this rule in `npm run test:docs`.
 
+## 2026-12-06 — Planning pass: a criterion's verdict is a function of the tree, so no count of live runs passes or returns an order (WO-342 and WO-290 amended, nothing filed); registration only; the record is the planning document
+
+Dispatch: the `planning:` dispatch of 2026-12-06, which the prompt hook
+journaled at 2026-12-06T16:07:08.770Z. The host was Claude Code 2.1.337,
+and the operator had selected Fable 5.2 at `max`. The message is captured
+in ignored intake (SHA-256
+`bad9635fc6e42126a960cdebbef47e47c8715b6c3f077ea95828b05310a6c17b`). The
+operator asked why an order was again not ending while worktrees stayed
+open, why a repair hands off with criteria unmet when a verifier fails any
+unmet criterion, and why planning files orders that cannot close. The pass
+answered from the record of WO-342, which the pass of 2026-12-03 had filed
+with three criteria that counted live runs of a model, and took those
+criteria out of that order and of WO-290. Clean-room screen: the readings
+are this repository's source, records and worktrees. Record:
+[the planning document](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06.md).
+
 ## 2026-12-03 — Planning pass: a session answers the operator first and once, shown on a recorded session of the host, and a prompt no longer reads the whole gate record (WO-341 to WO-343 filed, WO-290 placed and amended); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-12-03 for a standard pass,

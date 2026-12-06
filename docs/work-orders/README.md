@@ -4,16 +4,15 @@
 
 ## Proposed order
 
-- [x] [WO-341] — A prompt reads no gate evidence older than its session · **final-reviewed**
 - [ ] [WO-342] — A session answers the operator's messages first and once, and a recorded session is what passes it · **queued**
-- [ ] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **queued**
-- [ ] [WO-343] — A reviewer is told to publish in the spelling the host admits · **queued**
 - [ ] [WO-300] — A worker's result is one whole validated record · **queued**
 - [ ] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **queued**
+- [ ] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **queued**
+- [ ] [WO-343] — A reviewer is told to publish in the spelling the host admits · **queued**
+- [ ] [WO-299] — The status command reads a long gate record a tree at a time · **queued**
 - [ ] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **queued**
 - [ ] [WO-318] — A planning dispatch keeps an accepted worker cap · **queued**
 - [ ] [WO-307] — A read of gate evidence starts nothing · **queued**
-- [ ] [WO-299] — The status command reads a long gate record a tree at a time · **queued**
 - [ ] [WO-317] — An instance sets the time limits that a hook, a worker launch and a drive apply · **queued**
 - [ ] [WO-315] — The form for an order with parts leaves the kit · **queued**
 - [ ] [WO-288] — Core's own tooling lands as one order · **queued**
@@ -65,40 +64,6 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md](WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md)
 
-### WO-290
-
-[WO-290 — A turn that leaves a dispatch unfinished goes on once (version assigned at activation)](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: typed; blocked on WO-342.
-- References: WO-342: satisfied-by-close (unmet) — the recorded session's script, judge and fixture recording, which this order extends with two scenarios and names as a criterion.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
-
-### WO-343
-
-[WO-343 — A reviewer is told to publish in the spelling the host admits (version assigned at activation)](WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor high; verifier high; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md](WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
-
 ### WO-300
 
 [WO-300 — A worker's result is one whole validated record (version assigned at activation)](WO-300-a-workers-result-is-one-whole-validated-record.md)
@@ -132,6 +97,57 @@ None.
 - Track: machinery
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md](WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md)
+
+### WO-290
+
+[WO-290 — A turn that leaves a dispatch unfinished goes on once (version assigned at activation)](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: typed; blocked on WO-342.
+- References: WO-342: satisfied-by-close (unmet) — the recorded session's script, judge and fixture recording, which this order extends with two scenarios and runs at its handoff.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
+
+### WO-343
+
+[WO-343 — A reviewer is told to publish in the spelling the host admits (version assigned at activation)](WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor high; verifier high; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md](WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
+
+### WO-299
+
+[WO-299 — The status command reads a long gate record a tree at a time (version assigned at activation)](WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md](WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md)
 
 ### WO-301
 
@@ -184,23 +200,6 @@ None.
 - Track: machinery
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-307-a-read-of-gate-evidence-starts-nothing.md](WO-307-a-read-of-gate-evidence-starts-nothing.md)
-
-### WO-299
-
-[WO-299 — The status command reads a long gate record a tree at a time (version assigned at activation)](WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md](WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md)
 
 ### WO-317
 
@@ -437,6 +436,5 @@ None.
 [WO-317]: WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md
 [WO-318]: WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md
 [WO-319]: WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md
-[WO-341]: WO-341-a-prompt-reads-no-gate-evidence-older-than-its-session.md
 [WO-342]: WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md
 [WO-343]: WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md

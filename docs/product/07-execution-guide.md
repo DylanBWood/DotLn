@@ -1566,7 +1566,14 @@ fold validates each event's shape; the route judges its legality.
   release close, or reads `HEAD` or a commit range before the final review's
   commit. `absent-input`: the data it reads does not exist at the base and no
   step creates it. `host-behavior`: it needs a behavior of a host, service or
-  operator account the order cannot produce and names no fallback.
+  operator account the order cannot produce and names no fallback. A
+  criterion whose own command is met in one run and unmet in another on one
+  tree, with the same inputs and limits, is of this class where what
+  differed is what a model or a host did in a live session: no candidate
+  can make that verdict hold, whatever some of its runs showed. A verdict
+  that differs because a file of the tree differed, a document included,
+  is no such case
+  ([the pass of 2026-12-06](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06.md#why-wo-342-did-not-end)).
   `contradiction`: it cannot hold together with another criterion or a
   non-goal. The event carries the class, the evidence and the SHA-256 of the
   criterion's text as the order's numbered list declares it, so an amended
@@ -2665,7 +2672,10 @@ failures behind each are in the
   range for the order's own changes before the final review's commit checks
   nothing (later-phase); a criterion that reads data names where it exists at
   the base or which step creates it (absent-input); a criterion that depends on
-  a host, a service or an operator account names its fallback evidence
+  a host, a service or an operator account names its fallback evidence, and
+  what a model or a host does in a live session is evidence an order records
+  and reports, never a count a criterion asks for
+  ([how work runs](14-how-work-runs.md#2-what-a-criterion-is))
   (host-behavior); and the criteria are read against each other and the
   non-goals for a pair that cannot both hold (contradiction). These are the
   classes by which a verifier or a final reviewer records a criterion

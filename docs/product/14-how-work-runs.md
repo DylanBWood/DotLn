@@ -123,9 +123,23 @@ A control must reach the observation it names. A setup that stops early, a
 case that was not selected and a command that does not exist yet show nothing.
 A control built on a planted fault passes on its clean arm first.
 
+**A criterion's verdict is a function of the tree.** Run again on one tree,
+with the same inputs and limits, its command gives the same verdict, whoever
+runs it and at whatever model and effort. What a model or a host does in a live session is no such
+function, so a count of live runs is never a criterion: a repair cannot make
+that verdict hold, and each judgment draws it again. An order that changes
+what a session is told records sessions of the host at its handoff. Its
+handoff, its release notes and the pull request the owner merges say what each
+row showed in how many runs, and the order states what reopens its subject for
+a planning pass. The judge that reads a recording is a criterion, checked on
+fixed recordings
+([the pass of 2026-12-06](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06.md#why-wo-342-did-not-end)).
+
 **Before filing**, the planner runs each control it can, keeps the output and
-records the commit it ran at. The criteria review reads every order the pass
-files or changes, before the refutation.
+records the commit it ran at. For each criterion it also asks what the
+criteria review is not asked: whether a correct candidate can fail it, and
+what ends the order if it comes back twice. The criteria review reads every
+order the pass files or changes, before the refutation.
 
 **At the start**, before any source changes, an order's first step runs every
 control that can run at the base and that the planner did not run, and every
@@ -141,7 +155,8 @@ itself builds runs when that part is built, and the handoff carries its
 output.
 
 **From the merge:** the form, in the order template; the planner's runs; the
-criteria review. **Not filed:** a filing check that refuses a formless
+criteria review. **From the merge of the pass of 2026-12-06:** the rule on a
+verdict and on live runs. **Not filed:** a filing check that refuses a formless
 criterion, and the blind prediction of each control as mechanism. WO-295, an
 open order, stays parked as it was filed.
 
@@ -194,7 +209,11 @@ filing, or he authorizes it then.
 **Until the re-cut is available.** WO-319 carries the second-judgment re-cut
 and the changes to the verifier's and reviewer's instructions. In the
 meantime each order carries its grounds for return and its rule on what the
-judge reads again after a repair.
+judge reads again after a repair. A repair that answers the second return of
+one criterion says so in its handoff's first paragraph and writes out the
+amended criterion it recommends, with the line that binds it, for the owner's
+one authorization. Raising a hold's ceiling releases the order and re-cuts
+nothing, so it is not the answer to a criterion that keeps coming back.
 
 ## 4. How the queue runs
 

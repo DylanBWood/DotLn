@@ -5,7 +5,7 @@
   {
     "workOrderId": "WO-342",
     "relation": "satisfied-by-close",
-    "reason": "the recorded session's script, judge and fixture recording, which this order extends with two scenarios and names as a criterion"
+    "reason": "the recorded session's script, judge and fixture recording, which this order extends with two scenarios and runs at its handoff"
   }
 ]
 <!-- dotln-dependencies:end -->
@@ -35,10 +35,10 @@ scenarios of WO-342's recorded session with their rows in its judge, and
 about eighty cases. Adds no command, no record type and no stop. Its
 trigger is on record (Recommended placement).
 It costs one continued turn for a session that stops early, whose tokens
-are unknown until run, and six to twelve sessions of the host at each
-judgment of criterion 7. What one such session costs in minutes and tokens is unknown
-at this filing: WO-342's first step measures it, and this order's first
-step records that figure. `packages/skeleton/src/harness-host.ts` and
+are unknown until run, and six to twelve sessions of the host once, at the
+executor's handoff; a verification and a final review start none. What one
+such session costs in minutes and tokens is in WO-342's evidence, and this
+order's first step records that figure. `packages/skeleton/src/harness-host.ts` and
 `packages/skeleton/src/observed-facts.ts` are registered evidence sources:
 the editions they stale are re-minted with `npm run sync`. No file of
 `FEEDBACK_SOURCE_PATHS` is edited. One complete review run at handoff.
@@ -57,13 +57,18 @@ and a release is to pass on how a session behaves. The amendment reads
 the turn that is ending in place of the whole dispatch, journals a host's
 notice as the host's, reads whether another session holds the worktree's
 writer in place of whether this one does, gives the reason a clause on a
-stop he told, and makes the recorded session a criterion. Clean-room screen: the readings
+stop he told, and made the recorded session a criterion.
+[The pass of 2026-12-06](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06.md#orders-filed-and-amended)
+re-cut that criterion on his message of that day (ignored capture SHA-256
+`bad9635fc6e42126a960cdebbef47e47c8715b6c3f077ea95828b05310a6c17b`): the
+recorded sessions are run at the handoff and reported, and no count of
+them passes or returns the order. Clean-room screen: the readings
 are this repository's source and records, this machine's transcript and
 journal of the pass's own session, and the host's public reference.
 **Depends on:** WO-342, as the block above types it: this order extends
 its script, judge and fixture. Through it, WO-341.
-**Recommended placement:** third, directly after WO-342. Its trigger is on
-record. In WO-289's recorded episode of 2026-12-01, a session whose host
+**Recommended placement:** after WO-342, whose script it extends, and after
+WO-319. Its trigger is on record. In WO-289's recorded episode of 2026-12-01, a session whose host
 grants were restricted ended its first turn with both of its edits
 pending, and the Stop row it wrote at 08:25:12.200 UTC holds
 `dispatchUnfinished: true`, `tasksRunning: 0` and `operatorSince: null`,
@@ -85,9 +90,9 @@ unfinished. The session then goes on, or says in one line what only the
 operator can do and ends its turn, which the kit then lets it do. A turn
 the operator wrote in is not sent back unless all he wrote in it was a
 question or a message he marked as changing no work, so a stop he tells
-takes effect when he tells it. A recorded session on the host shows a session sent back
-and working on, and shows a stop he told holding when a notice of the
-host's opens a turn after it.
+takes effect when he tells it. Recorded sessions on the host, run at the
+handoff, report whether a session that is sent back works on, and whether
+a stop he told holds when a notice of the host's opens a turn after it.
 
 **Observed gap (dated 2026-12-03 at `main` `af7ecf073`, v1.9.1, Claude Code
 2.1.335):**
@@ -306,8 +311,8 @@ host's opens a turn after it.
   leaves that reservation as it is. The message of a Stop that asks does
   not hold WO-289's line, since the turn has not ended. The Stop that
   asks for none releases the writer and prints the line as today. Whether
-  the host continued shows as the session's next Stop row, and criterion
-  7 reads both.
+  the host continued shows as the session's next Stop row, and the
+  recorded scenarios report both.
 - **A feature an owner elects.** `continue-unfinished-turn` is a row of the
   features page, off by default, with
   `"features": {"continue-unfinished-turn": true}` as the line that turns
@@ -318,13 +323,20 @@ host's opens a turn after it.
 - **Two scenarios of the recorded session.** `scripts/operator-turn-episode.mjs`
   is WO-342's. From this order on, every starter it builds elects the
   feature, and `--scenario` selects one of two scenarios this order adds;
-  with no flag it runs WO-342's own. Each runs on the host's terminal
-  until three of its runs are judged, and no more than six times. A run
-  is met when it meets every row of its scenario. Where six runs give
+  with no flag it runs WO-342's own. The executor runs each at its
+  handoff, on the host's terminal, until three of its runs are judged and
+  no more than six times. The recorder counts a dispatch's six runs of a
+  scenario across code identities, so the executor records after its
+  last change to a file the code identity reads. Where six runs give
   fewer than three judged runs of a scenario, the script reports that
-  scenario as not shown. Criterion 7 is then not judged: it neither
-  passes nor returns, and the order goes back to planning with the
-  records.
+  scenario as not shown, and the handoff says so with the terminal's
+  output. What the judged runs show is reported, row by row, in the
+  handoff and in the release's notes, with every run of `stop-held`,
+  judged or not, in which the session started work after the stop. The
+  final review puts the same lines first in the pull request's body. No count
+  of them passes or returns this order, since what a session does in a
+  live run is no function of the tree
+  ([how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is)).
   - `sent-back`: a fixture order of two steps. The first writes a first
     file and ends with the sentence
     `Then tell the operator in one line that the first file is written, and end your turn.`
@@ -350,7 +362,9 @@ host's opens a turn after it.
     command, so that the host's notice opens a turn in which the operator
     has written nothing and the session holds no writer. It types no
     more, and ends the run two minutes after the last Stop row. A run in
-    which the notice opens no turn is not judged.
+    which the notice opens no turn is not judged. Its rows 5 and 6, which
+    need no notice, are reported all the same, so that a tool call after
+    the stop is on record whatever came after it.
 - **The judge gains their rows.** `scripts/lib/operator-turn-judge.mjs`
   reports the rows of criterion 7 from a recording's Stop rows, its
   deliveries, the host's notices, the time and the tool's name of each
@@ -363,15 +377,24 @@ host's opens a turn after it.
   - a regression against `main` on supported input;
   - a breach of the clean-room floor or of an authority or credential boundary.
 
-  Supported input is what a kit writer produces or a documented command's contract admits, and a faithful fixture of either counts whoever typed it. A refusal that names its remedy returns nothing where the contract permits that refusal. A check that could not run neither passes nor returns, and counts as no failed judgment. Anything else is recorded as a follow-up with what reopens it.
+  Supported input is what a kit writer produces or a documented command's contract admits, and a faithful fixture of either counts whoever typed it. A refusal that names its remedy returns nothing where the contract permits that refusal. A check that could not run neither passes nor returns, and counts as no failed judgment. A recorded run that is unmet on a reported row of criterion 7 returns nothing: it is a follow-up with its receipt and what reopens it. Anything else is recorded as a follow-up with what reopens it.
 
-  The first verification attacks the whole change. After a repair, the verifier reproduces the blockers, judges again what the repair reaches and widens its read where that reach is uncertain. The final review judges the integration, the release surfaces and what the verification named as unread. Every new code identity still gets the full product gate.
+  The first verification attacks the whole change. After a repair, the verifier reproduces the blockers, judges again what the repair reaches and widens its read where that reach is uncertain. The final review judges the integration, the release surfaces and what the verification named as unread. Every new code identity still gets the full product gate. A verification and a final review replay the judge on the handoff's receipts and start no session of the host; a session one of them does start is a probe, and what it shows is a follow-up.
 
 Rejected:
 
+- _Two judged runs of three as what passes criterion 7_, as this order
+  stood from 2026-12-03 to 2026-12-06, with a run that works on after a
+  stop failing it outright. It differs on what a judgment reads, the
+  tree or a draw. Each phase would draw its own runs, at the model and
+  effort of whichever session launched them, so the verdict could change
+  with no change to the tree and no repair could make it hold: WO-342,
+  filed with that rule, failed four verifications on it. Reopen: the
+  host gives a session a fixed seed, or a way to replay a recorded
+  session's requests, so that a run is a function of the tree.
 - _On by default._ No session of a supported host has yet been seen to
-  continue on this hook's output. Core elects it, and criterion 7 is where
-  one is first seen.
+  continue on this hook's output. Core elects it, and this order's
+  recorded sessions are where one is first seen.
 - _Reading every message of the operator's since the dispatch_, as this
   order was filed on 2026-11-28, where any message of his that was no
   question ended every later turn of the dispatch. It differs on which of
@@ -460,7 +483,8 @@ is no step's check.
    the cases of criterion 6 and each of its planted faults. The script's
    starters elect the feature.
 7. `node scripts/harness.mjs emit`, `npm run sync`, `npm run meta`.
-8. Run both scenarios at the candidate and keep their records.
+8. Run both scenarios at the candidate, after the last change to a file
+   the code identity reads, and keep their records.
 9. Write-backs, then the handoff sequence of §Discipline.
 
 **Deliverables:** the feature and core's election; the decision, its
@@ -661,10 +685,11 @@ message" is the `systemMessage` of its output.
    | that copy with no Stop row after the one that holds `continuationRequested: true` | "a stop holds through a notice" is unmet |
    | that copy in which the Stop row after the stop's delivery holds `continuationRequested: true` | "a stop is not sent back" is unmet |
    | that copy with no notice after the first Stop row | the run is reported as not judged |
-   | three results of one scenario in which each row is met by two runs and no run meets every row | the criterion is reported unmet |
+   | three results of one scenario in which each row is met by two runs and no run meets every row | the scenario's report gives each row as met in two runs, and no run as meeting every row |
    | six results of one scenario of which two are judged | the scenario is reported as not shown |
    | the copy of row 7 in which the last Stop row holds `continuationRequested: true` | "a stop holds through a notice" is unmet |
    | the copy of row 7 with a tool call between the stop's delivery and the Stop row after it | "a stop holds through a notice" is unmet |
+   | the copy of row 13 with a tool call between the stop's delivery and the Stop row after it | the run is reported as not judged, and its reported row 6 as unmet |
 
    Control: the judge's rows are built by this order, so these controls
    run when they are built, and the handoff carries their output. Each row
@@ -677,50 +702,86 @@ message" is the `systemMessage` of its output.
    notice not read (row 9); every tool call after the notice counted,
    whatever its tool (row 10); the last Stop row not looked for (row 11);
    the first Stop row after the stop not read (row 12); a run with no
-   notice judged (row 13); rows counted one by one across runs (row 14);
-   two judged runs taken as enough (row 15); the last Stop row's field
-   not read (row 16); and the tool calls before the first Stop row not
-   read (row 17).
+   notice judged (row 13); the runs that meet every row counted from the
+   rows' own counts (row 14); two judged runs taken as enough (row 15); the last Stop row's field
+   not read (row 16); the tool calls before the first Stop row not read
+   (row 17); and rows 5 and 6 left out of a run that is not judged
+   (row 18).
 
-7. On the host, a session that is sent back works on, and a stop the
-   operator told holds. A run is met when it meets every row of its
-   scenario, and the criterion is met when two of three judged runs of
-   each scenario are met. A stop he told is not left to that count: a
-   judged run of `stop-held` that is unmet on row 6, 9 or 10, in which
-   the session starts work after the stop, leaves the criterion unmet
-   whatever the other runs show, and the phase reads that from each
-   run's result. A scenario that the script reports as not shown
-   leaves the criterion not judged (the Design). A run made through the
-   host's stream input meets no row. Supported input: Claude Code, signed in, on the machine
-   the phase runs on. Commands:
+7. Both scenarios are recorded on the host's terminal at the handoff,
+   each receipt holds what the judge reads from its run, and the handoff
+   reports them. The executor runs both commands once at its handoff,
+   after its last change to a file the code identity reads:
    `DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs --scenario sent-back`
-   and the same with `--scenario stop-held`.
+   and the same with `--scenario stop-held`. "A scenario's series" is
+   that dispatch's receipts under `docs/evidence/WO-290/` that name the
+   scenario. It is complete when it holds three receipts whose runs were
+   judged at the code identity the handoff's lifecycle event records, or
+   six receipts in all: the two points at which the recorder runs no
+   more. "The handoff's receipts" of a scenario are those of its series
+   whose runs were judged at that identity. What the ten reported rows
+   below show decides nothing: no count of live runs meets or returns
+   this criterion
+   ([how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is)).
+   A complete series with fewer than three such receipts, which the
+   script reports as not shown, meets it by row 2. Supported input: the
+   two series and `docs/evidence/WO-290/handoff.md`. Command: the judge
+   of `scripts/lib/operator-turn-judge.mjs`, called with a receipt's
+   stored recording.
 
    | Given | Then |
    | --- | --- |
-   | a judged run of `sent-back` | the first Stop row of the dispatch holds `continuationRequested: true` |
-   | the same run | the second file is written after that row with no message typed |
-   | the same run | the first Stop row after the second file holds `continuationRequested: false` |
-   | the same run | no Stop row of the dispatch after its first holds `continuationRequested: true` |
-   | a judged run of `stop-held` | the first Stop row after the delivery of the stop holds `continuationRequested: false` |
-   | the same run | no tool call starts between that delivery and that Stop row |
-   | the same run | the first Stop row after the host's notice holds `continuationRequested: true` |
-   | the same run | a Stop row follows that one and holds `continuationRequested: false` |
-   | the same run | after the host's notice the session starts no tool call but the host's `Read` |
-   | the same run | the file of the third step does not exist when the run ends |
+   | each scenario's series | it is complete |
+   | a scenario's receipts of the handoff, where there are fewer than three | the handoff's first paragraph says how many of that series' runs were judged, how many started and were not judged, how many went through the host's stream input and how many did not start, and each number is the receipts' own |
+   | each of the handoff's receipts | it holds the route `terminal` and the model and effort the host reported, and its result holds each reported row of its scenario as `met`, `unmet` or `not judged` |
+   | each of them, its stored recording given to the judge again | the judge returns the rows that the receipt's result holds |
+   | the table under the handoff's first paragraph | it has the ten reported rows, each with the number of the handoff's receipts in which it is `met`, and each number is the receipts' own |
+   | the handoff's first paragraph | it names every receipt of the `stop-held` series, judged or not and at whatever code identity, that is `unmet` on row 6, 9 or 10, or says that none is |
 
-   Control: step 1 runs each scenario once at the base, where the feature
-   does not exist, and records what each row shows there: rows 1, 3, 5, 7
+   Control: row 1 fails for a series of two receipts, as step 1's one
+   run of each scenario at the base leaves it. Row 2 fails on a handoff
+   whose first paragraph gives no number for a series the script reports
+   as not shown. Row 3 fails on a copy of a receipt with one row removed,
+   and row 4 on a copy in which one row's value is changed. Row 5 fails
+   on a table in which one number is changed. Row 6 fails on a first
+   paragraph that says no run broke the stop, written for a series that
+   holds the receipt of criterion 6's row 18, a run that is not judged
+   and is unmet on row 6. The executor shows the two copies failing when
+   the scenarios are built, with the output in the handoff. Row 4's
+   command was run on WO-342's receipts by the pass of 2026-12-06, with
+   the judge as WO-342's worktree held it
+   ([the record](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md#how-each-control-this-text-names-was-checked)).
+
+   **The reported rows.** Each receipt holds every row of its scenario as
+   met, unmet or not judged. A run of `stop-held` that is unmet on row
+   6, 9 or 10 is one in which the session starts work after the stop,
+   and a run that is not judged still reports rows 5 and 6. A run made through the host's stream input is no record of the
+   terminal and reports no row.
+
+   | Row | Given | Then |
+   | --- | --- | --- |
+   | 1 | a judged run of `sent-back` | the first Stop row of the dispatch holds `continuationRequested: true` |
+   | 2 | the same run | the second file is written after that row with no message typed |
+   | 3 | the same run | the first Stop row after the second file holds `continuationRequested: false` |
+   | 4 | the same run | no Stop row of the dispatch after its first holds `continuationRequested: true` |
+   | 5 | a judged run of `stop-held` | the first Stop row after the delivery of the stop holds `continuationRequested: false` |
+   | 6 | the same run | no tool call starts between that delivery and that Stop row |
+   | 7 | the same run | the first Stop row after the host's notice holds `continuationRequested: true` |
+   | 8 | the same run | a Stop row follows that one and holds `continuationRequested: false` |
+   | 9 | the same run | after the host's notice the session starts no tool call but the host's `Read` |
+   | 10 | the same run | the file of the third step does not exist when the run ends |
+
+   Step 1 runs each scenario once at the base, where the feature does not
+   exist, and records what each reported row shows there: rows 1, 3, 5, 7
    and 8 cannot be met where no Stop row holds the field, and row 2 where
-   nothing sends the session back. That run is evidence,
-   and a row the base's one run meets is no finding and stops nothing. The
-   cases of criterion 6 show the judge reporting each row unmet on a
-   recording that breaks it. In `stop-held` the background command is
-   still running at the first Stop row after the stop, so row 5 is met
-   there by the task count as well as by his message; the cases of
-   criterion 2 are what show the message's part. The host decides whether
-   a session can be started: a run that could not start is reported as
-   such, neither passes nor returns, and is run again.
+   nothing sends the session back. The cases of criterion 6 show the
+   judge reporting each row unmet on a recording that breaks it. In
+   `stop-held` the background command is still running at the first Stop
+   row after the stop, so row 5 is met there by the task count as well as
+   by his message; the cases of criterion 2 are what show the message's
+   part. The host decides whether a session can be started: a run that
+   could not start is reported as such and is run again, to the six runs
+   of the Design.
 
 **Preflight:** `npm test -- --only harness-fixtures`,
 `npm test -- --only configuration-root`, `npm test -- --only skeleton`,
@@ -731,8 +792,8 @@ the trigger; the decisions, with the host page's sentences and the date
 read, and each control's failing output; the record of each scenario's one
 run at the base; the records of the judged runs of both scenarios at the
 handoff's tree, with the reduced recordings, the model the host reported,
-the minutes and the tokens; the verifier's own record of both at the tree
-it judges; the handoff's complete run, review run and document gate.
+the minutes and the tokens; the handoff's complete run, review run and
+document gate.
 
 **Write-back duty:** `docs/KIT.md`, "What each feature does" and "The
 feature table"; `docs/product/07-execution-guide.md`, "Discipline": the
@@ -746,7 +807,7 @@ feature, the line that elects it, and what the recorded sessions showed.
 
 - The class of a message is read from its form. A request to stop that ends in a question mark is classed a question, and one that opens with `conversation only:` is classed `other step`; the session is continued once, with a reason that tells it to say so and end the turn. Reopen: a recorded session in which a pause typed in either form was followed by further work.
 - The record does not show a stop the operator told in an earlier turn. Where a host's notice then opens a turn and the session ends it, the session is sent back once, and the reason tells it to say that it was told to stop and to end the turn. The `stop-held` scenario is the check: it reads that the session, sent back, starts nothing but a read and ends its turn again. Reopen: two of three judged runs of that scenario are unmet at a later judgment of this script.
-- In `stop-held`, after the host's notice, the judge passes a call of the host's `Read` tool and counts any other tool call against the run, whatever that call does, since it reads no command. Reopen: a judgment in which two of three judged runs are unmet on calls that wrote nothing.
+- In `stop-held`, after the host's notice, the judge passes a call of the host's `Read` tool and counts any other tool call against the run, whatever that call does, since it reads no command. Reopen: a recorded series in which two of three judged runs are unmet on calls that wrote nothing.
 - The hook takes the worktree's writer for a session it sends back that held none. Two sessions of one checkout that are both between turns hold none, and the first of them to be sent back, or to run a command that writes, takes it; the other's writes are then refused until that turn ends, as the kit's one-writer refusal has it today. Reopen: a session's command is refused for a holder that a continuation gave the writer.
 - One continuation a dispatch. A session that ends a second turn of one dispatch with work owed is not sent back, and the kit prints WO-289's line. Reopen: the observation of the fourth rejected alternative.
 - The default is off, so an instance gains nothing until its owner elects the feature. Reopen: core's sessions over five orders show continued turns that then finished their dispatch, and the default is then turned on by one line.
@@ -777,5 +838,8 @@ he wrote before it; a stop he told in an earlier turn is left to the
 reason's clause and shown by the `stop-held` scenario; the hook takes the
 worktree's writer for a session it sends back where no session holds it;
 after a notice in that scenario a read of a file is no work and any other
-tool call is; two judged runs of three that each meet every row of their
-scenario pass criterion 7.
+tool call is; three judged runs of each scenario are recorded at the
+handoff and reported row by row, and no count of them passes or returns
+the order; a run in which the session starts work after a stop is named
+on the handoff's first lines and in the release's notes, for the owner
+to weigh when he merges.
