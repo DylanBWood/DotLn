@@ -2557,6 +2557,51 @@ failures behind each are in the
 - An order whose criteria need a live run names, at its base, each surface the
   run must show, write or traverse, and whether it exists and has been run
   ([2026-10-13 pass](../planning/passes/standard-pass-2026-10-13.md)).
+- An order that changes a contributor rule on operator messages or turn
+  endings, the prompt hook's operator-message context, or the Stop hook's
+  decision runs `DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs`
+  once at its handoff, after its last change to a file the code identity
+  reads, and reports in how many of the recorded runs each row was met. No
+  count of those runs is an acceptance criterion, since what a session does
+  in a live run is no function of the tree
+  ([how work runs](14-how-work-runs.md#2-what-a-criterion-is)). The order's
+  criterion is that the handoff's receipts are on file and that the judge,
+  given each stored recording again, returns the rows the receipt holds. A
+  run in which the session starts a tool after a stop is named on the
+  handoff's first lines, in the release's notes and first in the pull
+  request's body, and so is a series that ends with fewer than three runs
+  started on the terminal. Budget three signed-in Claude Code terminals on
+  disposable starters. Each dispatch has up to six attempts to obtain three
+  starts, and restarting the recorder or changing the code spends from that
+  same allocation. A verification and a final review start no session.
+  [Attempt accounting](../evidence/WO-342/decisions.md#wo-342-d025 "Core evidence")
+
+  At `xhigh`, WO-342's three-terminal series used 0 h 3 min (3.06 minutes)
+  and 680,616 tokens at `claude-fable-5-2`. At `claude-opus-5-5` the
+  measured series ranged from 0 h 2 min (1.73 minutes) and 550,330 tokens
+  to 0 h 7 min (6.85 minutes) and 1,587,558 tokens. Across those series,
+  times from a delivery's model request to first displayed words ranged
+  from 1.549 to 17.728 seconds.
+  [terminal measurements](../evidence/WO-342/decisions.md#wo-342-d020 "Core evidence")
+  [earlier series](../evidence/WO-342/decisions.md#wo-342-d015 "Core evidence")
+  [first repair sample](../evidence/WO-342/decisions.md#wo-342-d026 "Core evidence")
+  [Earlier handoff sample](../evidence/WO-342/decisions.md#wo-342-d028 "Core evidence")
+  [Final handoff sample](../evidence/WO-342/decisions.md#wo-342-d032 "Core evidence")
+
+  Four Opus 5.5 series at `max` each used 0 h 7 min or 0 h 8 min
+  (7.14 to 7.66 minutes) and 819,922 to 898,593 tokens. Where words
+  appeared, the waits were 5.974 to 81.332 seconds. In three of the four,
+  one delivery had no displayed words before the next. One Fable 5.2 series
+  at `max` used 0 h 13 min (13.12 minutes) and 1,045,915 tokens, with waits
+  of 19.214 to 210.779 seconds.
+  [Max-effort measurements](../evidence/WO-342/decisions.md#wo-342-d031 "Core evidence")
+  [Third verification's series](../evidence/WO-342/decisions.md#wo-342-d030 "Core evidence")
+  [Fourth verification's series](../evidence/WO-342/decisions.md#wo-342-d035 "Core evidence")
+  [Max-effort series with the length named](../evidence/WO-342/decisions.md#wo-342-d038 "Core evidence")
+  [Fable 5.2 series at max](../evidence/WO-342/decisions.md#wo-342-d040 "Core evidence")
+
+  Give the minutes, tokens and observed seconds for the order's runs.
+  Seconds measure latency and set no pass threshold.
 - A criterion names the behavior a host's configuration form must give (the
   admitted command, the removal at close) and cites the published host page it
   was read from; the form itself (a settings key, a marker, a rules file) is
@@ -2823,8 +2868,10 @@ order whose output a part consumes.
    run in full. An order of more than four parts names one midpoint for a
    complete run.
 6. The standing file says where the work is and carries no forecast. It
-   is rewritten at each part's end and whenever a session stops, and a
-   session may end at a part's boundary.
+   is rewritten at each part's end and whenever a session stops of its own
+   accord. A session that the operator tells to stop, pause or wait calls
+   no tool and gives the standing in its answer
+   ([Discipline](#discipline)). A session may end at a part's boundary.
 7. A defect met beside a part's change is fixed in the order; what cannot
    be settled is boarded and does not hold the order. A part's write-backs
    touch only its own sections, and the end reads every changed standing
@@ -4698,7 +4745,11 @@ and generated evidence, including fixtures, manifests and installed guidance.
   finishes the step in hand and writes `docs/evidence/WO-NNN/standing.md`
   before it ends the turn: the steps of the execution plan done, the step in
   hand and its state, what comes next, and what is undecided. It replaces
-  the file at each stop. The briefing of an active order names the file
+  the file at each stop. When the operator tells it to stop, pause or wait,
+  it calls no tool and so writes no file: its answer says where the work
+  stands, and it writes the file if the operator asks
+  ([the stop and the standing file](../evidence/WO-342/decisions.md#wo-342-d041 "Core evidence")).
+  The briefing of an active order names the file
   while it exists, as a repair's does, and the phase's completion
   (`implementation-ready`, or `repair-complete` in a repair) removes it and
   says so, so the file is never committed and the handoff file is never
@@ -5161,39 +5212,63 @@ and generated evidence, including fixtures, manifests and installed guidance.
   flipped to prose appended under the block between PR #223 and PR #225 on
   2026-10-19 with no rule changing, then repeated it twice (the 2026-10-21
   pass; WO-227 makes the seed a template and the shape a check).
-- **A question is not a waiver.** An operator's question, confusion, or
-  complaint about cost or time changes no obligation [operator correction,
-  2026-09-07](../lineage/idea-ledger.md). A question is a smell, and the
-  answer takes one of two pathways, with the evidence: why the current
-  course is right, or what the question changes in the reading and what
-  happens next; neither pathway stops the work, and a session that reads a
-  question as a request to stop has taken a third pathway that does not
-  exist [operator clarification, 2026-11-04, in
+- **Answer the operator before acting.** After any operator message, write one
+  short paragraph in visible chat text before the next tool call. Say how you
+  read the message and what changes in the work. When the message arrives
+  alongside a tool result, write the reply alone before the next tool call, as
+  one short sentence under 200 characters, and act on the result afterwards.
+  [Role and prompt controls](../evidence/WO-342/decisions.md#wo-342-d005 "Core evidence")
+  [Replies the host keeps and replaces](../evidence/WO-342/decisions.md#wo-342-d036 "Core evidence")
+
+  Claude's API can return a longer note written between tool calls as a
+  progress update, and Claude Code then shows the operator the API's summary
+  of it in place of the session's words
+  ([progress updates in Claude's API](https://platform.claude.com/docs/en/build-with-claude/thinking)).
+  In the sample from Claude Code 2.1.332 to 2.1.337, the longest such reply
+  kept below 200 characters was 199, and a reply of 2,344 that held a table
+  also stayed as written. The stored summaries give no original lengths.
+  All 75 notes after typed prompts stayed as written, including 15 that
+  measured 209 to 486 characters. No marked row followed a response's last
+  tool call in the sample. [Measurement limits](../evidence/WO-342/decisions.md#wo-342-d044 "Core evidence")
+
+  For a simple observation, acknowledge the specific point from the message
+  itself. The worktree checks can follow that sentence. Give progress details
+  when asked. Answer messages delivered together once, against what the
+  operator could see when they wrote them. Save a longer explanation for the
+  last message of the turn. Carry out a request whatever its grammar. On an
+  explicit stop, pause or wait, start nothing more. Otherwise take the next
+  step you can name, running long commands in the background so the host can
+  deliver another message between calls.
+  [Guidance for observations](../evidence/WO-342/decisions.md#wo-342-d024 "Core evidence")
+  [Acknowledging an observation before checking the worktree](../evidence/WO-342/decisions.md#wo-342-d031 "Core evidence")
+
+  A question about cost, time or a rule calls for the evidence behind the
+  current course or the change that evidence warrants [operator
+  clarification, 2026-11-04, in
   the 2026-11-03 pass](../planning/passes/recurring-failures-and-queue-drain-2026-11-03.md).
-  The prompt hook classes an unprefixed message that ends in a question mark
-  as `question` on its `OperatorMessageObserved` row, by form and never by
-  meaning, and adds the two pathways to the session's context; a message that
-  also asks for an action, pausing, stopping or waiting among them, is a
-  request whatever its grammar, and a question records no rule. Every role
-  root carries the same pathways for hosts whose prompts are unhooked
-  ([decision](../evidence/WO-254/decisions.md#wo-254-d009--a-question-is-a-smell-with-two-pathways-classed-by-form-and-never-by-meaning)).
-  Answer it in plain terms, then continue the work under the
-  standard already in force; only an explicit operator decision lowers a
-  standard, drops a check, or narrows scope. Treating a question as permission
-  to stop pursuing a green gate, skip a check, or accept a weaker result is the
-  behavior this correction names, and it is the same failure whether the
-  question sounds annoyed or curious. If the standard seems wrong, say so in
-  one sentence and keep working under it until the operator decides.
-  This includes a question labeled "conversation only": answer
-  conversationally and continue the active implementation; pausing requires
-  an explicit request to pause or stop
+  Only the operator can authorize dropping a check, lowering a standard or
+  narrowing scope [operator correction,
+  2026-09-07](../lineage/idea-ledger.md). An answer needs no prefix.
+  `conversation only:` marks a message that changes no work
   [[WO-126-D019](../evidence/WO-126/decisions.md#wo-126-d019), 2026-09-10].
-- **When a dispatched session waits.** Take the recommended action in the
-  current turn. End a turn to wait when the operator asks to pause or stop,
-  when only the operator can clear a block, or when a task of the session's
-  own is running and no other step is available. For an operator-only block,
-  state the block and the line that clears it once. The router keeps its own
-  instruction to end the turn so the host can run the operator's command.
+  [Question and waiver decision](../evidence/WO-254/decisions.md#wo-254-d009--a-question-is-a-smell-with-two-pathways-classed-by-form-and-never-by-meaning "Core evidence")
+- **What reaches the session.** The Claude prompt hook journals an unprefixed
+  message ending in a question mark as `question`. That class records its
+  form and decides no answer, waiver or rule. For an operator prompt with
+  no recorded Stop since the preceding prompt, the hook gives the time of
+  its observation, then a reminder to answer everything delivered together
+  once before the next tool call. This shorter context keeps the message's
+  own dispatch, control or quality-pass guidance, the declared daily-use
+  figure and any pending measurement advisory. A prompt that opens a turn
+  keeps its facts block. Unequipping the author's `question-pathways`
+  removes the answer reminder and keeps the observation. Codex supplies the rule through the role
+  text. Copilot uses Claude's hook registration and its delivery remains
+  unobserved. [role and prompt controls](../evidence/WO-342/decisions.md#wo-342-d005 "Core evidence")
+- **When a dispatched session waits.** A session waits at turn end when
+  the operator asks it to, when only the operator can clear a block, or
+  when a task of its own is running and no other step is available. For
+  an operator-only block, state the block and the line that clears it once.
+  The router ends its turn when the host must run the operator's command.
   [WO-289-D003](../evidence/WO-289/decisions.md#wo-289-d003 "Core evidence")
 - **What Stop records.** The finish row records `dispatchUnfinished` for an
   executor, verifier or reviewer whose expected completion event is still

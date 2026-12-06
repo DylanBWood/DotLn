@@ -1838,7 +1838,11 @@ figure.
 
 The standing is `docs/evidence/WO-NNN/standing.md`, which the executor
 writes whenever it stops with its order unfinished, and replaces at the
-next stop. It holds:
+next stop. When you tell it to stop, pause or wait, it calls no tool and so
+writes no file: its answer says where the work stands, and you can ask it
+for the file
+([the stop and the standing file](evidence/WO-342/decisions.md#wo-342-d041 "Core evidence")).
+The file holds:
 
 - the steps of the execution plan done;
 - the step in hand and its state;
@@ -3179,16 +3183,101 @@ signed in to:
 
 #### An operator's question
 
-An unprefixed operator message that ends in a question mark is journaled
-with the class `question`, by its form alone.
+You can message a working session in ordinary language. With the author's
+`question-pathways` rule equipped, the role asks the session to reply in one
+short paragraph of visible chat text before its next tool call.
+[Rules a pass records](#rules-a-pass-records)
 
-- Claude's hook adds a note to that turn: the next message answers it, with
-  the evidence, either why the current course is right or what the question
-  changes and what the session will now do differently, and the session
-  keeps working. An action the message also asks for, a pause included, is
-  done.
-- Under Codex the role text carries the same two answers.
-- A question records no rule ([Rules a pass records](#rules-a-pass-records)).
+When your message arrives alongside a tool result, the role asks for that
+reply alone, in one short sentence under 200 characters. Claude's API can
+return a longer note written between tool calls as a progress update, and
+Claude Code then shows you the API's summary. In the sample from Claude Code
+2.1.332 to 2.1.337, 760 of 761 notes kept as text after a tool result were
+under 200 characters. A stored summary gives no original character count.
+[Replies the host keeps and replaces](evidence/WO-342/decisions.md#wo-342-d036 "Core evidence")
+[What the length measurement establishes](evidence/WO-342/decisions.md#wo-342-d044 "Core evidence")
+[Progress updates in Claude's API](https://platform.claude.com/docs/en/build-with-claude/thinking)
+
+If you are simply observing the work, the session acknowledges what you
+reported before checking the worktree. You can ask for a progress report
+when you want detail. Messages delivered together get one answer based on
+what you could see when you sent them. The session then takes the next
+step, or starts nothing more when you ask it to stop or wait.
+`conversation only:` marks a message that changes no work. An unprefixed
+message ending in a question mark is journaled as `question`. That class
+describes its form and decides no answer or rule.
+[Guidance for observations](evidence/WO-342/decisions.md#wo-342-d024 "Core evidence")
+[Acknowledging an observation before checking the worktree](evidence/WO-342/decisions.md#wo-342-d031 "Core evidence")
+
+Claude's prompt hook dates its observation when it finds no recorded Stop
+after the preceding prompt. It follows that line with the answer reminder
+when the rule is equipped. The opening prompt keeps its facts block.
+Codex gives the instruction in the role text. Copilot reuses the Claude
+registration and its behavior on these messages remains unobserved.
+[Role and hook checks](evidence/WO-342/decisions.md#wo-342-d005 "Core evidence")
+
+Claude Code can queue a message typed during a turn until a boundary
+after a tool call or until the turn ends. The hook's observation time and
+the time the model receives it can differ. In Claude Code 2.1.275 and
+later, press **Ctrl+Enter** to send queued input at once. In terminals
+that cannot distinguish Ctrl+Enter
+from Enter, press **Ctrl+X**, then **Ctrl+S**.
+[Claude Code interactive mode](https://code.claude.com/docs/en/interactive-mode#when-claude-code-sends-what-you-queued)
+
+A message sent while the hook of the prompt before it is still running
+waits longest. That hook runs for about a second after a dispatch phrase.
+In eleven recorded sessions on Claude Code 2.1.335 and 2.1.336, the host
+held such a message until the running turn ended and then sent it as a
+prompt of its own. Until it had gone out, the host passed nothing typed
+after it to the running turn, a request to stop included. In three
+sessions that typed the next message after the turn's first model request,
+the host held nothing: each message reached the running turn when the
+running tool call returned.
+[Queue observations](evidence/WO-342/decisions.md#wo-342-d018 "Core evidence")
+[Sessions with a clear queue](evidence/WO-342/decisions.md#wo-342-d020 "Core evidence")
+
+Core work orders can explicitly run
+`DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs` to record
+three signed-in Claude Code terminals. Each dispatch gets six attempts to
+obtain its three starts. Re-running the command resumes that dispatch's
+series. An order records its series at a handoff and reports it. A
+verification and a final review start no session, and no count of these
+runs passes or returns an order. The command trusts each disposable starter
+and spends the signed-in account's model tokens. A normal instance gate
+runs no such session.
+[Startup accounting](evidence/WO-342/decisions.md#wo-342-d025 "Core evidence")
+
+At `xhigh`, a three-terminal exercise used 0 h 3 min (3.06 minutes) and
+680,616 tokens at `claude-fable-5-2`. Measured series at `claude-opus-5-5`
+ranged from 0 h 2 min (1.73 minutes) and 550,330 tokens to 0 h 7 min
+(6.85 minutes) and 1,587,558 tokens. The measured request-to-first-words
+times ranged from 1.549 to 17.728 seconds at `xhigh`.
+[Per-run costs and results](evidence/WO-342/decisions.md#wo-342-d020 "Core evidence")
+[Earlier series](evidence/WO-342/decisions.md#wo-342-d015 "Core evidence")
+[First repair sample](evidence/WO-342/decisions.md#wo-342-d026 "Core evidence")
+[Earlier handoff sample](evidence/WO-342/decisions.md#wo-342-d028 "Core evidence")
+[Final handoff sample](evidence/WO-342/decisions.md#wo-342-d032 "Core evidence")
+
+Four three-terminal Opus 5.5 exercises at `max` each took 0 h 7 min or
+0 h 8 min (7.14 to 7.66 minutes) and used 819,922 to 898,593 tokens. Where
+words appeared before the following delivery, the waits ranged from 5.974
+to 81.332 seconds. One Fable 5.2 exercise at `max` took 0 h 13 min
+(13.12 minutes) and 1,045,915 tokens, with waits of 19.214 to 210.779
+seconds. At `max`, sessions answered the early message in their own text
+before their next tool call in one of nine runs while the role named no
+length, and in six of six once it did, three at each model.
+[Max-effort measurements](evidence/WO-342/decisions.md#wo-342-d031 "Core evidence")
+[Fourth verification's series](evidence/WO-342/decisions.md#wo-342-d035 "Core evidence")
+[Max-effort series with the length named](evidence/WO-342/decisions.md#wo-342-d038 "Core evidence")
+[Fable 5.2 series at max](evidence/WO-342/decisions.md#wo-342-d040 "Core evidence")
+
+In the Fable 5.2 exercise one of the three sessions wrote its standing file
+after the stop message. The role has since told an executor to call no tool
+there. In the one series recorded since, three Opus 5.5 terminals at
+`xhigh`, each session answered the stop and called no tool before its turn
+ended. No session at `max` has run with that sentence.
+[The stop and the standing file](evidence/WO-342/decisions.md#wo-342-d041 "Core evidence")
+[Series recorded with the stop sentence](evidence/WO-342/decisions.md#wo-342-d046 "Core evidence")
 
 #### Codex after compaction
 

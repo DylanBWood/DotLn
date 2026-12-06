@@ -99,7 +99,7 @@ import {
   harnessPromptLine,
   operatorMessageClass,
   harnessSessionPhase,
-  OPERATOR_QUESTION_CONTEXT,
+  OPERATOR_ANSWER_CONTEXT,
   assertOutsideWriteGrants,
   outsideWriteEffect,
   type AuthorityEnvelope,
@@ -1727,14 +1727,6 @@ const record = (
   );
 };
 
-/** An operator message with no control prefix that ends in a question mark;
- * the host's notification and a worker's hand-back are never the operator's
- * question, whatever their last character. */
-const unprefixedQuestion = (prompt: string | undefined) => {
-  if (agentHandback(prompt) || terminalTaskNotification(prompt)) return false;
-  const message = operatorMessageClass(prompt);
-  return message.prefix === null && message.class === "question";
-};
 const observationPhase = (session: HarnessSession): string =>
   harnessSessionPhase(session);
 function hookObservationScope(
@@ -7849,6 +7841,9 @@ async function evaluateExistingHarnessHook(
     additionalContext = [
       additionalContext,
       preceding?.line,
+      preceding?.line && !config.unequippedRules?.includes("question-pathways")
+        ? OPERATOR_ANSWER_CONTEXT
+        : undefined,
       // A quality pass is requested by the prompt's own first content line,
       // the line every dispatch prefix is read from. A task notification or
       // another agent's report opens with its envelope there, so it never
@@ -7857,18 +7852,14 @@ async function evaluateExistingHarnessHook(
       harnessPromptLine(input.prompt).text.startsWith("quality pass:")
         ? qualityPassGuidance
         : undefined,
-      // An unprefixed message that ends in a question mark is answered and
-      // changes nothing by itself; a request inside it is still a request.
-      // The context is the question rule's own; a build that leaves the
-      // rule out of its roots gives none.
-      input.hook_event_name === "UserPromptSubmit" &&
-      !config.unequippedRules?.includes("question-pathways") &&
-      unprefixedQuestion(input.prompt)
-        ? OPERATOR_QUESTION_CONTEXT
-        : undefined,
       observationBoundary(root, observationScope(now), {
         now,
-        ...(preceding ? { transcript: preceding.transcript } : {}),
+        ...(preceding
+          ? {
+              transcript: preceding.transcript,
+              openPrompt: Boolean(preceding.line),
+            }
+          : {}),
         ...(input.prompt ? { prompt: input.prompt } : {}),
         ...(input.transcript_path
           ? { transcriptPath: input.transcript_path }

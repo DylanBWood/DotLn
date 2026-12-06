@@ -111,12 +111,21 @@ const operatorControls =
   "Operator controls precede workflow: `analysis:` pauses for diagnosis/direction; `operator override:` suspends DotLn gates for authorized recovery, regardless of harness/repo state. Preserve pending work; invent no dispatch or passing check. Exit with either prefix plus `off`. Codex: `node scripts/operator-control.mjs analysis|override|off|status` needs no build or Git. Host permissions apply. Read product 07 §Operator recovery controls for the broader recovery candidate.";
 const sessionBoundaries =
   "Under Codex, lifecycle dispatch reserves the writer; a turn that stops without asking to continue releases it, the next prompt of the outstanding dispatch reserves it again, and completion releases it. A holder the process table shows exited or a zombie is dead: the next guarded call reclaims it and `node scripts/harness.mjs writer --release` releases it without force; forcing a live holder's release is the operator's. Inspect with `node scripts/harness.mjs writer --show` as that exact command, never a hand-built hook payload. `node scripts/harness.mjs evidence --wait [--timeout <seconds>]` awaits a gate run and nothing else: run it in the background, then do bounded listed work or stay quiet; never poll or narrate the wait. A background task is awaited through the host's completion signal, never through a loop over the process table, and a worker stops what it started before it hands back: its stop is refused once while a task of its own is live.";
-// Every role in both harnesses carries these two (WO-254): the hook injects
-// the first for Claude, and Codex prompts are unhooked.
-const questionPathways =
-  "An operator message that ends in a question mark is a smell, never a stop or a rule: answer it in your next message one of two ways, with the evidence, why the current course is right or what the question changes in your reading and what you will now do differently, and keep working; a message that also asks for an action, pausing, stopping or waiting included, is a request whatever its grammar, so do it. A question is not a waiver.";
+// Every role carries the answer rule. The prompt hook can remind a running
+// Claude session of it when a message arrives during its work.
+const answerOperatorFirst =
+  "Answer the operator first. After any message of theirs, your next output is one short paragraph to them before any tool call: what you make of it and what, if anything, changes. Anything longer is your last message of the turn. Messages that reach you together are one message with one answer, written while you worked: read them against what the operator could see then, never as replies to what you wrote since. Then go on with the work. A message that asks for an action is a request whatever its grammar, so do it; told to stop, pause or wait, start nothing more. A question is answered with the evidence and is no stop, rule or waiver. Run a command that may take more than a few seconds in the background, since a message reaches you only between your tool calls.";
+// Claude's API can return a note that a session writes after a tool result
+// and before its next tool call as a progress update, and Claude Code then
+// shows the operator the API's summary of it. No page gives a length. On
+// Claude Code 2.1.332 to 2.1.337 every such note but one that stayed the
+// session's text was under 200 characters (WO-342-D036). An answer to a
+// message that arrives during the work is such a note, so the guidance
+// names that length as a precaution.
+const observationReply =
+  "When a message arrives with a tool result, answer in ordinary chat text before checking the worktree or acting on the result. Write only that answer before the next tool call, as one short sentence under 200 characters: Claude Code shows the operator a summary in place of a longer one. For an observation, “Glad you can see it again.” is enough.";
 const blockedTurn =
-  "Take the route you recommend in the same turn; your question is no block. End a turn to wait only on the operator's pause or stop, a block only the operator can clear, stated once with its clearing line, or your own task with no step left.";
+  "Take the route you recommend in the same turn; your question is no block, and a next step you can name is one you take in this turn, never one you end it on. End a turn to wait only on the operator's pause or stop, a block only the operator can clear, stated once with its clearing line, or your own task with no step left.";
 const routerBlockedTurn =
   "When only the operator can clear what blocks this session, say so once: state the block and the one line that clears it in a single message, then end your turn, because the host holds a `!` command the operator types until the turn ends.";
 /** The roles a shared rule can bind: every role but the router, whose root
@@ -145,14 +154,18 @@ export type RuleLayer = "platform" | "author";
  * role, kept or left out, is a cell of the rule-by-role table, which an
  * order that adds or edits a record changes with it (WO-276, Part F). A
  * rule is never reworded for one role. `also` names what carries the rule
- * besides the role's text. */
+ * besides the role's text. Optional guidance occupies the next procedure
+ * line and follows the same build election. */
 export interface SharedRule {
   readonly id: string;
   readonly layer: RuleLayer;
   readonly roles: readonly SharedRuleRole[];
   readonly text: string;
+  readonly guidance?: string;
   readonly also?: string;
 }
+const ruleLines = (rule: SharedRule) =>
+  rule.guidance ? [rule.text, rule.guidance] : [rule.text];
 const everyRole: readonly SharedRuleRole[] = SHARED_RULE_ROLES;
 const allBut = (
   ...left: readonly SharedRuleRole[]
@@ -208,9 +221,10 @@ const correctionRules: readonly SharedRule[] = [
   {
     id: "question-pathways",
     layer: "author",
-    also: "the session hook's context on an operator's question",
+    also: "the session hook's answer line after a preceding prompt with no recorded turn end",
     roles: everyRole,
-    text: questionPathways,
+    text: answerOperatorFirst,
+    guidance: observationReply,
   },
   {
     id: "claims-evidence",
@@ -256,7 +270,7 @@ const correctionRules: readonly SharedRule[] = [
     text: "After two consecutive provider safeguard refusals, stop retrying, record a decision naming the stop, phase and model, and resume in a fresh session.",
   },
 ];
-const sharedCorrections = correctionRules.map((rule) => rule.text);
+const sharedCorrections = correctionRules.flatMap(ruleLines);
 const defensiveReview =
   "Judge confinement and security-boundary findings against the recorded rule and recommend defensive repairs; do not work out circumvention paths. After one provider safeguard refusal, change approach instead of retrying the refused line of work.";
 // A release close holds a closed order, whose decisions take no further
@@ -337,7 +351,8 @@ export const contributorRoles: readonly HarnessRole[] = [
       "The driver uses separate native CLI sessions in the order's worktree (the target worktree for a registered target), with preloaded role skills. Keep the selected host; --host claude|codex is an explicit selection, otherwise the native session selects it. Each phase runs the instance's `default` worker for the selected host and an independent verification its `verifier` worker (`npm run worker -- list` prints both); Claude phases run with project and local hooks, Codex phases with its sandbox and role-text duties. Never substitute a host or claim Codex hook parity.",
       "The router spawn boundary refuses any Agent prompt except an exact lifecycle phrase given to the agent type that phrase names, with DOTLN_ROUTER_SPAWN_REFUSED, and DOTLN_ROUTER_WRITE_REFUSED refuses any router edit and any shell command beyond the live gate's read list, its driver and its usage command. An order identifier belongs to the recorded working directory, never to the worker prompt. The check is only on the router's own spawns; a phase worker's spawns use its ordinary policy.",
       "Stop for awaiting-publish, awaiting-merge, awaiting-plan-approval (the operator answers the proposed plan and resumes the executor before driving again), operator-finding, off-ramp, typed-correction, analysis, operator-override, dispatch-refused, held, judgment-bound, two incomplete endings in the same phase, or budget-exhausted. Report the route's next step, and for any stop but awaiting-merge and a release give the operator the account's lines: the driver's result carries them under `why`, and `node scripts/drive.mjs why WO-NNN` prints them again. Answer a question about why a drive stopped from that account and from status, never with only that a router reads nothing; where the account does not hold the cause, say what it does hold and that an `analysis:` session in the order's worktree reads further. A writer whose owner the process table shows exited or a zombie is no conflict: the phase worker's entry reclaims it with a record. A live or unknown holder stops the drive; never release a foreign reservation yourself.",
-      questionPathways,
+      answerOperatorFirst,
+      observationReply,
       routerBlockedTurn,
       operatorWordsRule,
       workerNoPrintRules,
@@ -813,7 +828,7 @@ export function contributorWithSupports(
 // Mandatory session instructions belong to the separately hashed harness target.
 // Keep the saved loadout-v1 policy deltas intact when adapting that target.
 const sessionCommands =
-  "`scope expand:` adds scope and receipt; `conversation only:` answers without pausing work. Keep effect limits; only explicit pause/stop interrupts. Neither appends an event.";
+  "`scope expand:` adds scope and receipt; `conversation only:` marks a message that changes no work: answer it without pausing. An answer needs no prefix. Keep effect limits; only explicit pause/stop interrupts. Neither appends an event.";
 // The designated off-ramp routes replace the improvised handling the WO-158
 // catalog found, and WO-249 adds three; every role in both harnesses names
 // them.
@@ -907,11 +922,15 @@ const insertedRules: readonly SharedRule[] = [
     roles: ["planner"],
     text: "For a dispatch that describes an initiative, write or revise the workstream document's Layout section first (what exists, what is asked, the way there in phases of planned items, and what is unknown) and file only the orders the next wave needs, the ones whose inputs are known; a planned item is a line of the layout, with no identifier and no order file, until a pass files it.",
   },
+  // The answer rule tells a session told to stop, pause or wait to start
+  // nothing more, and this rule tells an executor that stops to write a
+  // file first. A recorded session wrote the file after such a message, so
+  // the rule says which of the two holds there (WO-342-D041).
   {
     id: "standing-file",
     layer: "platform",
     roles: ["executor"],
-    text: "A day's figure in a prompt's facts ends no turn. When you stop with the order unfinished, finish the step in hand, write `docs/evidence/WO-NNN/standing.md` and end the turn: the steps of the execution plan done, the step in hand and its state, what comes next, and what is undecided. Replace the file at the next stop. The figure is advisory and refuses nothing; the next session's briefing names the file while it exists and the phase's completion (`implementation-ready`, or `repair-complete` in a repair) removes it, so it is never committed and never part of the handoff.",
+    text: "A day's figure in a prompt's facts ends no turn. When you stop with the order unfinished, finish the step in hand, write `docs/evidence/WO-NNN/standing.md` and end the turn: the steps of the execution plan done, the step in hand and its state, what comes next, and what is undecided. Replace the file at the next stop. When the operator tells you to stop, pause or wait, call no tool, not even to write this file: say where the work stands in your answer, and write the file only if they ask for it. The figure is advisory and refuses nothing; the next session's briefing names the file while it exists and the phase's completion (`implementation-ready`, or `repair-complete` in a repair) removes it, so it is never committed and never part of the handoff.",
   },
 ];
 /** Every shared rule, in the order a root holds them: the operator's
@@ -1044,7 +1063,7 @@ export function withoutRules(
   const sentences = new Set(
     sharedRules
       .filter((rule) => selection.rules.includes(rule.id))
-      .map((rule) => rule.text),
+      .flatMap(ruleLines),
   );
   const triggers = personalFeedbackUnits
     .filter((unit) => selection.units.includes(unit.unitId))
@@ -1064,7 +1083,7 @@ export function withoutRules(
 const boundTo = (role: string, rules: readonly SharedRule[]) =>
   rules
     .filter((rule) => (rule.roles as readonly string[]).includes(role))
-    .map((rule) => rule.text);
+    .flatMap(ruleLines);
 const targetRoles: readonly HarnessRole[] = contributorRoles.map((role) => {
   if (role.name === "router")
     return {

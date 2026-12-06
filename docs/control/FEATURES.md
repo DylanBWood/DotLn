@@ -72,7 +72,7 @@ An author rule is removed by its id in the `unequip` list of the build overlay (
 | own-decisions | shared rule | author | a sentence in the role's text | yes | the kit | "unequip": ["own-decisions"] |
 | operator-aim | shared rule | author | a sentence in the role's text | yes | the kit | "unequip": ["operator-aim"] |
 | operator-words | shared rule | author | a sentence in the role's text; a worker's own prompt; the document gate's screen of committed text is the stop verbatim-operator-words | yes | the kit | "unequip": ["operator-words"] |
-| question-pathways | shared rule | author | a sentence in the role's text; the session hook's context on an operator's question | yes | the kit | "unequip": ["question-pathways"] |
+| question-pathways | shared rule | author | a sentence in the role's text; the session hook's answer line after a preceding prompt with no recorded turn end | yes | the kit | "unequip": ["question-pathways"] |
 | claims-evidence | shared rule | author | a sentence in the role's text | yes | the kit | "unequip": ["claims-evidence"] |
 | request-authority | shared rule | author | a sentence in the role's text | yes | the kit | "unequip": ["request-authority"] |
 | blocked-turn | shared rule | author | a sentence in the role's text | yes | the kit | "unequip": ["blocked-turn"] |

@@ -176,10 +176,10 @@ export function harnessSessionPhase(session: {
   return phases[session.role ?? ""] ?? session.role ?? "unknown";
 }
 
-/** What the hook adds for an unprefixed question; the role text carries the
- * same two pathways for hosts whose prompts are unhooked. */
-export const OPERATOR_QUESTION_CONTEXT =
-  "Operator question: read it as a smell. Your next message answers it one of two ways, with the evidence: why the current course is right, or what the question changes in your reading and what you will now do differently. Keep working either way; if the message also asks for an action, including to pause, stop or wait, do that, since a request is explicit whatever its grammar; it records no rule.";
+/** The equipped answer rule's reminder when an operator's message arrives
+ * with a preceding prompt still open. */
+export const OPERATOR_ANSWER_CONTEXT =
+  "DotLn: answer this first, in one short paragraph before any tool call, once for everything that reached you together; then go on, unless it tells you to stop or wait.";
 
 /** A dispatch may lead following direction after a semicolon or newline.
  * Between the lifecycle phrase and that direction the operator may name the

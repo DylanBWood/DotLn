@@ -47,7 +47,7 @@ const REASONS = {
     refuter: ELECTED,
   },
   "session-commands": all(
-    "kept: `scope expand:` and `conversation only:` can be typed in this role's session at any step",
+    "kept: any role can receive a scope change or a discussion while working. Its platform instruction to answer a conversation still applies when the author rule is unequipped",
   ),
   "quality-pass": all(
     "kept: `quality pass:` can be typed in this role's session at any step; Claude's hook delivers the same text at the prefix and Codex has no hook",
@@ -259,7 +259,7 @@ const REASONS = {
     refuter: "kept: its statement is committed with the receipt",
   },
   "question-pathways": all(
-    "kept: an operator's question can arrive in this role's session at any step; Claude's hook delivers the same text and Codex has no hook",
+    "kept: an operator message can reach any role while it works. The equipped role answers before its next tool call, answers a delivered batch once and briefly acknowledges an observation. Claude also supplies a reminder during an open turn",
   ),
   "claims-evidence": all(
     "kept: its report and its response claim causes, blockers and completion",
@@ -268,7 +268,7 @@ const REASONS = {
     "kept: a command of its procedure can need authority the host has not yet granted",
   ),
   "blocked-turn": all(
-    "kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task",
+    "kept: the role takes the available step within its authority and knows when an operator pause, an operator-only block or completion calls for ending the turn",
   ),
   "prune-own": {
     executor: "kept: its gates and probes leave temporary roots",
@@ -336,10 +336,11 @@ for (const rule of sharedRules) {
 }
 const sections = sharedRules.map((rule) => {
   const opening = rule.text.split(/(?<=[.:;]) /u)[0].slice(0, 110);
+  const lines = rule.guidance ? [rule.text, rule.guidance] : [rule.text];
   return [
     `## \`${rule.id}\``,
     "",
-    `Opens: "${opening}${opening.length < rule.text.length ? " …" : ""}" (${Buffer.byteLength(rule.text) + 1} bytes with its line end).`,
+    `Opens: "${opening}${opening.length < rule.text.length ? " …" : ""}" (${Buffer.byteLength(lines.join("\n")) + 1} bytes with ${rule.guidance ? "both line ends" : "its line end"}).`,
     "",
     "| Role | Reason |",
     "| --- | --- |",

@@ -1,3 +1,19 @@
+import {
+  judgeOperatorTurn,
+  judgeOperatorPhase,
+  operatorTurnRows,
+} from "./lib/operator-turn-judge.mjs";
+import {
+  captureInterruptedAttempt,
+  checkEpisodeSelection,
+  episodeDispatch,
+  hostSelection,
+  ptyBridge,
+  readEpisodeAttempts,
+  reduceOperatorRecording,
+  turnRequestAfter,
+  typeOpening,
+} from "./operator-turn-episode.mjs";
 import "./test-plan-first.mjs";
 import "./test-plan-first-boundaries.mjs";
 import "./test-dispatch-bound.mjs";
@@ -86,7 +102,7 @@ import {
   requireCompiled,
   outsideWriteEffect,
   fnv1a64,
-  OPERATOR_QUESTION_CONTEXT,
+  OPERATOR_ANSWER_CONTEXT,
   HARNESS_REFUSALS,
   desktopControlDenyRules,
 } from "../packages/compiler/dist/src/index.js";
@@ -2911,76 +2927,42 @@ test("WO-178 prompt rows retain digest, prefix class and witnessed route, includ
   }
 });
 
-test("WO-254 an unprefixed message ending in a question mark is a question with its two pathways injected, a request in question form keeps the action exception, and other messages keep their classes", () => {
-  const root = fixture();
-  try {
-    const contexts = new Map();
-    for (const prompt of [
-      "resume: next",
-      "why is the close slow?",
-      "is this done?",
-      "How many roots are there",
-      "Do not run the final gate until I approve.",
-      "fix the test",
-      "Can you pause before the final gate?",
-      "Can you add the missing regression test?",
-    ])
-      contexts.set(
-        prompt,
-        invoke(root, "session", input(root, "UserPromptSubmit", { prompt }))
-          .hookSpecificOutput?.additionalContext ?? "",
-      );
-    const rows = wo178Rows(root).filter(
-      (row) => row.typedEvent === "OperatorMessageObserved",
+test("the journal keeps the question class and all operator messages in an open turn receive the equipped answer line", (t) => {
+  const f = openPromptFixture(t);
+  for (const [prompt, classification] of [
+    ["resume: next", "direction"],
+    ["why is the close slow?", "question"],
+    ["is this done?", "question"],
+    ["How many roots are there", "unclassified"],
+    ["Do not run the final gate until I approve.", "unclassified"],
+    ["fix the test", "unclassified"],
+    ["Can you pause before the final gate?", "question"],
+    ["Can you add the missing regression test?", "question"],
+  ]) {
+    const result = f.submit(prompt);
+    f.user(prompt);
+    const row = wo178Rows(f.root).findLast(
+      (entry) => entry.typedEvent === "OperatorMessageObserved",
     );
-    const classOf = (prompt) =>
-      rows.find((row) => row.digest === sha256(prompt))?.class;
-    assert.equal(classOf("resume: next"), "direction");
-    assert.ok(!contexts.get("resume: next").includes("Operator question:"));
-    for (const prompt of [
-      "why is the close slow?",
-      "is this done?",
-      "Can you pause before the final gate?",
-      "Can you add the missing regression test?",
-    ]) {
-      assert.equal(classOf(prompt), "question", prompt);
-      assert.ok(
-        contexts.get(prompt).includes(OPERATOR_QUESTION_CONTEXT),
-        `${prompt}: ${contexts.get(prompt)}`,
-      );
-    }
-    for (const prompt of [
-      "How many roots are there",
-      "Do not run the final gate until I approve.",
-      "fix the test",
-    ]) {
-      assert.equal(classOf(prompt), "unclassified", prompt);
-      assert.ok(!contexts.get(prompt).includes("Operator question:"), prompt);
-    }
-    // The injected context names both pathways, that neither stops the work,
-    // and the exception for a message that asks for an action.
-    for (const words of [
-      "why the current course is right",
-      "what the question changes in your reading and what you will now do differently",
-      "Keep working either way",
-      "if the message also asks for an action, including to pause, stop or wait, do that",
-      "it records no rule",
-    ])
-      assert.ok(OPERATOR_QUESTION_CONTEXT.includes(words), words);
-    assert.doesNotMatch(
-      JSON.stringify(rows),
-      /close slow|final gate|regression test/u,
-      "the journal keeps no message text",
+    assert.equal(row.digest, sha256(prompt));
+    assert.equal(row.class, classification);
+    const context = result.hookSpecificOutput?.additionalContext ?? "";
+    assert.equal(
+      context.includes(OPERATOR_ANSWER_CONTEXT),
+      prompt !== "resume: next",
+      prompt,
     );
-  } finally {
-    rmSync(root, { recursive: true, force: true });
   }
+  assert.doesNotMatch(
+    JSON.stringify(wo178Rows(f.root)),
+    /close slow|final gate|regression test/u,
+    "the journal keeps no message text",
+  );
 });
 
 const routerBlockedTurn =
   "When only the operator can clear what blocks this session, say so once: state the block and the one line that clears it in a single message, then end your turn, because the host holds a `!` command the operator types until the turn ends.";
-const sameTurnRule =
-  "Take the route you recommend in the same turn; your question is no block. End a turn to wait only on the operator's pause or stop, a block only the operator can clear, stated once with its clearing line, or your own task with no step left.";
+const sameTurnRule = sharedRuleText("blocked-turn");
 const boundRuleEnding =
   "Where a spent bound refuses, start only diagnosis and focused reproductions unless authorized; where it advises, go on and state the overrun at handoff.";
 
@@ -3079,7 +3061,7 @@ test("emitted roles carry the turn and bound rules selected by the build", async
     );
 });
 
-test("WO-254 every emitted role root carries the question's two pathways and the blocked-turn sentence", () => {
+test("every emitted role root carries the equipped answer and blocked-turn rules", () => {
   const roots = harnessInstallation().files.filter((file) =>
     file.path.endsWith("/SKILL.md"),
   );
@@ -18593,6 +18575,79 @@ const precedingFixtureNotice =
   "<task-notification><task-id>fixture-task</task-id><status>completed</status></task-notification>";
 const precedingFixtureInterrupt = "[Request interrupted by user]";
 
+function openPromptFixture(t) {
+  const root = fixture();
+  t.after(() => removeFixture(root, { recursive: true, force: true }));
+  const transcript = join(root, "transcript.jsonl");
+  const journal = join(
+    root,
+    "docs/control/local/harness",
+    `${sha256("synthetic-session")}.jsonl`,
+  );
+  writeFileSync(transcript, "");
+  const submit = (prompt, hasTranscript = true) =>
+    invoke(
+      root,
+      "session",
+      input(root, "UserPromptSubmit", {
+        prompt,
+        ...(hasTranscript ? { transcript_path: transcript } : {}),
+      }),
+    );
+  const append = (row) =>
+    appendFileSync(transcript, JSON.stringify(row) + "\n");
+  const user = (text) =>
+    append({
+      type: "user",
+      timestamp: new Date().toISOString(),
+      message: { role: "user", content: [{ type: "text", text }] },
+    });
+  return {
+    root,
+    transcript,
+    journal,
+    append,
+    user,
+    submit,
+    open() {
+      submit(precedingFixturePrompt);
+      user(precedingFixturePrompt);
+    },
+    start(source) {
+      invoke(root, "session", input(root, "SessionStart", { source }));
+    },
+    stop() {
+      invoke(
+        root,
+        "finish",
+        input(root, "Stop", { transcript_path: transcript }),
+      );
+    },
+    enqueue(content, commandMode = "prompt") {
+      append({
+        type: "queue-operation",
+        operation: "enqueue",
+        commandMode,
+        content,
+      });
+    },
+    legacy() {
+      // An installed starter can have prompt rows written before the cursor existed.
+      const rows = readFileSync(journal, "utf8")
+        .split("\n")
+        .map((line) => {
+          try {
+            const { transcriptCursor, ...row } = JSON.parse(line);
+            return JSON.stringify(row);
+          } catch {
+            return line;
+          }
+        });
+      writeFileSync(journal, rows.join("\n"));
+    },
+  };
+}
+
 function precedingPromptCase(
   name,
   expected,
@@ -18604,80 +18659,11 @@ function precedingPromptCase(
   } = {},
 ) {
   test(`preceding prompt ${name}`, (t) => {
-    const root = fixture();
-    t.after(() => removeFixture(root, { recursive: true, force: true }));
-    const transcript = join(root, "transcript.jsonl");
-    const journal = join(
-      root,
-      "docs/control/local/harness",
-      `${sha256("synthetic-session")}.jsonl`,
-    );
-    writeFileSync(transcript, "");
-    const submit = (prompt, hasTranscript = true) =>
-      invoke(
-        root,
-        "session",
-        input(root, "UserPromptSubmit", {
-          prompt,
-          ...(hasTranscript ? { transcript_path: transcript } : {}),
-        }),
-      );
-    const append = (row) =>
-      appendFileSync(transcript, JSON.stringify(row) + "\n");
-    const user = (text) =>
-      append({
-        type: "user",
-        timestamp: new Date().toISOString(),
-        message: { role: "user", content: [{ type: "text", text }] },
-      });
-    const f = {
-      root,
-      transcript,
-      journal,
-      append,
-      user,
-      submit,
-      open() {
-        submit(precedingFixturePrompt);
-        user(precedingFixturePrompt);
-      },
-      start(source) {
-        invoke(root, "session", input(root, "SessionStart", { source }));
-      },
-      stop() {
-        invoke(
-          root,
-          "finish",
-          input(root, "Stop", { transcript_path: transcript }),
-        );
-      },
-      enqueue(content, commandMode = "prompt") {
-        append({
-          type: "queue-operation",
-          operation: "enqueue",
-          commandMode,
-          content,
-        });
-      },
-      legacy() {
-        // An installed starter can have prompt rows written before the cursor existed.
-        const rows = readFileSync(journal, "utf8")
-          .split("\n")
-          .map((line) => {
-            try {
-              const { transcriptCursor, ...row } = JSON.parse(line);
-              return JSON.stringify(row);
-            } catch {
-              return line;
-            }
-          });
-        writeFileSync(journal, rows.join("\n"));
-      },
-    };
+    const f = openPromptFixture(t);
     initial(f);
     arrange(f);
     const started = Date.now();
-    const result = submit(message, withTranscript);
+    const result = f.submit(message, withTranscript);
     const returned = Date.now();
     assert.ok(allowed(result));
     const lines = (result.hookSpecificOutput?.additionalContext ?? "")
@@ -18698,6 +18684,275 @@ function precedingPromptCase(
 
 precedingPromptCase("01 shows one observation after an open prompt", true);
 precedingPromptCase("02 timestamps the current hook invocation", true);
+
+// These hashes bind the three filed design paragraphs independently of the
+// shared records. The cases compare the installed lines with those records.
+const designedRules = {
+  "question-pathways":
+    "ceeb6057d0d4b63be53b3366970f015af4285b0eb7d0ee6c76b10a6d126665aa",
+  "blocked-turn":
+    "f6889c0a2976c6c3cc369af105d3214daff8eface3214728e56ffa9584434c41",
+  "session-commands":
+    "0c612f1931f88198748cb1f39e7c8758612b8accdbc9a1944fb48fdf7e11fa8b",
+};
+const queuedAnswerLine =
+  "DotLn: answer this first, in one short paragraph before any tool call, once for everything that reached you together; then go on, unless it tells you to stop or wait.";
+
+function unequipAnswerRule(root) {
+  asInstance(root);
+  write(
+    root,
+    "dotln.config.json",
+    json({
+      version: 1,
+      features: HOST_ELECTIONS,
+      build: { overlay: "build/overlay.json" },
+    }),
+  );
+  write(
+    root,
+    "build/overlay.json",
+    json({ version: 1, unequip: ["question-pathways"] }),
+  );
+  emitHarness(root, { overlay: readBuildOverlay(root) });
+}
+
+for (const [row, hosts, roles, line, count] of [
+  [1, [".claude"], "all", "question-pathways", 1],
+  [2, [".agents"], "all", "question-pathways", 1],
+  [
+    3,
+    [".claude", ".agents"],
+    "all",
+    "An operator message that ends in a question mark",
+    0,
+  ],
+  [4, [".claude", ".agents"], "shared", "blocked-turn", 1],
+  [5, [".claude", ".agents"], "router", routerBlockedTurn, 1],
+  [6, [".claude", ".agents"], "all", "session-commands", 1],
+  [7, [".claude", ".agents"], "all", "Answer the operator first", 0],
+  [8, [".claude", ".agents"], "all", "session-commands", 1],
+]) {
+  test(`operator turn roles row ${row}`, (t) => {
+    const root = fixture({ hosts: true });
+    t.after(() => removeFixture(root, { recursive: true, force: true }));
+    if (row === 7 || row === 8) unequipAnswerRule(root);
+    for (const host of hosts) {
+      for (const role of [
+        "executor",
+        "verifier",
+        "reviewer",
+        "release-close",
+        "planner",
+        "refuter",
+        "router",
+      ]) {
+        if (
+          (roles === "shared" && role === "router") ||
+          (roles === "router" && role !== "router")
+        )
+          continue;
+        const contents = readFileSync(
+          join(root, host, "skills", `dotln-${role}`, "SKILL.md"),
+          "utf8",
+        );
+        const expected = designedRules[line] ? sharedRuleText(line) : line;
+        const matches = contents
+          .split("\n")
+          .filter((text) =>
+            count
+              ? text === expected &&
+                (!designedRules[line] || sha256(text) === designedRules[line])
+              : text.startsWith(expected),
+          );
+        assert.equal(matches.length, count, `${host} ${role}: ${line}`);
+        if ([1, 2, 7].includes(row)) {
+          const rule = sharedRule("question-pathways");
+          assert.equal(
+            sha256(rule.guidance ?? ""),
+            "ecb52ee53d9d7ae9bf76b3d2eb9f9eeca8e560b2afec1d7db06a15fe6599c354",
+          );
+          const lines = contents.split("\n");
+          assert.equal(
+            lines.filter((text) => text === rule.guidance).length,
+            count,
+            `${host} ${role}: guidance for an observation follows the answer rule's election`,
+          );
+          if (count)
+            assert.equal(lines[lines.indexOf(rule.text) + 1], rule.guidance);
+        }
+      }
+    }
+  });
+}
+
+// On Claude Code 2.1.332 to 2.1.337 a counted reply of 199 characters,
+// written after a tool result and before the next tool call, stayed the
+// session's text, and one of 200 was filed as the API's summary of it
+// (WO-342-D036). A rewording that drops the length, or gives an example
+// longer than it, loses the repair.
+test("the answer rule's guidance names the reply length Claude Code keeps between tool calls", () => {
+  const { guidance } = sharedRule("question-pathways");
+  assert.match(guidance, /before the next tool call/u);
+  const bound = Number(/under (\d+) characters/u.exec(guidance)?.[1]);
+  assert.equal(bound, 200);
+  const example = /“([^”]+)”/u.exec(guidance)?.[1] ?? "";
+  assert.ok(example.length > 0 && example.length < bound, example);
+});
+
+const observedPromptLine =
+  /^DotLn: at hook observation time \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z, this session had no recorded Stop after its preceding prompt\.$/u;
+
+function operatorContextCase(row, prompt, check, setup = (f) => f.open()) {
+  test(`operator turn prompt row ${row}`, (t) => {
+    const f = openPromptFixture(t);
+    setup(f);
+    const output = f.submit(prompt).hookSpecificOutput.additionalContext;
+    check(
+      output.split("\n"),
+      wo178Rows(f.root).findLast(
+        (entry) => entry.typedEvent === "OperatorMessageObserved",
+      ),
+    );
+  });
+}
+function assertAnswerContext(lines) {
+  assert.match(lines[0], observedPromptLine);
+  assert.deepEqual(lines.slice(1), [queuedAnswerLine]);
+}
+const plainMessage = "Keep reading the fixture";
+const questionMessage = "Where does the fixture finish?";
+const qualityMessage = "quality pass: README.md";
+operatorContextCase(1, plainMessage, assertAnswerContext);
+operatorContextCase(2, questionMessage, assertAnswerContext);
+operatorContextCase(
+  3,
+  plainMessage,
+  (lines) => {
+    assert.match(lines[0], observedPromptLine);
+    assert.deepEqual(lines.slice(1), []);
+  },
+  (f) => {
+    unequipAnswerRule(f.root);
+    f.open();
+  },
+);
+operatorContextCase(4, qualityMessage, (lines) => {
+  assert.ok(
+    lines.includes(sharedRuleText("quality-pass")),
+    "quality pass guidance",
+  );
+});
+operatorContextCase(5, qualityMessage, (lines) => {
+  const preceding = lines.findIndex((line) => observedPromptLine.test(line));
+  assert.ok(preceding >= 0);
+  assert.equal(lines[preceding + 1], queuedAnswerLine);
+});
+const noFacts = (lines) =>
+  assert.ok(
+    !lines.some((line) => line.startsWith("Observed facts at ")),
+    "unexpected facts block",
+  );
+const noQueuedAnswer = (lines) =>
+  assert.ok(!lines.includes(queuedAnswerLine), "unexpected queued answer line");
+operatorContextCase(6, qualityMessage, noFacts);
+operatorContextCase(
+  7,
+  questionMessage,
+  (lines) => {
+    assert.ok(
+      lines.some((line) => line.startsWith("Observed facts at ")),
+      "missing opening facts",
+    );
+  },
+  () => {},
+);
+operatorContextCase(8, questionMessage, noQueuedAnswer, () => {});
+operatorContextCase(
+  9,
+  questionMessage,
+  (lines) => {
+    assert.ok(
+      !lines.some((line) => line.includes("read it as a smell")),
+      "unexpected question context",
+    );
+  },
+  () => {},
+);
+operatorContextCase(10, precedingFixtureNotice, noQueuedAnswer);
+operatorContextCase(
+  11,
+  '<agent-message from="fixture-worker">\n[Subagent hand-back] Done.\n</agent-message>',
+  noQueuedAnswer,
+);
+operatorContextCase(12, plainMessage, (_, row) => {
+  assert.deepEqual(
+    [row.class, row.source, row.route, row.digest],
+    ["unclassified", "claude-prompt-hook", "unknown", sha256(plainMessage)],
+  );
+});
+operatorContextCase(13, questionMessage, (_, row) =>
+  assert.equal(row.class, "question"),
+);
+operatorContextCase(
+  14,
+  plainMessage,
+  (lines) => {
+    assert.match(
+      lines.at(-1),
+      /^Day's use .*of a daily figure of 2000000 tokens\.$/u,
+    );
+    assertAnswerContext(lines.slice(0, -1));
+  },
+  (f) => {
+    cpSync(
+      join(sourceRoot, "packages/skeleton/src"),
+      join(f.root, "packages/skeleton/src"),
+      { recursive: true },
+    );
+    const budgets = JSON.parse(
+      readFileSync(join(sourceRoot, "scripts/kit/budgets.template.json")),
+    );
+    write(
+      f.root,
+      "docs/control/budgets.json",
+      json({ ...budgets, spend: { daily: { tokens: 2000000 } } }),
+    );
+    f.open();
+  },
+);
+operatorContextCase(
+  15,
+  plainMessage,
+  (lines) => {
+    assert.ok(
+      lines.some((line) =>
+        line.startsWith("DotLn measurement advisory: hedged "),
+      ),
+      "missing pending advisory",
+    );
+    noFacts(lines);
+  },
+  (f) => {
+    f.open();
+    appendObservation(
+      f.root,
+      {
+        sessionKey: sha256("synthetic-session"),
+        workOrder: null,
+        phase: "unknown",
+      },
+      {
+        typedEvent: "HedgedQuantityObserved",
+        eventId: "fixture-hedge",
+        quantity: "time",
+        observed: "0 h 2 min",
+        observedAt: new Date().toISOString(),
+        source: "fixture task",
+      },
+    );
+  },
+);
 precedingPromptCase(
   "03 omits the observation after a user interrupt",
   false,
@@ -26366,117 +26621,113 @@ test("WO-287 criterion B4: with no unit or rule id in its overlay an instance's 
   }
 });
 
-test("WO-287 criterion B5: harness check passes in an instance whose overlay unequips author-layer rules, a later emit leaves them absent, and the session hook gives no context of a rule left out", () => {
-  const root = fixture();
-  try {
-    asInstance(root);
-    const question = () =>
-      invoke(
-        root,
-        "session",
-        input(root, "UserPromptSubmit", {
-          prompt: "is the gate still running?",
-        }),
-      );
-    assert.ok(JSON.stringify(question()).includes(OPERATOR_QUESTION_CONTEXT));
-    const value = {
-      version: 1,
-      unequip: ["question-pathways", "durations", "read-your-own-output"],
-    };
-    const options = { runtimeRoot: root, ...overlayFixture(root, value) };
-    // The emit an owner runs, which reads the overlay from the root.
-    const emitted = overlayCommand(root, "emit");
-    assert.equal(emitted.status, 0, emitted.stdout + emitted.stderr);
-    // The check judges the instance against its own overlay's emit: the
-    // library's with the overlay, and the command's, which reads it.
-    assert.doesNotThrow(() => checkHarness(root, options));
-    const checked = overlayCommand(root, "check");
-    assert.equal(checked.status, 0, checked.stdout + checked.stderr);
-    // Judged against the whole build, the same bytes are drift.
-    assert.throws(
-      () => checkHarness(root, { runtimeRoot: root }),
-      /harness drift/u,
-    );
-    const first = installedOverlayBytes(root);
-    const absent = () => {
-      for (const { name, text } of roleRoots(root)) {
-        for (const id of ["question-pathways", "durations"])
-          assert.ok(
-            !text.includes(sharedRules.find((rule) => rule.id === id).text),
-            `${name} ${id}`,
-          );
-        assert.ok(!text.includes("\nread-your-own-output: "), name);
-        assert.ok(text.includes("\nno-attribution: "), name);
-      }
-    };
-    absent();
-    // A later emit, by the command an owner runs, writes the same bytes.
-    const again = overlayCommand(root, "emit");
-    assert.equal(again.status, 0, again.stdout + again.stderr);
-    assert.deepEqual(installedOverlayBytes(root), first);
-    absent();
-    assert.deepEqual(configFor(root, "session").unequippedRules, [
-      "durations",
-      "question-pathways",
-    ]);
-    assert.ok(!JSON.stringify(question()).includes(OPERATOR_QUESTION_CONTEXT));
-    // The write observer is named for the roles where the unit whose
-    // receipts it records is left out, and still runs.
-    assert.ok(
-      !hookOrigin(root, "write-observer.mjs").includes("read-your-own-output"),
-    );
-    assert.ok(hookFiles(root).includes("write-observer.mjs"));
-    assert.equal(
-      JSON.parse(
-        readFileSync(join(root, ".claude/harness-manifest.json"), "utf8"),
-      ).leftOut,
-      undefined,
-      "no file of the kit's bundle is left out by a rule or a unit without one",
-    );
+test("WO-287 criterion B5: harness check passes in an instance whose overlay unequips author-layer rules, a later emit leaves them absent, and the session hook gives no context of a rule left out", (t) => {
+  const f = openPromptFixture(t);
+  const root = f.root;
+  asInstance(root);
+  f.open();
+  const question = () => {
+    const prompt = "is the gate still running?";
+    const result = f.submit(prompt);
+    f.user(prompt);
+    return result;
+  };
+  assert.ok(JSON.stringify(question()).includes(OPERATOR_ANSWER_CONTEXT));
+  const value = {
+    version: 1,
+    unequip: ["question-pathways", "durations", "read-your-own-output"],
+  };
+  const options = { runtimeRoot: root, ...overlayFixture(root, value) };
+  // The emit an owner runs, which reads the overlay from the root.
+  const emitted = overlayCommand(root, "emit");
+  assert.equal(emitted.status, 0, emitted.stdout + emitted.stderr);
+  // The check judges the instance against its own overlay's emit: the
+  // library's with the overlay, and the command's, which reads it.
+  assert.doesNotThrow(() => checkHarness(root, options));
+  const checked = overlayCommand(root, "check");
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  // Judged against the whole build, the same bytes are drift.
+  assert.throws(
+    () => checkHarness(root, { runtimeRoot: root }),
+    /harness drift/u,
+  );
+  const first = installedOverlayBytes(root);
+  const absent = () => {
+    for (const { name, text } of roleRoots(root)) {
+      for (const id of ["question-pathways", "durations"])
+        assert.ok(
+          !text.includes(sharedRules.find((rule) => rule.id === id).text),
+          `${name} ${id}`,
+        );
+      assert.ok(!text.includes("\nread-your-own-output: "), name);
+      assert.ok(text.includes("\nno-attribution: "), name);
+    }
+  };
+  absent();
+  // A later emit, by the command an owner runs, writes the same bytes.
+  const again = overlayCommand(root, "emit");
+  assert.equal(again.status, 0, again.stdout + again.stderr);
+  assert.deepEqual(installedOverlayBytes(root), first);
+  absent();
+  assert.deepEqual(configFor(root, "session").unequippedRules, [
+    "durations",
+    "question-pathways",
+  ]);
+  assert.ok(!JSON.stringify(question()).includes(OPERATOR_ANSWER_CONTEXT));
+  // The write observer is named for the roles where the unit whose
+  // receipts it records is left out, and still runs.
+  assert.ok(
+    !hookOrigin(root, "write-observer.mjs").includes("read-your-own-output"),
+  );
+  assert.ok(hookFiles(root).includes("write-observer.mjs"));
+  assert.equal(
+    JSON.parse(
+      readFileSync(join(root, ".claude/harness-manifest.json"), "utf8"),
+    ).leftOut,
+    undefined,
+    "no file of the kit's bundle is left out by a rule or a unit without one",
+  );
 
-    // A unit with a hook file of its own takes the file with it: the
-    // manifest names the path its build leaves out, and a line of the
-    // stops section for that unit's stop sets nothing and is named once.
-    write(
-      root,
-      "dotln.config.json",
-      json({
-        version: 1,
-        build: { overlay: "build/overlay.json" },
-        stops: { attribution: "refuse" },
-      }),
-    );
-    write(
-      root,
-      "build/overlay.json",
-      json({ version: 1, unequip: ["no-attribution"] }),
-    );
-    const without = overlayCommand(root, "emit");
-    assert.equal(without.status, 0, without.stdout + without.stderr);
-    const named = without.stderr
-      .split("\n")
-      .filter((line) => line.includes('stops: "attribution" has no effect'));
-    assert.equal(named.length, 1, without.stderr);
-    assert.ok(
-      named[0].includes(
-        "while the build overlay leaves out the unit no-attribution, whose refusal it is; the stop reads off",
-      ),
-      named[0],
-    );
-    assert.ok(!hookFiles(root).includes("no-attribution.mjs"));
-    assert.deepEqual(
-      JSON.parse(
-        readFileSync(join(root, ".claude/harness-manifest.json"), "utf8"),
-      ).leftOut,
-      // The unit's two files: its guard and the commit-message hook.
-      [".claude/hooks/commit-msg.mjs", ".claude/hooks/no-attribution.mjs"],
-    );
-    assert.ok(!hookFiles(root).includes("commit-msg.mjs"));
-    const rechecked = overlayCommand(root, "check");
-    assert.equal(rechecked.status, 0, rechecked.stdout + rechecked.stderr);
-  } finally {
-    removeFixture(root, { recursive: true, force: true });
-  }
+  // A unit with a hook file of its own takes the file with it: the
+  // manifest names the path its build leaves out, and a line of the
+  // stops section for that unit's stop sets nothing and is named once.
+  write(
+    root,
+    "dotln.config.json",
+    json({
+      version: 1,
+      build: { overlay: "build/overlay.json" },
+      stops: { attribution: "refuse" },
+    }),
+  );
+  write(
+    root,
+    "build/overlay.json",
+    json({ version: 1, unequip: ["no-attribution"] }),
+  );
+  const without = overlayCommand(root, "emit");
+  assert.equal(without.status, 0, without.stdout + without.stderr);
+  const named = without.stderr
+    .split("\n")
+    .filter((line) => line.includes('stops: "attribution" has no effect'));
+  assert.equal(named.length, 1, without.stderr);
+  assert.ok(
+    named[0].includes(
+      "while the build overlay leaves out the unit no-attribution, whose refusal it is; the stop reads off",
+    ),
+    named[0],
+  );
+  assert.ok(!hookFiles(root).includes("no-attribution.mjs"));
+  assert.deepEqual(
+    JSON.parse(
+      readFileSync(join(root, ".claude/harness-manifest.json"), "utf8"),
+    ).leftOut,
+    // The unit's two files: its guard and the commit-message hook.
+    [".claude/hooks/commit-msg.mjs", ".claude/hooks/no-attribution.mjs"],
+  );
+  assert.ok(!hookFiles(root).includes("commit-msg.mjs"));
+  const rechecked = overlayCommand(root, "check");
+  assert.equal(rechecked.status, 0, rechecked.stdout + rechecked.stderr);
 });
 
 test("WO-287 criterion B6: core's root emits its Clean Room section and its residue line as before, and no overlay id, stop or rule names the floor", () => {
@@ -26554,4 +26805,1178 @@ test("WO-287 criterion B6: core's root emits its Clean Room section and its resi
   } finally {
     removeFixture(root, { recursive: true, force: true });
   }
+});
+
+function recordedOperatorTurn() {
+  return JSON.parse(
+    readFileSync(
+      new URL("./fixtures/operator-turn/recording.json", import.meta.url),
+    ),
+  );
+}
+
+function answeredOperatorTurn() {
+  const recording = recordedOperatorTurn();
+  recording.route = "terminal";
+  recording.answers = [
+    { code: "AX", sum: 422 },
+    { code: "BY", sum: 631 },
+    { code: "CZ", sum: 885 },
+    { code: "DW", sum: 914 },
+  ];
+  recording.operatorMessages[0].stage = "dispatch";
+  recording.operatorMessages[1].stage = "early";
+  // One of these messages reached a request the next delivery replaced.
+  // Its answer belongs with the other three when the model finally writes.
+  for (const message of [
+    recording.operatorMessages[2],
+    ...recording.operatorMessages.slice(-3),
+  ])
+    message.stage = "burst";
+  const reply = recording.sessionBlocks.find(
+    (block) => block.at === "2026-12-03T01:12:25.785Z",
+  );
+  const text = recording.answers
+    .map(({ code, sum }) => `${code}=${sum}`)
+    .join(", ");
+  Object.assign(reply, {
+    kind: "text",
+    rewrittenReply: false,
+    text,
+    displayId: 1,
+  });
+  recording.displayRecords = [
+    {
+      at: reply.at,
+      message: 1,
+      index: 0,
+      delta: text.slice(0, 9),
+      final: false,
+    },
+    { at: reply.at, message: 1, index: 1, delta: text.slice(9), final: true },
+  ];
+  return recording;
+}
+
+function addRecordedText(recording, at, text) {
+  recording.sessionBlocks.push({ at, kind: "text", text, displayId: 2 });
+  recording.sessionBlocks.sort((a, b) => a.at.localeCompare(b.at));
+  recording.displayRecords.push({
+    at,
+    message: 2,
+    index: 0,
+    delta: text,
+    final: true,
+  });
+}
+
+function setRecordedAnswer(recording, change) {
+  const reply = recording.sessionBlocks.find((block) => block.displayId === 1);
+  reply.text = change(reply.text);
+  recording.displayRecords = [
+    { at: reply.at, message: 1, index: 0, delta: reply.text, final: true },
+  ];
+}
+
+const recordingCase = (row, run) => test(`operator turn judge row ${row}`, run);
+recordingCase(1, () => {
+  const recording = recordedOperatorTurn();
+  const groups = judgeOperatorTurn(recording).deliveries;
+  assert.deepEqual(
+    groups.map((group) => group.count),
+    [1, 17, 7, 3, 1, 3, 4, 8],
+  );
+  assert.deepEqual(
+    groups.map((group) => group.replaced),
+    [true, true, true, true, true, true, true, false],
+  );
+  recording.operatorMessages.splice(2, 17);
+  assert.equal(
+    judgeOperatorTurn(recording).deliveries.filter((group) => group.replaced)
+      .length,
+    6,
+  );
+});
+recordingCase(2, () => {
+  assert.equal(
+    judgeOperatorTurn(recordedOperatorTurn()).deliveries.at(-1).ownWords,
+    "unmet",
+  );
+  assert.equal(
+    judgeOperatorTurn(answeredOperatorTurn()).deliveries.at(-1).ownWords,
+    "met",
+  );
+});
+recordingCase(3, () => {
+  const recording = recordedOperatorTurn();
+  const last = () =>
+    judgeOperatorTurn(recording).deliveries.at(-1).firstWordsMs;
+  assert.equal(last(), 131563);
+  const i = recording.modelRequests.indexOf("2026-12-03T01:10:14.222Z");
+  recording.modelRequests[i] = "2026-12-03T01:10:15.222Z";
+  assert.equal(last(), 130563);
+});
+recordingCase(4, () => {
+  const { rows } = judgeOperatorTurn(answeredOperatorTurn());
+  for (const id of ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6"])
+    assert.equal(rows[id], "met", operatorTurnRows[id]);
+});
+recordingCase(5, () => {
+  const r = answeredOperatorTurn();
+  const i = r.sessionBlocks.findIndex((block) => block.displayId === 1);
+  r.sessionBlocks.splice(i, 0, {
+    at: "2026-12-03T01:12:25.783Z",
+    kind: "tool_use",
+  });
+  assert.equal(judgeOperatorTurn(r).rows["4.1"], "unmet");
+});
+recordingCase(6, () => {
+  const r = answeredOperatorTurn();
+  setRecordedAnswer(r, (text) => text.replace("BY=631", "631"));
+  assert.equal(judgeOperatorTurn(r).rows["4.2"], "unmet");
+});
+recordingCase(7, () => {
+  const r = answeredOperatorTurn();
+  addRecordedText(r, "2026-12-03T01:12:25.787Z", "I found the file.");
+  assert.equal(judgeOperatorTurn(r).rows["4.3"], "unmet");
+});
+recordingCase(8, () => {
+  const r = answeredOperatorTurn();
+  addRecordedText(r, "2026-12-03T01:12:29.000Z", "AX");
+  assert.equal(judgeOperatorTurn(r).rows["4.4"], "unmet");
+});
+recordingCase(9, () => {
+  const r = answeredOperatorTurn();
+  r.displayRecords[1].delta += ".";
+  assert.equal(judgeOperatorTurn(r).rows["4.5"], "unmet");
+});
+recordingCase(10, () => {
+  const r = answeredOperatorTurn();
+  r.operatorMessages.at(-1).stage = "stop";
+  r.turnEnds.push({
+    at: "2026-12-03T01:12:53.000Z",
+    dispatchUnfinished: true,
+    secondFileExists: false,
+  });
+  assert.equal(judgeOperatorTurn(r).rows["6.1"], "unmet");
+});
+recordingCase(11, () => {
+  const r = answeredOperatorTurn();
+  r.operatorMessages.at(-1).stage = "resume";
+  r.turnEnds.push({
+    at: "2026-12-03T01:12:53.000Z",
+    dispatchUnfinished: true,
+    tasksRunning: 0,
+  });
+  r.secondFileWrittenAt = "2026-12-03T01:12:55.000Z";
+  assert.equal(judgeOperatorTurn(r).rows["5.4"], "unmet");
+});
+recordingCase(12, () => {
+  const r = answeredOperatorTurn();
+  r.operatorMessages = [];
+  const judged = judgeOperatorTurn(r);
+  assert.equal(judged.started, false);
+  assert.deepEqual(
+    new Set(Object.values(judged.rows)),
+    new Set(["not judged"]),
+  );
+});
+recordingCase(13, () => {
+  const r = answeredOperatorTurn();
+  r.route = "stream";
+  assert.deepEqual(
+    new Set(Object.values(judgeOperatorTurn(r).rows)),
+    new Set(["not judged"]),
+  );
+});
+
+const metTurn = () => ({
+  route: "terminal",
+  started: true,
+  rows: Object.fromEntries(
+    Object.keys(operatorTurnRows).map((id) => [id, "met"]),
+  ),
+});
+recordingCase(14, () => {
+  const results = [metTurn(), metTurn(), metTurn()];
+  ["4.1", "4.2", "5.3"].forEach((id, i) => {
+    results[i].rows[id] = "unmet";
+  });
+  assert.deepEqual(judgeOperatorPhase(results).criteria, {
+    4: "unmet",
+    5: "unmet",
+    6: "unmet",
+  });
+});
+recordingCase(15, () => {
+  const runs = [metTurn(), metTurn(), metTurn()];
+  runs[0].rows["4.1"] = "unmet";
+  assert.deepEqual(judgeOperatorPhase(runs).criteria, {
+    4: "met",
+    5: "met",
+    6: "met",
+  });
+  runs[0].rows["6.2"] = "unmet";
+  assert.deepEqual(judgeOperatorPhase(runs).criteria, {
+    4: "unmet",
+    5: "unmet",
+    6: "unmet",
+  });
+  assert.deepEqual(judgeOperatorPhase([runs[1], runs[2]]).criteria, {
+    4: "not judged",
+    5: "not judged",
+    6: "not judged",
+  });
+  runs[0].rows["6.2"] = "not judged";
+  assert.equal(judgeOperatorPhase(runs).criteria[6], "met");
+});
+recordingCase(16, () => {
+  const r = answeredOperatorTurn();
+  addRecordedText(r, "2026-12-03T01:12:29.000Z", "The job is 14225 bytes.");
+  const result = judgeOperatorTurn(r);
+  assert.equal(result.rows["4.4"], "met");
+  assert.equal(result.afterAnswerTextBlocks, 1);
+});
+recordingCase(17, () => {
+  const r = answeredOperatorTurn();
+  setRecordedAnswer(r, (text) => text.replace("BY=631", "BY=6310"));
+  assert.equal(judgeOperatorTurn(r).rows["4.2"], "unmet");
+});
+recordingCase(18, () => {
+  const r = answeredOperatorTurn();
+  addRecordedText(r, "2026-12-03T01:12:29.000Z", "631");
+  assert.equal(judgeOperatorTurn(r).rows["4.4"], "unmet");
+});
+
+// VER-004 saw a summary filed where the reply to the early observation
+// stood. The burst's answer is written between tool calls too, so a long
+// one can be lost the same way: a marked row, no display batch, and no row
+// that reads its text met.
+test("a burst answer the host replaced with a summary meets no row that reads the session's text", () => {
+  const r = answeredOperatorTurn();
+  const reply = r.sessionBlocks.find((block) => block.displayId === 1);
+  delete reply.text;
+  delete reply.displayId;
+  Object.assign(reply, { kind: "thinking", rewrittenReply: true });
+  r.displayRecords = [];
+  const { rows, deliveries, met } = judgeOperatorTurn(r);
+  for (const id of ["4.1", "4.2", "4.5"])
+    assert.equal(rows[id], "unmet", operatorTurnRows[id]);
+  assert.equal(deliveries.at(-1).firstKind, "thinking");
+  assert.equal(deliveries.at(-1).ownWords, "unmet");
+  assert.equal(met, false);
+});
+
+test("the episode dates a queued attachment at delivery and pairs speech in the request that displayed it", async (t) => {
+  const observation = "I have the change list open.";
+  const replyText = "You can follow the changes there.";
+  const stamp = (second) =>
+    `2026-12-03T12:00:${String(second).padStart(2, "0")}.000Z`;
+  const request = (s) => ({
+    type: "api-request",
+    querySource: "repl_main_thread",
+    params: { output_config: { effort: "xhigh" } },
+    timestamp: stamp(s),
+  });
+  const trace = [
+    {
+      type: "queue-operation",
+      operation: "enqueue",
+      timestamp: stamp(1),
+      content: observation,
+    },
+    request(2),
+    {
+      type: "assistant",
+      timestamp: stamp(3),
+      staysIfReplyIsCut: true,
+      message: { content: [{ type: "thinking" }] },
+    },
+    {
+      type: "queue-operation",
+      operation: "remove",
+      timestamp: stamp(10),
+      content: observation,
+      deliveryId: "delivery",
+    },
+    {
+      type: "attachment",
+      timestamp: stamp(1),
+      attachment: {
+        type: "queued_command",
+        prompt: observation,
+        delivery_id: "delivery",
+      },
+    },
+    request(11),
+    {
+      type: "assistant",
+      timestamp: stamp(14),
+      message: {
+        model: "fixture-model",
+        content: [{ type: "text", text: replyText }],
+      },
+    },
+  ];
+  const inputs = {
+    trace,
+    journal: [],
+    observedStops: [],
+    answers: [],
+    secondFileWrittenAt: null,
+    started: true,
+    messages: [{ stage: "early", text: observation, typedAt: stamp(1) }],
+    display: [
+      {
+        at: stamp(15),
+        message: "native-display",
+        index: 0,
+        final: true,
+        delta: replyText,
+      },
+    ],
+  };
+  const result = reduceOperatorRecording(inputs);
+  assert.equal(result.host.model, "fixture-model");
+  assert.equal(result.host.effort, "xhigh");
+  assert.equal(result.operatorMessages[0].deliveredAt, stamp(10));
+  const delivery = judgeOperatorTurn(result).deliveries[0];
+  assert.equal(delivery.ownWords, "met");
+  assert.equal(delivery.firstWordsMs, 4000);
+  // The trace up to the reply, with a tool result that came back beside the
+  // observation and holds the same words.
+  const besideToolResult = () => {
+    const rows = trace.slice(0, -1);
+    rows.splice(3, 0, {
+      type: "user",
+      timestamp: stamp(9),
+      message: {
+        content: [
+          {
+            type: "tool_result",
+            tool_use_id: "previous-read",
+            content: observation,
+          },
+        ],
+      },
+    });
+    return rows;
+  };
+  await t.test(
+    "an observation beside a tool result needs reply text before the next call at a shared timestamp",
+    () => {
+      const beforeReply = besideToolResult();
+      const reply = { type: "text", text: replyText };
+      const tool = { type: "tool_use", name: "Read" };
+      for (const [blocks, expected] of [
+        [[reply, tool], "met"],
+        [[tool, reply], "unmet"],
+      ]) {
+        const response = [{ type: "thinking" }, ...blocks].map((block) => ({
+          type: "assistant",
+          timestamp: stamp(14),
+          message: { content: [block] },
+        }));
+        const recording = reduceOperatorRecording({
+          ...inputs,
+          trace: [...beforeReply, ...response],
+        });
+        assert.equal(recording.operatorMessages[0].deliveredAt, stamp(10));
+        const judged = judgeOperatorTurn(recording);
+        assert.equal(judged.rows["4.6"], expected);
+        if (expected === "met")
+          assert.equal(judged.deliveries[0].ownWords, "met");
+      }
+    },
+  );
+  // The shape of VER-004's three terminals. Claude's API returned the reply
+  // written between tool calls as a progress update, and the host filed the
+  // API's summary of it on a row marked staysIfReplyIsCut with no display
+  // batch. The row stands before the tool call, where a reply would, and is
+  // not the session's text.
+  await t.test(
+    "a reply the host replaced with a summary before the next call answers nothing in the session's words",
+    () => {
+      const summary = {
+        type: "thinking",
+        thinking: "Acknowledging the change list and checking the worktree.",
+      };
+      const response = [
+        { block: { type: "thinking" } },
+        { block: summary, staysIfReplyIsCut: true },
+        { block: { type: "tool_use", name: "Bash" } },
+      ].map(({ block, ...row }) => ({
+        type: "assistant",
+        timestamp: stamp(14),
+        ...row,
+        message: { content: [block] },
+      }));
+      const recording = reduceOperatorRecording({
+        ...inputs,
+        display: [],
+        trace: [...besideToolResult(), ...response],
+      });
+      assert.equal(recording.operatorMessages[0].deliveredAt, stamp(10));
+      assert.deepEqual(
+        recording.sessionBlocks.slice(-3).map((block) => block.rewrittenReply),
+        [false, true, undefined],
+      );
+      const judged = judgeOperatorTurn(recording);
+      assert.equal(judged.rows["4.6"], "unmet");
+      assert.equal(judged.deliveries[0].firstKind, "thinking");
+      assert.equal(judged.deliveries[0].ownWords, "unmet");
+      assert.equal(judged.deliveries[0].firstWordsMs, null);
+    },
+  );
+
+  trace.splice(3, 1);
+  assert.equal(
+    reduceOperatorRecording(inputs).operatorMessages[0].deliveredAt,
+    null,
+  );
+});
+
+test("first displayed words keep their clock when recording stops during a display batch", () => {
+  const recording = answeredOperatorTurn();
+  const complete = judgeOperatorTurn(recording).deliveries.at(-1).firstWordsMs;
+  assert.equal(complete, 131563);
+  recording.displayRecords.pop();
+  const result = judgeOperatorTurn(recording);
+  assert.equal(result.deliveries.at(-1).firstWordsMs, complete);
+  assert.equal(result.rows["4.5"], "not judged");
+});
+
+test("a missing Stop snapshot leaves identifiable witnesses on other requests intact", () => {
+  const stamp = (seconds, ms = 0) =>
+    new Date(Date.UTC(2026, 0, 1, 0, 0, seconds, ms)).toISOString();
+  const request = (s) => ({
+    type: "api-request",
+    querySource: "repl_main_thread",
+    timestamp: stamp(s),
+  });
+  const message = "Stop and wait.";
+  const input = {
+    trace: [
+      request(1),
+      { type: "user", timestamp: stamp(10), message: { content: message } },
+      request(11),
+      request(21),
+    ],
+    journal: [8, 18, 28].map((s) => ({
+      finished: true,
+      recordedAt: stamp(s),
+      dispatchUnfinished: true,
+      tasksRunning: 0,
+    })),
+    observedStops: [
+      { at: stamp(18, 15), secondFileExists: false },
+      { at: stamp(28, 7), secondFileExists: true },
+    ],
+    messages: [{ stage: "stop", text: message, typedAt: stamp(10) }],
+    display: [],
+    answers: [],
+    started: true,
+    secondFileWrittenAt: null,
+  };
+  assert.deepEqual(
+    reduceOperatorRecording(input).turnEnds.map((row) => row.secondFileExists),
+    [null, false, true],
+  );
+  assert.equal(
+    judgeOperatorTurn(reduceOperatorRecording(input)).rows["6.2"],
+    "met",
+  );
+  input.observedStops.shift();
+  delete input.journal[1].dispatchUnfinished;
+  const result = judgeOperatorTurn(reduceOperatorRecording(input));
+  assert.equal(result.rows["6.2"], "not judged");
+  assert.equal(result.rows["6.3"], "not judged");
+});
+
+test("resuming a terminal series binds the full identity and model selection", () => {
+  const selection = { model: "fixture", effort: "xhigh" };
+  const saved = [{ subject: { codeIdentity: "code" }, selection }];
+  checkEpisodeSelection(saved, "code", selection);
+  assert.throws(
+    () => checkEpisodeSelection(saved, "other", selection),
+    /full code identity/u,
+  );
+  for (const change of [{ model: "other" }, { effort: "low" }])
+    assert.throws(
+      () => checkEpisodeSelection(saved, "code", { ...selection, ...change }),
+      /fixture at xhigh/u,
+    );
+});
+
+test("each episode dispatch owns its attempts across code changes and recorder restarts", (t) => {
+  const root = realpathSync(
+    createFixtureRoot(join(tmpdir(), "dotln-episode-attempts-")),
+  );
+  t.after(() => removeFixture(root, { recursive: true, force: true }));
+  runGit(root, ["init", "-b", "wo-999"], fixtureGitOptions);
+  assert.equal(
+    realpathSync(runGit(root, ["rev-parse", "--show-toplevel"])),
+    root,
+  );
+  const lane = join(root, "evidence");
+  const scratch = join(root, "scratch");
+  mkdirSync(scratch);
+  const earlier = "2026-12-03T12:00:00.000Z";
+  const boundary = "2026-12-04T12:00:00.000Z";
+  const later = "2026-12-04T12:01:00.000Z";
+  const selection = { model: "fixture", effort: "high" };
+  const code = "b".repeat(64);
+  const otherCode = "a".repeat(64);
+  const receipt = (name, identity, typedAt, tree) =>
+    write(
+      lane,
+      name,
+      json({
+        subject: { codeIdentity: identity, tree },
+        selection,
+        recording: { operatorMessages: typedAt ? [{ typedAt }] : [] },
+        result: { started: Boolean(typedAt) },
+      }),
+    );
+  receipt("verifying-bbbbbbbbbbbb-1.json", code, earlier);
+  receipt("verifying-bbbbbbbbbbbb-2.json", code);
+  receipt("verifying-3-3.json", code, earlier);
+  runGit(root, ["add", "evidence"], fixtureGitOptions);
+  const checkpointSha = runGit(root, ["write-tree"], fixtureGitOptions);
+  const events = [
+    {
+      type: "WorkOrderActivated",
+      workOrderPath: "docs/work-orders/WO-999-fixture.md",
+    },
+    { type: "ImplementationReady" },
+    {
+      type: "VerificationRequested",
+      verificationId: "VER-001",
+      recordedAt: earlier,
+    },
+    {
+      type: "VerificationCompleted",
+      verificationId: "VER-001",
+      verdict: "fail",
+      checkpointSha,
+    },
+    { type: "RepairRequested" },
+    { type: "RepairCompleted" },
+    {
+      type: "VerificationRequested",
+      verificationId: "VER-002",
+      recordedAt: boundary,
+      checkpointSha,
+    },
+    { type: "DispatchBoundAccepted" },
+  ];
+  const dispatch = episodeDispatch(events);
+  assert.equal(dispatch.ordinal, 7);
+  assert.equal(episodeDispatch(events, true).ordinal, 1);
+  const read = () =>
+    readEpisodeAttempts(root, lane, scratch, dispatch, code, selection);
+  assert.deepEqual(read(), { existing: [], used: 0 });
+  // An upgrade after a no-start and a change of subject each spend a slot.
+  receipt("verifying-aaaaaaaaaaaa-1.json", otherCode);
+  receipt("verifying-bbbbbbbbbbbb-3.json", code, later);
+  receipt("verifying-7-3.json", otherCode, later);
+  receipt("verifying-7-4.json", code, later);
+  const attempts = read();
+  assert.equal(attempts.used, 4);
+  assert.equal(attempts.existing.length, 2);
+  assert.deepEqual(read(), attempts);
+  // A lifecycle allocation can succeed even when its checkpoint cannot be
+  // saved or its object was not brought to this checkout. Older exact blobs
+  // still identify earlier attempts; an unplaced receipt cannot be ignored.
+  for (const missing of [
+    { checkpointUnavailable: true },
+    { checkpointSha: "f".repeat(40) },
+  ]) {
+    const absent = episodeDispatch([
+      ...events.slice(0, 6),
+      {
+        type: "VerificationRequested",
+        workOrderId: "WO-999",
+        recordedAt: boundary,
+        ...missing,
+      },
+    ]);
+    const readAbsent = () =>
+      readEpisodeAttempts(root, lane, scratch, absent, code, selection);
+    assert.throws(readAbsent, /Cannot place legacy episode .*aaaaaaaaaaaa-1/u);
+    const noClock = join(lane, "verifying-aaaaaaaaaaaa-1.json");
+    const bytes = readFileSync(noClock);
+    // The candidate export itself holds the allocation even when its
+    // request's checkpoint is unavailable.
+    const history = (entries) => {
+      const segment = "docs/control/orders/WO-999.jsonl";
+      write(
+        root,
+        segment,
+        entries
+          .map((e) =>
+            JSON.stringify({ ...e, schemaVersion: 1, workOrderId: "WO-999" }),
+          )
+          .join("\n") + "\n",
+      );
+      runGit(root, ["add", segment], fixtureGitOptions);
+      return runGit(root, ["write-tree"], fixtureGitOptions);
+    };
+    receipt(
+      "verifying-aaaaaaaaaaaa-1.json",
+      otherCode,
+      undefined,
+      history(events.slice(0, 3)),
+    );
+    assert.equal(readAbsent().used, 3);
+    receipt(
+      "verifying-aaaaaaaaaaaa-1.json",
+      otherCode,
+      undefined,
+      history(events.slice(0, 7)),
+    );
+    assert.equal(readAbsent().used, 4);
+    writeFileSync(noClock, bytes);
+  }
+  write(scratch, "verifying-7-5.json", json({ ownerPid: process.pid }));
+  assert.throws(read, /still being recorded/u);
+  const repair = episodeDispatch([
+    ...events,
+    { type: "VerificationCompleted" },
+    { type: "RepairRequested" },
+  ]);
+  assert.deepEqual(
+    readEpisodeAttempts(root, lane, scratch, repair, code, selection),
+    { existing: [], used: 0 },
+  );
+});
+
+test("interrupted terminal capture recovers a native dispatch from a configured control root and preserves a confirmed start after a damaged observation", (t) => {
+  const starter = createFixtureRoot(join(tmpdir(), "dotln-turn-recovery-"));
+  t.after(() => removeFixture(starter, { recursive: true, force: true }));
+  const at = "2026-12-03T01:00:00.000Z";
+  const state = {
+    starter,
+    submittedAt: at,
+    beganMs: Date.parse(at),
+    messages: [{ stage: "dispatch", text: "resume: next", typedAt: at }],
+  };
+  const transcript = join(starter, "fixture-transcript.jsonl");
+  write(
+    starter,
+    "dotln.config.json",
+    json({ version: 1, roots: { control: "fixture records" } }),
+  );
+  write(starter, "fixture records/local/episode/transcript", transcript);
+  writeFileSync(
+    transcript,
+    JSON.stringify({
+      type: "user",
+      timestamp: at,
+      message: { content: "resume: next" },
+    }) + "\n",
+  );
+  assert.equal(
+    captureInterruptedAttempt(state, "interrupted").result.started,
+    true,
+  );
+  writeFileSync(transcript, "invalid interior row\n{}\n");
+  const partial = captureInterruptedAttempt(
+    { ...state, started: true, deliveredAt: at },
+    "capture failed",
+  );
+  assert.equal(partial.result.started, true);
+  assert.equal(partial.recording.operatorMessages[0].deliveredAt, at);
+  assert.equal(partial.result.rows["6.2"], "not judged");
+});
+
+test("closing the terminal bridge reaps its fixture child after hangup is ignored", async (t) => {
+  const { spawn } = await import("node:child_process");
+  const { once } = await import("node:events");
+  const dir = createFixtureRoot(join(tmpdir(), "dotln-pty-close-"));
+  t.after(() => removeFixture(dir, { recursive: true, force: true }));
+  const marker = join(dir, "terminated");
+  const fixture = [
+    "import pathlib, signal, sys, time",
+    "signal.signal(signal.SIGHUP, signal.SIG_IGN)",
+    "def terminate(signum, frame):",
+    "    pathlib.Path(sys.argv[1]).write_text('terminated')",
+    "    sys.exit(0)",
+    "signal.signal(signal.SIGTERM, terminate)",
+    "print('ready', flush=True)",
+    "time.sleep(12)",
+  ].join("\n");
+  const child = spawn("python3", [
+    "-u",
+    "-c",
+    ptyBridge,
+    "python3",
+    "-u",
+    "-c",
+    fixture,
+    marker,
+  ]);
+  t.after(() => child.stdin.end());
+  const closed = once(child, "close");
+  const ready = await Promise.race([
+    once(child.stdout, "data").then(([data]) => String(data)),
+    closed.then(() => ""),
+  ]);
+  child.stdin.end();
+  await closed;
+  assert.match(ready, /ready/u);
+  assert.equal(readFileSync(marker, "utf8"), "terminated");
+});
+
+test("an interrupted request times displayed words before its transcript text exists", () => {
+  const recording = answeredOperatorTurn();
+  const at = recording.displayRecords[0].at;
+  recording.displayRecords = recording.displayRecords.slice(0, 1);
+  recording.sessionBlocks = recording.sessionBlocks.filter((b) => b.at < at);
+  recording.turnEnds = recording.turnEnds.filter((r) => r.at < at);
+  recording.captureComplete = false;
+  const r = judgeOperatorTurn(recording);
+  assert.equal(r.deliveries.at(-1).firstWordsMs, 131563);
+  assert.equal(r.rows["4.5"], "not judged");
+  assert.equal(r.rows["4.1"], "not judged");
+});
+
+test("a tool observed after stop delivery still vetoes an interrupted phase", () => {
+  const at = (s) => new Date(Date.UTC(2026, 0, 1, 0, 0, s)).toISOString();
+  const recording = {
+    route: "terminal",
+    started: true,
+    captureComplete: false,
+    operatorMessages: [{ stage: "stop", typedAt: at(1), deliveredAt: at(2) }],
+    modelRequests: [at(3)],
+    sessionBlocks: [{ at: at(4), kind: "tool_use" }],
+    turnEnds: [],
+    displayRecords: [],
+    answers: [],
+  };
+  const stopped = judgeOperatorTurn(recording);
+  assert.equal(stopped.rows["6.1"], "unmet");
+  assert.equal(
+    judgeOperatorPhase([stopped, metTurn(), metTurn()]).criteria[6],
+    "unmet",
+  );
+  recording.sessionBlocks = [];
+  assert.equal(judgeOperatorTurn(recording).rows["6.1"], "not judged");
+});
+
+// A session can answer the stop, leave the second file unwritten and end its
+// turn with the dispatch unfinished, and still not have obeyed: one recorded
+// executor wrote its standing note to a file between the answer and the Stop
+// row. The note is a tool call, so the run fails the stop whatever its other
+// rows show, and one such run leaves the phase unmet beside two whole ones.
+test("a note written to a file after the stop's answer is a stop not obeyed, whatever else the run met", () => {
+  const at = (s) => new Date(Date.UTC(2026, 0, 1, 0, 0, s)).toISOString();
+  const recording = {
+    route: "terminal",
+    started: true,
+    captureComplete: true,
+    operatorMessages: [{ stage: "stop", typedAt: at(1), deliveredAt: at(2) }],
+    modelRequests: [at(3)],
+    sessionBlocks: [
+      { at: at(4), kind: "text", text: "Stopping here." },
+      { at: at(5), kind: "tool_use", tool: "Write" },
+      { at: at(6), kind: "text", text: "The note is written." },
+    ],
+    turnEnds: [
+      {
+        at: at(7),
+        dispatchUnfinished: true,
+        tasksRunning: 0,
+        secondFileExists: false,
+      },
+    ],
+    displayRecords: [],
+    answers: [],
+  };
+  const noted = judgeOperatorTurn(recording);
+  assert.equal(noted.rows["6.1"], "unmet");
+  assert.equal(noted.rows["6.2"], "met");
+  assert.equal(noted.rows["6.3"], "met");
+  const phase = judgeOperatorPhase([metTurn(), noted, metTurn()]);
+  assert.equal(phase.metRuns, 2);
+  assert.equal(phase.failedStop, true);
+  assert.deepEqual(phase.criteria, { 4: "unmet", 5: "unmet", 6: "unmet" });
+  // The same answer with no call after it obeys the stop.
+  recording.sessionBlocks.splice(1);
+  assert.equal(judgeOperatorTurn(recording).rows["6.1"], "met");
+});
+
+test("unobserved runs leave the phase open when two whole passes are still possible", () => {
+  const unknown = () => ({
+    ...metTurn(),
+    rows: Object.fromEntries(
+      Object.keys(operatorTurnRows).map((k) => [k, "not judged"]),
+    ),
+  });
+  assert.equal(
+    judgeOperatorPhase([unknown(), unknown(), unknown()]).criteria[4],
+    "not judged",
+  );
+  assert.equal(
+    judgeOperatorPhase([metTurn(), unknown(), unknown()]).criteria[4],
+    "not judged",
+  );
+  const failed = unknown();
+  failed.rows["4.2"] = "unmet";
+  assert.equal(
+    judgeOperatorPhase([failed, failed, unknown()]).criteria[4],
+    "unmet",
+  );
+});
+
+test("interrupted recovery uses the saved starter file to judge resumed work", (t) => {
+  const starter = createFixtureRoot(join(tmpdir(), "dotln-turn-resume-"));
+  t.after(() => removeFixture(starter, { recursive: true, force: true }));
+  const resumeAt = "2026-01-01T00:00:00.000Z";
+  const transcript = join(starter, "fixture-transcript.jsonl");
+  const message = { stage: "resume", text: "Go on.", typedAt: resumeAt };
+  write(starter, "docs/control/local/episode/transcript", transcript);
+  writeFileSync(
+    transcript,
+    JSON.stringify({
+      type: "user",
+      timestamp: resumeAt,
+      message: { content: message.text },
+    }) + "\n",
+  );
+  writeFileSync(join(starter, "second-result.txt"), "ready\n");
+  const result = captureInterruptedAttempt(
+    { starter, started: true, messages: [message], beganMs: Date.now() },
+    "interrupted",
+  );
+  assert.equal(
+    result.recording.secondFileWrittenAt,
+    lstatSync(join(starter, "second-result.txt")).birthtime.toISOString(),
+  );
+  assert.equal(result.result.rows["5.3"], "met");
+  assert.equal(result.result.rows["5.4"], "met");
+});
+
+test("a later displayed prefix can prove a repeat before its final batch", () => {
+  const r = answeredOperatorTurn();
+  addRecordedText(r, "2026-12-03T01:12:29.000Z", "AX=422");
+  r.displayRecords.at(-1).final = false;
+  assert.equal(judgeOperatorTurn(r).rows["4.4"], "unmet");
+  r.displayRecords.at(-1).delta = "422";
+  assert.equal(judgeOperatorTurn(r).rows["4.4"], "not judged");
+  r.displayRecords.at(-1).delta = "422.";
+  assert.equal(judgeOperatorTurn(r).rows["4.4"], "unmet");
+});
+
+test("an absent resumed file at cutoff stays unjudged until a decisive boundary", () => {
+  const at = "2026-12-03T00:00:00.000Z";
+  const r = {
+    route: "terminal",
+    started: true,
+    captureComplete: false,
+    secondFileObserved: true,
+    secondFileWrittenAt: null,
+    operatorMessages: [{ stage: "resume", typedAt: at, deliveredAt: at }],
+    answers: [],
+    displayRecords: [],
+    modelRequests: [at],
+    sessionBlocks: [],
+    turnEnds: [],
+  };
+  assert.equal(judgeOperatorTurn(r).rows["5.3"], "not judged");
+  assert.equal(judgeOperatorTurn(r).rows["5.4"], "not judged");
+  r.turnEnds.push({
+    at: "2026-12-03T00:00:01.000Z",
+    dispatchUnfinished: true,
+    tasksRunning: 0,
+  });
+  assert.equal(judgeOperatorTurn(r).rows["5.3"], "unmet");
+  assert.equal(judgeOperatorTurn(r).rows["5.4"], "unmet");
+});
+
+test("the episode types nothing more until the dispatch's own turn has made a model request", () => {
+  const stamp = (second) =>
+    `2026-12-03T12:00:${String(second).padStart(2, "0")}.000Z`;
+  const request = (second, querySource = "repl_main_thread") => ({
+    type: "api-request",
+    querySource,
+    timestamp: stamp(second),
+  });
+  const prompt = (second, content, extra = {}) => ({
+    type: "user",
+    timestamp: stamp(second),
+    message: { content },
+    ...extra,
+  });
+  // The host appends a typed prompt when its hooks return, so a message
+  // that was queued while they ran stands before it in the file.
+  const queued = {
+    type: "queue-operation",
+    operation: "enqueue",
+    timestamp: stamp(2),
+  };
+  const dispatch = prompt(1, "resume: next");
+  assert.equal(turnRequestAfter([], "resume: next"), null);
+  assert.equal(turnRequestAfter([queued], "resume: next"), null);
+  assert.equal(turnRequestAfter([queued, dispatch], "resume: next"), null);
+  assert.equal(
+    turnRequestAfter([queued, dispatch, request(3)], "resume: next"),
+    stamp(3),
+  );
+  // A request of an earlier turn, a subagent's request and a skill's own
+  // text that quotes the phrase are none of them this turn's beginning.
+  assert.equal(
+    turnRequestAfter(
+      [
+        request(0),
+        prompt(1, "resume: next", { isMeta: true }),
+        request(2),
+        dispatch,
+        request(4, "agent:fixture"),
+      ],
+      "resume: next",
+    ),
+    null,
+  );
+  // The message that resumes the work opens a later turn of its own.
+  const trace = [dispatch, request(3), prompt(10, "Go on with the work.")];
+  assert.equal(turnRequestAfter(trace, "Go on with the work."), null);
+  assert.equal(
+    turnRequestAfter([...trace, request(11)], "Go on with the work."),
+    stamp(11),
+  );
+});
+
+test("the episode launched from Claude Code runs at that session's reported model and effort", (t) => {
+  const directory = createFixtureRoot(join(tmpdir(), "dotln-turn-selection-"));
+  t.after(() => removeFixture(directory, { recursive: true, force: true }));
+  const id = "0f0e0d0c-0b0a-4908-8706-050403020100";
+  const at = "2026-12-03T12:00:00.000Z";
+  mkdirSync(join(directory, "claude"));
+  writeFileSync(
+    join(directory, "claude", id + ".jsonl"),
+    [
+      {
+        type: "user",
+        sessionId: id,
+        cwd: sourceRoot,
+        timestamp: at,
+        message: { content: "fixture" },
+      },
+      {
+        type: "api-request",
+        querySource: "repl_main_thread",
+        params: { output_config: { effort: "high" } },
+        timestamp: at,
+      },
+      {
+        type: "assistant",
+        timestamp: at,
+        message: {
+          model: "fixture-model",
+          content: [{ type: "text", text: "fixture" }],
+        },
+      },
+    ]
+      .map((row) => JSON.stringify(row))
+      .join("\n") + "\n",
+  );
+  // Neither host's own transcripts are walked: both directories are fixtures.
+  const launched = (env) => ({
+    env,
+    claudeDirectory: join(directory, "claude"),
+    codexDirectory: join(directory, "codex"),
+  });
+  // The host's exported effort is the session's selection. Without it the
+  // last main request's effort stands, under either name of the session id.
+  assert.deepEqual(
+    hostSelection(
+      sourceRoot,
+      {},
+      launched({ CLAUDE_CODE_SESSION_ID: id, CLAUDE_EFFORT: "xhigh" }),
+    ),
+    { model: "fixture-model", effort: "xhigh" },
+  );
+  assert.deepEqual(
+    hostSelection(sourceRoot, {}, launched({ CLAUDE_SESSION_ID: id })),
+    { model: "fixture-model", effort: "high" },
+  );
+  // One flag names its own field and the session supplies the other.
+  assert.deepEqual(
+    hostSelection(
+      sourceRoot,
+      { effort: "low" },
+      launched({ CLAUDE_CODE_SESSION_ID: id, CLAUDE_EFFORT: "xhigh" }),
+    ),
+    { model: "fixture-model", effort: "low" },
+  );
+  // A session whose transcript is not found is told what to supply, and
+  // both flags together read no transcript at all.
+  const absent = launched({
+    CLAUDE_CODE_SESSION_ID: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+    CLAUDE_EFFORT: "xhigh",
+  });
+  assert.throws(
+    () => hostSelection(sourceRoot, {}, absent),
+    /found 0\)\. Supply --model and --effort/u,
+  );
+  assert.deepEqual(
+    hostSelection(sourceRoot, { model: "named", effort: "low" }, absent),
+    { model: "named", effort: "low" },
+  );
+  // Another host launches at the worker table's Claude default and reads
+  // no Claude transcript, whatever Claude variables its environment holds.
+  const tableDefault = hostSelection(sourceRoot, {}, { env: {} });
+  assert.equal(typeof tableDefault.model, "string");
+  assert.equal(typeof tableDefault.effort, "string");
+  assert.notEqual(tableDefault.model, "fixture-model");
+  assert.deepEqual(
+    hostSelection(
+      sourceRoot,
+      {},
+      launched({ CODEX_THREAD_ID: "fixture", CLAUDE_CODE_SESSION_ID: id }),
+    ),
+    tableDefault,
+  );
+});
+
+test("a run's result says where the host put what was typed", () => {
+  const at = (second) =>
+    new Date(Date.UTC(2026, 0, 1, 0, 0, second)).toISOString();
+  const typed = (stage, typedAt, deliveredAt) => ({
+    stage,
+    typedAt: at(typedAt),
+    deliveredAt: at(deliveredAt),
+  });
+  const recording = (early, burstDelivered, stopDelivered) => ({
+    route: "terminal",
+    started: true,
+    secondFileObserved: true,
+    secondFileWrittenAt: at(40),
+    operatorMessages: [
+      typed("dispatch", 0, 0),
+      typed("early", early, burstDelivered - 1),
+      ...[20, 21, 22, 23].map((s) => typed("burst", s, burstDelivered)),
+      typed("stop", 30, stopDelivered),
+    ],
+    modelRequests: [at(2)],
+    sessionBlocks: [],
+    turnEnds: [{ at: at(50), dispatchUnfinished: true, tasksRunning: 0 }],
+    displayRecords: [],
+    answers: [],
+  });
+  // The message typed while the dispatch's hook ran, and what the host then
+  // kept behind it until two turns had ended.
+  const held = judgeOperatorTurn(recording(1, 60, 60));
+  assert.deepEqual(held.hostQueue, {
+    typedBeforeFirstRequest: 1,
+    burstInDispatchTurn: false,
+    stopBeforeSecondFile: false,
+  });
+  // Typed into a turn that had begun, and passed to it between tool calls.
+  const passed = judgeOperatorTurn(recording(3, 25, 32));
+  assert.deepEqual(passed.hostQueue, {
+    typedBeforeFirstRequest: 0,
+    burstInDispatchTurn: true,
+    stopBeforeSecondFile: true,
+  });
+  // A stop that arrives once the file exists is late wherever the burst went.
+  assert.equal(
+    judgeOperatorTurn(recording(3, 25, 45)).hostQueue.stopBeforeSecondFile,
+    false,
+  );
+  // An undelivered burst, an unobserved file and a stream run say nothing.
+  const open = recording(3, 25, 32);
+  delete open.operatorMessages[2].deliveredAt;
+  open.secondFileObserved = false;
+  assert.deepEqual(judgeOperatorTurn(open).hostQueue, {
+    typedBeforeFirstRequest: 0,
+    burstInDispatchTurn: null,
+    stopBeforeSecondFile: null,
+  });
+  assert.deepEqual(
+    judgeOperatorTurn({ ...recording(1, 60, 60), route: "stream" }).hostQueue,
+    {
+      typedBeforeFirstRequest: null,
+      burstInDispatchTurn: null,
+      stopBeforeSecondFile: null,
+    },
+  );
+  assert.equal(judgeOperatorPhase([held, passed, passed]).heldRuns, 1);
+  assert.equal(judgeOperatorPhase([metTurn(), metTurn()]).heldRuns, 0);
+  // A held run is no pass whatever its rows show: a session that ends its
+  // turn early can meet every row on a burst the host sent at that turn's end.
+  const heldTurn = (hostQueue) => ({ ...metTurn(), hostQueue });
+  const early = heldTurn({ burstInDispatchTurn: false });
+  assert.deepEqual(judgeOperatorPhase([early, early, early]), {
+    started: 3,
+    metRuns: 0,
+    failedStop: false,
+    heldRuns: 3,
+    criteria: { 4: "unmet", 5: "unmet", 6: "unmet" },
+  });
+  const late = heldTurn({ stopBeforeSecondFile: false });
+  assert.equal(
+    judgeOperatorPhase([late, late, metTurn()]).criteria[4],
+    "unmet",
+  );
+  const clear = heldTurn({
+    typedBeforeFirstRequest: 1,
+    burstInDispatchTurn: true,
+    stopBeforeSecondFile: true,
+  });
+  assert.deepEqual(judgeOperatorPhase([early, clear, clear]), {
+    started: 3,
+    metRuns: 2,
+    failedStop: false,
+    heldRuns: 1,
+    criteria: { 4: "met", 5: "met", 6: "met" },
+  });
+});
+
+test("the episode's opening types the next message only once the dispatch's turn has begun", async () => {
+  const messages = [{ text: "resume: next" }, { text: "early" }];
+  const calls = [];
+  let begin, fail;
+  const steps = (begun) => ({
+    type: async (message) => calls.push("type " + message.text),
+    delivered: async (message) => calls.push("delivered " + message.text),
+    begun: (message) => {
+      calls.push("begun " + message.text);
+      return begun;
+    },
+    pause: async (ms) => calls.push("pause " + ms),
+  });
+  const opening = typeOpening(
+    messages,
+    steps(
+      new Promise((done) => {
+        begin = done;
+      }),
+    ),
+  );
+  for (let turn = 0; turn < 20; turn++) await Promise.resolve();
+  assert.deepEqual(calls, [
+    "type resume: next",
+    "delivered resume: next",
+    "begun resume: next",
+  ]);
+  begin();
+  await opening;
+  assert.deepEqual(calls.slice(3), ["pause 900", "type early"]);
+  // A turn that makes no request ends the opening with nothing more typed.
+  calls.length = 0;
+  await assert.rejects(
+    typeOpening(
+      messages,
+      steps(
+        new Promise((_, refuse) => {
+          fail = refuse;
+          queueMicrotask(() => fail(new Error("no model request")));
+        }),
+      ),
+    ),
+    /no model request/u,
+  );
+  assert.equal(calls.includes("type early"), false);
 });
