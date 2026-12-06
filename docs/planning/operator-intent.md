@@ -18,7 +18,11 @@ into it the same day, and so were his messages of 2026-12-03, written to a
 planning session that did not answer him for a quarter of an hour (ignored
 capture SHA-256
 `2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`;
-[that pass](passes/standard-pass-2026-12-03.md)).
+[that pass](passes/standard-pass-2026-12-03.md)). His message of 2026-12-06,
+on an order that had failed four verifications on the same three criteria,
+was read into it that day (ignored capture SHA-256
+`bad9635fc6e42126a960cdebbef47e47c8715b6c3f077ea95828b05310a6c17b`;
+[that pass](passes/orders-end-on-what-the-tree-shows-2026-12-06.md)).
 
 ## In five sentences
 
@@ -160,7 +164,7 @@ pointing the kit at a task. He would still enjoy using it in six months.
 | Wish | First asked | Latest |
 | --- | --- | --- |
 | He supervises less, and work goes on without him | September | 28 November |
-| Orders and verifications end | late September | 25 November |
+| Orders and verifications end | late September | 6 December |
 | Sessions do not idle or hand work back | late October | 3 December |
 | A session answers him while the work goes on | 10 September | 3 December |
 | The kit does not stop work that is not at risk | early November | 23 November |
@@ -202,13 +206,13 @@ impossible to write in the form of a record or a command.
 
 | Complaint | What each answer was | Came back |
 | --- | --- | --- |
-| Orders that never pass, and criteria he is asked to waive | A rule that a criterion states its set; a rule on what may block; defect classes and a lint; the refuter to judge criteria | Every time |
+| Orders that never pass, and criteria he is asked to waive | A rule that a criterion states its set; a rule on what may block; defect classes and a lint; the refuter to judge criteria. On 2026-12-03 planning itself filed three criteria that counted live runs of a model (WO-342), and four verifications returned them. On 2026-12-06 they were taken out, there and in WO-290, with one rule: a criterion's verdict is a function of the tree, and no count of live runs is one | Every time, last on 6 December |
 | Code reading prose | A screening rule; one parser for all readers | Twice |
 | Machinery stopping work | Two removals, a reset order, stops demoted to advisories in an instance | Yes |
 | Gate time | A mechanism each time, over eight passes | Yes |
-| Sessions stopping to ask, or working on past him | Role sentences, then hooks, each pushing one way: by 2026-12-03 a session told to go on left him unanswered for a quarter of an hour while an instance's sessions still asked for a go. That pass filed one rule that holds both sides, with a recorded session of the host as what passes it (WO-342), and placed the order that sends a session which stops with work owed back to it once (WO-290), whose trigger had been on record for two days | Yes, on 3 December, from both sides |
+| Sessions stopping to ask, or working on past him | Role sentences, then hooks, each pushing one way: by 2026-12-03 a session told to go on left him unanswered for a quarter of an hour while an instance's sessions still asked for a go. That pass filed one rule that holds both sides, with a recorded session of the host as what passed it (WO-342) until 2026-12-06, since when the recorded sessions are reported, and placed the order that sends a session which stops with work owed back to it once (WO-290), whose trigger had been on record for two days | Yes, on 3 December, from both sides |
 | Decisions handed back to him | A new rule each time, over eight passes; on 2026-11-25 a plan that left him a list of choices for his return | Yes, on 28 November |
 | Findings nobody acts on | A triage mechanism each time | Yes |
 | Documents that bloat | Size ceilings and checks | Yes |
 | Steps left to his hands | A mechanism for each step | Yes |
-| Releases that break an instance | A fixture and checks, none of which ran a session; on 2026-12-03 a recorded session that later orders on the same texts must name (WO-342) | Yes, on 3 December |
+| Releases that break an instance | A fixture and checks, none of which ran a session; on 2026-12-03 a recorded session that later orders on the same texts must name (WO-342), and since 2026-12-06 must record and report | Yes, on 3 December |

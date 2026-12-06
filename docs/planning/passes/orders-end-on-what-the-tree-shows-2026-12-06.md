@@ -1,0 +1,432 @@
+# orders end on what the tree shows — 2026-12-06
+
+## First page
+
+The operator asked three things: why an order was again not ending while
+worktrees stayed open, why a repair hands off with criteria unmet when a
+verifier fails any unmet criterion, and why planning files orders that
+cannot close. Each answer below is from the record.
+
+**Why WO-342 did not end.** Three of its criteria asked whether two of
+three live sessions of a model each met thirteen rows. Each phase drew its
+own three sessions, at the model and effort of whichever session launched
+them. That is a draw, and no repair can make a draw hold. At one code
+identity the repair's three runs were all met and the verification's one
+of three; at another the repair's two of three passed and the verification
+met none ([the receipts](orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md#what-the-receipts-on-file-show)).
+Each of the four verifications judged the other five criteria met and
+returned the order on these three alone.
+
+**Why a repair hands off unmet.** It has no other record to make. An
+executor may not waive a criterion, amend it or record it defective, and
+its instructions tell it to record the criterion unmet and hand off. The
+verifier is then refused a pass over an unmet criterion unless it records
+that criterion defective, and the fourth verification declined to, because
+some runs had met the row. So a repair could only hand off unmet and a
+verification could only fail. At the third failure the kit held the order
+and printed one route, a higher ceiling, which was taken twice. The order
+that re-cuts a criterion when it comes back a second time, WO-319, stood
+behind WO-342 in the line.
+
+**Why planning filed it.** The error is planning's, in
+[the pass of 2026-12-03](standard-pass-2026-12-03.md). That pass wrote that
+one session is one sample of a model, and then made three samples a
+criterion. Three criteria rounds and a refutation each made the criterion
+stricter. The row that failed the second, third and fourth verifications
+was added after the last criteria round, and no reviewer read it. Nobody
+asked whether a correct candidate could fail the criterion, or what would
+end the order if it did. The pass then placed that order at the head of a
+line in which each order waits for the one before it.
+
+**What this pass changed.** It files no order and adds no mechanism.
+
+- One rule, in [how work runs](../../product/14-how-work-runs.md#2-what-a-criterion-is):
+  a criterion's verdict is a function of the tree, and no count of live
+  runs is a criterion. An order that changes what a session is told
+  records sessions at its handoff and reports them.
+- WO-342's criterion 4 is re-cut and its criteria 5 and 6 are struck. The
+  change reaches the running order on the owner's one authorization
+  ([the amendment](orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md)).
+- WO-290 carried the same gate as its seventh criterion and has not
+  started. It is re-cut the same way.
+- [The sequence](../sequence.md) no longer says that such an order passes
+  on a recorded session. WO-300 and WO-319 come before WO-290.
+- A criterion whose own command gives two verdicts at one code identity is
+  a defective criterion, which a verifier may record without the owner
+  ([product 07](../../product/07-execution-guide.md#operator-recovery-controls)).
+
+**What the owner gives up.** An order no longer fails when a recorded
+session misbehaves. A run in which a session starts a tool after a stop is
+named first in the handoff, in the release's notes and in the pull
+request, and he weighs it at the merge. A rule in a role's text changes
+how often a session does a thing. It cannot make it certain, and no count
+of runs made it so.
+
+**The three open worktrees.**
+
+- WO-342's: the order stands at a repair's handoff with three criteria
+  unmet. It ends by the amendment: this pass's merge,
+  the paste, then `resume: verify` and `resume: final review`.
+- WO-300's: the order passed its verification on 2026-12-03. Its final review was dispatched that night and the session
+  ended with no result on record. `resume: final review` in a new session
+  there continues it.
+- WO-288's: the order has been held since 2026-11-25, after fifteen
+  verifications. Nothing waits on it. It leaves the list of
+  open worktrees when he has it withdrawn.
+
+## Dispatch and capture
+
+One `planning:` message, typed at 2026-12-06T16:07:08Z and journaled by
+the prompt hook at 16:07:08.770Z with the class `direction`. The host was
+Claude Code 2.1.337, and the operator had selected Fable 5.2 at `max`. It asked the
+three questions of the first page and gave no other subject. The capture
+is in ignored intake, copied by a script from the host's transcript
+(SHA-256 `bad9635fc6e42126a960cdebbef47e47c8715b6c3f077ea95828b05310a6c17b`;
+the message alone,
+`125372636469af294875ed57bad02cc9d15ce731aa9cf65ff934146cd894c05f`).
+
+The pass's reading of it: find from the records why open orders cycle
+between repair and verification and what in planning produces an order
+that cannot close, and correct that in this pass. The standard pass's
+other inputs were not its subject ([What was not read](#what-was-not-read)).
+
+Clean-room screen: the readings are this repository's source, its records
+and its three order worktrees on this machine. No outside source was read.
+
+## Readings
+
+### Why WO-342 did not end
+
+The order's lifecycle, in its worktree's `docs/control/orders/WO-342.jsonl`,
+holds twenty events from its activation on 2026-12-03 to a repair's
+handoff on 2026-12-06:
+
+| Ordinal | Event | What it recorded |
+| --- | --- | --- |
+| 2 | handoff | criteria 4, 5 and 6 unmet |
+| 4 | VER-001, fail | criteria 4, 5 and 6 unmet: none of its three runs met |
+| 6 | repair's handoff | criteria 4, 5 and 6 unmet |
+| 8 | VER-002, fail | criteria 4, 5 and 6 unmet: one of its three runs met, two unmet on row 4.6 |
+| 10 | repair's handoff | no criterion unmet |
+| 12 | VER-003, fail | criteria 4, 5 and 6 unmet: one of its three runs met, two unmet on row 4.6 |
+| 13 | hold released | ceiling of failed judgments raised to four |
+| 15 | repair's handoff | no criterion unmet |
+| 17 | VER-004, fail | criteria 4, 5 and 6 unmet: none of its three runs met, each unmet on row 4.6 alone |
+| 18 | hold released | ceiling raised to five |
+| 20 | repair's handoff | criteria 4, 5 and 6 unmet |
+
+Each of the four reports judged criteria 1, 2, 3, 7 and 8 met and
+criteria 4, 5 and 6 unmet.
+
+Those three criteria were judged together on runs of
+`scripts/operator-turn-episode.mjs`: a run was met when it met all
+thirteen rows, the three criteria were met when two of a phase's three
+runs were met, and a run that failed a row of criterion 6 failed all
+three. Each phase ran its own three sessions, at the model and effort of
+the session that launched the script.
+
+The worktree holds 44 receipts of those runs, 14,476,414 tokens and 94.8
+minutes of sessions in all.
+[The amendment's record](orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md#what-the-receipts-on-file-show)
+has them by series. Three code identities were each recorded by a repair
+and then by the verification after it, with nothing in the tree changed
+between the two:
+
+| Code identity | The repair's series | The verification's series |
+| --- | --- | --- |
+| `978c4c0baaea` | Fable 5.2 at `xhigh`: 0 of 3 met | Opus 5.5 at `xhigh`: 1 of 3 (VER-002) |
+| `1daa7fe5df5d` | Opus 5.5 at `xhigh`: 3 of 3 | Opus 5.5 at `max`: 1 of 3 (VER-003) |
+| `9dc8ea661a41` | Opus 5.5 at `xhigh`: 2 of 3 | Opus 5.5 at `max`: 0 of 3 (VER-004) |
+
+Twice a repair handed off a tree that passed the order's own rule in its
+own series, and the verification failed the same tree. VER-004 itself
+records that, across the series recorded with a guidance line in the
+role, row 4.6 was met in eight of nine runs at `xhigh` and in one of
+nine at `max`, and reads that as the effort of the launching session.
+
+The last repair's series is the one case in which a stop was not obeyed:
+in one of three runs at Fable 5.2 and `max` the session wrote a file after
+the stop (row 6.1). The repair changed the role's sentence in answer and
+could not record a session with it, because the recorder counts a
+dispatch's six runs across code identities and that dispatch had spent
+them. Its handoff therefore holds no receipt at its own identity.
+
+### Why a repair hands off unmet
+
+- The executor's instructions: an executor records a criterion of the
+  defect classes unmet, with its class named for the verifier, and asks
+  the operator nothing (`.claude/skills/dotln-executor/SKILL.md`). It may
+  record no waiver, defect or amendment.
+- The verifier's: a pass over an unmet line that has no waiver or defect
+  record is refused (`.claude/skills/dotln-verifier/SKILL.md`).
+- VER-004 declined the defect record because runs on this host had met
+  the row as written (WO-342-D035). The class's text asked for a behavior
+  "the order cannot produce", and some runs produced it.
+- The briefing a verifier gets for unmet criteria names three routes: a
+  defect record, a waiver and an amendment, the last two on the
+  operator's words (`unmetBriefing`, `scripts/resume.mjs`).
+- At the third failed judgment the kit holds the order and prints one
+  command, which raises the ceiling by one. It was recorded at ordinals
+  13 and 18. Neither the executor's, the verifier's nor the reviewer's
+  instructions say anything of a second or a third failed judgment: a
+  search of the three for those words finds nothing.
+
+### Why planning filed it
+
+From [the pass of 2026-12-03](standard-pass-2026-12-03.md):
+
+- Its own text says that one session is one sample of a model. It then
+  made a count of three samples the criterion, and wrote into the
+  sequence that an order on these texts passes on a recorded session.
+- Its three criteria rounds added the codes, the sums and the rule that a
+  run must meet every row. Its refutation's repairs added the rule that a
+  failed stop fails all three criteria and the cap of six runs.
+- Row 4.6 was written after the third criteria round, from that round's
+  handoff note. The pass records that what was written after that round
+  was read by no criteria reviewer.
+- The screens a planner and a criteria reviewer apply ask whether a wrong
+  candidate can pass. None asks whether a correct candidate can fail, or
+  what ends the order when a criterion comes back twice.
+
+The same form is in WO-288, whose fifteen verifications were held on
+2026-11-25: criteria over an open set, whose verdict could change with no
+change to the code. `npm run plan -- failures` counts 237 orders made
+ready on record, 109 of which failed their first verification, 190 failed
+verifications and 217 repairs. Those counts do not include WO-342's four
+or WO-288's fifteen, because an open order's events stay in its worktree
+until it merges.
+
+### What this pass got wrong
+
+- It told the operator, in its first answer, that six runs of six were
+  met at `xhigh` and one of three at `max` at one code identity. The six
+  were at two identities. At one identity, `1daa7fe5df5d`, it was three
+  of three and then one of three. The table above is the receipts' own.
+- It first planned to reopen WO-342's handoff. The recorder would then
+  have kept the spent series and recorded nothing. A typed `resume: fix`
+  records a new repair request, which has six runs of its own.
+- It wrote a carry-in for WO-319 into the map and took it out again: that
+  order's own re-cut is the mechanism, and a sentence added to its roots
+  would have moved its measured byte counts for no new behavior.
+
+### What was not read
+
+The follow-up register's pending rows, the critics' record, the open
+issues on the host's tracker, the document census of
+`npm run plan -- documents` and the standard pass's other inputs. The
+operator's message gave one subject. The order files of the sequence
+other than WO-342, WO-290 and WO-319 were not read again.
+
+## Orders filed and amended
+
+No order is filed.
+
+- **WO-342**, amended on `main`. Criterion 4 asks that the handoff's
+  three receipts are on file with their route, model and effort, that
+  each holds the thirteen rows, that the judge returns the same rows when
+  given the stored recording again, and that the handoff's first
+  paragraph gives each row's count and names a run that is unmet on a
+  stop row. Criteria 5 and 6 are struck in the form the handoff ledger
+  reads, and their rows stay as reported rows. The Design, the evidence
+  gate, the write-back duty, the known issues and the assumptions agree
+  with it, and the filed rule is a rejected alternative with what reopens
+  it. The order runs in a worktree, so the text reaches it by
+  [the amendment](orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md),
+  which the owner authorizes by pasting its block.
+- **WO-290**, amended. Its seventh criterion is re-cut the same way for
+  its two scenarios, with its cost line, its Design, its evidence gate
+  and its assumptions. The executor records after its last change to a
+  file the code identity reads, since the recorder's six runs are counted
+  across identities.
+- **WO-319**, unchanged. A sentence for the verifier's and reviewer's
+  roots was weighed and left out ([NoOps](#noops)).
+
+## Register
+
+The register holds 1,908 rows. This pass read none of them as a subject,
+minted none and disposed none. WO-342's worktree holds two follow-ups of
+its last repair, which reach the register when the order merges.
+
+## Red tags
+
+<!-- dotln-red-tags:start -->
+
+```json
+{
+  "after": "docs/planning/passes/standard-pass-2026-12-03.md",
+  "tags": []
+}
+```
+
+<!-- dotln-red-tags:end -->
+
+## NoOps
+
+Each in the `NoOpIntent` shape: what was weighed, the evidence, and what
+reverses it.
+
+- **A new order or a check that refuses a criterion on live runs at
+  filing.** Weighed: a lint for the form. Evidence: the complaint has come
+  back after every added rule and check
+  ([what the operator wants](../operator-intent.md#the-same-complaint-again-what-has-been-tried)),
+  two orders carried the form and both are amended here, and WO-319's
+  re-cut is already filed for a criterion that comes back twice.
+  Reverses: a pass after this one files an order whose criterion counts
+  live runs.
+- **A sentence in WO-319 for the verifier's and reviewer's roots**, saying
+  that a criterion with two verdicts at one identity is defective.
+  Weighed and written into the map, then removed. Evidence: WO-319's
+  fresh planner and refuter re-cut what came back twice, and they read
+  section 2 of how work runs; the sentence would move the order's measured
+  byte counts and its sixth criterion's rows. Reverses: after WO-319's
+  release a verifier declines to record defective a criterion that failed
+  twice at trees whose own handoff series had passed.
+- **Reopening WO-342's handoff in place of a new repair request.**
+  Evidence: the recorder names its series from the last repair request
+  and counts six runs across identities, so a reopened handoff could
+  record no session. Reverses: nothing; it is how the recorder is built.
+- **Changing the recorder so that its six runs are counted for each code
+  identity.** Weighed: it would let a repair record after any change.
+  Evidence: it is a source change in a running order, which opens a new
+  code identity, a complete run and a review for a cap that a new repair
+  request already resets. Reverses: a handoff of WO-342 or of WO-290
+  holds fewer than three receipts at its own identity with its six runs
+  spent.
+- **Renaming WO-342.** Its title still says that a recorded session is
+  what passes it. Evidence: the name is the file's and the worktree's,
+  and the order's known issues now say what the title no longer means.
+  Reverses: the release's notes or the index mislead a reader on it.
+- **Showing open orders' failed judgments in `npm run plan -- failures`.**
+  The counts on `main` leave out an order that has not merged. Evidence:
+  this pass read the two worktrees' records directly in a few commands.
+  Reverses: a pass plans against those counts and misses an order that is
+  cycling.
+- **A direction for WO-288.** Its one attempt is offered until WO-300 is
+  released, as the sequence has it. Nothing changed for it here.
+
+## Sequence
+
+The list's first lines are now WO-342, WO-300, WO-319, WO-290, WO-343 and
+WO-299, then WO-301, WO-318 and WO-307 as before.
+
+- WO-341 closed on 2026-12-03 as v1.9.2 and left the list.
+- WO-342 and WO-300 are both running, each in its worktree.
+- WO-319 comes before WO-290, so that a criterion which comes back twice
+  is re-cut before the next order that records sessions runs. Its own
+  placement asks for the slot after WO-300.
+- WO-299 takes the slot after WO-343. The pass of 2026-12-03 recorded its
+  event, the document gate's console task stopped at the memory limit in
+  three runs, and left the placing to this pass.
+- The rule on turns no longer says that an order on these texts passes on
+  a recorded session, and its clause that nothing is placed ahead of the
+  two orders now names WO-342 alone, since WO-341 is closed.
+
+## Write-backs
+
+- `docs/product/14-how-work-runs.md`, section 2: the rule on a verdict
+  and on live runs, and the two questions a planner asks before filing.
+  Section 3: what a repair writes when it answers the second return of
+  one criterion, and that a raised ceiling re-cuts nothing.
+- `docs/product/07-execution-guide.md`: the defect class `host-behavior`
+  names a criterion whose own command gives two verdicts at one code
+  identity, and the planning screen says that live behavior is recorded
+  and reported.
+- `docs/planning/sequence.md`, `docs/planning/work-order-map.md` and
+  `docs/planning/operator-intent.md`: as [Sequence](#sequence) has it, the
+  three orders' rows, and the two tables on what has been asked for
+  repeatedly.
+- `docs/lineage/idea-ledger.md`: the registration.
+
+The planning screen in product 07 that WO-342's worktree wrote, and the
+sentence of the kit's page, are corrected in that worktree by the
+amendment.
+
+## Rules recorded
+
+None is his wording. Each is the planner's answer to his message, and he
+strikes one by removing its entry.
+
+<!-- dotln-rules-recorded:start -->
+
+```json
+[
+  {
+    "rule": "A criterion's verdict is a function of the tree: run again at one code identity, its command gives the same verdict. No count of live runs of a model or a host is a criterion. An order that changes what a session is told records sessions at its handoff and reports what each row showed in how many runs.",
+    "document": "docs/product/14-how-work-runs.md",
+    "section": "2. What a criterion is",
+    "message": {
+      "sessionKey": "5306b482fddd88c07374132e6da3f2e07e7d4b973c598a4343bed5f261d422cd",
+      "recordedAt": "2026-12-06T16:07:08.770Z"
+    },
+    "captureDigest": "125372636469af294875ed57bad02cc9d15ce731aa9cf65ff934146cd894c05f"
+  },
+  {
+    "rule": "Before filing, the planner asks of each criterion whether a correct candidate can fail it and what ends the order if it comes back twice.",
+    "document": "docs/product/14-how-work-runs.md",
+    "section": "2. What a criterion is",
+    "message": {
+      "sessionKey": "5306b482fddd88c07374132e6da3f2e07e7d4b973c598a4343bed5f261d422cd",
+      "recordedAt": "2026-12-06T16:07:08.770Z"
+    },
+    "captureDigest": "125372636469af294875ed57bad02cc9d15ce731aa9cf65ff934146cd894c05f"
+  },
+  {
+    "rule": "A repair that answers the second return of one criterion says so in its handoff's first paragraph and writes out the amended criterion it recommends, for the owner's one authorization. Raising a hold's ceiling re-cuts nothing.",
+    "document": "docs/product/14-how-work-runs.md",
+    "section": "3. What ends an order",
+    "message": {
+      "sessionKey": "5306b482fddd88c07374132e6da3f2e07e7d4b973c598a4343bed5f261d422cd",
+      "recordedAt": "2026-12-06T16:07:08.770Z"
+    },
+    "captureDigest": "125372636469af294875ed57bad02cc9d15ce731aa9cf65ff934146cd894c05f"
+  },
+  {
+    "rule": "A criterion whose own command is met in one run and unmet in another at one code identity is of the defect class host-behavior, whatever some of its runs showed.",
+    "document": "docs/product/07-execution-guide.md",
+    "section": "Operator recovery controls",
+    "message": {
+      "sessionKey": "5306b482fddd88c07374132e6da3f2e07e7d4b973c598a4343bed5f261d422cd",
+      "recordedAt": "2026-12-06T16:07:08.770Z"
+    },
+    "captureDigest": "125372636469af294875ed57bad02cc9d15ce731aa9cf65ff934146cd894c05f"
+  },
+  {
+    "rule": "What a model or a host does in a live session is evidence an order records and reports, never a count a criterion asks for.",
+    "document": "docs/product/07-execution-guide.md",
+    "section": "Operator-opened planning pass",
+    "message": {
+      "sessionKey": "5306b482fddd88c07374132e6da3f2e07e7d4b973c598a4343bed5f261d422cd",
+      "recordedAt": "2026-12-06T16:07:08.770Z"
+    },
+    "captureDigest": "125372636469af294875ed57bad02cc9d15ce731aa9cf65ff934146cd894c05f"
+  },
+  {
+    "rule": "An order that changes what a session is told about his messages or a turn's end records sessions of the host's terminal at its handoff and reports what each row showed in how many runs. No count of those runs passes or returns it. This replaces the planner's rule of 2026-12-03 that such an order passes on a recorded session.",
+    "document": "docs/planning/sequence.md",
+    "section": "Rules in force",
+    "message": {
+      "sessionKey": "5306b482fddd88c07374132e6da3f2e07e7d4b973c598a4343bed5f261d422cd",
+      "recordedAt": "2026-12-06T16:07:08.770Z"
+    },
+    "captureDigest": "125372636469af294875ed57bad02cc9d15ce731aa9cf65ff934146cd894c05f"
+  }
+]
+```
+
+<!-- dotln-rules-recorded:end -->
+
+## The criteria review
+
+PENDING-CRITERIA-REVIEW
+
+## The refutation
+
+PENDING-REFUTATION
+
+## Process cost
+
+PENDING-COST
+
+## Validation
+
+PENDING-VALIDATION

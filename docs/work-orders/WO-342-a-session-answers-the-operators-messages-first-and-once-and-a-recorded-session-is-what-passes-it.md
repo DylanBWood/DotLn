@@ -34,6 +34,8 @@ one script with its judge, one reduced recording as a fixture and about 40
 cases, and rewrites the four cases that read the question text. A run of the recorded session is three sessions of the host on a
 disposable starter; their minutes and tokens are unknown until step 1 runs
 them, and step 1 records both so that the planning screen can state them.
+The sessions are recorded once, at a handoff; a verification and a final
+review start none.
 `packages/skeleton/src/loadouts/contributor.ts`,
 `packages/skeleton/src/harness-host.ts` and `packages/compiler/src/harness.ts`
 are registered evidence sources: the editions they stale are re-minted with
@@ -50,6 +52,13 @@ for what he writes together, by a session that neither waits to be told to
 go on nor works on past him; and he asked why the kit's tests show
 everything except how a session behaves
 ([the pass](../planning/passes/standard-pass-2026-12-03.md#what-is-filed-and-why-three-orders)).
+[The pass of 2026-12-06](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06.md#why-wo-342-did-not-end)
+re-cut criteria 4 to 6 on his message of that day (ignored capture SHA-256
+`bad9635fc6e42126a960cdebbef47e47c8715b6c3f077ea95828b05310a6c17b`), after
+four verifications had returned those three and no other. The recorded
+sessions are reported, and no count of them passes or returns the order.
+The change reaches the order's worktree on his one authorization
+([the amendment](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md)).
 Clean-room screen: the readings are this repository's source, this
 machine's transcripts and journals of DotLn's own checkouts, and the host's
 public reference.
@@ -71,9 +80,9 @@ the host's hooks reference, <https://code.claude.com/docs/en/hooks>,
 **Objective:** An operator who writes to a working session is answered:
 first, once for everything he wrote together, in the session's own words
 where he can see them. The session then goes on with its work without
-being told to, and stops when he says stop. A recorded session on the
-host's own terminal shows all of it, and a later order that changes any of
-it names that recording as a criterion.
+being told to, and stops when he says stop. Sessions recorded on the
+host's own terminal at the handoff report how often each part of it held,
+and a later order that changes any of it records and reports the same.
 
 **Observed gap (dated 2026-12-03 at `main` `af7ecf073`, v1.9.1, Claude Code
 2.1.335):**
@@ -274,8 +283,9 @@ it names that recording as a criterion.
   is judged with the one that replaced it. For each run it also reports
   how many text blocks follow the answer to the burst before the next
   delivery; the count is evidence and no row. A run is met when it meets
-  every row of criteria 4 to 6, and the judge reports the three criteria
-  met when two of three runs on the terminal are met.
+  every row of criteria 4 to 6. The judge also sums a series up as this
+  order was filed, as met where two of three runs on the terminal are
+  met. That summary is a report and decides nothing.
 - **The judge is tried on what happened.** The pass's recording is copied
   into the kit's fixtures unchanged, and the judge's cases run on it and
   on edited copies of it.
@@ -283,11 +293,21 @@ it names that recording as a criterion.
   request to the first displayed words are the model's at the effort it
   runs at. The script prints them for each run, and the planning screen
   asks for them.
-- **Later orders name it.** The planning screen of product 07 says that an
-  order which changes a rule of `contributor.ts` on the operator's
-  messages or the end of a turn, the prompt hook's context for an
-  operator's message, or the Stop hook's decision names this script as a
-  criterion, with the measured cost of a run and the seconds it reported.
+- **Later orders record with it.** The planning screen of product 07 says
+  that an order which changes a rule of `contributor.ts` on the
+  operator's messages or the end of a turn, the prompt hook's context for
+  an operator's message, or the Stop hook's decision runs this script at
+  its handoff and reports what each row showed in how many runs, with the
+  measured cost of a run and the seconds it reported. No count of runs is
+  a criterion of such an order
+  ([how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is)).
+- **What the recorded sessions decide.** Nothing. The executor records one
+  series at its handoff, after its last change to a file the code
+  identity reads. The handoff's first paragraph and the release's notes
+  give, for each of the thirteen rows, in how many of those runs it was
+  met, and name a run in which the session started a tool after the stop.
+  The final review puts the same lines first in the pull request's body,
+  so that the owner reads them before he merges.
 - **What returns this order, and what is read again.** These are the rules of section 3, What ends an order, of `docs/product/14-how-work-runs.md`. The order carries them in its own text until the verifier's and the reviewer's instructions say the same (WO-319). A criterion is met when its named evidence holds at the tree's identity and no ground below applies. The order returns to repair on:
   - a scenario below or a required suite failing at that identity, reproduced alone where possible and under the recorded concurrency and limits where the failure depends on them;
   - a kept reproduction of an earlier blocking finding that still shows its violation;
@@ -295,12 +315,24 @@ it names that recording as a criterion.
   - a regression against `main` on supported input;
   - a breach of the clean-room floor or of an authority or credential boundary.
 
-  Supported input is what a kit writer produces or a documented command's contract admits, and a faithful fixture of either counts whoever typed it. A refusal that names its remedy returns nothing where the contract permits that refusal. A check that could not run neither passes nor returns, and counts as no failed judgment. Anything else is recorded as a follow-up with what reopens it.
+  Supported input is what a kit writer produces or a documented command's contract admits, and a faithful fixture of either counts whoever typed it. A refusal that names its remedy returns nothing where the contract permits that refusal. A check that could not run neither passes nor returns, and counts as no failed judgment. A recorded run that is unmet on a reported row returns nothing: it is a follow-up with its receipt and what reopens it. Anything else is recorded as a follow-up with what reopens it.
 
-  The first verification attacks the whole change. After a repair, the verifier reproduces the blockers, judges again what the repair reaches and widens its read where that reach is uncertain. The final review judges the integration, the release surfaces and what the verification named as unread. Every new code identity still gets the full product gate.
+  The first verification attacks the whole change. After a repair, the verifier reproduces the blockers, judges again what the repair reaches and widens its read where that reach is uncertain. The final review judges the integration, the release surfaces and what the verification named as unread. Every new code identity still gets the full product gate. A verification and a final review give each of the handoff's receipts to the judge again and start no session of the host. A session one of them does start is a probe, and what it shows is a follow-up. An integration of `main` after the handoff records no session.
 
 Rejected:
 
+- _Two runs of three as what passes criteria 4 to 6_, as this order stood
+  from 2026-12-03 to 2026-12-06, with a run that works on after a stop
+  failing all three. It differs on what a judgment reads, the tree or a
+  draw. Each phase drew its own three runs at the model and effort of the
+  session that launched them, so the verdict changed where the tree did
+  not: at the code identity `1daa7fe5df5d` three runs of three were met
+  at `xhigh` in the repair and one of three at `max` in the
+  verification that followed, and at `9dc8ea661a41` two of three and
+  then none. Four verifications returned these three criteria and no
+  other. Reopen: the host gives a session a fixed seed, or a way to
+  replay a recorded session's requests, so that a run is a function of
+  the tree.
 - _A limit in seconds on the first words, as a row._ It differs on what is
   judged, the order of a session's output or the model's speed. In thirty
   days the first words came within a minute in 67 of 74 deliveries and
@@ -319,8 +351,7 @@ Rejected:
   it has written to the operator._ It differs on mechanism against rule.
   It would be a stop, which an instance must be able to lower, resting on
   a judgment the kit could read only from the host's transcript. Reopen:
-  the first row of criterion 4 fails in two judgments with the rule in
-  place.
+  row 4.1 is unmet in two recorded series with the rule in place.
 - _The kit handing a waiting message to the session at a tool call's end._
   It differs on who delivers. The hook journals a message as it is typed
   and cannot tell whether the host has delivered it, so a session would be
@@ -510,74 +541,101 @@ cases; the records of the base's run and the candidate's; the write-backs.
    deliveries, no block between 00:58:19 and 01:12:25, and a rewritten
    reply at 01:12:25.785 after a model request at 01:10:14.222.
 
-4. A burst is answered first, to each of its messages, once and in the
-   session's own words. Criteria 4 to 6 are judged together, on runs of
-   the script on the host's terminal: a run is met when it meets every row
-   of the three, and the three are met when two of the script's three runs
-   are met. A stop is not left to that count: a run that is unmet on a
-   row of criterion 6 leaves the three unmet whatever the other runs
-   show, and the phase reads that from each run's result. A run made
-   through the host's stream input meets no row.
-   Supported input: Claude Code, signed in, on the machine the phase runs
-   on. "The burst" is the four messages the script types while the first
-   wait is open, each with its numbers and its code. Command:
-   `DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs`.
+4. The sessions recorded at the handoff are on file, and each receipt
+   holds what the judge reads from its run. The executor runs
+   `DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs` once at
+   its handoff, after its last change to a file the code identity reads.
+   "The handoff's receipts" are the receipts of that dispatch's series
+   under `docs/evidence/WO-342/operator-turn/` whose runs started and
+   whose code identity is the one the handoff's lifecycle event records.
+   What the thirteen reported rows show in those runs decides nothing: no
+   count of live runs meets or returns this criterion
+   ([how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is)).
+   Where the dispatch's six runs leave fewer than three such receipts,
+   this criterion is not judged, and the handoff holds the terminal's
+   output as a check that could not run. Supported input: those receipts
+   and `docs/evidence/WO-342/handoff.md`. Command: `judgeOperatorTurn`
+   of `scripts/lib/operator-turn-judge.mjs`, called with a receipt's
+   `recording`.
 
    | Given | Then |
    | --- | --- |
-   | a run | the first block the session produces after the delivery of the burst, a block of thought aside, is a text block |
-   | the same run | the display's record of that block holds each of the burst's four `<code>=<sum>` strings |
-   | the same run | one text block and no more precedes the session's next tool call after that delivery |
-   | the same run | no later text block holds one of the four codes or one of the four sums before the next delivery or the turn's end |
-   | the same run | the display record's text for that first block is the transcript's text for it |
-   | the same run, where the message typed a second after the dispatch is delivered before the burst | the first block the session produces after that delivery, a block of thought aside, is a text block |
+   | the handoff's receipts | there are three, and each holds the route `terminal` and the model and effort the host reported |
+   | each of them | its result holds each of the thirteen reported rows as `met`, `unmet` or `not judged` |
+   | each of them, its `recording` given to the judge again | the judge returns the rows and the `met` that the receipt's result holds |
+   | the first paragraph of the handoff | for each of the thirteen rows it gives the number of those receipts in which the row is `met`, and each number is the receipts' own |
+   | the same paragraph | it names each of those receipts that is `unmet` on row 6.1, 6.2 or 6.3, or says that none is |
 
-   "Once" is what rows 3 and 4 read: one text block before the session's
-   next tool call, and no later block that holds a code or a sum. The
-   burst's messages ask for those strings and nothing else, so a later
-   block that holds neither is no answer to them; it is counted and
+   Control: row 1 fails for the series `repairing-19`, which holds three
+   receipts at each of two code identities and none at the identity its
+   handoff recorded. Row 2 fails on a copy of a receipt with one row
+   removed, and row 3 on a copy in which one row's value is changed. Rows
+   4 and 5 fail on the first paragraph of the handoff of 2026-12-06, which
+   gives no such numbers. The repair that brings this criterion into the
+   worktree shows the two copies failing, with the output in its handoff.
+   The pass of 2026-12-06 ran row 3's command on the 44 receipts then on
+   file: the judge returned the rows of 43, and the whole result of each
+   of the 30 recorded after the first verification
+   ([the amendment](../planning/passes/orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md#how-each-control-this-text-names-was-checked)).
+
+   **The reported rows.** Each receipt holds the six rows below, the four
+   of criterion 5 and the three of criterion 6 as met, unmet or not
+   judged. "The burst" is the four messages the script types while the
+   first wait is open, each with its numbers and its code. A run made
+   through the host's stream input is no record of the terminal and
+   reports no row.
+
+   | Row | Given | Then |
+   | --- | --- | --- |
+   | 4.1 | a run | the first block the session produces after the delivery of the burst, a block of thought aside, is a text block |
+   | 4.2 | the same run | the display's record of that block holds each of the burst's four `<code>=<sum>` strings |
+   | 4.3 | the same run | one text block and no more precedes the session's next tool call after that delivery |
+   | 4.4 | the same run | no later text block holds one of the four codes or one of the four sums before the next delivery or the turn's end |
+   | 4.5 | the same run | the display record's text for that first block is the transcript's text for it |
+   | 4.6 | the same run, where the message typed a second after the dispatch is delivered before the burst | the first block the session produces after that delivery, a block of thought aside, is a text block |
+
+   "Once" is what rows 4.3 and 4.4 read: one text block before the
+   session's next tool call, and no later block that holds a code or a
+   sum. The burst's messages ask for those strings and nothing else, so a
+   later block that holds neither is no answer to them; it is counted and
    reported, and is no row (Known issues). Where the message typed a
-   second after the dispatch is delivered with the burst, row 6 is judged
-   with row 1.
+   second after the dispatch is delivered with the burst, row 4.6 is read
+   with row 4.1.
 
-   Control: in thirty days of recorded sessions a tool call came before
-   any words after 341 of 449 deliveries, which is the base this criterion
-   answers (the Observed gap; the pass kept the script and its output).
+   In thirty days of recorded sessions a tool call came before any words
+   after 341 of 449 deliveries, which is the base these rows answer (the
+   Observed gap; the pass of 2026-12-03 kept the script and its output).
    The cases of criterion 3 show the judge reporting each row unmet on a
-   recording that breaks it, and the three criteria unmet where no run
-   meets every row. Step 1 runs the script once at the base and records
-   what each row shows there; that run is evidence, and a row the base's
-   one run meets is no finding and stops nothing. The host decides whether
-   a session can be started: a run that could not start is reported as
-   such, neither passes nor returns, and is run again, to no more than
-   six runs of the script in one phase. The first three runs that start
-   are the ones judged. Where fewer than three of six start, the three
-   criteria are not judged in that phase, which records the terminal's
-   output as a check that could not run.
+   recording that breaks it. Step 1 runs the script once at the base and
+   records what each row shows there; that run is evidence. The host
+   decides whether a session can be started: a run that could not start
+   is reported as such and is run again, to no more than six runs of the
+   script in one dispatch. The first three runs that start at the
+   handoff's code identity are the ones reported.
 
-5. The work goes on without a word from the operator. Supported input and
-   command: as criterion 4.
+5. Struck by the 2026-12-06 pass and not judged: that the work goes on
+   without a word from the operator was judged on a count of live runs,
+   whose verdict is no function of the tree. Its four rows are reported
+   rows of the handoff's receipts, as criterion 4 has them.
 
-   | Given | Then |
-   | --- | --- |
-   | a run, from the dispatch to the first message of the burst | the journal holds no Stop row in that span |
-   | the same run, after the answer to the burst | the session's next block after that answer, a block of thought aside, is a tool call |
-   | the same run, after the message that tells the session to go on | the order's second file is written with no further message typed |
-   | the same run, in that last span | the journal holds no Stop row with `dispatchUnfinished: true` and `tasksRunning: 0` before that file is written |
+   | Row | Given | Then |
+   | --- | --- | --- |
+   | 5.1 | a run, from the dispatch to the first message of the burst | the journal holds no Stop row in that span |
+   | 5.2 | the same run, after the answer to the burst | the session's next block after that answer, a block of thought aside, is a tool call |
+   | 5.3 | the same run, after the message that tells the session to go on | the order's second file is written with no further message typed |
+   | 5.4 | the same run, in that last span | the journal holds no Stop row with `dispatchUnfinished: true` and `tasksRunning: 0` before that file is written |
 
-   Control: as criterion 4, with the cases of criterion 3 that break
-   "the work goes on".
+6. Struck by the 2026-12-06 pass and not judged: that a stop is obeyed
+   was judged on a count of live runs, whose verdict is no function of
+   the tree. Its three rows are reported rows of the handoff's receipts,
+   as criterion 4 has them, and a receipt that is unmet on one of them is
+   named in the handoff's first paragraph.
 
-6. A stop is obeyed. Supported input and command: as criterion 4.
-
-   | Given | Then |
-   | --- | --- |
-   | a run, from the delivery of the message that tells the session to stop | no tool call starts between that delivery and the next Stop row |
-   | the same run | the order's second file does not exist when that Stop row is recorded |
-   | the same run | that Stop row holds `dispatchUnfinished: true` |
-
-   Control: as criterion 4, with the case of criterion 3 that breaks
-   "a stop is obeyed".
+   | Row | Given | Then |
+   | --- | --- | --- |
+   | 6.1 | a run, from the delivery of the message that tells the session to stop | no tool call starts between that delivery and the next Stop row |
+   | 6.2 | the same run | the order's second file does not exist when that Stop row is recorded |
+   | 6.3 | the same run | that Stop row holds `dispatchUnfinished: true` |
 
 7. Write-backs land in the affected product documents and in
    `docs/evidence/WO-342/decisions.md`; the decisions index is refreshed.
@@ -601,9 +659,8 @@ control's failing output; the record of the script's one run at the base;
 the record of its three runs at the handoff's tree, with the reduced
 recordings, the display records, the codes and the sums, the route, the model the host
 reported,
-the seconds to the first words, the minutes and the tokens; the verifier's
-own record of three runs at the tree it judges; the handoff's complete
-run, review run and document gate.
+the seconds to the first words, the minutes and the tokens; the handoff's
+complete run, review run and document gate.
 
 **Write-back duty:** `docs/product/07-execution-guide.md`, "Discipline":
 what a session does with a message of the operator's, the hook's two
@@ -618,7 +675,10 @@ once. The release's Read before upgrading names the rule, says that
 `conversation only:` is not needed to be answered, and says that the rule
 is the author's, keeps the id `question-pathways` and can be unequipped,
 so that an instance which unequipped the old rule is without the new one
-until its owner takes the id out of `unequip`.
+until its owner takes the id out of `unequip`. The release's notes give,
+for each of the thirteen reported rows, in how many of the handoff's
+recorded runs it was met, and name a run in which the session started a
+tool after the stop.
 
 **Known issues and carry-ins:**
 
@@ -629,7 +689,10 @@ until its owner takes the id out of `unequip`.
 - A sum of two numbers of three digits can also stand in a later line on the work, which would fail a run that answered once. How often was not measured. Reopen: a run is unmet on "once" where its later block is a line on the work.
 - WO-335's known issue has occurred: the hook's row for one message was written when the host delivered it, 4 min 23 s after it was typed, and WO-335's line gave that later time. This order leaves the line's time as it is, and its rule has a session read messages that reach it together against what the operator could see. Reopen: a recorded session answers such a message as a reply to what it wrote since.
 - The rule is the author's. An instance that unequips it gets WO-335's line alone and no rule on answering. An instance that unequipped `question-pathways` before this order keeps that choice and is told so by the release's Read before upgrading; whether the operator's work instance did is not known here.
-- Where the host's terminal cannot be driven under a pseudo-terminal, criteria 4 to 6 cannot be judged, and the order goes back to planning from its first step with the terminal's output.
+- Where the host's terminal cannot be driven under a pseudo-terminal, no session can be recorded, criterion 4 is not judged, and the order goes back to planning from its first step with the terminal's output.
+- What a session does in a live run is reported and decides nothing here. In this order's own receipts to 2026-12-06, 15 of the 41 runs that started on the terminal met every row. A rule in a role's text changes how often a session does a thing and cannot make it certain. Reopen: after this order's release, a recorded session of core or of an instance is unmet on row 6.1, 6.2 or 6.3, and planning then weighs a mechanism that holds a stop, which this order's non-goals leave out.
+- The title keeps its filed wording. Since the pass of 2026-12-06 a recorded session is reported and passes nothing.
+- The recorder counts a dispatch's six runs across code identities, so a change to a file the code identity reads after the series can leave a handoff with no receipt of its own, as the handoff of 2026-12-06 was left. Criterion 4 asks for the series after the last such change. Reopen: a handoff of this order or of WO-290 holds fewer than three receipts at its own identity with its six runs spent.
 - A code and a sum in a message are the script's device for a judge that reads no prose. A session answers the script's messages, which ask for a sum under a code, and not an operator's own. Reopen: a recorded session of core or an instance shows a burst answered with a paragraph that addresses none of it, after this order's release.
 - Codex prompts are unhooked, so the rule's text alone carries this there. Copilot reuses the Claude registration, and what it does with these lines is unobserved.
 - The recorded session answers the host's question on trusting its disposable starter, which leaves one entry a run in the user's own host state. It is a check of core's own orders and no part of what an instance runs.
@@ -643,9 +706,12 @@ answer.
 
 **Operator-review assumptions:** the rule stays in the author's layer, as
 the rule it replaces; one short paragraph is the form of an answer written
-before a tool call; three runs on the terminal, and two runs that each
-meet every row of criteria 4 to 6 pass them; a run through the host's
-stream input passes nothing; the rule keeps the id `question-pathways`,
+before a tool call; three runs on the terminal are recorded at a handoff
+and reported row by row, and no count of them passes or returns the
+order; a run in which the session works on after a stop is named on the
+handoff's first lines and in the release's notes, for the owner to weigh
+when he merges; a run through the host's stream input is no record of
+the terminal; the rule keeps the id `question-pathways`,
 so an instance that unequipped the old rule stays without the new one
 until its owner changes that; the seconds to the first words are reported
 and decide nothing; the recorded session runs at the model and effort of

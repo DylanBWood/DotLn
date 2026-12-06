@@ -49,8 +49,9 @@ pointers and continuation command. Untouched items persist across passes.
   whose captures and journal rows are in
   [the pass's block](passes/data-is-the-record-2026-11-25.md#rules-recorded).
   In short: no new program reads prose for a fact; a criterion has a form
-  and a control, and the criteria review reads every order a pass files or
-  changes before its refutation; five grounds return an order, and its
+  and a control, its verdict is a function of the tree, so that no count of
+  live runs is one, and the criteria review reads every order a pass files
+  or changes before its refutation; five grounds return an order, and its
   third failed judgment holds it; an order is one design and never parts,
   and what the operator combines is planned from its end as one; a pass
   does not close with its own subject deferred. The operator is not asked
@@ -127,12 +128,15 @@ pointers and continuation command. Untouched items persist across passes.
   operator's first, with no prefix, in its own words where he can see
   them; messages that reach it together are one message with one answer,
   read against what he could see as he wrote; then it goes on, and it
-  stops when told. An order that changes what a session is told about
-  his messages or a turn's end passes on a recorded session of the host,
-  and until WO-341 and WO-342 are released nothing is placed ahead of them
-  (operator direction, 2026-12-03, ignored capture SHA-256
+  stops when told, and until WO-342 is released no order is started ahead
+  of it (operator direction, 2026-12-03, ignored capture SHA-256
   `2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`;
   [the pass's block](passes/standard-pass-2026-12-03.md#rules-recorded)).
+  An order that changes what a session is told about his messages or a
+  turn's end records sessions of the host's terminal at its handoff and
+  reports what each row showed in how many runs. No count of those runs
+  passes or returns it
+  ([the pass of 2026-12-06](passes/orders-end-on-what-the-tree-shows-2026-12-06.md#rules-recorded)).
 - **Early access.** The period below `v2.0.0`, the roadmap's Teammate-ready
   rung, is early access (operator direction, 2026-09-30; the rung was
   numbered `v1.0.0` until 2026-11-11,
@@ -173,28 +177,30 @@ pass reads before it weighs a new directive.
 
 The first nine orders of the room's list
 ([the pass](passes/data-is-the-record-2026-11-25.md#the-rooms-plan)) closed
-between 2026-11-29 and 2026-12-02 as v1.4.1 to v1.9.1.
+between 2026-11-29 and 2026-12-02 as v1.4.1 to v1.9.1, and WO-341 closed
+on 2026-12-03 as v1.9.2.
 [How work runs](../product/14-how-work-runs.md#4-how-the-queue-runs) says
 what each standing means.
 
 The list's first nine lines run in that order, each to its release before
-the next starts. The first four come first on the operator's word
-([the pass of 2026-12-03](passes/standard-pass-2026-12-03.md#first-page)):
-WO-341 takes a read of the whole gate record out of every message's way,
-WO-342 has a session answer him first and once, on a recorded session,
-WO-290, whose trigger is on record, sends a session that stops with work
-owed back to it once, and WO-343 names the publish command the host
-admits. WO-300, WO-319, WO-301, WO-318 and WO-307 follow in the room's
-order.
+the next starts. The first two are already running, each in its own
+worktree. WO-342 has a session answer him first and once
+([the pass of 2026-12-03](passes/standard-pass-2026-12-03.md#first-page)).
+It stands at a repair's handoff, and
+[the amendment](passes/orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md)
+that ends it waits for his one authorization. WO-300 passed its
+verification and is owed its final review. WO-319 follows WO-300, as its
+own placement asks, so that a criterion which comes back twice is re-cut
+before the next order with recorded sessions runs. Then come WO-290, which
+sends a session that stops with work owed back to it once, WO-343, which
+names the publish command the host admits, and WO-299, whose event is on
+record. WO-301, WO-318 and WO-307 follow in the room's order.
 [The map](work-order-map.md) has each order's reason.
 
 ## On a trigger
 
 Each is filed in full, and takes the next slot once its event is on record.
 
-- WO-299: two consecutive stops of the document gate's `console-docs` task
-  at its memory limit, or an instance's report, with evidence, that the
-  plain status command was slow or stopped for memory.
 - WO-317: WO-300 is released and WO-288 has no passing final review, or
   WO-288's attempt has ended with the order held.
 - WO-315: WO-288 is closed or withdrawn.
@@ -268,16 +274,15 @@ says why. None is an order, and none has a line below. The pass of
 ([its document](passes/standard-pass-2026-12-03.md#noops)).
 
 <!-- dotln-work-order-sequence:start -->
-- WO-341 — A prompt reads no gate evidence older than its session
 - WO-342 — A session answers the operator's messages first and once, and a recorded session is what passes it
-- WO-290 — A turn that leaves a dispatch unfinished goes on once
-- WO-343 — A reviewer is told to publish in the spelling the host admits
 - WO-300 — A worker's result is one whole validated record
 - WO-319 — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair
+- WO-290 — A turn that leaves a dispatch unfinished goes on once
+- WO-343 — A reviewer is told to publish in the spelling the host admits
+- WO-299 — The status command reads a long gate record a tree at a time
 - WO-301 — A handoff and a judgment are records the command validates: PhaseResult v1
 - WO-318 — A planning dispatch keeps an accepted worker cap
 - WO-307 — A read of gate evidence starts nothing
-- WO-299 — The status command reads a long gate record a tree at a time
 - WO-317 — An instance sets the time limits that a hook, a worker launch and a drive apply
 - WO-315 — The form for an order with parts leaves the kit
 - WO-288 — Core's own tooling lands as one order
