@@ -31,8 +31,11 @@ pass over an unmet criterion unless it records that criterion defective.
 **What it costs.** One repair that changes documents, records three sessions
 and hands off. The last complete run of this order took 0 h 57 min and a
 series of three sessions took between 0 h 2 min and 0 h 13 min; whether the
-handoff asks for a fresh complete run was not checked. One verification and
-one final review follow, each on his phrase.
+handoff asks for a fresh complete run was not checked. The 41 runs that
+have started on the terminal so far cost 14,476,414 tokens, about 353,000
+a run, with a median of 0 h 2 min and the longest 0 h 7 min, so a series
+of three is about 1.1 million tokens. One verification and one final
+review follow, each on his phrase, and neither starts a session.
 
 **How it is reversed.** He does not paste it, and the order stays at its
 handoff. After a paste, `analysis:` in that session pauses the repair. A
@@ -58,7 +61,7 @@ Operator direction for WO-342. I authorize the amendment of this order that the 
 
 6. After the last change to any file the code identity reads, run DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs once from this worktree's root. Its exit status and its own summary of the series decide nothing. If it ends with fewer than three runs started on the terminal, hand off as criterion 4's second row says.
 
-7. Write the handoff. Its first paragraph names every receipt of this repair's series that is unmet on row 6.1, 6.2 or 6.3, or says that none is. The table under it gives, for each of the thirteen reported rows, in how many of the handoff's receipts the row is met. Give the same in docs/final-reviews/WO-342/RELEASE-NOTES.md, and take out of both any sentence that says a count of runs passes or fails this order. Show criterion 4's two copies failing, with their output. Judge criteria 1, 2, 3, 7 and 8 on this identity's evidence and criterion 4 on its six rows; criteria 5 and 6 are struck. Run what repair-complete requires of this handoff and record it.
+7. Write the handoff. Its first paragraph names every receipt of this repair's series that is unmet on row 6.1, 6.2 or 6.3, or says that none is. The table under it gives, for each of the thirteen reported rows, in how many of the handoff's receipts the row is met, and beside that number in how many of the two base runs that started, base-ca33e858ce25-4 and base-ca33e858ce25-5, it is met. Under the table say what the series cost in minutes and tokens, from the receipts' own fields. Give the same in docs/final-reviews/WO-342/RELEASE-NOTES.md, and take out of both any sentence that says a count of runs passes or fails this order, or that gives the recorder's summary of a series as a criterion's verdict. Show criterion 4's two copies failing, with their output. Judge criteria 1, 2, 3, 7 and 8 on this identity's evidence and criterion 4 on its six rows; criteria 5 and 6 are struck. Run what repair-complete requires of this handoff and record it.
 
 If a bound of this dispatch is reached before step 7 is done, this message accepts the overrun those seven steps need and no more: record that acceptance and go on.
 ```
@@ -180,6 +183,21 @@ each met two of three.
 - **Where the two write-backs stand.** Checked in the worktree:
   `docs/product/07-execution-guide.md:2553-2562` and `docs/KIT.md:3238-3242`.
   No file under `scripts/` or `packages/` holds either passage's wording.
+- **The pasted text is read as the repair's dispatch.** Checked in the
+  worktree's `packages/compiler/src/harness.ts`: the phrase is read from
+  the message's first content line, direction may follow it after a
+  newline (lines 184 to 221), and a code fence on the line before it is
+  read past (lines 99 to 102).
+- **When the recorder stops.** Checked in the worktree: its loop runs
+  while fewer than three of the series' runs at the present code identity
+  have started and fewer than six receipts are filed
+  (`scripts/operator-turn-episode.mjs:1267-1272`), and a run counts as
+  started by either route (`scripts/lib/operator-turn-judge.mjs:169`).
+  Criterion 4's first row names those two stopping points.
+- **The two base runs step 7 names.** Checked: of the five `base`
+  receipts, the fourth and fifth started. Both are met on rows 4.1 and
+  4.6. The fourth is unmet on rows 4.2, 4.4 and 4.5, and the fifth on rows
+  4.3, 5.2, 5.3, 5.4 and 6.2.
 - **The merge.** Checked without touching a worktree:
   `git merge-tree --write-tree` of the checkpoint of the handoff of
   2026-12-06, `a8d5a437e`, with this pass's branch. The order and product

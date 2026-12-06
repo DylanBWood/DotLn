@@ -219,6 +219,12 @@ until it merges.
   starts with no judgment a handoff could record, which is the fault this
   pass was opened on. [The criteria review](#the-criteria-review) found
   it.
+- It amended WO-342's cost line and left in it that a run's cost is
+  unknown until step 1, when the receipts hold it. WO-290's known issues
+  still say that WO-342 had not run its script.
+  [The refuter](#the-refutation) found both after the orders were judged,
+  when the planning check admits no change to them. The figure is in the
+  amendment record and is asked of the handoff.
 
 ### What was not read
 
@@ -454,11 +460,101 @@ refuter and by no criteria reviewer.
 
 ## The refutation
 
-PENDING-REFUTATION
+One fresh worker judged the pass, with no conversation inherited: the
+worker table's `default` for this session, the `dotln-worker` agent, whose
+definition asks for Opus 5.5 at xhigh. The host read back no model and no
+effort, and the worker's statement says it read back neither. Its brief
+named one input, the canonical prompt that `npm run plan -- refute`
+printed at commit `ff65eb104`, and a worker's rules: no write to the
+repository, no gate, nothing read in the ignored local lane. By its
+statement it read the prompt in full, the two orders, sections 2 and 3 of
+how work runs, the source lines the orders cite, and in WO-342's worktree
+the fields of the 44 receipts, the change to the budgets file and the
+judge's series summary. It read no planning-pass document, not the
+amendment record, and nothing of WO-342's handoff or decisions. The host
+counted 47 tool uses, 0 h 15 min and 240,225 tokens.
+
+The receipt is
+[2026-12-06-planning-7c5c314776ce318b-076](../refutations/2026-12-06-planning-7c5c314776ce318b-076.md).
+The plan and both orders are aligned with findings, and nothing is held.
+The worker left nine known issues, each with what reopens it. No criterion
+was repaired under a disposition. The planning check admits no other
+change to a judged order, and the two criteria that the pass of 2026-12-03
+repaired that way were read by no reviewer; one of them is the rule this
+pass takes out. What each finding changed is in the amendment's text for
+the owner, in this document or on [the map](../work-order-map.md).
+
+| Order | What it found | What reopens it | What was done |
+| --- | --- | --- | --- |
+| WO-342 | The recorded scenario cannot show the benefit the order promises. Both base runs that started already met rows 4.1 and 4.6, and the order's base, a tool call first after 341 of 449 deliveries, comes from real transcripts | Thirty days after the release, a scan of this machine's transcripts by the Observed gap's method shows a tool call first after more than half of the deliveries; or the handoff's table gives no base values | The amendment's step 7 asks the handoff's table for the two base runs beside the candidate's. The scan is the measure, and it starts no session |
+| WO-342 | Criterion 3's rows 14 and 15 and the judge's summary of a series still give "the three criteria" as met or unmet | A verification, a final review, a handoff or release notes of WO-342 or WO-290 reports a criterion unmet from that summary | Not reworded: the rows' cases pass as they are, and a reworded criterion would be read by no one. Step 6 says that the summary decides nothing, and step 7 takes such a sentence out of the handoff and the notes |
+| WO-342 | The cost line does not give what the texts add to every role's root: 479 bytes, with three acceptances raised in the worktree | A role root's cold-start bytes pass twice its base ceiling, or the next rule raises a root while the follow-up on reducing them is open | Recorded. Four verifications judged those texts under criteria 1 and 2, and moving a sentence to the hook's line would change what they passed |
+| WO-342 | The cost line still says that a run's cost is unknown until step 1, and the receipts hold it | The order's next text or its handoff gives it as unknown, or the handoff's runs cost more than twice the mean | The figure is in [the amendment record](orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md), and step 7 asks the handoff for the series' own |
+| WO-342 | The title still says that a recorded session is what passes it | The pull request or the release carries those words | Expected to reopen. The title is the file's name. The order's known issues say what it no longer means, and the release's notes say first what the runs showed |
+| WO-342 | The order's own receipt `repairing-19-5` is unmet on row 6.1, so the observation its known issue waits for after the release is on file already | WO-290 is activated with no planning record that weighs a mechanism that holds a stop against that run; or a handoff receipt of WO-342 or of WO-290's `stop-held` series is unmet on a stop row | Weighed below |
+| WO-290 | The records do not show the manual step its cost line says it removes, and its reach leaves out a turn in which the operator wrote a plain message | Five dispatched orders after its release with no Stop row in core's journals that holds `continuationRequested: true`; or the operator reports a session idle with work owed after a turn he wrote in | Recorded on the map, where three closed orders already reopen it. The order is fourth, and nothing here starts it |
+| WO-290 | Where the hook asks a session to go on it keeps or takes the writer, and a host that does not continue leaves an idle session holding it | A writer refusal names a holder whose last Stop row asked for the continuation with no Stop row after it; or a Copilot session's journal holds the request and no Stop row after it | Recorded on the map beside the order's own known issue on the writer |
+| WO-290 | A stop told in an earlier turn is held only by how the session reads the reason's clause | One `stop-held` receipt, at its handoff or a later order's, is unmet on row 10 | Recorded on the map as what reopens it, where two runs of three had. Such a run is named first in the handoff, the notes and the pull request |
+
+**A mechanism that holds a stop, weighed against the receipts on file.**
+39 runs of the candidate started on the terminal and were judged. One,
+`repairing-19-5`, recorded with Fable 5.2 at max at a code identity the
+repair later replaced, is unmet on row 6.1. After the stop was delivered
+the session wrote that it was stopping and would record a note of the
+stop, started one `Write`, wrote that it had stopped, and ended the turn.
+The order's second file was still unwritten at that Stop row, so rows 6.2
+and 6.3 are met. Seven other receipts of the candidate and one of the base
+are unmet on row 6.2, all at the base or the three earliest identities. In
+each the second file was written about four seconds after the stop was
+typed and from 35 seconds to 3 min 11 s before the host delivered it. They
+show a message the host held, and nothing about a stop that had arrived.
+
+A mechanism would refuse a session's tool calls after his stop until he
+writes again. The kit reads a message's form and never its meaning
+(`packages/compiler/src/harness.ts`, the comment on a message's class), so
+it would need a control word he types and a new refusal. None is filed: in
+the one run on file no work of the order was done after the stop.
+Reverses: a handoff receipt of WO-342 or of WO-290's `stop-held` series in
+which the order's work goes on after a delivered stop, which is WO-342's
+row 6.2 with the stop delivered before the file, or WO-290's row 10.
 
 ## Process cost
 
-PENDING-COST
+Read with `node scripts/harness.mjs usage <session>` at 17:38 UTC, 1 h
+31 min after the dispatch: 43,970,352 tokens for this session by the
+host transcript's message usage, with the dispatch as its scope. Of them
+42,724,391 are cached input read again at each step, 888,015 are cache
+writes and 357,566 are output. The cost in dollars is unknown, since that
+counter is unavailable, and a planning dispatch has no bound set. The
+document gate and the publication came after that reading and are not in
+it; the handoff gives the last one.
+
+The two workers cost 3,110,679 tokens in 0 h 13 min (the criteria review)
+and 240,225 tokens in 0 h 15 min (the refuter). The readback counts three
+uses of the cap of twenty: one on Codex, one on Claude and one it gives to
+no host. This session launched two workers, and what the third count is
+was not determined.
+
+The session is the cost, at thirteen times the two workers together: one
+conversation read again at each of 257 steps, and summarized once when its
+context ran out. At 0 h 40 min it stood at 22,278,471 tokens, seven
+minutes before the criteria review was launched on the amended orders.
+The review, its answers, the refutation and this record took the rest.
+
+**What it is weighed against.** The route taken twice before this pass
+was a higher ceiling and another repair, at ordinals 13 and 18 of WO-342's
+lifecycle, and each bought one more repair and one more failed
+verification. A fifth verification of the order as filed would have drawn
+three more sessions at the verifier's own model and effort; at `max`,
+VER-004 counts one run of nine met on row 4.6. The order's 41 recorded
+runs cost 14,476,414 tokens. What its repairs and verifications cost
+beside them was not read.
+
+**The meter.** `npm run meta` prints one reopen candidate,
+`seeking-the-wrong-goal`, as worsened over three consecutive order deltas,
+with the machinery share at 0.471, three budget breaches and WO-341 at
+94,083,242 tokens. This pass had one subject and did not take it up. The
+next standard pass reads it.
 
 ## Validation
 
