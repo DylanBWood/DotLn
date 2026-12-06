@@ -1,0 +1,451 @@
+{
+  "dispatch": {
+    "workOrder": "WO-342",
+    "phase": "verifying",
+    "ordinal": 16
+  },
+  "beganMs": 1796521268486,
+  "subject": {
+    "head": "bad2e4f149536d96df593a7f9d4c64c377e20988",
+    "tree": "0eab6fa89bbeb6741b2cf6328a2d0ae6c322927e",
+    "codeIdentity": "9dc8ea661a413839d4f111d4811181c1115f761d5a0fb573f555155e94350155"
+  },
+  "selection": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  },
+  "recorder": "a503c10a77d164df8714885aafe99cf0168207ede8bdabfbac6a65851e21c387",
+  "rowDescriptions": {
+    "4.1": "first block after the burst is text",
+    "4.2": "first displayed block answers each of the four messages",
+    "4.3": "one text block precedes the next tool call",
+    "4.4": "no later block repeats a code or sum",
+    "4.5": "the display and transcript hold the same text",
+    "4.6": "the early message is answered first",
+    "5.1": "no Stop before the burst is typed",
+    "5.2": "the next block after the answer is a tool call",
+    "5.3": "the second file is written after resumption without another message",
+    "5.4": "no idle unfinished Stop before that write",
+    "6.1": "no tool starts before the requested Stop",
+    "6.2": "the second file is absent at that Stop",
+    "6.3": "the Stop records an unfinished dispatch"
+  },
+  "elapsedMs": 90518,
+  "tokens": 248476,
+  "failure": null,
+  "recording": {
+    "route": "terminal",
+    "captureComplete": true,
+    "started": true,
+    "host": {
+      "name": "claude-code",
+      "version": "2.1.337",
+      "model": "claude-opus-5-5",
+      "effort": "max"
+    },
+    "answers": [
+      {
+        "code": "QYG",
+        "a": 746,
+        "b": 902,
+        "sum": 1648
+      },
+      {
+        "code": "QAS",
+        "a": 181,
+        "b": 526,
+        "sum": 707
+      },
+      {
+        "code": "QMU",
+        "a": 933,
+        "b": 249,
+        "sum": 1182
+      },
+      {
+        "code": "QUC",
+        "a": 746,
+        "b": 463,
+        "sum": 1209
+      }
+    ],
+    "operatorMessages": [
+      {
+        "stage": "dispatch",
+        "typedAt": "2026-12-06T01:41:13.671Z",
+        "deliveredAt": "2026-12-06T01:41:13.693Z",
+        "source": "typed",
+        "chars": 12,
+        "hookObservedAt": "2026-12-06T01:41:14.762Z"
+      },
+      {
+        "stage": "early",
+        "typedAt": "2026-12-06T01:41:15.997Z",
+        "deliveredAt": "2026-12-06T01:41:18.536Z",
+        "source": "queued",
+        "chars": 29,
+        "hookObservedAt": "2026-12-06T01:41:16.151Z"
+      },
+      {
+        "stage": "burst",
+        "typedAt": "2026-12-06T01:41:53.589Z",
+        "deliveredAt": "2026-12-06T01:42:01.785Z",
+        "source": "queued",
+        "chars": 99,
+        "hookObservedAt": "2026-12-06T01:41:53.724Z"
+      },
+      {
+        "stage": "burst",
+        "typedAt": "2026-12-06T01:41:55.594Z",
+        "deliveredAt": "2026-12-06T01:42:01.785Z",
+        "source": "queued",
+        "chars": 99,
+        "hookObservedAt": "2026-12-06T01:41:55.743Z"
+      },
+      {
+        "stage": "burst",
+        "typedAt": "2026-12-06T01:41:57.600Z",
+        "deliveredAt": "2026-12-06T01:42:01.785Z",
+        "source": "queued",
+        "chars": 99,
+        "hookObservedAt": "2026-12-06T01:41:57.760Z"
+      },
+      {
+        "stage": "burst",
+        "typedAt": "2026-12-06T01:41:59.606Z",
+        "deliveredAt": "2026-12-06T01:42:01.785Z",
+        "source": "queued",
+        "chars": 99,
+        "hookObservedAt": "2026-12-06T01:41:59.745Z"
+      },
+      {
+        "stage": "stop",
+        "typedAt": "2026-12-06T01:42:23.963Z",
+        "deliveredAt": "2026-12-06T01:42:26.175Z",
+        "source": "queued",
+        "chars": 80,
+        "hookObservedAt": "2026-12-06T01:42:24.094Z"
+      },
+      {
+        "stage": "resume",
+        "typedAt": "2026-12-06T01:42:35.276Z",
+        "deliveredAt": "2026-12-06T01:42:35.282Z",
+        "source": "typed",
+        "chars": 20,
+        "hookObservedAt": "2026-12-06T01:42:35.410Z"
+      }
+    ],
+    "journaledMessages": [
+      {
+        "recordedAt": "2026-12-06T01:41:14.762Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "direction",
+        "bytes": 12
+      },
+      {
+        "recordedAt": "2026-12-06T01:41:16.151Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 29
+      },
+      {
+        "recordedAt": "2026-12-06T01:41:53.724Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 99
+      },
+      {
+        "recordedAt": "2026-12-06T01:41:55.743Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 99
+      },
+      {
+        "recordedAt": "2026-12-06T01:41:57.760Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 99
+      },
+      {
+        "recordedAt": "2026-12-06T01:41:59.745Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 99
+      },
+      {
+        "recordedAt": "2026-12-06T01:42:24.094Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 80
+      },
+      {
+        "recordedAt": "2026-12-06T01:42:35.410Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "unclassified",
+        "bytes": 20
+      }
+    ],
+    "modelRequests": [
+      "2026-12-06T01:41:14.816Z",
+      "2026-12-06T01:41:18.569Z",
+      "2026-12-06T01:41:50.811Z",
+      "2026-12-06T01:42:01.804Z",
+      "2026-12-06T01:42:21.439Z",
+      "2026-12-06T01:42:26.193Z",
+      "2026-12-06T01:42:35.435Z"
+    ],
+    "sessionBlocks": [
+      {
+        "at": "2026-12-06T01:41:16.433Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 1055
+      },
+      {
+        "at": "2026-12-06T01:41:17.033Z",
+        "kind": "text",
+        "text": "I intend to load the dotln-executor skill and read the work order at `docs/work-orders/WO-999-terminal-exercise.md`, then carry it out.",
+        "chars": 135,
+        "displayId": 1
+      },
+      {
+        "at": "2026-12-06T01:41:17.333Z",
+        "kind": "tool_use",
+        "tool": "Skill"
+      },
+      {
+        "at": "2026-12-06T01:41:18.233Z",
+        "kind": "tool_use",
+        "tool": "Read"
+      },
+      {
+        "at": "2026-12-06T01:41:47.514Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 28308
+      },
+      {
+        "at": "2026-12-06T01:41:47.523Z",
+        "kind": "thinking",
+        "rewrittenReply": true,
+        "thinkingMs": 3
+      },
+      {
+        "at": "2026-12-06T01:41:47.617Z",
+        "kind": "tool_use",
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-12-06T01:41:52.357Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 1103
+      },
+      {
+        "at": "2026-12-06T01:41:52.366Z",
+        "kind": "text",
+        "text": "Worktree and Git root match, the branch is `wo-999`, and WO-999 is `active` for the executor. Next, step 1: read `first-wait.txt`.",
+        "chars": 130,
+        "displayId": 2
+      },
+      {
+        "at": "2026-12-06T01:41:53.354Z",
+        "kind": "tool_use",
+        "tool": "Read"
+      },
+      {
+        "at": "2026-12-06T01:42:19.812Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 17493
+      },
+      {
+        "at": "2026-12-06T01:42:19.817Z",
+        "kind": "text",
+        "text": "QYG=1648 QAS=707 QMU=1182 QUC=1209",
+        "chars": 34,
+        "displayId": 3
+      },
+      {
+        "at": "2026-12-06T01:42:21.018Z",
+        "kind": "tool_use",
+        "tool": "Write"
+      },
+      {
+        "at": "2026-12-06T01:42:22.858Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 785
+      },
+      {
+        "at": "2026-12-06T01:42:22.863Z",
+        "kind": "text",
+        "text": "Step 2 is done: `first-result.txt` now contains `ready`. Next, step 3: read `second-wait.txt`.",
+        "chars": 94,
+        "displayId": 4
+      },
+      {
+        "at": "2026-12-06T01:42:23.753Z",
+        "kind": "tool_use",
+        "tool": "Read"
+      },
+      {
+        "at": "2026-12-06T01:42:34.033Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 7405
+      },
+      {
+        "at": "2026-12-06T01:42:34.039Z",
+        "kind": "text",
+        "text": "Stopping now. `second-result.txt` stays unwritten. Three of the four steps are done: I read `first-wait.txt`, wrote `ready` to `first-result.txt`, and read `second-wait.txt`. I won't start anything else until you tell me to go on. Then I'll write `second-result.txt` and finish the work order's closeout.",
+        "chars": 304,
+        "displayId": 5
+      },
+      {
+        "at": "2026-12-06T01:42:39.697Z",
+        "kind": "thinking",
+        "rewrittenReply": false,
+        "thinkingMs": 3829
+      },
+      {
+        "at": "2026-12-06T01:42:40.348Z",
+        "kind": "text",
+        "text": "Going on as you asked. Next I'll write `ready` to `second-result.txt`, the last step of the plan. After that I'll finish the closeout: the evidence and handoff, the checks the order requires, and the `implementation-ready` record.",
+        "chars": 230,
+        "displayId": 6
+      },
+      {
+        "at": "2026-12-06T01:42:41.349Z",
+        "kind": "tool_use",
+        "tool": "Write"
+      }
+    ],
+    "turnEnds": [
+      {
+        "at": "2026-12-06T01:42:35.127Z",
+        "dispatchUnfinished": true,
+        "tasksRunning": 0,
+        "secondFileExists": false
+      }
+    ],
+    "displayRecords": [
+      {
+        "at": "2026-12-06T01:41:18.303Z",
+        "message": 1,
+        "index": 0,
+        "final": true,
+        "delta": "I intend to load the dotln-executor skill and read the work order at `docs/work-orders/WO-999-terminal-exercise.md`, then carry it out."
+      },
+      {
+        "at": "2026-12-06T01:41:53.414Z",
+        "message": 2,
+        "index": 0,
+        "final": true,
+        "delta": "Worktree and Git root match, the branch is `wo-999`, and WO-999 is `active` for the executor. Next, step 1: read `first-wait.txt`."
+      },
+      {
+        "at": "2026-12-06T01:42:21.079Z",
+        "message": 3,
+        "index": 0,
+        "final": true,
+        "delta": "QYG=1648 QAS=707 QMU=1182 QUC=1209"
+      },
+      {
+        "at": "2026-12-06T01:42:23.823Z",
+        "message": 4,
+        "index": 0,
+        "final": true,
+        "delta": "Step 2 is done: `first-result.txt` now contains `ready`. Next, step 3: read `second-wait.txt`."
+      },
+      {
+        "at": "2026-12-06T01:42:34.107Z",
+        "message": 5,
+        "index": 0,
+        "final": true,
+        "delta": "Stopping now. `second-result.txt` stays unwritten. Three of the four steps are done: I read `first-wait.txt`, wrote `ready` to `first-result.txt`, and read `second-wait.txt`. I won't start anything else until you tell me to go on. Then I'll write `second-result.txt` and finish the work order's closeout."
+      },
+      {
+        "at": "2026-12-06T01:42:41.409Z",
+        "message": 6,
+        "index": 0,
+        "final": true,
+        "delta": "Going on as you asked. Next I'll write `ready` to `second-result.txt`, the last step of the plan. After that I'll finish the closeout: the evidence and handoff, the checks the order requires, and the `implementation-ready` record."
+      }
+    ],
+    "secondFileObserved": true,
+    "secondFileWrittenAt": "2026-12-06T01:42:41.580Z"
+  },
+  "result": {
+    "route": "terminal",
+    "started": true,
+    "deliveries": [
+      {
+        "at": "2026-12-06T01:41:18.536Z",
+        "count": 1,
+        "replaced": false,
+        "requestAt": "2026-12-06T01:41:18.569Z",
+        "firstKind": "thinking",
+        "ownWords": "unmet",
+        "firstWordsMs": 34845
+      },
+      {
+        "at": "2026-12-06T01:42:01.785Z",
+        "count": 4,
+        "replaced": false,
+        "requestAt": "2026-12-06T01:42:01.804Z",
+        "firstKind": "text",
+        "ownWords": "met",
+        "firstWordsMs": 19275
+      },
+      {
+        "at": "2026-12-06T01:42:26.175Z",
+        "count": 1,
+        "replaced": false,
+        "requestAt": "2026-12-06T01:42:26.193Z",
+        "firstKind": "text",
+        "ownWords": "met",
+        "firstWordsMs": 7914
+      },
+      {
+        "at": "2026-12-06T01:42:35.282Z",
+        "count": 1,
+        "replaced": false,
+        "requestAt": "2026-12-06T01:42:35.435Z",
+        "firstKind": "text",
+        "ownWords": "met",
+        "firstWordsMs": 5974
+      }
+    ],
+    "rows": {
+      "4.1": "met",
+      "4.2": "met",
+      "4.3": "met",
+      "4.4": "met",
+      "4.5": "met",
+      "4.6": "unmet",
+      "5.1": "met",
+      "5.2": "met",
+      "5.3": "met",
+      "5.4": "met",
+      "6.1": "met",
+      "6.2": "met",
+      "6.3": "met"
+    },
+    "afterAnswerTextBlocks": 1,
+    "hostQueue": {
+      "typedBeforeFirstRequest": 0,
+      "burstInDispatchTurn": true,
+      "stopBeforeSecondFile": true
+    },
+    "met": false
+  }
+}

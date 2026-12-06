@@ -32,16 +32,16 @@ Opens: "Browser verification uses a browser the session launches: …" (597 byte
 
 ## `session-commands`
 
-Opens: "`scope expand:` adds scope and receipt; …" (174 bytes with its line end).
+Opens: "`scope expand:` adds scope and receipt; …" (236 bytes with its line end).
 
 | Role | Reason |
 | --- | --- |
-| executor | kept: `scope expand:` and `conversation only:` can be typed in this role's session at any step |
-| verifier | kept: `scope expand:` and `conversation only:` can be typed in this role's session at any step |
-| reviewer | kept: `scope expand:` and `conversation only:` can be typed in this role's session at any step |
-| release-close | kept: `scope expand:` and `conversation only:` can be typed in this role's session at any step |
-| planner | kept: `scope expand:` and `conversation only:` can be typed in this role's session at any step |
-| refuter | kept: `scope expand:` and `conversation only:` can be typed in this role's session at any step |
+| executor | kept: any role can receive a scope change or a discussion while working. Its platform instruction to answer a conversation still applies when the author rule is unequipped |
+| verifier | kept: any role can receive a scope change or a discussion while working. Its platform instruction to answer a conversation still applies when the author rule is unequipped |
+| reviewer | kept: any role can receive a scope change or a discussion while working. Its platform instruction to answer a conversation still applies when the author rule is unequipped |
+| release-close | kept: any role can receive a scope change or a discussion while working. Its platform instruction to answer a conversation still applies when the author rule is unequipped |
+| planner | kept: any role can receive a scope change or a discussion while working. Its platform instruction to answer a conversation still applies when the author rule is unequipped |
+| refuter | kept: any role can receive a scope change or a discussion while working. Its platform instruction to answer a conversation still applies when the author rule is unequipped |
 
 ## `quality-pass`
 
@@ -214,7 +214,7 @@ Opens: "For a dispatch that describes an initiative, write or revise the workstr
 
 ## `standing-file`
 
-Opens: "A day's figure in a prompt's facts ends no turn. …" (576 bytes with its line end).
+Opens: "A day's figure in a prompt's facts ends no turn. …" (757 bytes with its line end).
 
 | Role | Reason |
 | --- | --- |
@@ -318,16 +318,16 @@ Opens: "Committed text (a document, record or source file) paraphrases the opera
 
 ## `question-pathways`
 
-Opens: "An operator message that ends in a question mark is a smell, never a stop or a rule: …" (437 bytes with its line end).
+Opens: "Answer the operator first. …" (1121 bytes with both line ends).
 
 | Role | Reason |
 | --- | --- |
-| executor | kept: an operator's question can arrive in this role's session at any step; Claude's hook delivers the same text and Codex has no hook |
-| verifier | kept: an operator's question can arrive in this role's session at any step; Claude's hook delivers the same text and Codex has no hook |
-| reviewer | kept: an operator's question can arrive in this role's session at any step; Claude's hook delivers the same text and Codex has no hook |
-| release-close | kept: an operator's question can arrive in this role's session at any step; Claude's hook delivers the same text and Codex has no hook |
-| planner | kept: an operator's question can arrive in this role's session at any step; Claude's hook delivers the same text and Codex has no hook |
-| refuter | kept: an operator's question can arrive in this role's session at any step; Claude's hook delivers the same text and Codex has no hook |
+| executor | kept: an operator message can reach any role while it works. The equipped role answers before its next tool call, answers a delivered batch once and briefly acknowledges an observation. Claude also supplies a reminder during an open turn |
+| verifier | kept: an operator message can reach any role while it works. The equipped role answers before its next tool call, answers a delivered batch once and briefly acknowledges an observation. Claude also supplies a reminder during an open turn |
+| reviewer | kept: an operator message can reach any role while it works. The equipped role answers before its next tool call, answers a delivered batch once and briefly acknowledges an observation. Claude also supplies a reminder during an open turn |
+| release-close | kept: an operator message can reach any role while it works. The equipped role answers before its next tool call, answers a delivered batch once and briefly acknowledges an observation. Claude also supplies a reminder during an open turn |
+| planner | kept: an operator message can reach any role while it works. The equipped role answers before its next tool call, answers a delivered batch once and briefly acknowledges an observation. Claude also supplies a reminder during an open turn |
+| refuter | kept: an operator message can reach any role while it works. The equipped role answers before its next tool call, answers a delivered batch once and briefly acknowledges an observation. Claude also supplies a reminder during an open turn |
 
 ## `claims-evidence`
 
@@ -357,16 +357,16 @@ Opens: "Request needed authority here through the host permission flow; …" (16
 
 ## `blocked-turn`
 
-Opens: "Take the route you recommend in the same turn; …" (240 bytes with its line end).
+Opens: "Take the route you recommend in the same turn; …" (324 bytes with its line end).
 
 | Role | Reason |
 | --- | --- |
-| executor | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
-| verifier | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
-| reviewer | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
-| release-close | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
-| planner | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
-| refuter | kept: the role decides how to proceed within its authority and when to wait for the operator or for its own task |
+| executor | kept: the role takes the available step within its authority and knows when an operator pause, an operator-only block or completion calls for ending the turn |
+| verifier | kept: the role takes the available step within its authority and knows when an operator pause, an operator-only block or completion calls for ending the turn |
+| reviewer | kept: the role takes the available step within its authority and knows when an operator pause, an operator-only block or completion calls for ending the turn |
+| release-close | kept: the role takes the available step within its authority and knows when an operator pause, an operator-only block or completion calls for ending the turn |
+| planner | kept: the role takes the available step within its authority and knows when an operator pause, an operator-only block or completion calls for ending the turn |
+| refuter | kept: the role takes the available step within its authority and knows when an operator pause, an operator-only block or completion calls for ending the turn |
 
 ## `prune-own`
 

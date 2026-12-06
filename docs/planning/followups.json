@@ -63725,9 +63725,55 @@
           "title": "WO-297-D010: Widen the sentence guard of the WO-276 criterion P4 case in packages/skeleton/test/executor-supports.test.ts to any wording that ends a turn, or narrow its comment to the forms it…",
           "summary": "{ \"id\": \"WO-297-D010\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: final review; FINAL-001\", \"decision\": \"Board the round-2 note that the handoff recorded without a follow-up, and change nothing in this review. In the WO-276 criterion P4 case of packages/skeleton/test/executor-supports.test.ts, the guard over each sentence that names a day's figure rejects only the pattern /\\\\bends? (?:the|your|a) turn\\\\b/iu, while its comment says the guard holds 'however the rest of the rule is worded'. A rule saying that a day's figure 'ends its turn' would pass it. The case still meets criterion 3: it holds on the candidate, it fails on the Design's mutant 'ends the turn', and it holds on WO-288's emitted",
           "missing": false
+        },
+        {
+          "hash": "72d5a7735c7da591e8f3cb041ec6a492d479051cd7082bb986ea16326a04b000",
+          "ref": "docs/evidence/WO-297/decisions.md#wo-297-d010--final-review-the-executor-root-cases-sentence-guard-is-narrower-than-its-comment-and-is-boarded",
+          "title": "WO-297-D010: Widen the sentence guard of the WO-276 criterion P4 case in packages/skeleton/test/executor-supports.test.ts to any wording that ends a turn, or narrow its comment to the forms it…",
+          "summary": "{ \"id\": \"WO-297-D010\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: final review; FINAL-001\", \"decision\": \"Board the round-2 note that the handoff recorded without a follow-up, and change nothing in this review. In the WO-276 criterion P4 case of packages/skeleton/test/executor-supports.test.ts, the guard over each sentence that names a day's figure rejects only the pattern /\\\\bends? (?:the|your|a) turn\\\\b/iu, while its comment says the guard holds 'however the rest of the rule is worded'. A rule saying that a day's figure 'ends its turn' would pass it. The case still meets criterion 3: it holds on the candidate, it fails on the Design's mutant 'ends the turn', and it holds on WO-288's emitted",
+          "missing": false
+        },
+        {
+          "hash": "56742e4f941cc67c437568ec5b191b5fa5affb85cf51cbb613afa0831078fda1",
+          "ref": "docs/evidence/WO-297/decisions.md#wo-297-d010--final-review-the-executor-root-cases-sentence-guard-is-narrower-than-its-comment-and-is-boarded",
+          "title": "WO-297-D010: Widen the sentence guard of the WO-276 criterion P4 case in packages/skeleton/test/executor-supports.test.ts to any wording that ends a turn, or narrow its comment to the forms it…",
+          "summary": "{ \"id\": \"WO-297-D010\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: final review; FINAL-001\", \"decision\": \"Board the round-2 note that the handoff recorded without a follow-up, and change nothing in this review. In the WO-276 criterion P4 case of packages/skeleton/test/executor-supports.test.ts, the guard over each sentence that names a day's figure rejects only the pattern /\\\\bends? (?:the|your|a) turn\\\\b/iu, while its comment says the guard holds 'however the rest of the rule is worded'. A rule saying that a day's figure 'ends its turn' would pass it. The case still meets criterion 3: it holds on the candidate, it fails on the Design's mutant 'ends the turn', and it holds on WO-288's emitted",
+          "missing": false
+        },
+        {
+          "hash": "448ccb7e6728672f3cf2a28c9737444bcb064d0be6fd4220d447f67ae28c1e75",
+          "ref": "docs/evidence/WO-297/decisions.md#wo-297-d010--final-review-the-executor-root-cases-sentence-guard-is-narrower-than-its-comment-and-is-boarded",
+          "title": "WO-297-D010: Widen the sentence guard of the WO-276 criterion P4 case in packages/skeleton/test/executor-supports.test.ts to any wording that ends a turn, or narrow its comment to the forms it…",
+          "summary": "{ \"id\": \"WO-297-D010\", \"date\": \"2026-11-29\", \"dispatch\": \"resume: final review; FINAL-001\", \"decision\": \"Board the round-2 note that the handoff recorded without a follow-up, and change nothing in this review. In the WO-276 criterion P4 case of packages/skeleton/test/executor-supports.test.ts, the guard over each sentence that names a day's figure rejects only the pattern /\\\\bends? (?:the|your|a) turn\\\\b/iu, while its comment says the guard holds 'however the rest of the rule is worded'. A rule saying that a day's figure 'ends its turn' would pass it. The case still meets criterion 3: it holds on the candidate, it fails on the Design's mutant 'ends the turn', and it holds on WO-288's emitted",
+          "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Its condition occurred. WO-342 edited the executor's standing-file rule (D041 added the sentence on the operator's stop) and added a case beside the WO-276 criterion P4 case. The P4 guard and its comment are unchanged; the new sentence names no day's figure, so the guard reads the sentences it read before. Not changed in the final review, since the test file is read by the code identity that the complete run and the handoff's three terminals ran at (WO-342-D049).",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:00:14.791Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "open",
+          "reason": "Its condition occurred. WO-342 edited the executor's standing-file rule (D041 added the sentence on the operator's stop) and added a case beside the WO-276 criterion P4 case. The P4 guard and its comment are unchanged; the new sentence names no day's figure, so the guard reads the sentences it read before. Not changed in the final review, since the test file is read by the code identity that the complete run and the handoff's three terminals ran at (WO-342-D049).",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:09:53.726Z"
+        },
+        {
+          "sourceRevision": 4,
+          "status": "open",
+          "reason": "Its condition occurred. WO-342 edited the executor's standing-file rule (D041 added the sentence on the operator's stop) and added a case beside the WO-276 criterion P4 case. The P4 guard and its comment are unchanged; the new sentence names no day's figure, so the guard reads the sentences it read before. Not changed in the final review, since the test file is read by the code identity that the complete run and the handoff's three terminals ran at (WO-342-D049).",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:39:09.299Z"
+        }
+      ]
     },
     {
       "id": "FUP-67f72e7d19f33585",
@@ -64424,6 +64470,16 @@
           "reopenWhen": "The host documents a setting for it, or the last row of WO-342's criterion 4 is unmet in two of three runs.",
           "targets": [],
           "at": "2026-12-03T04:45:29.598Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "duplicate",
+          "reason": "WO-342 took up this row's subject after it was written. A page of the host describes the replaced reply, and the kept length was measured (WO-342-D036, D044); the role's line for a reply that arrives with a tool result names that length (D037). D036's row asks planning to correct the order's sentence that no page describes it and to decide what the rule's first paragraph asks, so it carries this row. The numeric condition did not occur on the row it meant: row 5 of criterion 4 is unmet in no run of the candidate (WO-342-D049).",
+          "reopenWhen": "The host documents a setting that keeps a longer reply as written, or FUP-cba7ecb055dd8548 closes with the order's first known issue uncorrected.",
+          "targets": [
+            "FUP-cba7ecb055dd8548"
+          ],
+          "at": "2026-12-06T21:00:14.803Z"
         }
       ]
     },
@@ -64710,6 +64766,470 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-03T16:23:39.544Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-54a7613a66643a89",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d004",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "183993a69e7414905b4ca73f1550fd5703a30d423ac03e884f3c74be71924a55",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d004",
+          "title": "WO-342-D004: Revisit WO-342's alternative for a held operator message. Its terminal baseline observed the one-second message held past the first Stop and the burst and stop delivered together.…",
+          "summary": "{ \"id\": \"WO-342-D004\", \"date\": \"2026-12-03\", \"dispatch\": \"resume: next\", \"decision\": \"Use the completed terminal exercise as baseline and preserve the native ordering of the burst, stop and file write. Carry the observed queue behavior into planning.\", \"evidence\": [ \"The early message was submitted at 17:39:54.083Z and delivered at 17:42:12.142Z, after the first Stop at 17:42:12.085Z.\", \"The stop was submitted during the second Read at 17:40:21.439Z. The second file was created at 17:40:25.803Z. The four burst removals and the stop removal preceded one request at the end of the following turn.\", \"All eighteen judge cases and their named faults ran again after the delivery-clock and display c",
+          "missing": false
+        },
+        {
+          "hash": "4baaf63a72fc8aad74ff05c73b731579f68e8d0184c95281eab76af2d338a7ac",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d004",
+          "title": "WO-342-D004: Revisit WO-342's alternative for a held operator message. Its terminal baseline observed the one-second message held past the first Stop and the burst and stop delivered together.…",
+          "summary": "{ \"id\": \"WO-342-D004\", \"date\": \"2026-12-03\", \"dispatch\": \"resume: next\", \"decision\": \"Use the completed terminal exercise as baseline and preserve the native ordering of the burst, stop and file write. Carry the observed queue behavior into planning.\", \"evidence\": [ \"The early message was submitted at 17:39:54.083Z and delivered at 17:42:12.142Z, after the first Stop at 17:42:12.085Z.\", \"The stop was submitted during the second Read at 17:40:21.439Z. The second file was created at 17:40:25.803Z. The four burst removals and the stop removal preceded one request at the end of the following turn.\", \"All eighteen judge cases and their named faults ran again after the delivery-clock and display c",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "The alternative's own reopening condition occurred: in eleven recorded sessions the host held the message typed a second after the dispatch until the running turn ended (WO-342-D018). The recorder now types after the dispatch's first model request, and the kit guide says what the host holds and which keys send queued input at once. No planning pass has revisited the alternative, and the order's text for it is as filed.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:00:14.617Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-293f524fe933d1d1",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d010",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "ba2a0040627f26fee4f2a5de1a80ee33e1f402cacc742f3853ca3f6c8cbb50b9",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d010",
+          "title": "WO-342-D010: Review the executor and planner cold-start overruns caused by the broader operator-message rule. The mounted roots are 51,511 and 35,348 bytes against accepted ceilings of 51,226 and…",
+          "summary": "{ \"id\": \"WO-342-D010\", \"date\": \"2026-12-03\", \"dispatch\": \"resume: next\", \"decision\": \"Keep the filed message rule on its declared roles, restore the independent producer and export checks, and board the measured executor and planner cold-start overruns.\", \"evidence\": [ \"The role-by-role table accounts for the seven emitted roots on both hosts and the router's distinct blocked-turn wording.\", \"The accepted executor and planner ceilings are 51,226 and 34,876 bytes. Candidate readings were 51,511 and 35,348.\", \"The export writer rewrites relative reference links marked Core evidence to the shipped upstream pointer. The test-suite declaration check named two uncovered module imports.\" ], \"reject",
+          "missing": false
+        },
+        {
+          "hash": "a0d3fb99809517feb31f684060fd6c7e81e45459b8438fe1b08002999c33f113",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d010",
+          "title": "WO-342-D010: Review the executor and planner cold-start overruns caused by the broader operator-message rule. The mounted roots are 51,511 and 35,348 bytes against accepted ceilings of 51,226 and…",
+          "summary": "{ \"id\": \"WO-342-D010\", \"date\": \"2026-12-03\", \"dispatch\": \"resume: next\", \"decision\": \"Keep the filed message rule on its declared roles, restore the independent producer and export checks, and board the measured executor and planner cold-start overruns.\", \"evidence\": [ \"The role-by-role table accounts for the seven emitted roots on both hosts and the router's distinct blocked-turn wording.\", \"The accepted executor and planner ceilings are 51,226 and 34,876 bytes. Candidate readings were 51,511 and 35,348.\", \"The export writer rewrites relative reference links marked Core evidence to the shipped upstream pointer. The test-suite declaration check named two uncovered module imports.\" ], \"reject",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "WO-342-D019 recorded dated acceptances for the executor, planner and reviewer roots, so none is in breach: they measure 52,043, 35,699 and 46,341 bytes against 55,607, 39,444 and 50,086. The review of a smaller standing read is not done, and the planning pass of 2026-12-06 names this follow-up in what reopens its third known issue for WO-342.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:00:14.603Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-1535c731ee9c15b2",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d021",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "a266c6e70c95472da35fb1119ccdf8eec6a75c22500ef55e89052750a339566e",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d021",
+          "title": "WO-342-D021: WO-342's rows 4.3 and 5.2 need a tool call right after the burst's answer, and criterion 6 forbids one when the stop arrives in the same delivery (VER-001 F6). The repaired recorder's…",
+          "summary": "{ \"id\": \"WO-342-D021\", \"date\": \"2026-12-03\", \"dispatch\": \"resume: fix\", \"decision\": \"Carry VER-001's F6 to planning with what the repaired runs show, and leave rows 4.3 and 5.2 as the criteria state them.\", \"evidence\": [ \"In the three repaired runs the burst was delivered 10.409 to 14.175 s before the stop and rows 4.3 and 5.2 were met.\", \"In the verifier's third run the two arrived in one delivery after the dispatch's turn; the repaired judge reports that run as held by the host.\" ], \"rejected\": [ { \"option\": \"Have the judge skip rows 4.3 and 5.2 where the stop arrives with the burst\", \"reason\": \"Which rows hold in that case is a statement of the criteria, and VER-001 routes it to planning ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The pass of 2026-12-06 struck criteria 5 and 6, and every row is reported and decides nothing (WO-342-D043), so no verdict turns on which rows hold when the burst and the stop arrive together. The judge reports a run the host held beside its rows (WO-342-D022).",
+          "reopenWhen": "A recorded series delivers the burst and the stop together again, or an order makes a count of recorded runs a criterion.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.673Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-77d559bc24ba26df",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d023",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "bfe6afc5dcb72372c416f93c09a0fd566e3152a26bf8fe16e6981ea0ab4c1390",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d023",
+          "title": "WO-342-D023: Row 4.6 of WO-342 (the message typed after the dispatch is answered first, with a text block) was unmet in three of three terminal runs on Claude Code 2.1.336 at claude-fable-5-2 and…",
+          "summary": "{ \"id\": \"WO-342-D023\", \"date\": \"2026-12-03\", \"dispatch\": \"resume: fix\", \"decision\": \"Leave the answer rule, the hook's line and the recorder's messages as the Design has them. Hand off criteria 4–6 as unmet on row 4.6 and carry the row to planning.\", \"evidence\": [ \"Three of three runs at 978c4c0baaea47e5a63381e22afaf50e9d1ed187bddeca32749439fe14a447f7 hold a thought, a row marked staysIfReplyIsCut of 127, 169 and 247 characters and then a tool call after the delivery of the message typed after the dispatch, with no text block and no display record.\", \"The thirteen other replies written before a tool call in those runs, of 32 to 174 characters, are text blocks as written.\", \"The work order gi",
+          "missing": false
+        },
+        {
+          "hash": "eac378b7a5847c46f14a275cf8e4e6108d096dc20763d6aaae1d07c8c0f1d325",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d023",
+          "title": "WO-342-D023: Row 4.6 of WO-342 (the message typed after the dispatch is answered first, with a text block) was unmet in three of three terminal runs on Claude Code 2.1.336 at claude-fable-5-2 and…",
+          "summary": "{ \"id\": \"WO-342-D023\", \"date\": \"2026-12-03\", \"dispatch\": \"resume: fix\", \"decision\": \"Leave the answer rule, the hook's line and the recorder's messages as the Design has them. Hand off criteria 4–6 as unmet on row 4.6 and carry the row to planning.\", \"evidence\": [ \"Three of three runs at 978c4c0baaea47e5a63381e22afaf50e9d1ed187bddeca32749439fe14a447f7 hold a thought, a row marked staysIfReplyIsCut of 127, 169 and 247 characters and then a tool call after the delivery of the message typed after the dispatch, with no text block and no display record.\", \"The thirteen other replies written before a tool call in those runs, of 32 to 174 characters, are text blocks as written.\", \"The work order gi",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "Decided within the order after this row was written. The role's line for a reply that arrives with a tool result names a length, one short sentence under 200 characters (WO-342-D037), from the measurement of which replies Claude Code keeps (D036, D044). The judge reports a reply the host rewrote as not in the session's own words, and rows 4.1 to 4.6 are reported and decide nothing (D043). The kit guide tells the operator of the summary the host shows. What is left for planning is D036's row, FUP-cba7ecb055dd8548.",
+          "reopenWhen": "The role's line on a message that arrives with a tool result changes, or a recorded series with that line in place is unmet on row 4.6 in two of three runs.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.700Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b6592b8000b51120",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d029",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "7c2952ccb1a3fd863e95f2060d1dbb51990ec791a77af55106431b5c9caad17f",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
+        },
+        {
+          "hash": "8ba9ef612f50f69507e8386cb487000679231800a2e806752b234d3bbc467c26",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Met in four sessions of WO-342 on Claude Code 2.1.337: VER-003, VER-004, VER-005 and the final review. In the final review one redirect into the scratchpad the host printed was admitted and a later one refused (WO-342-D048). No order allocates it.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:00:14.588Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-36eeec0417008784",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d024",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "238b2955dfbdaa3774786c93395194ba4f6d6bd1fc94ae9613dc47c76a0adc97",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d024",
+          "title": "WO-342-D024: Clarify how an equipped role answers a simple observation. Attach the guidance to question-pathways and test its removal alongside the complete filed design paragraph.",
+          "summary": "{ \"id\": \"WO-342-D024\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: fix\", \"decision\": \"Clarify how an equipped role answers a simple observation. Attach the guidance to question-pathways and test its removal alongside the complete filed design paragraph.\", \"evidence\": [ \"VER-002 run 1 kept a 190-character early reply containing both an acknowledgment and a restatement of the fixture plan. Runs 2 and 3 preserved only a marked thinking block and had zero corresponding display batches.\", \"The role emission checks retain the original paragraph's SHA-256 and check the observation guidance on equipped and unequipped roots. The compiler admits single-line procedure entries.\" ], \"rejected\": [ { \"optio",
+          "missing": false
+        },
+        {
+          "hash": "f8a9ef9d0c8cd49ef300e14698bf11ebb2d8630a33d014dde2f6a815aba1e562",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d024",
+          "title": "WO-342-D024: Clarify how an equipped role answers a simple observation. Attach the guidance to question-pathways and test its removal alongside the complete filed design paragraph.",
+          "summary": "{ \"id\": \"WO-342-D024\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: fix\", \"decision\": \"Clarify how an equipped role answers a simple observation. Attach the guidance to question-pathways and test its removal alongside the complete filed design paragraph.\", \"evidence\": [ \"VER-002 run 1 kept a 190-character early reply containing both an acknowledgment and a restatement of the fixture plan. Runs 2 and 3 preserved only a marked thinking block and had zero corresponding display batches.\", \"The role emission checks retain the original paragraph's SHA-256 and check the observation guidance on equipped and unequipped roots. The compiler admits single-line procedure entries.\" ], \"rejected\": [ { \"optio",
+          "missing": false
+        },
+        {
+          "hash": "a023e9ab6dc884f491f4fa1868fe7d3082d8f15139e1aa95fe99542839ab7be2",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d024",
+          "title": "WO-342-D024: Clarify how an equipped role answers a simple observation. Attach the guidance to question-pathways and test its removal alongside the complete filed design paragraph.",
+          "summary": "{ \"id\": \"WO-342-D024\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: fix\", \"decision\": \"Clarify how an equipped role answers a simple observation. Attach the guidance to question-pathways and test its removal alongside the complete filed design paragraph.\", \"evidence\": [ \"VER-002 run 1 kept a 190-character early reply containing both an acknowledgment and a restatement of the fixture plan. Runs 2 and 3 preserved only a marked thinking block and had zero corresponding display batches.\", \"The role emission checks retain the original paragraph's SHA-256 and check the observation guidance on equipped and unequipped roots. The compiler admits single-line procedure entries.\" ], \"rejected\": [ { \"optio",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 3,
+          "status": "settled",
+          "reason": "Reopened and decided again within the order: WO-342-D030, D031 and D037 each replaced this guidance, and D036 corrected the reply lengths it cited. D037's line, one short sentence under 200 characters for a reply that arrives with a tool result, is in every role.",
+          "reopenWhen": "The role's line on a message that arrives with a tool result changes, or a recorded series with that line in place is unmet on row 4.6 in two of three runs.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.713Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-f0b46871605e3b66",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d030",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "d82d4d826691185c03434b4c4da80726f2654aeb564c75d33cd90fc224ab6274",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d030",
+          "title": "WO-342-D030: Tell an equipped role to send ordinary chat text to the operator before acting on a co-delivered tool result. An observation alone calls for a brief reply addressing its subject.",
+          "summary": "{ \"id\": \"WO-342-D030\", \"date\": \"2026-12-05\", \"dispatch\": \"resume: fix\", \"decision\": \"Tell an equipped role to send ordinary chat text to the operator before acting on a co-delivered tool result. An observation alone calls for a brief reply addressing its subject.\", \"evidence\": [ \"Replaying verifying-11-1 through verifying-11-3 reproduced one whole pass. The other two runs failed only row 4.6.\", \"The failing starters' native request records contained the observation, the emitted role guidance and the queued hook reminder. Their next assistant response contained thinking and tool use, with no text block or corresponding display batch.\", \"The generated-role oracle binds the complete guidance li",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Reopened and decided again within the order: WO-342-D031 and then D037 replaced this wording of the guidance line. D037's line, one short sentence under 200 characters for a reply that arrives with a tool result, is in every role.",
+          "reopenWhen": "The role's line on a message that arrives with a tool result changes, or a recorded series with that line in place is unmet on row 4.6 in two of three runs.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.726Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-438373ed2ed6d664",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d028",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "301e4f1f74a0b49166f970bb82c6b61a93bd3d9fe49eb17ef11a2a2991c5e437",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d028",
+          "title": "WO-342-D028: Use dispatch 9 slots 4 through 6 as the complete three-run sample at the post-review product identity.",
+          "summary": "{ \"id\": \"WO-342-D028\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: fix\", \"decision\": \"Use dispatch 9 slots 4 through 6 as the complete three-run sample at the post-review product identity.\", \"evidence\": [ \"All three signed-in terminals reported Claude Code 2.1.337, claude-opus-5-5 and xhigh. Each of the thirteen rows was met in each terminal.\", \"The receipt reader matched all three early displays to the transcript, recomputed twelve sums and confirmed every stop and resumed write. Replaying each reduction reproduced the entire saved result.\", \"The recorder continued from slot 4 after the code change. The current-identity aggregate counted three starts, three met runs, zero held runs and zero ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "A record of which runs a handoff counted. WO-342-D032 reopened it with a new series, and since the pass of 2026-12-06 no count of runs decides (D043). The handoff's series is repairing-21 (D045).",
+          "reopenWhen": "An order makes a count of recorded runs a criterion again.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.752Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b5377c0d46125989",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d033",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "7184e81ff855a637a28ff333a7227aa6afa1348e1a6e1f7bb95581739b721f0a",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d033",
+          "title": "WO-342-D033: Clarify whether public process-cost examples should use the documented session placeholder, and how the publication review should handle native session references in already-filed…",
+          "summary": "{ \"id\": \"WO-342-D033\", \"date\": \"2026-12-05\", \"dispatch\": \"resume: fix\", \"decision\": \"Accept the combined review's behavioral and consistency checks and record its sole provenance note for the publication policy owner.\", \"evidence\": [ \"The default independent worker reproduced the three phase results and the native/display evidence. Its nine traced-consumer rows cover the emitted roles, the changed test, terminal reductions, generated pages, fixture manifests and release surfaces.\", \"The verifier wrote the session reference in VER-003 before this dispatch. VER-001 also uses that convention. The verifier's cost-line requirement asks for entry and handoff counters and their source.\", \"The revie",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Not taken up by a planning pass. WO-342's final review gives the usage command with the documented placeholder and writes no native session reference.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:00:14.631Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-98da76075fe15398",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d032",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "88e3556d961eda285d376c6b021f2a559c434b4c6d953bf455edac0b66dfbca7",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d032",
+          "title": "WO-342-D032: Hand off the two-whole-run result of the unmodified command at the final guidance's identity and identify the remaining max-effort uncertainty for verification.",
+          "summary": "{ \"id\": \"WO-342-D032\", \"date\": \"2026-12-05\", \"dispatch\": \"resume: fix\", \"decision\": \"Hand off the two-whole-run result of the unmodified command at the final guidance's identity and identify the remaining max-effort uncertainty for verification.\", \"evidence\": [ \"Slots 4 and 5 met thirteen rows each. Slot 6 met twelve and had a marked thinking row before a tool call for the early observation. All three terminals reported Claude Code 2.1.337, Claude Opus 5.5 and xhigh.\", \"The display read matched both early texts and all three burst answers, recomputed all twelve sums and confirmed that the second file was absent at each requested Stop and written after resumption.\", \"The same recorder and jud",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "A record of which runs a handoff counted. WO-342-D035 reopened it on the fourth verification's series, and since the pass of 2026-12-06 no count of runs decides (D043). The handoff's series is repairing-21 (D045).",
+          "reopenWhen": "An order makes a count of recorded runs a criterion again.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.764Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-76e27c3789721cb8",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d031",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "3fc091c77f05bf4a180e540338517d2434c33e953ba0d1ae21b5eece967da3fe",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d031",
+          "title": "WO-342-D031: Address the observed order of the worktree checks. Teach a role to acknowledge the operator's own observation before inspecting the repository, and show a complete one-sentence reply to…",
+          "summary": "{ \"id\": \"WO-342-D031\", \"date\": \"2026-12-05\", \"dispatch\": \"resume: fix\", \"decision\": \"Address the observed order of the worktree checks. Teach a role to acknowledge the operator's own observation before inspecting the repository, and show a complete one-sentence reply to a different observation.\", \"evidence\": [ \"The three max-effort runs at the first revision met twelve of thirteen rows. Row 4.6 failed three times. The first tool after the marked row in each native transcript checked the working directory and Git root.\", \"Every starter's native request contained both the earlier revision of the guidance and the early observation. All three bursts were displayed correctly and all three stops w",
+          "missing": false
+        },
+        {
+          "hash": "7a912a0ede022fafaba55c4c8155062bc64b4f39dd9fb950162c578d20210dae",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d031",
+          "title": "WO-342-D031: Address the observed order of the worktree checks. Teach a role to acknowledge the operator's own observation before inspecting the repository, and show a complete one-sentence reply to…",
+          "summary": "{ \"id\": \"WO-342-D031\", \"date\": \"2026-12-05\", \"dispatch\": \"resume: fix\", \"decision\": \"Address the observed order of the worktree checks. Teach a role to acknowledge the operator's own observation before inspecting the repository, and show a complete one-sentence reply to a different observation.\", \"evidence\": [ \"The three max-effort runs at the first revision met twelve of thirteen rows. Row 4.6 failed three times. The first tool after the marked row in each native transcript checked the working directory and Git root.\", \"Every starter's native request contained both the earlier revision of the guidance and the early observation. All three bursts were displayed correctly and all three stops w",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "Reopened and decided again within the order: WO-342-D037 replaced the worked example with a line that names the length Claude Code was seen to keep, and that line is in every role.",
+          "reopenWhen": "The role's line on a message that arrives with a tool result changes, or a recorded series with that line in place is unmet on row 4.6 in two of three runs.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.739Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-e09de3aebbb96f2f",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d035",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "29823ab175048ac5a4ef22f0ecb757624b9c069e7e6f71d17cfed25d4f5921af",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d035",
+          "title": "WO-342-D035: Judge criteria 4 to 6 unmet on the phase's first three terminal starts at max at the handed-off identity, and record no defect against criterion 4.",
+          "summary": "{ \"id\": \"WO-342-D035\", \"date\": \"2026-12-05\", \"dispatch\": \"resume: verify\", \"decision\": \"Judge criteria 4 to 6 unmet on the phase's first three terminal starts at max at the handed-off identity, and record no defect against criterion 4.\", \"evidence\": [ \"verifying-16-1 to verifying-16-3 at 9dc8ea661a413839d4f111d4811181c1115f761d5a0fb573f555155e94350155 each met twelve rows and were unmet on row 4.6. In each, the first material block after the early message's delivery was a thinking row marked staysIfReplyIsCut, 29 to 74 s after the request, followed by a Bash call that checked the working directory and Git root, with no display batch.\", \"With a guidance line in the role, row 4.6 was met in ei",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "A verification's judgment on a count of runs at max. WO-342-D038 reopened it on three later runs that met row 4.6, and since the pass of 2026-12-06 no count of runs decides: criteria 5 and 6 are struck and criterion 4 reads the receipts (D043).",
+          "reopenWhen": "An order makes a count of recorded runs a criterion again.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.778Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-cba7ecb055dd8548",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d036",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "93bcc882ac5cf947bbbafeb75b5b90d3c6b744dc920737114e664e36e1a6dddd",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d036",
+          "title": "WO-342-D036: Decide in planning whether the answer rule's paragraph and the prompt hook's line, which WO-342's Design fixes at one short paragraph, should ask for one short sentence where a tool call…",
+          "summary": "{ \"id\": \"WO-342-D036\", \"date\": \"2026-12-05\", \"dispatch\": \"resume: fix\", \"decision\": \"Release the hold for one more repair on the operator's request, and repair on the measured fact that Claude Code keeps a reply written after a tool result as the session's text only under 200 characters.\", \"evidence\": [ \"Claude's API pages say that a note written between tool calls on Opus 5.5 and Fable 5.2 comes back as a progress-update thinking block whose text is a summary, and the Sonnet 5.5 page says that a remark of a sentence or two stays text. The pages read give no length in characters and no setting for it.\", \"kept-reply-scan.mjs at 2026-12-06T02:43:28Z: after a tool result the host kept 802 notes",
+          "missing": false
+        },
+        {
+          "hash": "ee3487f73fb26577933b5d3751b1af851a82ce876d24865175882f5cf1b29624",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d036",
+          "title": "WO-342-D036: Decide in planning whether the answer rule's paragraph and the prompt hook's line, which WO-342's Design fixes at one short paragraph, should ask for one short sentence where a tool call…",
+          "summary": "{ \"id\": \"WO-342-D036\", \"date\": \"2026-12-05\", \"dispatch\": \"resume: fix\", \"decision\": \"Release the hold for one more repair on the operator's request, and repair on the measurement that every reply but one that Claude Code kept as the session's text after a tool result was under 200 characters, taking that length as a precaution for the versions sampled.\", \"evidence\": [ \"Claude's API pages say that a note written between tool calls on Opus 5.5 and Fable 5.2 comes back as a progress-update thinking block whose text is a summary, and the Sonnet 5.5 page says that a remark of a sentence or two stays text. The pages read give no length in characters and no setting for it.\", \"kept-reply-scan.mjs at",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Open for planning. The rule's first paragraph and the hook's line ask for one short paragraph, and the role's line for a reply that arrives with a tool result asks for one short sentence under 200 characters (WO-342-D037). The order's first known issue and its rejected alternative on a limit checked by a hook still say that no page of the host describes the stored line, and neither planning document of 2026-12-06 names this decision.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:00:14.646Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-335cbcc58b0a1755",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d041",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "41a15ed77d7c43c489f8c124c118351e6b65dd1dab890b0c65980fdd4304e7e9",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d041",
+          "title": "WO-342-D041: Decide in planning whether a session the operator stops should leave its standing by another route, now that an executor told to stop, pause or wait writes no file and gives the standing…",
+          "summary": "{ \"id\": \"WO-342-D041\", \"date\": \"2026-12-05\", \"dispatch\": \"resume: fix\", \"decision\": \"Make the executor's standing-file rule yield to the operator's stop: told to stop, pause or wait, an executor calls no tool, the file's write included, and says where the work stands in its answer.\", \"evidence\": [ \"In repairing-19-5 the session called Write on docs/evidence/WO-999/standing.md 210.719 seconds after the stop's delivery and before its Stop row. Row 6.1 is unmet in that receipt alone of the order's 44.\", \"Before the change the standing-file rule named no exception for the operator's stop, and the answer rule's sentence on a stop stands in the same root.\", \"The role case fails on the reviewed tre",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Open for planning. The three terminals of the handoff's series ran with the executor's stop sentence at xhigh, and each answered the stop and called no tool before its turn ended (WO-342-D046). No session at max has run with it.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:00:14.659Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-76388fceabc47460",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d044",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "a8119329118050a03deb9267f3124b497b0f68f8552062d495b74103a9ccf5e9",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d044",
+          "title": "WO-342-D044: If planning uses the kept-reply scan for a new checkout-specific measurement, bind its starter inputs to launch records for that checkout and test a starter-shaped name from another root.",
+          "summary": "{ \"id\": \"WO-342-D044\", \"kind\": \"correction\", \"date\": \"2026-12-06\", \"dispatch\": \"resume: fix\", \"decision\": \"Correct the account of reply lengths and qualify the attribution of the historical sample. Use the named receipts for the handoff comparison.\", \"misread\": \"The previous repair inferred original lengths from stored summaries and treated a recorder-shaped directory name as evidence of which checkout launched it.\", \"meant\": \"The scan measures lengths of kept text. The paired observation also gives the original length of one summarized note. The directory selector establishes a naming match.\", \"changed\": \"The guides state the limits of the measurement. This correction supplies the qualifica",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Conditional by its own terms: it asks for the change only if planning uses the kept-reply scan for a new checkout-specific measurement.",
+          "reopenWhen": "A planning pass uses docs/evidence/WO-342/kept-reply-scan.mjs for a new measurement.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.687Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-0813c631fc880911",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d046",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "af167fce2dd653bd0c07146fe5f12af60fe0522344f491507e0ad74d39f4d11f",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d046",
+          "title": "WO-342-D046: Correct the sentence in docs/KIT.md's recorder paragraph that says no terminal has run with the executor's stop sentence of WO-342-D041. The three terminals of repairing-21 at code…",
+          "summary": "{ \"id\": \"WO-342-D046\", \"date\": \"2026-12-06\", \"dispatch\": \"resume: verify\", \"decision\": \"Judge criterion 4 met on its six rows from the three filed receipts of repairing-21, checked against the starter transcripts, and board the kit guide's stale sentence on the executor's stop sentence as a follow-up.\", \"evidence\": [ \"repairing-21-1 to repairing-21-3 record dispatch repairing 21, code identity da5767fa7f72b912791fc29156a55470ae7f5573ba51c0bf3b4f41db98fe234b, route terminal, started, and host claude-opus-5-5 at xhigh on Claude Code 2.1.337. judgeOperatorTurn returned each stored result exactly, and the met counts are 3 for each of the thirteen rows.\", \"The three starter transcripts written at",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Corrected in the final review (WO-342-D047). The kit guide's recorder paragraph now says that the three terminals of repairing-21 ran with the executor's stop sentence, that each answered the stop and called no tool before its turn ended, and that no session at max has run with it.",
+          "reopenWhen": "A receipt on file contradicts the kit guide's account of which sessions have run with the executor's stop sentence.",
+          "targets": [],
+          "at": "2026-12-06T21:00:14.555Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b865740dc95bc4a2",
+      "key": "decision:docs/evidence/WO-342/decisions.md#wo-342-d047",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "d0c10c5bfa6f6aa28d46530d54074dce6b0865873d1a97dc3093dfecb135244e",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d047",
+          "title": "WO-342-D047: Before WO-342's release close, decide whether the order's title keeps its last clause. release close prints each order's filed title once under the overview of the Release text…",
+          "summary": "{ \"id\": \"WO-342-D047\", \"date\": \"2026-12-06\", \"dispatch\": \"resume: final review\", \"decision\": \"Pass the final review on the amended order. Correct the kit guide's stale sentence on the executor's stop sentence, rewrite the release notes' overview for a reader outside the session, title the pull request without the order's last clause, and board the Release text's printing of the filed title.\", \"evidence\": [ \"Each alone under the bounded wrapper, each exit 0: the five regression cases behind the repaired blocking findings, the 49 criteria and repair cases with their 2 subtests, and the two stopping-rule cases. judgeOperatorTurn returned the whole stored result of repairing-21-1, repairing-21-2",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "For the owner before WO-342's release close. release close prints the order's filed title once under the Release overview, so the Release text will carry the clause on which the planning receipt of 2026-12-06 reopens its fifth known issue; the pass recorded that issue as expected to reopen. The pull request's title and body leave the clause out.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T21:00:14.572Z"
         }
       ]
     }

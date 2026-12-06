@@ -918,6 +918,8 @@ export function observationBoundary(
     transcriptPath?: string;
     /** Rows already read from the explicit path at this prompt boundary. */
     transcript?: Row[];
+    /** A message arriving during work keeps pending advisories and daily use. */
+    openPrompt?: boolean;
     prompt?: string;
     stop?: boolean;
     reentry?: boolean;
@@ -946,6 +948,11 @@ export function observationBoundary(
       transcriptTasks(root, scope, transcript ?? [], options.prompt, now);
     } catch {
       /* Optional reconstruction must not hide already journaled facts. */
+    }
+    if (options.openPrompt) {
+      return [options.daily, deliverHedgeAdvisories(root, scope)]
+        .filter(Boolean)
+        .join("\n");
     }
     // Capture facts before acknowledging delivery; a broken optional source must
     // not consume pending corrections without displaying them.
@@ -1038,6 +1045,7 @@ export function observationBoundary(
       .filter(Boolean)
       .join("\n");
   } catch {
+    if (options.openPrompt) return options.daily ?? "";
     return "Observed facts: unknown (session-observation-unavailable); advisory only, no turn held.";
   }
 }

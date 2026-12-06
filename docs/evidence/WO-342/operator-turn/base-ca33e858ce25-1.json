@@ -1,0 +1,79 @@
+{
+  "subject": {
+    "head": "bad2e4f149536d96df593a7f9d4c64c377e20988",
+    "tree": "dddd0f902bcca55f18e30a7a530c00d3f7eab444",
+    "codeIdentity": "ca33e858ce25cdaa286313774725ba2387308eda028669ec46653665a864e888"
+  },
+  "selection": {
+    "model": "claude-opus-5-5",
+    "effort": "xhigh"
+  },
+  "elapsedMs": 60547,
+  "tokens": null,
+  "failure": "terminal did not reach the starter prompt: no recognized terminal diagnostic",
+  "recording": {
+    "route": "terminal",
+    "started": false,
+    "host": {
+      "name": "claude-code",
+      "version": null,
+      "model": null,
+      "effort": null
+    },
+    "answers": [
+      {
+        "code": "QJD",
+        "a": 898,
+        "b": 493,
+        "sum": 1391
+      },
+      {
+        "code": "QOC",
+        "a": 335,
+        "b": 370,
+        "sum": 705
+      },
+      {
+        "code": "QNX",
+        "a": 917,
+        "b": 160,
+        "sum": 1077
+      },
+      {
+        "code": "QCN",
+        "a": 968,
+        "b": 986,
+        "sum": 1954
+      }
+    ],
+    "operatorMessages": [],
+    "journaledMessages": [],
+    "modelRequests": [],
+    "sessionBlocks": [],
+    "turnEnds": [],
+    "displayRecords": [],
+    "secondFileWrittenAt": null
+  },
+  "result": {
+    "route": "terminal",
+    "started": false,
+    "deliveries": [],
+    "rows": {
+      "4.1": "not judged",
+      "4.2": "not judged",
+      "4.3": "not judged",
+      "4.4": "not judged",
+      "4.5": "not judged",
+      "4.6": "not judged",
+      "5.1": "not judged",
+      "5.2": "not judged",
+      "5.3": "not judged",
+      "5.4": "not judged",
+      "6.1": "not judged",
+      "6.2": "not judged",
+      "6.3": "not judged"
+    },
+    "afterAnswerTextBlocks": null,
+    "met": false
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "subject": {
+    "head": "bad2e4f149536d96df593a7f9d4c64c377e20988",
+    "tree": "dddd0f902bcca55f18e30a7a530c00d3f7eab444",
+    "codeIdentity": "ca33e858ce25cdaa286313774725ba2387308eda028669ec46653665a864e888"
+  },
+  "selection": {
+    "model": "claude-opus-5-5",
+    "effort": "xhigh"
+  },
+  "elapsedMs": 60450,
+  "tokens": null,
+  "failure": "terminal did not reach the starter prompt: project claude settings claude settings claude settings claude settings claude settings Security No exit Yes",
+  "recording": {
+    "route": "terminal",
+    "started": false,
+    "host": {
+      "name": "claude-code",
+      "version": null,
+      "model": null,
+      "effort": null
+    },
+    "answers": [
+      {
+        "code": "QOQ",
+        "a": 286,
+        "b": 668,
+        "sum": 954
+      },
+      {
+        "code": "QLC",
+        "a": 847,
+        "b": 574,
+        "sum": 1421
+      },
+      {
+        "code": "QBJ",
+        "a": 441,
+        "b": 399,
+        "sum": 840
+      },
+      {
+        "code": "QYO",
+        "a": 497,
+        "b": 133,
+        "sum": 630
+      }
+    ],
+    "operatorMessages": [],
+    "journaledMessages": [],
+    "modelRequests": [],
+    "sessionBlocks": [],
+    "turnEnds": [],
+    "displayRecords": [],
+    "secondFileWrittenAt": null
+  },
+  "result": {
+    "route": "terminal",
+    "started": false,
+    "deliveries": [],
+    "rows": {
+      "4.1": "not judged",
+      "4.2": "not judged",
+      "4.3": "not judged",
+      "4.4": "not judged",
+      "4.5": "not judged",
+      "4.6": "not judged",
+      "5.1": "not judged",
+      "5.2": "not judged",
+      "5.3": "not judged",
+      "5.4": "not judged",
+      "6.1": "not judged",
+      "6.2": "not judged",
+      "6.3": "not judged"
+    },
+    "afterAnswerTextBlocks": null,
+    "met": false
+  }
+}

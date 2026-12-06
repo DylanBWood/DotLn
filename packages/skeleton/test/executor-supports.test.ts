@@ -26,6 +26,7 @@ import {
   contributorWithSupports,
   SHARED_RULE_ROLES,
   sharedRules,
+  type SharedRule,
 } from "../src/loadouts/contributor.js";
 import {
   adjacentRepair,
@@ -56,6 +57,21 @@ const ruleText = (id: string) => {
 /** How many lines of a root, or of a procedure, are exactly this text. */
 const holds = (lines: readonly string[], text: string) =>
   lines.filter((line) => line === text).length;
+
+function assertSharedRule(
+  lines: readonly string[],
+  rule: SharedRule,
+  equipped: boolean,
+  label: string,
+) {
+  const count = equipped ? 1 : 0;
+  assert.equal(holds(lines, rule.text), count, label);
+  if (rule.guidance) {
+    assert.equal(holds(lines, rule.guidance), count, label);
+    if (equipped)
+      assert.equal(lines[lines.indexOf(rule.text) + 1], rule.guidance, label);
+  }
+}
 
 test("the generated roles are seven, and the router's root holds no subject read, completion flags or publication check", () => {
   const program = contributorProgram();
@@ -151,9 +167,10 @@ test("WO-276 criteria F1 and F2: with the economy support on and off and in both
           skillRoots.add(root.path.split("/dotln-")[0]!);
           const lines = root.contents.split("\n");
           for (const rule of sharedRules)
-            assert.equal(
-              holds(lines, rule.text),
-              rule.roles.includes(role) ? 1 : 0,
+            assertSharedRule(
+              lines,
+              rule,
+              rule.roles.includes(role),
               `${profile.profileId} ${root.path} economy=${economy}: ${rule.id}`,
             );
         }
@@ -178,9 +195,10 @@ test("WO-276 criteria F1 and F2: with the economy support on and off and in both
     (role) => role.name === "router",
   )!;
   for (const rule of sharedRules)
-    assert.equal(
-      holds(router.procedure, rule.text),
-      routerHolds.includes(rule.id) ? 1 : 0,
+    assertSharedRule(
+      router.procedure,
+      rule,
+      routerHolds.includes(rule.id),
       `router: ${rule.id}`,
     );
   // The program's own roles, which the emission takes: the same holds
@@ -189,9 +207,10 @@ test("WO-276 criteria F1 and F2: with the economy support on and off and in both
     (row) => row.name !== "router",
   ))
     for (const rule of sharedRules)
-      assert.equal(
-        holds(role.procedure, rule.text),
-        (rule.roles as readonly string[]).includes(role.name) ? 1 : 0,
+      assertSharedRule(
+        role.procedure,
+        rule,
+        (rule.roles as readonly string[]).includes(role.name),
         `${role.name}: ${rule.id}`,
       );
 });
@@ -400,6 +419,33 @@ test("WO-276 criterion P4: the executor's emitted root, and no other role's, car
       assert.ok(!root.contents.includes("standing.md"), root.path);
     // No role's root reads a reached figure as a reason to stop.
     assert.ok(!root.contents.includes("figure is reached"), root.path);
+  }
+});
+
+// Every role tells a session that the operator tells to stop, pause or wait
+// to start nothing more. The stopping rule above tells an executor to write
+// a file before it ends the turn, and a recorded executor session did that
+// after such a message. The rule now says that the file waits there too, so
+// a rewrite that drops the sentence brings the two instructions back into
+// conflict.
+test("the executor's stopping rule calls no tool, the standing file's included, when the operator says stop", () => {
+  const duty = "write `docs/evidence/WO-NNN/standing.md` and end the turn";
+  const yields =
+    "When the operator tells you to stop, pause or wait, call no tool, not even to write this file";
+  const executors = emittedSkillRoots(false).filter((file) =>
+    file.path.endsWith("dotln-executor/SKILL.md"),
+  );
+  assert.ok(executors.length >= 2, "both skill directories hold the root");
+  for (const root of executors) {
+    const rule = root.contents.split("\n").find((line) => line.includes(duty));
+    assert.ok(rule, root.path);
+    // The exception stands in the rule it limits, after the duty, and says
+    // where the standing goes when no file is written.
+    assert.ok(rule.indexOf(yields) > rule.indexOf(duty), root.path);
+    assert.ok(
+      rule.includes("say where the work stands in your answer"),
+      root.path,
+    );
   }
 });
 

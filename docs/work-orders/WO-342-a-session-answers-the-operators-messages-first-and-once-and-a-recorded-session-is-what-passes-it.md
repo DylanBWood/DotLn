@@ -1,4 +1,4 @@
-# WO-342 — A session answers the operator's messages first and once, and a recorded session is what passes it (version assigned at activation)
+# WO-342 — A session answers the operator's messages first and once, and a recorded session is what passes it (v1.10.0)
 
 <!-- dotln-dependencies:start -->
 [

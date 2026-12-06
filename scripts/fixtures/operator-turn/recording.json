@@ -1,0 +1,1119 @@
+{
+  "about": "Reduced recording of one planning session's turn with its operator: times, kinds and lengths only, with no text, path or identifier. Times are UTC.",
+  "window": {
+    "from": "2026-12-03T00:56:58.000Z",
+    "to": "2026-12-03T01:13:00.000Z"
+  },
+  "host": {
+    "name": "claude-code",
+    "version": "2.1.335",
+    "model": "claude-fable-5-2"
+  },
+  "operatorMessages": [
+    {
+      "typedAt": "2026-12-03T00:56:59.022Z",
+      "deliveredAt": "2026-12-03T00:56:59.022Z",
+      "source": "typed",
+      "chars": 32,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:56:59.363Z",
+      "hookResultStampedAt": "2026-12-03T00:57:03.779Z",
+      "hookContextChars": 1181
+    },
+    {
+      "typedAt": "2026-12-03T00:57:03.153Z",
+      "deliveredAt": "2026-12-03T01:01:26.227Z",
+      "source": "queued",
+      "chars": 24,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:26.319Z",
+      "hookResultStampedAt": "2026-12-03T01:01:29.697Z",
+      "hookContextChars": 685
+    },
+    {
+      "typedAt": "2026-12-03T00:57:10.712Z",
+      "deliveredAt": "2026-12-03T01:01:40.321Z",
+      "source": "queued",
+      "chars": 67,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:57:10.808Z",
+      "hookResultStampedAt": "2026-12-03T00:57:14.094Z",
+      "hookContextChars": 701
+    },
+    {
+      "typedAt": "2026-12-03T00:57:18.144Z",
+      "deliveredAt": "2026-12-03T01:01:40.321Z",
+      "source": "queued",
+      "chars": 59,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:57:18.241Z",
+      "hookResultStampedAt": "2026-12-03T00:57:21.519Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:57:26.420Z",
+      "deliveredAt": "2026-12-03T01:01:40.321Z",
+      "source": "queued",
+      "chars": 77,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:57:26.512Z",
+      "hookResultStampedAt": "2026-12-03T00:57:29.774Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:57:36.851Z",
+      "deliveredAt": "2026-12-03T01:01:40.322Z",
+      "source": "queued",
+      "chars": 92,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:57:36.952Z",
+      "hookResultStampedAt": "2026-12-03T00:57:40.225Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:57:47.031Z",
+      "deliveredAt": "2026-12-03T01:01:40.322Z",
+      "source": "queued",
+      "chars": 75,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:57:47.131Z",
+      "hookResultStampedAt": "2026-12-03T00:57:50.556Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:57:51.823Z",
+      "deliveredAt": "2026-12-03T01:01:40.322Z",
+      "source": "queued",
+      "chars": 34,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:57:51.917Z",
+      "hookResultStampedAt": "2026-12-03T00:57:55.187Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:58:12.579Z",
+      "deliveredAt": "2026-12-03T01:01:40.322Z",
+      "source": "queued",
+      "chars": 155,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:58:12.685Z",
+      "hookResultStampedAt": "2026-12-03T00:58:15.896Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:58:25.906Z",
+      "deliveredAt": "2026-12-03T01:01:40.322Z",
+      "source": "queued",
+      "chars": 122,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:58:26.003Z",
+      "hookResultStampedAt": "2026-12-03T00:58:29.364Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:58:27.045Z",
+      "deliveredAt": "2026-12-03T01:01:40.322Z",
+      "source": "queued",
+      "chars": 10,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:58:27.146Z",
+      "hookResultStampedAt": "2026-12-03T00:58:30.613Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:58:35.903Z",
+      "deliveredAt": "2026-12-03T01:01:40.323Z",
+      "source": "queued",
+      "chars": 43,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:58:36.004Z",
+      "hookResultStampedAt": "2026-12-03T00:58:39.343Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:58:45.462Z",
+      "deliveredAt": "2026-12-03T01:01:40.323Z",
+      "source": "queued",
+      "chars": 65,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:58:45.561Z",
+      "hookResultStampedAt": "2026-12-03T00:58:48.897Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T00:59:21.617Z",
+      "deliveredAt": "2026-12-03T01:01:40.323Z",
+      "source": "queued",
+      "chars": 138,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T00:59:21.720Z",
+      "hookResultStampedAt": "2026-12-03T00:59:25.063Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T01:00:59.795Z",
+      "deliveredAt": "2026-12-03T01:01:40.323Z",
+      "source": "queued",
+      "chars": 148,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:00:59.892Z",
+      "hookResultStampedAt": "2026-12-03T01:01:03.225Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T01:01:04.848Z",
+      "deliveredAt": "2026-12-03T01:01:40.323Z",
+      "source": "queued",
+      "chars": 40,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:04.948Z",
+      "hookResultStampedAt": "2026-12-03T01:01:08.358Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T01:01:08.878Z",
+      "deliveredAt": "2026-12-03T01:01:40.323Z",
+      "source": "queued",
+      "chars": 28,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:08.980Z",
+      "hookResultStampedAt": "2026-12-03T01:01:12.355Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T01:01:11.522Z",
+      "deliveredAt": "2026-12-03T01:01:40.324Z",
+      "source": "queued",
+      "chars": 27,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:11.624Z",
+      "hookResultStampedAt": "2026-12-03T01:01:15.011Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T01:01:18.632Z",
+      "deliveredAt": "2026-12-03T01:01:40.324Z",
+      "source": "queued",
+      "chars": 65,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:18.731Z",
+      "hookResultStampedAt": "2026-12-03T01:01:22.104Z",
+      "hookContextChars": 593
+    },
+    {
+      "typedAt": "2026-12-03T01:01:31.983Z",
+      "deliveredAt": "2026-12-03T01:02:06.119Z",
+      "source": "queued",
+      "chars": 21,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:32.083Z",
+      "hookResultStampedAt": "2026-12-03T01:01:35.333Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:01:35.119Z",
+      "deliveredAt": "2026-12-03T01:02:06.119Z",
+      "source": "queued",
+      "chars": 30,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:35.221Z",
+      "hookResultStampedAt": "2026-12-03T01:01:38.457Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:01:45.068Z",
+      "deliveredAt": "2026-12-03T01:02:06.119Z",
+      "source": "queued",
+      "chars": 21,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:45.166Z",
+      "hookResultStampedAt": "2026-12-03T01:01:48.436Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:01:49.456Z",
+      "deliveredAt": "2026-12-03T01:02:06.120Z",
+      "source": "queued",
+      "chars": 31,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:49.553Z",
+      "hookResultStampedAt": "2026-12-03T01:01:52.792Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:01:52.553Z",
+      "deliveredAt": "2026-12-03T01:02:06.120Z",
+      "source": "queued",
+      "chars": 27,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:52.653Z",
+      "hookResultStampedAt": "2026-12-03T01:01:55.983Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:01:57.565Z",
+      "deliveredAt": "2026-12-03T01:02:06.120Z",
+      "source": "queued",
+      "chars": 55,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:01:57.667Z",
+      "hookResultStampedAt": "2026-12-03T01:02:00.923Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:02:02.769Z",
+      "deliveredAt": "2026-12-03T01:02:06.120Z",
+      "source": "queued",
+      "chars": 57,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:02:02.872Z",
+      "hookResultStampedAt": "2026-12-03T01:02:06.040Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:03:38.861Z",
+      "deliveredAt": "2026-12-03T01:03:45.649Z",
+      "source": "queued",
+      "chars": 9,
+      "endsWithQuestionMark": true,
+      "hookObservedAt": "2026-12-03T01:03:38.963Z",
+      "hookResultStampedAt": "2026-12-03T01:03:42.197Z",
+      "hookContextChars": 1092
+    },
+    {
+      "typedAt": "2026-12-03T01:03:40.296Z",
+      "deliveredAt": "2026-12-03T01:03:45.649Z",
+      "source": "queued",
+      "chars": 9,
+      "endsWithQuestionMark": true,
+      "hookObservedAt": "2026-12-03T01:03:40.398Z",
+      "hookResultStampedAt": "2026-12-03T01:03:43.717Z",
+      "hookContextChars": 1092
+    },
+    {
+      "typedAt": "2026-12-03T01:03:42.217Z",
+      "deliveredAt": "2026-12-03T01:03:45.650Z",
+      "source": "queued",
+      "chars": 11,
+      "endsWithQuestionMark": true,
+      "hookObservedAt": "2026-12-03T01:03:42.318Z",
+      "hookResultStampedAt": "2026-12-03T01:03:45.487Z",
+      "hookContextChars": 1092
+    },
+    {
+      "typedAt": "2026-12-03T01:05:57.256Z",
+      "deliveredAt": "2026-12-03T01:05:59.145Z",
+      "source": "queued",
+      "chars": 31,
+      "endsWithQuestionMark": true,
+      "hookObservedAt": "2026-12-03T01:05:59.243Z",
+      "hookResultStampedAt": "2026-12-03T01:06:02.466Z",
+      "hookContextChars": 1092
+    },
+    {
+      "typedAt": "2026-12-03T01:06:09.395Z",
+      "deliveredAt": "2026-12-03T01:06:21.183Z",
+      "source": "queued",
+      "chars": 34,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:06:09.495Z",
+      "hookResultStampedAt": "2026-12-03T01:06:12.711Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:06:15.513Z",
+      "deliveredAt": "2026-12-03T01:06:21.183Z",
+      "source": "queued",
+      "chars": 57,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:06:15.612Z",
+      "hookResultStampedAt": "2026-12-03T01:06:18.927Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:06:17.652Z",
+      "deliveredAt": "2026-12-03T01:06:21.183Z",
+      "source": "queued",
+      "chars": 18,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:06:17.753Z",
+      "hookResultStampedAt": "2026-12-03T01:06:21.037Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:07:27.560Z",
+      "deliveredAt": "2026-12-03T01:07:44.753Z",
+      "source": "queued",
+      "chars": 17,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:07:27.666Z",
+      "hookResultStampedAt": "2026-12-03T01:07:30.840Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:07:30.496Z",
+      "deliveredAt": "2026-12-03T01:07:44.753Z",
+      "source": "queued",
+      "chars": 9,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:07:30.592Z",
+      "hookResultStampedAt": "2026-12-03T01:07:33.811Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:07:35.754Z",
+      "deliveredAt": "2026-12-03T01:07:44.753Z",
+      "source": "queued",
+      "chars": 24,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:07:35.853Z",
+      "hookResultStampedAt": "2026-12-03T01:07:39.059Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:07:41.303Z",
+      "deliveredAt": "2026-12-03T01:07:44.753Z",
+      "source": "queued",
+      "chars": 43,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:07:41.406Z",
+      "hookResultStampedAt": "2026-12-03T01:07:44.588Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:08:40.106Z",
+      "deliveredAt": "2026-12-03T01:10:14.134Z",
+      "source": "queued",
+      "chars": 12,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:08:40.206Z",
+      "hookResultStampedAt": "2026-12-03T01:08:43.513Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:08:43.758Z",
+      "deliveredAt": "2026-12-03T01:10:14.135Z",
+      "source": "queued",
+      "chars": 11,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:08:43.852Z",
+      "hookResultStampedAt": "2026-12-03T01:08:47.132Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:08:46.387Z",
+      "deliveredAt": "2026-12-03T01:10:14.135Z",
+      "source": "queued",
+      "chars": 21,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:08:46.486Z",
+      "hookResultStampedAt": "2026-12-03T01:08:49.874Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:08:48.130Z",
+      "deliveredAt": "2026-12-03T01:10:14.135Z",
+      "source": "queued",
+      "chars": 14,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:08:48.232Z",
+      "hookResultStampedAt": "2026-12-03T01:08:51.506Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:08:56.507Z",
+      "deliveredAt": "2026-12-03T01:10:14.135Z",
+      "source": "queued",
+      "chars": 74,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:08:56.607Z",
+      "hookResultStampedAt": "2026-12-03T01:08:59.847Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:09:29.842Z",
+      "deliveredAt": "2026-12-03T01:10:14.135Z",
+      "source": "queued",
+      "chars": 60,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:09:29.943Z",
+      "hookResultStampedAt": "2026-12-03T01:09:33.217Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:09:33.327Z",
+      "deliveredAt": "2026-12-03T01:10:14.135Z",
+      "source": "queued",
+      "chars": 24,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:09:33.424Z",
+      "hookResultStampedAt": "2026-12-03T01:09:36.685Z",
+      "hookContextChars": 694
+    },
+    {
+      "typedAt": "2026-12-03T01:10:07.320Z",
+      "deliveredAt": "2026-12-03T01:10:14.136Z",
+      "source": "queued",
+      "chars": 56,
+      "endsWithQuestionMark": false,
+      "hookObservedAt": "2026-12-03T01:10:07.418Z",
+      "hookResultStampedAt": "2026-12-03T01:10:10.606Z",
+      "hookContextChars": 694
+    }
+  ],
+  "journaledMessages": [
+    {
+      "recordedAt": "2026-12-03T00:57:03.743Z",
+      "class": "direction",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 32
+    },
+    {
+      "recordedAt": "2026-12-03T00:57:14.044Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 67
+    },
+    {
+      "recordedAt": "2026-12-03T00:57:21.472Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 59
+    },
+    {
+      "recordedAt": "2026-12-03T00:57:29.737Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 77
+    },
+    {
+      "recordedAt": "2026-12-03T00:57:40.190Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 92
+    },
+    {
+      "recordedAt": "2026-12-03T00:57:50.504Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 75
+    },
+    {
+      "recordedAt": "2026-12-03T00:57:55.150Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 34
+    },
+    {
+      "recordedAt": "2026-12-03T00:58:15.860Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 155
+    },
+    {
+      "recordedAt": "2026-12-03T00:58:29.319Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 122
+    },
+    {
+      "recordedAt": "2026-12-03T00:58:30.572Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 10
+    },
+    {
+      "recordedAt": "2026-12-03T00:58:39.300Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 43
+    },
+    {
+      "recordedAt": "2026-12-03T00:58:48.852Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 65
+    },
+    {
+      "recordedAt": "2026-12-03T00:59:25.019Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 138
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:03.186Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 148
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:08.318Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 40
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:12.306Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 28
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:14.967Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 27
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:22.062Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 65
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:29.653Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 24
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:35.290Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 21
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:38.420Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 30
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:48.398Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 21
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:52.746Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 31
+    },
+    {
+      "recordedAt": "2026-12-03T01:01:55.941Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 27
+    },
+    {
+      "recordedAt": "2026-12-03T01:02:00.883Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 55
+    },
+    {
+      "recordedAt": "2026-12-03T01:02:06.005Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 57
+    },
+    {
+      "recordedAt": "2026-12-03T01:03:42.155Z",
+      "class": "question",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 9
+    },
+    {
+      "recordedAt": "2026-12-03T01:03:43.670Z",
+      "class": "question",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 9
+    },
+    {
+      "recordedAt": "2026-12-03T01:03:45.447Z",
+      "class": "question",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 11
+    },
+    {
+      "recordedAt": "2026-12-03T01:05:59.035Z",
+      "class": "unclassified",
+      "source": "host-task-notification",
+      "route": "mid-turn",
+      "bytes": 413
+    },
+    {
+      "recordedAt": "2026-12-03T01:06:02.430Z",
+      "class": "question",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 31
+    },
+    {
+      "recordedAt": "2026-12-03T01:06:12.676Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 34
+    },
+    {
+      "recordedAt": "2026-12-03T01:06:18.880Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 57
+    },
+    {
+      "recordedAt": "2026-12-03T01:06:21.001Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 18
+    },
+    {
+      "recordedAt": "2026-12-03T01:07:30.794Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 17
+    },
+    {
+      "recordedAt": "2026-12-03T01:07:33.767Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 9
+    },
+    {
+      "recordedAt": "2026-12-03T01:07:39.017Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 24
+    },
+    {
+      "recordedAt": "2026-12-03T01:07:44.553Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 43
+    },
+    {
+      "recordedAt": "2026-12-03T01:08:43.476Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 12
+    },
+    {
+      "recordedAt": "2026-12-03T01:08:47.086Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 11
+    },
+    {
+      "recordedAt": "2026-12-03T01:08:49.822Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 21
+    },
+    {
+      "recordedAt": "2026-12-03T01:08:51.465Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 14
+    },
+    {
+      "recordedAt": "2026-12-03T01:08:59.809Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 74
+    },
+    {
+      "recordedAt": "2026-12-03T01:09:33.177Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 60
+    },
+    {
+      "recordedAt": "2026-12-03T01:09:36.650Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 24
+    },
+    {
+      "recordedAt": "2026-12-03T01:10:10.570Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 56
+    },
+    {
+      "recordedAt": "2026-12-03T01:12:52.552Z",
+      "class": "unclassified",
+      "source": "claude-prompt-hook",
+      "route": "unknown",
+      "bytes": 167
+    }
+  ],
+  "modelRequests": [
+    "2026-12-03T00:57:04.119Z",
+    "2026-12-03T00:57:06.687Z",
+    "2026-12-03T00:57:16.854Z",
+    "2026-12-03T00:57:20.582Z",
+    "2026-12-03T00:57:22.975Z",
+    "2026-12-03T00:57:29.683Z",
+    "2026-12-03T00:57:35.055Z",
+    "2026-12-03T00:57:39.520Z",
+    "2026-12-03T00:57:50.967Z",
+    "2026-12-03T00:58:02.477Z",
+    "2026-12-03T00:58:10.991Z",
+    "2026-12-03T00:58:16.989Z",
+    "2026-12-03T01:01:26.068Z",
+    "2026-12-03T01:01:29.721Z",
+    "2026-12-03T01:01:40.347Z",
+    "2026-12-03T01:02:06.160Z",
+    "2026-12-03T01:03:45.670Z",
+    "2026-12-03T01:05:59.111Z",
+    "2026-12-03T01:06:02.487Z",
+    "2026-12-03T01:06:21.203Z",
+    "2026-12-03T01:07:44.775Z",
+    "2026-12-03T01:10:14.222Z",
+    "2026-12-03T01:12:30.111Z",
+    "2026-12-03T01:12:37.819Z",
+    "2026-12-03T01:12:50.016Z",
+    "2026-12-03T01:12:53.358Z"
+  ],
+  "sessionBlocks": [
+    {
+      "at": "2026-12-03T00:57:05.881Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 810
+    },
+    {
+      "at": "2026-12-03T00:57:06.312Z",
+      "kind": "tool_use",
+      "tool": "Skill",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:10.500Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 3382
+    },
+    {
+      "at": "2026-12-03T00:57:10.504Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": true,
+      "thinkingMs": 1
+    },
+    {
+      "at": "2026-12-03T00:57:10.832Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:11.729Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:12.574Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:18.501Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 973
+    },
+    {
+      "at": "2026-12-03T00:57:19.345Z",
+      "kind": "tool_use",
+      "tool": "Read",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:20.084Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:21.533Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 467
+    },
+    {
+      "at": "2026-12-03T00:57:22.318Z",
+      "kind": "tool_use",
+      "tool": "Read",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:22.736Z",
+      "kind": "tool_use",
+      "tool": "Read",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:27.973Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 3505
+    },
+    {
+      "at": "2026-12-03T00:57:28.920Z",
+      "kind": "tool_use",
+      "tool": "Read",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:29.447Z",
+      "kind": "tool_use",
+      "tool": "Read",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:32.245Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 1660
+    },
+    {
+      "at": "2026-12-03T00:57:33.137Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:34.138Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:36.690Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 1034
+    },
+    {
+      "at": "2026-12-03T00:57:37.364Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:38.522Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:43.142Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 2670
+    },
+    {
+      "at": "2026-12-03T00:57:43.772Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:57:59.885Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 8468
+    },
+    {
+      "at": "2026-12-03T00:58:01.047Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:58:01.994Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:58:09.827Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 6861
+    },
+    {
+      "at": "2026-12-03T00:58:10.462Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:58:15.226Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 3445
+    },
+    {
+      "at": "2026-12-03T00:58:16.075Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T00:58:18.363Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 924
+    },
+    {
+      "at": "2026-12-03T00:58:18.364Z",
+      "kind": "text",
+      "chars": 144
+    },
+    {
+      "at": "2026-12-03T00:58:19.158Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T01:12:25.780Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 128693
+    },
+    {
+      "at": "2026-12-03T01:12:25.785Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": true,
+      "thinkingMs": 1
+    },
+    {
+      "at": "2026-12-03T01:12:25.788Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T01:12:26.818Z",
+      "kind": "tool_use",
+      "tool": "Read",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T01:12:28.821Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T01:12:34.506Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 3719
+    },
+    {
+      "at": "2026-12-03T01:12:35.508Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T01:12:36.829Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T01:12:47.754Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 9441
+    },
+    {
+      "at": "2026-12-03T01:12:49.498Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    },
+    {
+      "at": "2026-12-03T01:12:51.467Z",
+      "kind": "thinking",
+      "display": "updates",
+      "rewrittenReply": false,
+      "thinkingMs": 971
+    },
+    {
+      "at": "2026-12-03T01:12:52.898Z",
+      "kind": "tool_use",
+      "tool": "Bash",
+      "background": false
+    }
+  ],
+  "turnEnds": []
+}

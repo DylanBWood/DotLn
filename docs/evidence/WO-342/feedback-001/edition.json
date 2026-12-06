@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "kind": "feedback-evidence-edition",
+  "references": {
+    "objectFormat": "sha1",
+    "semantics": "git hash-object over the UTF-8 bytes read; rebuilt from a hash-matching working-tree file or any Git object with that identity"
+  },
+  "subject": "sha256:890e0fbaa6696df2c34cb7445bac774c05c461a398ebe3f19e5545c7c7afa98f",
+  "behavior": {
+    "identity": "sha256:4c4c7dbb4b16b4ca011e155ffe21099bbe66d0f1b411dd8a9cded48dfcb166de",
+    "method": "feedback-behavior-v1: every file the live verifier judged, report excluded, with component release labels normalized (evidenceSourceContent); the regenerated report is compared by value apart from subject and policyHash",
+    "files": 63
+  },
+  "pins": {
+    "identity": "sha256:74dcfa8fc9824449d7b3ceae4eae19da1925dbb49a3a7d82c22e4649c6bf8149",
+    "components": {
+      "@dotln/beacons": "0.1.1",
+      "@dotln/compiler": "0.46.0",
+      "@dotln/console": "0.7.0",
+      "@dotln/kernel": "0.8.0",
+      "@dotln/skeleton": "0.100.0"
+    }
+  },
+  "liveAudit": {
+    "edition": "docs/evidence/WO-284/feedback-002",
+    "carried": true,
+    "pins": "sha256:5b901991fae0f7dcca5dec33341424842d379a23077a1b08b05e9c0eceabff3a",
+    "report": {
+      "path": "docs/evidence/WO-284/feedback-002/feedback.json",
+      "blobHash": "d474c2715ce689b1118ec3f1d3ca65bd0d753f3b",
+      "bytes": 17555
+    },
+    "audit": {
+      "path": "docs/evidence/WO-284/feedback-002/selfhost-audit.jsonl",
+      "blobHash": "a141a147c5ff6aa4366d9244d8a20309d0e76e2b",
+      "bytes": 36438
+    },
+    "verification": {
+      "path": "docs/evidence/WO-284/feedback-002/selfhost-verification.jsonl",
+      "blobHash": "8e9748809bc16d4ed4c65072902610f522f20698",
+      "bytes": 70625
+    },
+    "carriedFrom": {
+      "path": "docs/evidence/WO-287/feedback-001/edition.json",
+      "blobHash": "c0b7fad439e63db1f919ee1b40a09c37e9122e48",
+      "bytes": 1909
+    }
+  }
+}
