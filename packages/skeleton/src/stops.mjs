@@ -74,6 +74,12 @@ const TARGET = "a target worktree's hook";
 const BOTH = "the launchpad's hook and a target worktree's";
 const GATE = "the gate";
 
+// Verification and final review read the same grounds as a dispatched verifier.
+export const JUDGMENT_GROUNDS =
+  "Return the order only on a ground of docs/product/14-how-work-runs.md §3: a listed scenario or required suite failing at this tree; a kept reproduction of an earlier blocking finding still failing; on supported input, in what the change adds or alters, a counterexample, a wrong result accepted or a record lost or misfiled; a regression against `main` on supported input; or a clean-room, authority or credential breach. Anything else is a follow-up, and a check that could not run neither passes nor returns.";
+export const AFTER_REPAIR =
+  "after a repair, follow product 07's re-verification paragraph and name what you could not read";
+
 /** @type {readonly StopRow[]} */
 export const STOPS = Object.freeze([
   // ---- the owner's work and private material: refused in every root
@@ -294,8 +300,8 @@ export const STOPS = Object.freeze([
   row(
     "judgment-bound",
     "bound",
-    "the line: an order is not repaired a fourth time in one activation on its owner's silence",
-    "npm run resume, at a failed verification or final review, and the drive",
+    "the two-worker re-cut at the second failed judgment and the failed-judgment ceiling in one activation",
+    "npm run resume, at a failed verification or final review and the repair handoff after two failures, and the drive",
     [],
   ),
   row(

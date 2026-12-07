@@ -1,4 +1,4 @@
-# WO-319 — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair (version assigned at activation)
+# WO-319 — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair (v1.12.0)
 
 <!-- dotln-dependencies:start -->
 [

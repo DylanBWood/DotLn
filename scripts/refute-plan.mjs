@@ -80,9 +80,11 @@ import {
   conditionsAtStart,
 } from "./lib/planning-conditions.mjs";
 
+const amendmentUsage =
+  "amend-order <WO-NNN> <WO-NNN-DNNN> <operator-authorization reason> | amend-order <WO-NNN> --recut <refuter-report> | amend-order <WO-NNN> --withdraw <row-ordinal> <reason>";
+
 const toolRoot = findLaunchpad();
-const usage =
-  "plan subject | check [--timing] | documents [--cursor <revision>:<row>] | publish --title <title> --body-file <path> | target-publish <repository-id> --base <commit> --from <directory> --branch docs/<slug> --title <title> --body-file <path> | conditions [--slow] | failures […] | refute [--direct] [--scope pass|full] [--model <worker or model>] [--effort <level>] [--provider <provider>] | refute --transport claude-cli-print|codex-cli-exec|fake [--slug <label>] [--model <worker or model>] [--effort <level>] [--dispositions <file>] [--evidence-only] | dispose <receipt-id> <hold-id|known-issue-id> <reason> | amend-order <WO-NNN> <WO-NNN-DNNN> <operator-authorization reason> | amend-order <WO-NNN> --withdraw <row-ordinal> <reason> | override <receipt-id> <hold-id> <reason> --capture <ignored-intake-file> --capture-hash sha256:<digest> [actor-flags]";
+const usage = `plan subject | check [--timing] | documents [--cursor <revision>:<row>] | publish --title <title> --body-file <path> | target-publish <repository-id> --base <commit> --from <directory> --branch docs/<slug> --title <title> --body-file <path> | conditions [--slow] | failures […] | refute [--direct] [--scope pass|full] [--model <worker or model>] [--effort <level>] [--provider <provider>] | refute --transport claude-cli-print|codex-cli-exec|fake [--slug <label>] [--model <worker or model>] [--effort <level>] [--dispositions <file>] [--evidence-only] | dispose <receipt-id> <hold-id|known-issue-id> <reason> | ${amendmentUsage} | override <receipt-id> <hold-id> <reason> --capture <ignored-intake-file> --capture-hash sha256:<digest> [actor-flags]`;
 const followupsUsage = [
   "usage: plan followups [--all] [--cursor <cursor>] | --sync | --show <FUP-id> | --apply <request.json or batch.json> | --touching [<path or WO-NNN>…] [--cursor <cursor>] | --touching --work-order <WO-NNN> [--cursor <cursor>] | --export <file> [--all]",
   "Each --apply request has exactly seven fields — expectedRevision (the register revision), id, sourceRevision (the row's source revision), status (open, deferred, allocated, declined, duplicate or settled), reason, reopenWhen and targets.",
@@ -604,10 +606,12 @@ export async function main(args = process.argv.slice(2), root = toolRoot) {
         ordinal: Number(rest[2]),
         reason: rest[3],
       });
-    if (rest.length !== 3)
-      throw new Error(
-        "usage: plan amend-order <WO-NNN> <WO-NNN-DNNN> <operator-authorization reason> | amend-order <WO-NNN> --withdraw <row-ordinal> <reason>",
-      );
+    if (rest.length !== 3) throw new Error(`usage: plan ${amendmentUsage}`);
+    if (rest[1] === "--recut")
+      return amendPlanOrder(root, {
+        workOrderId: rest[0],
+        refuterRound: rest[2],
+      });
     return amendPlanOrder(root, {
       workOrderId: rest[0],
       decisionId: rest[1],

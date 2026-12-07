@@ -15,7 +15,12 @@ import {
   PHASE_LEGAL_ACTIONS,
 } from "./lib/lifecycle-actions.mjs";
 import { isDeepStrictEqual } from "node:util";
-import { stopAdvisory } from "../packages/skeleton/src/stops.mjs";
+import {
+  AFTER_REPAIR,
+  JUDGMENT_GROUNDS,
+  stopAdvisory,
+  stopRefusal,
+} from "../packages/skeleton/src/stops.mjs";
 import {
   fetchMergedBases,
   orderMerged,
@@ -40,9 +45,10 @@ import {
 } from "node:fs";
 import { createHash } from "node:crypto";
 import { recordPendingOverride } from "./lib/pending-overrides.mjs";
-import { createCheckpoint } from "./lib/checkpoint.mjs";
+import { captureFiledRevision, createCheckpoint } from "./lib/checkpoint.mjs";
 import { findingsAdvisory, reviewFindings } from "./lib/review-findings.mjs";
 import { verificationKnownIssues } from "./lib/verification-briefing.mjs";
+import { recutCommands, recutEpisode } from "./lib/recut.mjs";
 import { dirname, join, posix, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -184,6 +190,7 @@ import {
   RETRACTABLE_RECORDS,
   WITHDRAWAL_DISPOSITIONS,
   controlPaths,
+  correctedField,
   fold,
   parseControlEvents,
   retractionSourceId,
@@ -530,9 +537,20 @@ const appendTransition = (action, event) => {
   // recorded. It runs before the checkpoint too, which a refusal then never
   // creates.
   foldWithRecord(control, segment, controlRecord(event), storage);
+  const recovery = checkpoint(action, event.workOrderId);
+  const filedRevision =
+    event.type === "WorkOrderActivated" && !recovery.checkpointSha
+      ? captureFiledRevision(
+          repoRoot,
+          event.workOrderId,
+          event.workOrderPath,
+          event.filedDigest,
+        )
+      : null;
   const record = controlRecord({
     ...event,
-    ...checkpoint(action, event.workOrderId),
+    ...recovery,
+    ...(filedRevision ? { filedRevision } : {}),
   });
   foldWithRecord(control, segment, record, storage);
   const recorded = append(record, segment);
@@ -963,12 +981,13 @@ const renderOrder = (
   state,
   timing,
   plan,
+  recuts = [],
 ) => `- Work order: ${state.workOrderId ?? "none"}
 - Work-order path: ${state.workOrderPath ?? "none"}
 ${state.provenance ? `- Provenance: ${JSON.stringify(state.provenance)}\n` : ""}${state.repositoryId ? `- Repository: ${state.repositoryId}${state.baseCommit ? ` @ ${state.baseCommit}` : ""}\n` : ""}- Phase: ${state.phase}
 - Judgments: ${state.failedJudgments} failed of a ceiling of ${state.judgmentCeiling ?? "unlimited"}${state.phase === "held" ? `; held.\n- Release in the order's launchpad checkout: ${judgmentReleaseCommand(state)}` : "."}
 - Latest verification: ${state.latestVerificationId ?? "none"}
-- Verification path: ${reportLocation(state, state.latestVerificationPath, "verification") ?? "none"}
+${recuts.map((row) => briefingCommands(state, `- Re-cut by ${row.recut.refuter.id}. ${row.recut.replacements.map((r) => `Criterion ${r.criterion} no longer requires ${r.retiredEvidence}`).join(" ")} Withdraw with npm run plan -- amend-order ${row.workOrderId} --withdraw ${row.rowOrdinal} <reason>.\n`)).join("")}- Verification path: ${reportLocation(state, state.latestVerificationPath, "verification") ?? "none"}
 - Latest verdict: ${state.latestVerdict ?? "none"}
 - Final review: ${state.finalReviewId ?? "none"}
 - Final-review path: ${reportLocation(state, state.finalReviewPath, "final-review") ?? "none"}
@@ -1162,6 +1181,7 @@ const render = (
   segments = controlPaths(repoRoot),
   preferred,
   planView = (state) => planFirstView(repoRoot, state),
+  recuts = [],
 ) => {
   const withdrawn =
     preferred && control.orders.get(preferred)?.state.phase === "withdrawn"
@@ -1176,7 +1196,12 @@ const render = (
     ? ids.map((id) => {
         const { state } = control.orders.get(id);
         const timing = controlTimeProjection(eventsForOrder(control, id));
-        return `## ${id}\n\n${renderOrder(state, timing, planView(state) ?? null)}`;
+        return `## ${id}\n\n${renderOrder(
+          state,
+          timing,
+          planView(state) ?? null,
+          recuts.filter((row) => row.workOrderId === id),
+        )}`;
       })
     : [renderOrder(fold([]), controlTimeProjection([]), null)];
   return `# Current control state\n\n${bodies.join("\n")}\nGenerated from the append-only \`${segments.legacy}\` and \`${segments.segment("WO-NNN")}\` segments; do not edit this projection manually.\n`;
@@ -1531,6 +1556,7 @@ const launchpadScripts = {
   resume: "resume",
   worktree: "worktree",
   plan: "refute-plan",
+  worker: "worker",
   adjacent: "adjacent-work",
 };
 const briefingCommands = (state, text) =>
@@ -1548,8 +1574,8 @@ const briefingCommands = (state, text) =>
     : text;
 // The verifier and the final reviewer read this. A criterion the record
 // already waives or records defective needs no route. Of the three routes the
-// defect record is the reading role's own judgment, while a waiver and an
-// amendment each need the operator's words (WO-249).
+// defect record is the reading role's judgment. A waiver or owner-directed
+// change needs the owner's words. The second failure also admits a worker re-cut.
 const unmetBriefing = (state) => {
   const recorded = new Set(
     [...(state.waivedCriteria ?? []), ...(state.defectiveCriteria ?? [])].map(
@@ -1561,7 +1587,7 @@ const unmetBriefing = (state) => {
     .filter((id) => !recorded.has(id));
   if (!ids.length) return "";
   const criterion = ids.length === 1 ? ids[0] : "<criterion>";
-  return `\nThe executor recorded ${ids.length === 1 ? "criterion" : "criteria"} ${ids.join(", ")} unmet in ${handoffLedgerPath(repoRoot, state.workOrderId)}. Three routes spare the cycle. A criterion no candidate can meet as written (${DEFECT_CLASSES.join(", ")}) is recorded defective with its evidence (npm run resume -- defect ${criterion} --class <class> --evidence <text> <actor flags> --work-order ${state.workOrderId}) and judged \`unmet, defective (<class>) by <ordinal>\`. A waiver is recorded only from the operator's words asking for that criterion's waiver (npm run resume -- waive ${criterion} --reason <text> ${captureUsage} <actor flags> --work-order ${state.workOrderId}), and an amendment needs the operator's words changing the criterion (npm run plan -- amend-order); words that call a criterion wrong or authorize a commit or a pull request ask for neither. Without a route the criterion is judged as it stands.`;
+  return `\nThe executor recorded ${ids.length === 1 ? "criterion" : "criteria"} ${ids.join(", ")} unmet in ${handoffLedgerPath(repoRoot, state.workOrderId)}. Three routes spare the cycle. A criterion no candidate can meet as written (${DEFECT_CLASSES.join(", ")}) is recorded defective with its evidence (npm run resume -- defect ${criterion} --class <class> --evidence <text> <actor flags> --work-order ${state.workOrderId}) and judged \`unmet, defective (<class>) by <ordinal>\`. A waiver is recorded only from the operator's words asking for that criterion's waiver (npm run resume -- waive ${criterion} --reason <text> ${captureUsage} <actor flags> --work-order ${state.workOrderId}), and an owner-directed amendment needs the operator's words changing the criterion (npm run plan -- amend-order). Words that call a criterion wrong or authorize a commit or a pull request ask for neither. After the second failed judgment, the planner and refuter can admit a proof-equivalent replacement (npm run plan -- amend-order ${state.workOrderId} --recut <refuter-report>). Without a route the criterion is judged as it stands.`;
 };
 /** What a target order's briefing says of the recorded understanding of its
  * repository: each area note beside the registered profile, with the paths it
@@ -1727,10 +1753,16 @@ const repairSource = (state) => {
     ? `${state.failureSourcePath}, the operator's words retracting ordinal ${retraction.subject.ordinal} (the ${retraction.subject.type} of criterion ${retraction.subject.criterionId}, now judged without it)`
     : state.failureSourcePath;
 };
+const recutBriefing = (state) => {
+  if (state.failedJudgments !== 2) return "";
+  const episode = recutEpisode(readControl(repoRoot), state.workOrderId);
+  const commands = recutCommands(state.workOrderId);
+  return ` Read both failed judgments at ${episode.failures.map(({ reportPath }) => reportPath).join(" and ")}. Launch the fresh planner with ${commands.planner}, then the fresh refuter with ${commands.refuter}.`;
+};
 const repairBriefing = (state) =>
   briefingCommands(
     state,
-    `Repair ${state.workOrderPath} using ${repairSource(state)}; read both artifacts. ${repairSentence}${ledgerBriefing(state, "repair-complete")}${standingBriefing(state, "repair-complete")}${executorEntryBriefing(repoRoot, state.workOrderId)}${targetBriefing(state)}${closeoutBriefing(
+    `Repair ${state.workOrderPath} using ${repairSource(state)}; read both artifacts.${recutBriefing(state)} ${repairSentence}${ledgerBriefing(state, "repair-complete")}${standingBriefing(state, "repair-complete")}${executorEntryBriefing(repoRoot, state.workOrderId)}${targetBriefing(state)}${closeoutBriefing(
       repoRoot,
       state,
       closeoutRunner,
@@ -1763,7 +1795,7 @@ const verifierCloseout = (state) =>
       )
     : "";
 const verificationBriefing = (state, reportPath) =>
-  `${briefingCommands(state, `Verify ${state.workOrderPath}; write the immutable report to ${reportPath}. ${costLineBriefing}\n${verifySentence}${unmetBriefing(state)}`)}${preflightBriefing(state)}${verificationKnownIssues(repoRoot, state)}${briefingCommands(state, `${targetBriefing(state)}${verifierCloseout(state)}`)}`;
+  `${briefingCommands(state, `Verify ${state.workOrderPath}; write the immutable report to ${reportPath}. ${costLineBriefing}\n${verifySentence}${state.failedJudgments ? ` Attack the change; ${AFTER_REPAIR}. ${JUDGMENT_GROUNDS}` : ""}${unmetBriefing(state)}`)}${preflightBriefing(state)}${verificationKnownIssues(repoRoot, state)}${briefingCommands(state, `${targetBriefing(state)}${verifierCloseout(state)}`)}`;
 const finalReviewBriefing = (state, reportPath) =>
   briefingCommands(
     state,
@@ -2115,6 +2147,30 @@ const run = async (argv) => {
               2,
             )
           : rendered;
+      if (
+        !args.includes("--json") &&
+        existsSync(docPath(repoRoot, "control", "plan-refutations.jsonl")) &&
+        [...control.orders.values()].some(
+          ({ state }) => state.failedJudgments >= 2,
+        ) &&
+        readFileSync(
+          docPath(repoRoot, "control", "plan-refutations.jsonl"),
+          "utf8",
+        ).includes('"recut"')
+      ) {
+        const { currentRecutAmendments } =
+          await import("./lib/plan-receipts.mjs");
+        const recuts = currentRecutAmendments(repoRoot);
+        if (recuts.length)
+          message = render(
+            control,
+            latestClosed,
+            storage,
+            branch,
+            undefined,
+            recuts,
+          );
+      }
       if (args[0] !== "--json" && recoveryActions(state, orderEvents).length)
         message += `\nLocal recovery (${state.workOrderId}): target-records can rerun; a records receipt or moved source remains.\n`;
       // An attestation reads its harness observations here; a record that
@@ -2200,10 +2256,10 @@ const run = async (argv) => {
       if (state.phase === "withdrawn")
         requireReactivation(state, workOrderPath);
       const declaration = workOrderDeclaration(workOrderPath, { workOrderId });
-      const source = readFileSync(
+      const filedBytes = readFileSync(
         workOrderAuthorityPath(repoRoot, workOrderId, workOrderPath),
-        "utf8",
       );
+      const source = filedBytes.toString("utf8");
       // An umbrella record is superseded whole; the orders it names carry
       // its obligations, and no control event closes it (WO-190).
       const umbrella = umbrellaRecord(source, workOrderPath, workOrderId);
@@ -2280,6 +2336,7 @@ const run = async (argv) => {
         throw new Error(dependencyRefusal(workOrderPath, dependencies));
       appendTransition(action, {
         type: "WorkOrderActivated",
+        filedDigest: sha256Bytes(filedBytes).slice(7),
         workOrderId,
         workOrderPath,
         effortDeclarationValidated: true,
@@ -2533,6 +2590,18 @@ const run = async (argv) => {
     case "repair-complete": {
       requirePhase(state, orderEvents, "repairing");
       const actor = completionActor(action, args, state, "executor");
+      let recutAdvisory;
+      const level = stopLevel(repoRoot, "judgment-bound");
+      if (state.failedJudgments === 2 && level !== "off") {
+        try {
+          const { checkRecutHandoff } = await import("./lib/recut-rounds.mjs");
+          await checkRecutHandoff(repoRoot, state, control);
+        } catch (error) {
+          if (level === "refuse")
+            throw new Error(stopRefusal("judgment-bound", error.message));
+          recutAdvisory = stopAdvisory("judgment-bound", error.message);
+        }
+      }
       const handoff = readHandoffLedger(repoRoot, state);
       releaseExecutorWriter = await executorWriterRelease(repoRoot);
       const { gateIndexError, ...evidence } = await requireLifecycleEvidence(
@@ -2547,6 +2616,7 @@ const run = async (argv) => {
         handoffStart: handoffStartedAt(orderEvents),
       });
       completionHandoff(evidence, handoff, gates);
+      if (recutAdvisory) recordAdvisories(evidence, [recutAdvisory]);
       recordAdvisories(evidence, [
         closeoutCompletionAdvisory(repoRoot, state, closeoutRunner),
       ]);
@@ -3301,19 +3371,17 @@ const run = async (argv) => {
           );
       } else {
         // A report path names the event whose current (corrected) path it is.
-        const effectivePath = (event, index) =>
-          (state.corrections ?? [])
-            .filter(
-              (correction) =>
-                correction.subject.ordinal === index + 1 &&
-                correction.fields.reportPath !== undefined,
-            )
-            .at(-1)?.fields.reportPath ?? event.reportPath;
         const matches = segmentEvents
           .map((event, index) => ({ event, ordinal: index + 1, index }))
           .filter(
             ({ event, index }) =>
-              own(event) && effectivePath(event, index) === subjectArg,
+              own(event) &&
+              correctedField(
+                state.corrections,
+                event,
+                index + 1,
+                "reportPath",
+              ) === subjectArg,
           );
         ordinal = (
           matches.filter(({ event }) => event.actor).at(-1) ?? matches.at(-1)

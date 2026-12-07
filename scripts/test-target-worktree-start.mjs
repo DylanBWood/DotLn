@@ -973,11 +973,15 @@ test("target briefings name a missing repository throughout dispatch and print l
     missing(["verify"], "verifying");
     // The routes past the unmet criterion run from the target worktree as
     // printed and answer from the launchpad's own scripts.
-    const verification = launchpadCommands(f, f.ok(f.resume(["briefing"])));
-    assert.deepEqual(names(verification), [
+    const unmetRoutes = [
       "scripts/resume.mjs defect",
       "scripts/resume.mjs waive",
-      "scripts/refute-plan.mjs amend-order",
+      "scripts/refute-plan.mjs amend-order", // owner-directed
+      "scripts/refute-plan.mjs amend-order", // worker-admitted
+    ];
+    const verification = launchpadCommands(f, f.ok(f.resume(["briefing"])));
+    assert.deepEqual(names(verification), [
+      ...unmetRoutes,
       documentGate,
       ...closeoutPrinted,
     ]);
@@ -998,6 +1002,12 @@ test("target briefings name a missing repository throughout dispatch and print l
     const amend = verification[2].run();
     assert.notEqual(amend.status, 0);
     assert.match(amend.stderr, /usage: plan amend-order <WO-NNN>/u);
+    const recut = verification[3].run();
+    assert.notEqual(recut.status, 0);
+    assert.match(
+      recut.stderr,
+      /execution amendment requires a planning receipt/u,
+    );
     const report = `# Fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`;
     write(f.orderRoot, "records/verifications/WO-999/VER-001.md", report);
     f.ok(f.resume(["verification-result", "pass", ...actorArgs]));
@@ -1016,15 +1026,13 @@ test("target briefings name a missing repository throughout dispatch and print l
     );
     const printed = launchpadCommands(f, briefing);
     assert.deepEqual(names(printed), [
-      "scripts/resume.mjs defect",
-      "scripts/resume.mjs waive",
-      "scripts/refute-plan.mjs amend-order",
+      ...unmetRoutes,
       documentGate,
       "scripts/worktree.mjs integrate",
       ...postReviewCommands,
       ...closeoutPrinted,
     ]);
-    const [, , , gate, , records, ...rest] = printed;
+    const [gate, , records, ...rest] = printed.slice(unmetRoutes.length);
     const publications = rest.slice(0, postReviewCommands.length - 1);
     assert.match(
       briefing,

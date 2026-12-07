@@ -295,7 +295,7 @@ function buildRound(root, directory, bound) {
   const tokens = sum(observations.map((o) => o.tokens.value));
   const changed = [...new Set(observations.flatMap((o) => o.checkout.changed))];
   const witnessed = observations.every((o) => o.checkout.unchanged !== null);
-  return {
+  const record = {
     ...common,
     kind: "change-review-report",
     ...first,
@@ -330,10 +330,11 @@ function buildRound(root, directory, bound) {
         }
       : {}),
   };
+  return { record, result };
 }
 
 export function projection(root, directory, bound, renderReport) {
-  const record = buildRound(root, directory, bound);
+  const record = buildRound(root, directory, bound)?.record;
   if (!record) return { status: "incomplete", report: null, record: null };
   const base = directory.slice(0, -".requests".length);
   for (const [ext, contents] of [
@@ -360,6 +361,26 @@ export function projection(root, directory, bound, renderReport) {
     ...(record.batches ? { batches: record.batches.length } : {}),
     durationMs: record.durationMs,
   };
+}
+
+/** A crash can leave all accepted batches on disk before the report view
+ * is filed. That completed re-cut cannot silently give way to an older pair. */
+export function requireRecutProjection(root, directory, activation) {
+  if (!containedRegularFile(join(directory, "binding.json"), root)) return;
+  const bound = readSealed(directory, "binding.json");
+  const batches = bound.value.batches;
+  if (batches[0]?.recut?.activation !== activation) return;
+  if (
+    batches.every((_, i) =>
+      existsSync(join(directory, "accepted-" + (i + 1) + ".json")),
+    )
+  )
+    throw new Error(
+      "accepted " +
+        batches[0].recut.role +
+        " round needs its report: npm run worker -- record --recover --request " +
+        contextFor(bound, 0).requestId,
+    );
 }
 
 export function readAcceptedReview(root, path) {
@@ -401,13 +422,21 @@ export function readAcceptedReview(root, path) {
   )
     unavailable("request binding differs");
   const accepted = buildRound(root, directory, bound);
-  if (!accepted || digestOf(record) !== digestOf(accepted))
+  if (!accepted || digestOf(record) !== digestOf(accepted.record))
     unavailable("filed result differs from acceptance");
-  const fields = protocol().changeReviewResultSchema({
-    review: contextFor(bound, 0),
-  }).required;
+  const batches = bound.value.batches;
+  const recut = batches[0].recut;
   return {
     ...record,
-    result: Object.fromEntries(fields.map((k) => [k, record[k]])),
+    result: accepted.result,
+    ...(recut
+      ? {
+          acceptedDigest: digestOf(accepted.result),
+          recutRequest: {
+            ...recut,
+            assignments: batches.flatMap((batch) => batch.recut.assignments),
+          },
+        }
+      : {}),
   };
 }

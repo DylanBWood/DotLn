@@ -393,6 +393,7 @@ export function planReleasePreparation(
             date,
             dispatch: `resume: ${dispatches[state.phase]}; release prepare`,
             ...reason,
+            releaseTarget: target,
             ...(!carriesClaim ? { readmeClaim: "not carried" } : {}),
           },
         );

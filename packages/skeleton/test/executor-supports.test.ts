@@ -376,6 +376,54 @@ for (const [row, directory, namesHold] of [
   });
 }
 
+test("WO-319 criterion 6: emitted verifier and reviewer instructions", async (t) => {
+  const roots = emittedSkillRoots(false);
+  const grounds =
+    "Return the order only on a ground of docs/product/14-how-work-runs.md §3";
+  const rows: [string, string, string, boolean][] = [
+    [".claude", "verifier", grounds, true],
+    [".claude", "reviewer", grounds, true],
+    [
+      ".claude",
+      "verifier",
+      "after a repair, follow product 07's re-verification paragraph",
+      true,
+    ],
+    [".agents", "verifier", "review the whole implementation", false],
+    [".claude", "reviewer", "what the last verification named as unread", true],
+    [
+      ".claude",
+      "reviewer",
+      "a fix in review is at most one bounded edit",
+      true,
+    ],
+    [
+      ".agents",
+      "reviewer",
+      "Review the full subject diff and complete numbered verification sequence",
+      false,
+    ],
+    [".claude", "reviewer", "Otherwise finish substantive fixes", false],
+    [
+      ".claude",
+      "reviewer",
+      "If it fails, fix, format and start a fresh complete run",
+      false,
+    ],
+  ];
+  for (const [host, role, sentence, present] of rows) {
+    const path = `${host}/skills/dotln-${role}/SKILL.md`;
+    await t.test(
+      `${path} ${present ? "includes" : "omits"} ${sentence}`,
+      () => {
+        const root = roots.find((file) => file.path === path);
+        assert.ok(root, path);
+        assert.equal(root.contents.includes(sentence), present);
+      },
+    );
+  }
+});
+
 test("WO-276 criterion P4: the executor's emitted root, and no other role's, carries the stopping rule, which ends no turn at a day's figure, and the standing file's four parts", () => {
   // The rule speaks of a day's figure without ending a turn for it, and a
   // stop with the order unfinished still writes the standing file. These

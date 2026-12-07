@@ -89,6 +89,10 @@
       "tag": "v0.107.0",
       "nearest": "v0.107.0"
     },
+    "68f9a62666c5749b94bc6bd0cddf9cacdbe0d974": {
+      "tag": "v1.10.0",
+      "nearest": "v1.10.0"
+    },
     "772979eacbab6ecd96b3b31ff4526948508bf30e": {
       "tag": "v0.118.0",
       "nearest": "v0.118.0"
@@ -216,6 +220,10 @@
     "e66730ee4fd785362d2bd37c4d5157a94ec6188a": {
       "tag": "v0.105.0",
       "nearest": "v0.105.0"
+    },
+    "e676b0456bad63ae0785939bd9c7b345720ab122": {
+      "tag": "v1.11.0",
+      "nearest": "v1.11.0"
     },
     "e6aaeeccfca2441712cce6c0ed5578de7e04390b": {
       "tag": "v0.111.0",

@@ -315,6 +315,144 @@ function numberedCriteria(source, tree, from, to) {
   return read(source, tree, 0);
 }
 
+/** Apply the workers' exact text to the numbered spans of the filed order.
+ * The parser supplies positions only. The workers judge what the words promise. */
+export function recutOrder(filedBytes, answers) {
+  const filed = filedBytes.toString("utf8");
+  if (!Buffer.from(filed).equals(filedBytes))
+    throw new Error("the filed order must contain UTF-8 text");
+  const order = readWorkOrder(filed);
+  const fieldBounds = field(order, "Acceptance criteria");
+  const items = numberedCriteria(
+    order.source,
+    order.tree,
+    fieldBounds.valueStart,
+    fieldBounds.blockEnd,
+  );
+  const cuts = new Map();
+  const proposals = answers.filter((row) => row.decision === "re-evidence");
+  for (const answer of proposals.filter((row) => row.admitted)) {
+    const proposed = numberedCriteria(
+      answer.replacement,
+      parseMarkdown(answer.replacement),
+      -1,
+      answer.replacement.length,
+    );
+    const number = proposed[0]?.written;
+    if (
+      proposed.length !== 1 ||
+      proposed[0].start !== 0 ||
+      !items.some((item) => item.written === number) ||
+      (answer.criterion !== null && String(number) !== answer.criterion) ||
+      cuts.has(number)
+    )
+      throw new Error(
+        `require one exact numbered replacement of criterion ${answer.criterion ?? answer.key}`,
+      );
+    cuts.set(number, answer);
+  }
+  if (!cuts.size && proposals.length)
+    throw new Error(
+      "refuter returned " +
+        proposals
+          .map((answer) =>
+            answer.criterion ? "criterion " + answer.criterion : answer.key,
+          )
+          .join(", "),
+    );
+  if (!cuts.size)
+    throw new Error("the planner and refuter admitted no replacement");
+  const bom = filed.length - order.source.length;
+  let expected = "",
+    cursor = 0;
+  const spans = [];
+  for (const [index, item] of items.entries()) {
+    const answer = cuts.get(item.written);
+    if (!answer) continue;
+    const start = bom + item.start;
+    const next = bom + (items[index + 1]?.start ?? fieldBounds.blockEnd);
+    const end = start + filed.slice(start, next).trimEnd().length;
+    expected += filed.slice(cursor, start);
+    const from = expected.length;
+    expected += answer.replacement;
+    spans.push({
+      from,
+      to: expected.length,
+      key: answer.key,
+      criterion: String(item.written),
+      retiredEvidence: answer.retiredEvidence,
+    });
+    cursor = end;
+  }
+  expected += filed.slice(cursor);
+  // A worker can submit ordinary Markdown that ends the criteria field or
+  // hides the next item inside another block. Read the assembled order before
+  // binding: the original numbered positions must survive each splice, and
+  // the entire field, including the last replacement, must remain readable.
+  const amended = readWorkOrder(expected);
+  const reaching = (offset) =>
+    spans.findLast((span) => span.from <= offset + bom)?.criterion ??
+    spans[0].criterion;
+  let checkedField;
+  try {
+    checkedField = field(amended, "Acceptance criteria");
+    refuseUnreadList(amended, checkedField, "acceptance criteria");
+  } catch (error) {
+    throw new Error(
+      `invalid replacement structure for criterion ${reaching(checkedField?.blockEnd ?? Infinity)}: ${error.message}`,
+    );
+  }
+  const boundary = fieldBounds.blockEnd + expected.length - filed.length;
+  if (checkedField.blockEnd !== boundary)
+    throw new Error(
+      `replacement escapes criterion ${reaching(checkedField.blockEnd)}`,
+    );
+  const checked = numberedCriteria(
+    amended.source,
+    amended.tree,
+    checkedField.valueStart,
+    checkedField.blockEnd,
+  );
+  if (
+    checked.length !== items.length ||
+    checked.some((item, i) => item.written !== items[i].written)
+  )
+    throw new Error(
+      "unreadable criterion list after replacing criterion " +
+        spans.map((span) => span.criterion).join(", "),
+    );
+  const replacements = spans.map(({ key, criterion, retiredEvidence }) => ({
+    key,
+    criterion,
+    retiredEvidence,
+  }));
+  return { expected, spans, replacements };
+}
+
+export function compareRecutReplacements(filedBytes, candidateBytes, answers) {
+  const { expected, spans, replacements } = recutOrder(filedBytes, answers);
+  const candidate = candidateBytes.toString("utf8");
+  if (!Buffer.from(candidate).equals(candidateBytes))
+    throw new Error("the amended order must contain UTF-8 text");
+  if (expected !== candidate) {
+    let at = 0;
+    while (
+      at < expected.length &&
+      at < candidate.length &&
+      expected[at] === candidate[at]
+    )
+      at++;
+    const span = spans.find(({ from, to }) => from <= at && at < to);
+    throw new Error(
+      span
+        ? "replacement bytes differ for criterion " + span.criterion
+        : "unadmitted order change at line " +
+            candidate.slice(0, at).split("\n").length,
+    );
+  }
+  return replacements;
+}
+
 /** An order's judged parts. `filing` is set where the subject is read from
  * the working tree, as a pass files or checks its orders: there a criteria
  * list the parser reads as shorter than written is refused, as the

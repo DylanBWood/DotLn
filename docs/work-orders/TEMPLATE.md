@@ -24,9 +24,8 @@ values. Name a dated acceptance when adding cost without a removal.
 **Objective:** Observable result.
 **Observed gap (dated YYYY-MM-DD):** Evidence of the current behavior.
 **Design (scope discipline):** Chosen approach, alternatives and reasons.
-Until WO-319 is released, the design carries the block "What returns this
-order, and what is read again", word for word as an order filed by the pass
-of 2026-11-25 has it.
+The grounds for returning an order and the scope of re-verification are
+in [How work runs §3](../product/14-how-work-runs.md#3-what-ends-an-order).
 **Deliverables:** Bounded changed surfaces.
 **Acceptance criteria (all required)**
 

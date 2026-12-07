@@ -2701,10 +2701,7 @@ failures behind each are in the
   order it files or changes read by the criteria review,
   `npm run worker -- review --kind criteria --subject planning`, before its
   refutation; it applies what the review finds and records each finding
-  with what was done in its document. Until a criterion returned twice has
-  its re-cut (WO-296), a change to a running order's criterion still needs
-  the operator's one recorded authorization: the session writes the amended
-  text and the line that binds it, and asks for nothing else
+  with what was done in its document. At the second failed judgment the repair uses the two-worker re-cut and amendment described in Verification review and attack
   ([the same pass](../planning/passes/the-kit-keeps-working-2026-11-23.md#who-judges-a-criterion)).
 - Five defect classes
   ([the 2026-11-01 pass](../planning/passes/fork-blocks-close-residue-reviews-criteria-desktop-opt-in-2026-11-01.md)):
@@ -4030,12 +4027,13 @@ claim evidence or releases it does not have.
 
 Verification is the implementation review and attack before final acceptance
 [[WO-187](../work-orders/WO-187-verification-attacks-and-reviews.md)]. Run these
-three duties in order; choose relevant lenses and state why in the report.
+three duties in order on the first verification. After a repair, use the
+re-verification scope below. Choose relevant lenses and state why in the report.
 
 1. **Attack the change.** Judge every original criterion and reproduce its
    consequential claims. Vary what executor fixtures held constant: empty,
    forged or stale inputs and records; working directory; a member outside
-   the declared list or vocabulary; a second or repeated token; the real
+   the declared list or vocabulary where the criterion promises to refuse it; a second or repeated token; the real
    corpus instead of a fixture; and paths introduced by a repair. Name tried
    variations and explain those that do not apply. Consuming the executor's
    passing handoff rows (the structural row, the Preflight rows and the
@@ -4124,6 +4122,27 @@ a passing verification without a readable block prints the advisory and
 records, as a passing final review does. A findings block also ends a
 judgment's paragraph, so it is never read as a defective line's evidence.
 
+At the second failed judgment of one activation, the fix briefing names
+both reports. Run `npm run worker -- review --kind criteria --host <host>
+--order WO-NNN --recut`, then run the same command with
+`--recheck <planner-report>` in place of `--recut`. Each worker starts fresh.
+The planner reads the filed order and the two reports. It names the repair
+for each returned criterion or blocking finding, or supplies an exact
+numbered replacement with every scenario row and the evidence it retires.
+For a legacy completion the planner lists the items the report returned.
+The refuter judges that list and checks the supported inputs, observable,
+command and objective. A smaller promise needs its exact passage in the
+filed order.
+
+Copy each admitted replacement into the order verbatim and bind it with
+`npm run plan -- amend-order WO-NNN --recut <refuter-report>`.
+The amendment records both rounds. Status shows the retired evidence and
+the row to withdraw with `amend-order WO-NNN --withdraw <row-ordinal>
+<reason>`. The next handoff needs an admitted repair, a bound replacement
+or the owner's subsequent waiver for every returned item. A later pair can
+settle an item that an earlier refuter returned. Withdrawing a bound pair requires fresh rounds before its replacement can bind again. The `judgment-bound`
+level governs that handoff as well as the failed-judgment ceiling.
+
 Each failed verification or final review adds one to the activation's count.
 A pass preserves the count. The failed completion records the count, the
 absolute ceiling, the current level of `judgment-bound`, and what the judge
@@ -4155,8 +4174,7 @@ record and disposition in the same response.
 On re-verification, re-derive every criterion whose surfaces the repair diff
 touches and reproduce the repaired findings. Carry untouched claims with
 their original evidence; an earlier passing fixture is not evidence for a
-changed path. A new defect in the repair that breaks no criterion is a
-follow-up, so a repair loop ends when the criteria hold.
+changed path. Where the repair's reach is unknown, read wider and name what was not read. Judge a new defect against the five grounds in [How work runs §3](14-how-work-runs.md#3-what-ends-an-order).
 
 The verify briefing prints every `Known issues and carry-ins` section of the
 order as written, under a header naming its label's line, the last line
@@ -4385,7 +4403,7 @@ in `docs/control/budgets.json` is the operator's knob.
 `npm run worker -- review --kind criteria|design|consistency|combined --host
 codex|claude [--model <worker or model>] [--effort <level>] [--order WO-NNN
 [--target <repository-id>] [--part <letter>|<letter>-<letter>] | --subject
-planning [--capture <file>]...] [--since <tree>] [--round N] [--recheck
+planning [--capture <file>]...] [--since <tree>] [--round N] [--recut | --recheck
 <report>]... [--dry-run]` launches one
 review worker
 with the canonical brief: the generated `dotln-worker` definition with its

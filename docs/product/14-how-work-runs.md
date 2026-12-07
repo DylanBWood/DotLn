@@ -206,20 +206,23 @@ The owner releases a recorded hold, or lets a drive stopped at the advisory
 continue, by recording `accept-overrun failedJudgments` with a ceiling
 above the count it has reached. [WO-293-D004](../evidence/WO-293/decisions.md#wo-293-d004--one-completion-owns-the-count-the-returned-items-and-any-hold "Core evidence")
 
-**At the second failed judgment**, a fresh planner worker and a fresh refuter
-judge each returned criterion: its method stands and the repair is named, or
-its evidence is re-cut with the promise unchanged. Neither needs a word from
-the owner. A smaller promise is the owner's: he names the cut in the order at
-filing, or he authorizes it then.
+**At the second failed judgment**, the repair briefing gives the two failed
+report paths and the commands for a fresh planner and a fresh refuter.
+They judge every returned criterion and criterion-free blocker. The planner
+names the repair or supplies an exact replacement that preserves the
+promise. A smaller promise needs the owner's exact passage in the filed
+order. The refuter judges each answer and, for an older report whose items
+were unrecorded, the planner's list.
 
-**Until the re-cut is available.** WO-319 carries the second-judgment re-cut
-and the changes to the verifier's and reviewer's instructions. In the
-meantime each order carries its grounds for return and its rule on what the
-judge reads again after a repair. A repair that answers the second return of
-one criterion says so in its handoff's first paragraph and writes out the
-amended criterion it recommends, with the line that binds it, for the owner's
-one authorization. Raising a hold's ceiling releases the order and re-cuts
-nothing, so it is not the answer to a criterion that keeps coming back.
+The repair session copies each admitted replacement verbatim into the
+order and binds it with `npm run plan -- amend-order WO-NNN --recut
+<refuter-report>`. Status names the refuter, the retired evidence and
+the command to withdraw the binding. The handoff checks the latest pair
+against the two failed completions. A criterion's current waiver from
+the owner after the second failure also settles it. An open key refuses
+the handoff in core, records one advisory at `advise`, and records at
+`off`. A later failed judgment follows the existing ceiling for that
+activation. [Verification review and attack](07-execution-guide.md#verification-review-and-attack)
 
 ## 4. How the queue runs
 

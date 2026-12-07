@@ -18,6 +18,8 @@ import {
 import { join, posix } from "node:path";
 import {
   buildPlanSubject,
+  compareRecutReplacements,
+  recutOrder,
   committedReader,
   criticalPathCandidates,
   prefetchCommittedSources,
@@ -41,6 +43,11 @@ import { readWorkOrder } from "./work-order-document.mjs";
 import { privatePathLines } from "./private-paths.mjs";
 import { containedRegularFile } from "./paths.mjs";
 import { runGit } from "./git.mjs";
+import {
+  admittedPair,
+  filedOrderBytes,
+  orderEpisode,
+} from "./recut-rounds.mjs";
 import { isCoreRoot } from "./harness-runtime.mjs";
 import { CORE_STRUCTURAL_TASKS } from "./generated-artifacts.mjs";
 import { readPreflightSuites } from "./handoff-ledger.mjs";
@@ -49,6 +56,7 @@ import {
   checkPlanContinuation,
   executionAmendmentSource,
   matchesExecutionAmendment,
+  releaseAssignment,
 } from "./plan-continuation.mjs";
 import { decisionBlocks, readDecisions } from "./meta.mjs";
 import {
@@ -1018,6 +1026,10 @@ export function readOverrides(root) {
         return event;
       }
       if (event.type === "PlanExecutionAmended") {
+        const workerBound = event.schemaVersion === 5;
+        const authority = workerBound
+          ? ["recut"]
+          : ["decisionId", "decisionHash"];
         check(
           exact(event, [
             "schemaVersion",
@@ -1029,25 +1041,23 @@ export function readOverrides(root) {
             "sourceOrderHash",
             "orderHash",
             "orderLength",
-            "decisionId",
-            "decisionHash",
+            ...authority,
             "reason",
           ]) &&
-            event.schemaVersion === 3 &&
+            (workerBound || event.schemaVersion === 3) &&
             Number.isSafeInteger(event.orderLength) &&
             event.orderLength > 0 &&
             timestamp(event.recordedAt) &&
             validReceiptId(event.receiptId) &&
             /^WO-\d{3}$/u.test(event.workOrderId) &&
-            new RegExp(`^${event.workOrderId}-D\\d{3}$`, "u").test(
-              event.decisionId,
+            (workerBound
+              ? validRecutBinding(event.recut)
+              : new RegExp(`^${event.workOrderId}-D\\d{3}$`, "u").test(
+                  event.decisionId,
+                ) && validDigest(event.decisionHash)) &&
+            [event.receiptHash, event.sourceOrderHash, event.orderHash].every(
+              validDigest,
             ) &&
-            [
-              event.receiptHash,
-              event.sourceOrderHash,
-              event.orderHash,
-              event.decisionHash,
-            ].every(validDigest) &&
             text(event.reason),
           "invalid execution-amendment event",
         );
@@ -1404,6 +1414,40 @@ const validateAmendment = (root, event, receipts, { decision = true } = {}) => {
     ) === event.sourceOrderHash,
     "execution amendment source order binding differs",
   );
+  if (event.recut) {
+    const { filedRevision, filedDigest, filedSource } = event.recut;
+    if (filedSource !== undefined) {
+      const episode = orderEpisode(
+        root,
+        event.workOrderId,
+        event.recut.activation,
+      );
+      check(
+        (!episode.activation.filedDigest ||
+          episode.activation.filedDigest === filedDigest) &&
+          [
+            episode.activation.filedRevision,
+            episode.activation.checkpointSha,
+            ...episode.checkpointHistory,
+          ].includes(filedRevision),
+        "archived re-cut source differs from its recorded activation",
+      );
+    }
+    // Prefer the actual Git bytes whenever the object is present locally.
+    const hasObject =
+      filedSource === undefined ||
+      runGit(root, ["--no-replace-objects", "cat-file", "-e", filedRevision], {
+        raw: true,
+      }).status === 0;
+    const bytes = hasObject
+      ? filedOrderBytes(root, filedRevision, order.path)
+      : Buffer.from(filedSource);
+    check(
+      sha256(bytes) === "sha256:" + filedDigest,
+      "re-cut filed order digest differs",
+    );
+    return;
+  }
   if (!decision) return;
   const bound = amendmentDecision(root, event.decisionId);
   check(
@@ -1491,6 +1535,82 @@ function currentAmendments(events) {
   return [...latest.values()].filter((row) => !withdrawn.has(row.rowOrdinal));
 }
 
+export function currentRecutAmendments(root) {
+  return currentAmendments(readOverrides(root)).filter((row) => row.recut);
+}
+
+export async function boundRecutKeys(root, order, pair) {
+  const row = currentRecutAmendments(root).find(
+    (candidate) =>
+      candidate.workOrderId === order &&
+      candidate.recut.activation === pair.original.activation &&
+      candidate.recut.filedRevision === pair.original.filedRevision &&
+      candidate.recut.filedDigest === pair.original.filedDigest &&
+      stable(candidate.recut.planner) === stable(pair.planner) &&
+      stable(candidate.recut.refuter) === stable(pair.refuter),
+  );
+  if (!row) return [];
+  const receipts = await readReceipts(root);
+  validateAmendment(root, row, receipts);
+  const receipt = receipts.find(
+    (value) => value.receiptHash === row.receiptHash,
+  );
+  const path = receipt.subject.orders.find(
+    (value) => value.workOrderId === order,
+  ).path;
+  const filed = committedReader(root, receipt.subject.revision).read(path);
+  const admitted = recutOrder(
+    filedOrderBytes(root, pair.original.filedRevision, path),
+    pair.answers,
+  );
+  if (
+    stable(row.recut.replacements) !== stable(admitted.replacements) ||
+    row.orderHash !== sha256(executionAmendmentSource(admitted.expected, filed))
+  )
+    return [];
+  if (!matchesExecutionAmendment(filed, read(root, path), row)) return [];
+  return row.recut.replacements.map((cut) => cut.key);
+}
+
+function validRecutBinding(binding) {
+  if (!binding || typeof binding !== "object") return false;
+  const hex = (value) =>
+    typeof value === "string" && /^[0-9a-f]{64}$/u.test(value);
+  const round = (value) =>
+    exact(value, ["id", "digest"]) && text(value.id) && hex(value.digest);
+  return (
+    exact(binding, [
+      "activation",
+      "filedRevision",
+      "filedDigest",
+      ...(Object.hasOwn(binding, "filedSource") ? ["filedSource"] : []),
+      "planner",
+      "refuter",
+      "replacements",
+    ]) &&
+    timestamp(binding.activation) &&
+    /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u.test(binding.filedRevision) &&
+    hex(binding.filedDigest) &&
+    (binding.filedSource === undefined ||
+      (typeof binding.filedSource === "string" &&
+        sha256(binding.filedSource) === "sha256:" + binding.filedDigest)) &&
+    round(binding.planner) &&
+    round(binding.refuter) &&
+    Array.isArray(binding.replacements) &&
+    binding.replacements.length > 0 &&
+    binding.replacements.every(
+      (row) =>
+        exact(row, ["key", "criterion", "retiredEvidence"]) &&
+        text(row.key) &&
+        /^[1-9]\d*$/u.test(row.criterion) &&
+        typeof row.retiredEvidence === "string" &&
+        row.retiredEvidence.trim(),
+    ) &&
+    new Set(binding.replacements.map((row) => row.key)).size ===
+      binding.replacements.length
+  );
+}
+
 function requireMatchedAmendments(root, amendments, receipts) {
   for (const row of amendments) {
     const receipt = receipts.find(
@@ -1527,10 +1647,83 @@ function requireMatchedAmendments(root, amendments, receipts) {
   }
 }
 
-/** Operator-authorized execution change, not a refutation or hold disposition. */
+// Normalize a release title only when it was already staged at the failed
+// judgment or the release writer has since recorded this exact target.
+function recutCandidate(root, order, episode, filedBytes) {
+  const current = readFileSync(join(root, order.path));
+  const filed = filedBytes.toString("utf8");
+  const source = current.toString("utf8");
+  const assigned = releaseAssignment(filed, source);
+  if (
+    !assigned.version ||
+    assigned.source === source ||
+    !Buffer.from(source).equals(current)
+  )
+    return current;
+  const snapshot = (revision, path) =>
+    runGit(root, ["--no-replace-objects", "show", revision + ":" + path], {
+      trim: false,
+      onFailure: () => null,
+    });
+  let version;
+  for (const decision of readDecisions(root, {
+    workOrder: order.workOrderId,
+  }).reverse()) {
+    const integration = decision.dispatch.endsWith(
+      "; worktree integrate " + order.workOrderId,
+    );
+    if (!integration && !decision.dispatch.endsWith("; release prepare"))
+      continue;
+    if (Object.hasOwn(decision, "releaseTarget")) {
+      if (!decision.releaseTarget) continue; // An integration that changed no label.
+      version = decision.releaseTarget;
+      break;
+    }
+    // Legacy decisions recorded their writer but lacked a target field.
+    // Read the label at the first retained transition carrying that decision.
+    // An old integration also has a preservation checkpoint from before its
+    // release command. Only an observed label change supplies authority.
+    const ref =
+      integration &&
+      decision.evidence.find(
+        (item) =>
+          typeof item === "string" &&
+          item.startsWith("refs/dotln/checkpoint/" + order.workOrderId + "/"),
+      );
+    const previous = ref && snapshot(ref, order.path);
+    if (integration && !previous) continue;
+    for (const checkpoint of episode.checkpoints) {
+      const present = decisionBlocks(
+        snapshot(checkpoint, decision.path) ?? "",
+      ).some(
+        (block) =>
+          json(block.text, "recorded release decision").id === decision.id,
+      );
+      if (!present) continue;
+      const staged = snapshot(checkpoint, order.path);
+      const observed = staged && releaseAssignment(filed, staged).version;
+      if (
+        observed &&
+        (!previous || releaseAssignment(filed, previous).version !== observed)
+      )
+        version = observed;
+      break;
+    }
+    if (version) break;
+  }
+  return assigned.version === version ? Buffer.from(assigned.source) : current;
+}
+
+/** Bind an execution change to its owner decision or the admitted re-cut. */
 export async function amendPlanOrder(
   root,
-  { workOrderId, decisionId, reason, now = () => new Date().toISOString() },
+  {
+    workOrderId,
+    decisionId,
+    reason,
+    refuterRound,
+    now = () => new Date().toISOString(),
+  },
 ) {
   return locked(root, async () => {
     const receipts = await readReceipts(root);
@@ -1545,11 +1738,12 @@ export async function amendPlanOrder(
       (row) => row.workOrderId === workOrderId,
     );
     check(
-      order && text(reason),
+      order && (refuterRound || text(reason)),
       "execution amendment requires an order in the current judged horizon and an authorization reason",
     );
     check(
-      new RegExp(`^${workOrderId}-D\\d{3}$`, "u").test(decisionId),
+      refuterRound ||
+        new RegExp(`^${workOrderId}-D\\d{3}$`, "u").test(decisionId),
       "execution amendment decision must belong to the order",
     );
     const filed = committedReader(root, receipt.subject.revision).read(
@@ -1565,9 +1759,59 @@ export async function amendPlanOrder(
       sourceOrderHash !== orderHash,
       "order has no substantive execution amendment",
     );
-    const decision = amendmentDecision(root, decisionId);
+    let authorization;
+    if (refuterRound) {
+      const episode = orderEpisode(root, workOrderId);
+      const { original, planner, refuter, answers } = admittedPair(
+        root,
+        workOrderId,
+        episode,
+        refuterRound,
+      );
+      const { activation, filedRevision, filedDigest } = original;
+      const filedBytes = filedOrderBytes(root, filedRevision, order.path);
+      const replacements = compareRecutReplacements(
+        filedBytes,
+        recutCandidate(root, order, episode, filedBytes),
+        answers,
+      );
+      // Publication carries only the reviewed branch. A reactivation's
+      // recovery commit or retained tree may have no place in its ancestry.
+      const publishedBase =
+        runGit(
+          root,
+          [
+            "--no-replace-objects",
+            "merge-base",
+            "--is-ancestor",
+            filedRevision,
+            "HEAD",
+          ],
+          { raw: true },
+        ).status === 0;
+      authorization = {
+        recut: {
+          activation,
+          filedRevision,
+          filedDigest,
+          ...(publishedBase
+            ? {}
+            : { filedSource: filedBytes.toString("utf8") }),
+          planner,
+          refuter,
+          replacements,
+        },
+      };
+      reason =
+        "The refuter admitted the planner's exact replacement of the returned evidence.";
+    } else {
+      authorization = {
+        decisionId,
+        decisionHash: amendmentDecision(root, decisionId).hash,
+      };
+    }
     const event = {
-      schemaVersion: 3,
+      schemaVersion: refuterRound ? 5 : 3,
       type: "PlanExecutionAmended",
       recordedAt: now(),
       receiptId: receipt.receiptId,
@@ -1576,20 +1820,42 @@ export async function amendPlanOrder(
       sourceOrderHash,
       orderHash,
       orderLength: amendedSource.length,
-      decisionId,
-      decisionHash: decision.hash,
+      ...authorization,
       reason,
     };
     check(timestamp(event.recordedAt), "invalid execution amendment timestamp");
     validateAmendment(root, event, receipts);
     const amendmentEvents = readOverrides(root);
+    if (event.recut) {
+      const withdrawn = amendmentEvents.some((row) => {
+        if (
+          row.type !== "PlanExecutionAmendmentWithdrawn" ||
+          row.workOrderId !== workOrderId
+        )
+          return false;
+        const prior = amendmentEvents.find(
+          (amendment) => amendment.rowOrdinal === row.rowOrdinalWithdrawn,
+        )?.recut;
+        return (
+          prior &&
+          (stable(prior.planner) === stable(event.recut.planner) ||
+            stable(prior.refuter) === stable(event.recut.refuter))
+        );
+      });
+      check(
+        !withdrawn,
+        "this re-cut was withdrawn; prepare a fresh planner and refuter round",
+      );
+    }
     const prior = currentAmendments(amendmentEvents).find(
       (row) =>
         row.type === event.type &&
         row.receiptHash === event.receiptHash &&
         row.workOrderId === workOrderId &&
         row.orderHash === orderHash &&
-        row.decisionHash === decision.hash,
+        (refuterRound
+          ? row.recut && stable(row.recut) === stable(event.recut)
+          : row.decisionHash === event.decisionHash),
     );
     if (prior) return prior;
     screenLocalTerms(root, [
@@ -1991,8 +2257,9 @@ export async function checkPlanGate(
   const amendments = currentAmendments(overrides).map((row) => ({
     ...row,
     rowOrdinal: row.rowOrdinal,
-    executionWritebacks: amendmentDecision(root, row.decisionId)
-      .executionWritebacks,
+    executionWritebacks: row.recut
+      ? []
+      : amendmentDecision(root, row.decisionId).executionWritebacks,
   }));
   requireMatchedAmendments(root, amendments, receipts);
   // Judge committed bytes with their committed authorization and decision.
@@ -2005,7 +2272,9 @@ export async function checkPlanGate(
     ...currentAmendments(
       overrides.filter((row) => row.rowOrdinal <= committedRows),
     ).map((row) => {
-      const decision = amendmentDecision(root, row.decisionId, committed);
+      const decision = row.recut
+        ? { executionWritebacks: [] }
+        : amendmentDecision(root, row.decisionId, committed);
       check(
         decision.hash === row.decisionHash,
         "committed execution amendment decision binding differs",

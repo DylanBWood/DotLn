@@ -6,7 +6,7 @@
 
 - [x] [WO-342] — A session answers the operator's messages first and once, and a recorded session is what passes it · **final-reviewed**
 - [x] [WO-300] — A worker's result is one whole validated record · **final-reviewed**
-- [ ] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **queued**
+- [x] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **final-reviewed**
 - [ ] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **queued**
 - [ ] [WO-343] — A reviewer is told to publish in the spelling the host admits · **queued**
 - [ ] [WO-299] — The status command reads a long gate record a tree at a time · **queued**
@@ -46,23 +46,6 @@ None.
 None.
 
 ## Open
-
-### WO-319
-
-[WO-319 — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair (version assigned at activation)](WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: typed; dependency-ready.
-- References: WO-293: satisfied-by-close (met) — the count of failed judgments, whose second this order acts on, and the stop row judgment-bound it shares; WO-300: satisfied-by-close (met) — a review worker's whole validated result with its request id, and the recut field and its validation, which WO-300 delivers and this order uses.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md](WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md)
 
 ### WO-290
 
@@ -121,8 +104,8 @@ None.
 
 - State: draft.
 - Application target: unassigned.
-- Dependencies: typed; blocked on WO-319.
-- References: WO-293: satisfied-by-close (met) — the judgment field, the retry rule and the returned field of the completion events, whose source this order changes, and the stop its criterion 5 fixture sets; WO-300: satisfied-by-close (met) — the prepared review request that criterion 1 runs; WO-319: satisfied-by-close (unmet) — the re-cut request that criterion 1 runs, and the re-cut check of repair-complete that criterion 5's fixture sets aside.
+- Dependencies: typed; dependency-ready.
+- References: WO-293: satisfied-by-close (met) — the judgment field, the retry rule and the returned field of the completion events, whose source this order changes, and the stop its criterion 5 fixture sets; WO-300: satisfied-by-close (met) — the prepared review request that criterion 1 runs; WO-319: satisfied-by-close (met) — the re-cut request that criterion 1 runs, and the re-cut check of repair-complete that criterion 5's fixture sets aside.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.

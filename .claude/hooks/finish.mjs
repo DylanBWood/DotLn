@@ -192,8 +192,8 @@ control = recoveryInput ? await (async function operatorControl(input, event) {
     }
 })({ ...input, session_id: typeof input.session_id === "string" ? input.session_id : undefined }, event) : null;
 if (control && !control.overrideExit) { process.stdout.write(JSON.stringify(control)); } else {
-const { feedbackBoundary } = await import("../../.runtime/harness/ad08f36be3039c86/packages/skeleton/dist/src/feedback-boundary.js");
-const { runHarnessHook } = await import("../../.runtime/harness/ad08f36be3039c86/packages/skeleton/dist/src/harness-host.js");
+const { feedbackBoundary } = await import("../../.runtime/harness/62b5f2dfd379b83b/packages/skeleton/dist/src/feedback-boundary.js");
+const { runHarnessHook } = await import("../../.runtime/harness/62b5f2dfd379b83b/packages/skeleton/dist/src/harness-host.js");
 await runHarnessHook({
   "compilerPackageVersion": "0.46.0",
   "runtime": {
@@ -369,7 +369,7 @@ await runHarnessHook({
         "hash": "fnv1a64:648734592818b19e"
       }
     ],
-    "snapshot": ".runtime/harness/ad08f36be3039c86"
+    "snapshot": ".runtime/harness/62b5f2dfd379b83b"
   },
   "event": "Stop",
   "tools": {
@@ -1312,7 +1312,7 @@ const { join } = await import("node:path");
 const { createHash } = await import("node:crypto");
 const { fileURLToPath } = await import("node:url");
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const snapshot = ".runtime/harness/ad08f36be3039c86";
+const snapshot = ".runtime/harness/62b5f2dfd379b83b";
 let cause = snapshot && !fs.existsSync(join(root, snapshot)) ? "snapshot-missing" : "runtime-unavailable";
 try {
   const hash = (value) => {
@@ -1380,7 +1380,7 @@ process.stdout.write(JSON.stringify(response)); } } }
 if (process.env.DOTLN_RESIDENT_STORE) {
 try {
 await new Promise((resolve) => process.stdout.write("", resolve));
-const { recordHarnessHeartbeat } = await import("../../.runtime/harness/ad08f36be3039c86/packages/skeleton/dist/src/presence-heartbeat.js");
+const { recordHarnessHeartbeat } = await import("../../.runtime/harness/62b5f2dfd379b83b/packages/skeleton/dist/src/presence-heartbeat.js");
 await recordHarnessHeartbeat("Stop", input);
 } catch { process.stderr.write("DotLn advisory: presence heartbeat unavailable\n"); }
 }

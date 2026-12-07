@@ -2522,6 +2522,7 @@ writes its report and a `.json` record to
 | `--since <tree>` | Starts a fresh round 1 over that base in a ladder of its own. |
 | `--part <letter>` | Names the part of an order in parts whose criteria are due. The brief tells the worker to judge the order's design frame and that part's own text, and that the other parts' criteria are not due. |
 | `--dry-run` | Previews the command, brief and batch plan. |
+| `--recut` | Assigns the two failed judgments of an order to a fresh criteria planner. Run the criteria worker again with `--recheck <planner-report>` for the refuter. |
 | `--prepare` | Allocates the request, pins its input tree and prints the worker prompt and assigned return slot for each batch. This consumes zero launches. |
 
 - The worker is told a budget of about 30 minutes and 120 tool calls and
@@ -3399,7 +3400,8 @@ files; a re-emit regenerates the bundle from the runtime.
   `UPSTREAM.md`, the license files and `THIRD_PARTY_NOTICES`.
 - These documents: `docs/product/07-execution-guide.md`,
   `docs/product/operator-reference.md`,
-  `docs/product/08-publication-compiler.md`, `docs/PLAYBOOK.md`, this guide
+  `docs/product/08-publication-compiler.md`, `docs/product/14-how-work-runs.md`,
+  `docs/PLAYBOOK.md`, this guide
   (`docs/KIT.md`), the operator commands page generated from it
   (`docs/OPERATOR.md`) and
   `docs/publication/implementation-overlay-template.md`.
@@ -4961,6 +4963,24 @@ activation, or set `"stops": {"judgment-bound": "off"}` in
 `dotln.config.json`. The drive reads that setting on its next attempt.
 Releasing a hold already recorded at `refuse` requires the owner's ceiling
 acceptance. [How the hold and release work](evidence/WO-293/decisions.md#wo-293-d004--one-completion-owns-the-count-the-returned-items-and-any-hold "Core evidence")
+
+### Reconsidering the evidence after two failed judgments
+
+On the second failed judgment, `resume: fix` names the two reports and the
+commands for a fresh planner and refuter. They judge every returned item,
+including a blocker without a criterion number. The planner names a repair
+or writes a replacement criterion that preserves the supported inputs,
+observable, command and objective. The refuter checks the proposal against
+the filed order and reports. A smaller promise requires an exact passage
+the owner put in the filed order.
+
+Apply the admitted text verbatim and run `npm run plan -- amend-order
+WO-NNN --recut <refuter-report>`. The binding records the two worker rounds
+and the evidence the change retires. The owner can withdraw it using the
+row and command shown by `npm run resume -- status`. On `repair-complete`,
+an open item refuses in core, records one advisory at `advise`, and records
+at `off`. A later pair or a current owner waiver of the returned criterion
+can settle it.
 
 ### A criterion nothing can meet, waivers and retractions
 
