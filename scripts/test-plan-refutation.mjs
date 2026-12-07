@@ -10,6 +10,15 @@ import {
 import { write, json as prettyJson } from "./lib/helpers.mjs";
 import { isMainModule } from "./lib/paths.mjs";
 import test from "node:test";
+import {
+  commit,
+  orderPath,
+  order,
+  makeRepo,
+  passFor,
+  passResult,
+  fixtureDirectEpisode,
+} from "./test-plan-order-fixture.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import childProcess from "node:child_process";
@@ -65,7 +74,6 @@ import {
   PLAN_LEDGER,
   planningPasses,
   sha256,
-  THESIS_HEADINGS,
   planOrderHash,
   carriedOrderHashMatches,
 } from "./lib/plan-subject.mjs";
@@ -164,108 +172,6 @@ const privateEventRefuses = async (repo, part, writeEvent) => {
     "refusal preserves the event history bytes",
   );
 };
-const commit = (repo, label, date = "2030-01-02T00:00:00Z") => {
-  runGit(repo, ["add", "--all"]);
-  runGit(
-    repo,
-    [
-      "-c",
-      "user.name=Plan Fixture",
-      "-c",
-      "user.email=fixture@example.invalid",
-      "-c",
-      "maintenance.auto=false",
-      "commit",
-      "-qm",
-      label,
-    ],
-    {
-      env: {
-        ...process.env,
-        GIT_AUTHOR_DATE: date,
-        GIT_COMMITTER_DATE: date,
-      },
-    },
-  );
-};
-const orderPath = (id) => `docs/work-orders/${id}-fixture.md`;
-const order = (id) =>
-  `# ${id} — Fixture\n\n**Model:** fixture\n**Effort:** executor any; verifier any; reviewer any.\n**Nomination provenance:** PLANNER_NARRATIVE_SENTINEL\n\n**Objective:** Move the shape.\n\n**Design:** PLANNER_NARRATIVE_SENTINEL\n\n**Acceptance criteria (all required)**\n\n1. Evidence confirms a useful shape.\n2. Keep a bounded result.\n\n**Evidence gate:** PLANNER_NARRATIVE_SENTINEL\n\n**Non-goals:** Other shapes.\n\n**Operator-review assumptions**\n\n1. PLANNER_NARRATIVE_SENTINEL\n`;
-const makeRepo = (parent, name, oldDate = "2029-01-01") => {
-  const repo = join(parent, name);
-  mkdirSync(repo);
-  runGit(repo, ["init", "-q"]);
-  excludeFixtureOwnership(repo);
-  assert.equal(runGit(repo, ["rev-parse", "--show-toplevel"]), repo);
-  write(repo, ".gitignore", "docs/intake/**\ndocs/control/local/**\n");
-  write(
-    repo,
-    PLAN_MAP,
-    "# Fixture map\n\nPLANNER_NARRATIVE_SENTINEL\n\n<!-- dotln-work-order-sequence:start -->\n- WO-901 — First\n- WO-902 — Second\n<!-- dotln-work-order-sequence:end -->\n",
-  );
-  write(
-    repo,
-    PLAN_LEDGER,
-    `# Ledger\n\n## ${oldDate} old planning pass\n\nPLANNER_NARRATIVE_SENTINEL\n`,
-  );
-  write(
-    repo,
-    "docs/product/00-vision.md",
-    `# Vision\n\n${THESIS_HEADINGS.map(([, heading]) => `## ${heading}\n\nEvidence describes the shape.\n\n`).join("")}## What DotLn is not\n\n- Not a fixture-shaped dead end.\n- Not a compulsory doctrine.\n\n## Other narrative\n\nPLANNER_NARRATIVE_SENTINEL\n`,
-  );
-  write(
-    repo,
-    "docs/product/13-uifa-roles.md",
-    `# Roles\n\n## The five roles\n\n| Role | Owns |\n| --- | --- |\n${["product lead", "showrunner", "engineer", "tester", "devops"].map((role) => `| **UIFA ${role}** | A useful shape. |`).join("\n")}\n\n### Extra\n\nPLANNER_NARRATIVE_SENTINEL\n`,
-  );
-  write(
-    repo,
-    "docs/planning/capability-table.md",
-    "# Capabilities\n\n| Capability | Level | Narrative |\n| --- | --- | --- |\n| `fixture.first` | **0 — latent** | PLANNER_NARRATIVE_SENTINEL |\n",
-  );
-  write(
-    repo,
-    "docs/product/07-execution-guide.md",
-    "# Fixture guide\n\n## Goal-aligned decisions\n\nConsider all eight system traps and observed operator flow.\n\n## Platform-first\n\n" +
-      read(root, "docs/product/07-execution-guide.md").match(
-        /the point is to create a platform,[\s\S]*?before a later pass pays it again\./u,
-      )[0] +
-      "\n",
-  );
-  write(
-    repo,
-    "docs/planning/critical-path-2026-09-08.md",
-    "# Fixture critical path\n\n## The critical path\n\nGate R delivers an independently verified runtime loop.\n",
-  );
-  for (const id of ["WO-901", "WO-902"]) write(repo, orderPath(id), order(id));
-  commit(repo, "before mechanism");
-  write(repo, "scripts/refute-plan.mjs", "// fixture introduction marker\n");
-  commit(repo, "introduce mechanism");
-  write(
-    repo,
-    PLAN_LEDGER,
-    `${read(repo, PLAN_LEDGER)}\n## 2030-01-02 fixture planning pass\n\nNew pass.\n`,
-  );
-  commit(repo, "planning pass");
-  return repo;
-};
-const passFor = (repo) => {
-  const pass = planningPasses(read(repo, PLAN_LEDGER)).at(-1);
-  return { id: pass.id, kind: "planning", heading: pass.heading };
-};
-const passResult = (subject) => ({
-  ...cannedPlanDrift(subject),
-  orders: subject.orders.map((order) => ({
-    workOrderId: order.workOrderId,
-    verdict: "thesis-advancing",
-    thesis: subject.standard.theses[0].id,
-    capabilityRow: "fixture.first",
-    rolesServed: [subject.standard.roles[0]],
-    reason: "The first criterion advances the named thesis.",
-  })),
-  planVerdict: "pass",
-  holdReasons: [],
-});
 const episode = (subject, result = cannedPlanDrift) =>
   runPlanRefutation(
     subject,
@@ -288,23 +194,7 @@ const writeReceipt = async (
     dispositions,
   });
 };
-const directEpisode = (result) => ({
-  kind: "direct-session",
-  harness: "codex",
-  harnessVersion: "unknown",
-  model: "unknown",
-  effort: "unknown",
-  settingsVerification: "unverified",
-  profileId: "plan-refutation-v1",
-  completedAt: new Date(now()).toISOString(),
-  resultHash: sha256(prettyJson(result)),
-  judgmentBasis: "canonical-subject-and-protocol",
-  independence: "session-attested",
-  contextIsolation: "not-enforced",
-  modelTools: "available",
-  statement: "Synthetic direct-session attestation for deterministic fixtures.",
-  result,
-});
+const directEpisode = (result) => fixtureDirectEpisode(result, now);
 const writeDirectReceipt = (
   repo,
   result = passResult,

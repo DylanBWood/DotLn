@@ -47,6 +47,11 @@ import {
   readControl,
 } from "./control-store.mjs";
 import { readGateChecks } from "./gate-evidence.mjs";
+import {
+  orderEpisode,
+  plannerAssignment,
+  refuterAssignment,
+} from "./recut-rounds.mjs";
 import { formatDuration } from "./duration.mjs";
 import { sha256Hex as sha256 } from "./helpers.mjs";
 import { parseMarkdown } from "./markdown-links.mjs";
@@ -93,7 +98,7 @@ const refuse = (message) => {
 };
 
 export const REVIEW_USAGE =
-  "usage: npm run worker -- review --kind criteria|design|consistency|combined [--host codex|claude | --prepare] [--model <worker or model>] [--effort <level>] [--order WO-NNN [--target <repository-id>] [--part <letter>|<letter>-<letter>] | --subject planning [--capture <file>]...] [--since <tree>] [--round N] [--recheck <report>]... [--dry-run] [--batch N]";
+  "usage: npm run worker -- review --kind criteria|design|consistency|combined [--host codex|claude | --prepare] [--model <worker or model>] [--effort <level>] [--order WO-NNN [--target <repository-id>] [--part <letter>|<letter>-<letter>] | --subject planning [--capture <file>]...] [--since <tree>] [--round N] [--recut | --recheck <report>...] [--dry-run] [--batch N]";
 
 /** @param {readonly string[]} args @param {string} [usage] */
 export function parseReviewArgs(args, usage = REVIEW_USAGE) {
@@ -117,6 +122,7 @@ export function parseReviewArgs(args, usage = REVIEW_USAGE) {
     else if (arg === "--capture") options.capture.push(value());
     else if (arg === "--since") options.since = value();
     else if (arg === "--round") options.round = value();
+    else if (arg === "--recut") options.recut = true;
     else if (arg === "--recheck") options.recheck.push(value());
     else if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--prepare") options.prepare = true;
@@ -125,6 +131,16 @@ export function parseReviewArgs(args, usage = REVIEW_USAGE) {
   }
   if (!KINDS.includes(options.kind ?? ""))
     refuse(`--kind must be one of ${KINDS.join(", ")}; ${usage}`);
+  if (
+    options.recut &&
+    (!options.order ||
+      options.kind !== "criteria" ||
+      options.recheck.length ||
+      options.part ||
+      options.since ||
+      (options.round && options.round !== "1"))
+  )
+    refuse("--recut requires a fresh criteria round over one whole --order");
   if (options.prepare && options.dryRun)
     refuse("--prepare and --dry-run are exclusive");
   if (options.batch && (!options.prepare || !/^[1-9]\d*$/u.test(options.batch)))
@@ -525,6 +541,7 @@ async function planRoundBriefs(
     filedOrder,
     address,
     recut,
+    episode,
     items,
     consumerIds,
     changeReviewInstructions,
@@ -569,6 +586,8 @@ async function planRoundBriefs(
       captures,
       part: options.part ?? null,
       filedOrder: Boolean(filedOrder),
+      recut,
+      episode,
       ...(batch?.brief
         ? { batch: batch.brief, ceiling: CHANGE_REVIEW_BRIEF_CEILING }
         : {}),
@@ -889,6 +908,8 @@ export async function renderReviewBrief(
     captures = [],
     part = null,
     filedOrder = false,
+    recut,
+    episode,
     batch = null,
     ceiling = null,
   },
@@ -929,21 +950,23 @@ export async function renderReviewBrief(
     "",
     `## Brief${kind === "combined" ? "s" : ""}`,
     "",
-    ...briefs,
+    ...(episode ? recutDirections(recut, episode) : briefs),
     "",
     "## Round",
     "",
-    ladderRule(
-      {
-        kind,
-        round,
-        priors,
-        sinceSource,
-        recheck: kind !== "combined" || Boolean(priorTree),
-      },
-      reviewAdmissionRule,
-      reviewBlockingRule,
-    ),
+    episode
+      ? "Judge each assigned key from the two failed completions. Put the per-key answers in the result object's recut array."
+      : ladderRule(
+          {
+            kind,
+            round,
+            priors,
+            sinceSource,
+            recheck: kind !== "combined" || Boolean(priorTree),
+          },
+          reviewAdmissionRule,
+          reviewBlockingRule,
+        ),
     ...(part ? ["", partRule(part)] : []),
     "",
     "## Change",
@@ -1872,6 +1895,13 @@ function inputAvailable(bound, index) {
   try {
     return (
       pinnedTreeMatches(input, bound.value.common.reviewedTree) &&
+      (bound.value.recutInputs ?? []).every(({ name, digest }) => {
+        const file = join(bound.value.scratch, name);
+        return (
+          containedRegularFile(file, bound.value.scratch) &&
+          sha256(readFileSync(file)) === digest
+        );
+      }) &&
       (!recut ||
         sha256(readFileSync(join(bound.value.scratch, "filed-order.md"))) ===
           recut.filedDigest)
@@ -1919,6 +1949,18 @@ function projectReview(root, directory, bound, write) {
   }
 }
 
+function removeSessionInputs(binding) {
+  removeTemporaryPath(join(binding.scratch, "subject"), {
+    recursive: true,
+    force: true,
+  });
+  for (const name of [
+    "filed-order.md",
+    ...(binding.recutInputs ?? []).map((input) => input.name),
+  ])
+    removeTemporaryPath(join(binding.scratch, name), { force: true });
+}
+
 async function recoverReview(
   root,
   directory,
@@ -1944,13 +1986,7 @@ async function recoverReview(
   if (bound.value.mode === "launch")
     removeTemporaryPath(bound.value.scratch, { recursive: true, force: true });
   else {
-    removeTemporaryPath(join(bound.value.scratch, "subject"), {
-      recursive: true,
-      force: true,
-    });
-    removeTemporaryPath(join(bound.value.scratch, "filed-order.md"), {
-      force: true,
-    });
+    removeSessionInputs(bound.value);
   }
   const line = reportLine(bound, row, bound.value.mode === "session");
   write(line + "\n");
@@ -2085,19 +2121,59 @@ export async function recordAgentReview(
   }
   if (response.failure) return response;
   if (response.report) {
-    removeTemporaryPath(join(bound.value.scratch, "subject"), {
-      recursive: true,
-      force: true,
-    });
-    removeTemporaryPath(join(bound.value.scratch, "filed-order.md"), {
-      force: true,
-    });
+    removeSessionInputs(bound.value);
   }
   const line = response.report
     ? reportLine(bound, response, true)
     : "review incomplete: batch accepted; waiting for the remaining assigned batches";
   write(line + "\n");
   return { ...response, line };
+}
+
+function pinRecutInput(scratch, name, bytes, existing) {
+  const path = join(scratch, name);
+  if (existing) {
+    if (
+      !containedRegularFile(path, scratch) ||
+      !readFileSync(path).equals(bytes)
+    )
+      refuse("pinned re-cut input differs: " + name);
+  } else writeFileSync(path, bytes, { flag: "wx", mode: 0o400 });
+}
+
+function recutInputs(root, episode, priorPlanner) {
+  if (!episode) return [];
+  const inputs = episode.failures.map(({ event, reportPath }) => {
+    const id = event.verificationId ?? event.finalReviewId;
+    if (!/^(?:VER|FINAL)-\d+$/u.test(id))
+      refuse("failed judgment has no report identity");
+    const file = join(root, reportPath);
+    if (!containedRegularFile(file, root))
+      refuse(id + ": failed report unavailable");
+    return { name: id + ".md", bytes: readFileSync(file) };
+  });
+  if (priorPlanner)
+    inputs.push({
+      name: "planner-round.json",
+      bytes: Buffer.from(JSON.stringify(priorPlanner.record.result, null, 2)),
+    });
+  return inputs;
+}
+
+function recutDirections(request, episode) {
+  const reports =
+    episode?.failures.map(
+      ({ event, reportPath }) =>
+        `${reportPath} (pinned at ../${event.verificationId ?? event.finalReviewId}.md)`,
+    ) ?? [];
+  return [
+    "## Re-cut of the returned judgments",
+    "Read the entire filed order at ../filed-order.md and the two failed reports. " +
+      reports.join(" and "),
+    request.role === "planner"
+      ? "For each assigned key name the repair if it stands, or give its exact numbered replacement including all scenario rows and the evidence it retires. Keep the supported inputs, observable, command and objective. Cite the exact passage and revision of any smaller promise the owner filed. For unknown:<report>, list that report’s returned items in the repair of a stands answer as a JSON array. Each member names criterion (number as a string) or finding (id), decision, and the ordinary fields for that decision."
+      : "Read the accepted planner result at ../planner-round.json. Judge each key independently against the original filed order and both reports. Check that each list is complete, the repair addresses the actual finding, and each replacement preserves the supported inputs, observable, command and objective. Judge any owner passage as an exact smaller promise. Return each deficient key with the reason.",
+  ];
 }
 
 export async function runChangeReview(
@@ -2110,6 +2186,33 @@ export async function runChangeReview(
   const resolved = resolveSubject(root, options);
   const checkout = resolved.target?.worktree ?? root;
   const priors = options.recheck.map((path) => readPrior(root, path));
+  const priorPlanner = priors.find(
+    (prior) => prior.record.recutRequest?.role === "planner",
+  );
+  let episode;
+  if (!recut && (options.recut || priorPlanner)) {
+    if (
+      !options.order ||
+      options.kind !== "criteria" ||
+      (priorPlanner &&
+        (priors.length !== 1 ||
+          priorPlanner.record.workOrder !== options.order))
+    )
+      refuse(
+        "a planner re-cut is rechecked by one fresh criteria worker for the same order",
+      );
+    episode = orderEpisode(root, options.order);
+    const assignment = plannerAssignment(root, options.order, episode);
+    if (
+      priorPlanner &&
+      Date.parse(priorPlanner.record.endedAt) <=
+        Date.parse(episode.failures[1].event.recordedAt)
+    )
+      refuse("the planner round must be recorded after the second failure");
+    recut = priorPlanner
+      ? refuterAssignment(root, assignment, priorPlanner.record)
+      : assignment;
+  }
   const plan = roundPlan(
     root,
     checkout,
@@ -2118,7 +2221,17 @@ export async function runChangeReview(
     priors,
     REVIEW_USAGE,
   );
-  const { round, lane } = plan;
+  const { round } = plan;
+  let lane = plan.lane;
+  if (options.recut) {
+    const base = join(lane, "recut-" + sha256(recut.activation).slice(0, 12));
+    let attempt = 1;
+    while (existsSync(join(base, String(attempt), "round-1-criteria.json")))
+      attempt++;
+    lane = join(base, String(attempt));
+  } else if (episode && priorPlanner) {
+    lane = dirname(join(root, priorPlanner.path));
+  }
   const name = `round-${round}-${options.kind}`;
   const address = relative(
     docPath(root, "control", "local/reviews"),
@@ -2239,6 +2352,7 @@ export async function runChangeReview(
     filedOrder,
     address,
     recut,
+    episode,
     items,
     consumerIds,
     changeReviewInstructions,
@@ -2266,6 +2380,16 @@ export async function runChangeReview(
   const guard = {
     value: { fingerprints: captureFingerprints(captures, options.kind) },
   };
+  const pinnedRecut = recutInputs(root, episode, priorPlanner);
+  if (episode) {
+    for (const report of recut.assignments.flatMap((row) => row.reports)) {
+      const bytes = pinnedRecut.find(
+        (file) => file.name === report.id + ".md",
+      )?.bytes;
+      if (!bytes || sha256(bytes) !== report.digest)
+        refuse(report.id + ": failed report digest differs");
+    }
+  }
   // A local path is optional evidence. Its digest always binds the intended checkout.
   if (
     common.target &&
@@ -2312,6 +2436,14 @@ export async function runChangeReview(
     effort: option.effort,
     common,
     fingerprints: guard.value.fingerprints,
+    ...(episode
+      ? {
+          recutInputs: pinnedRecut.map(({ name, bytes }) => ({
+            name,
+            digest: sha256(bytes),
+          })),
+        }
+      : {}),
     batches: batches.map((b) => ({
       number: b.number,
       documents: b.paths,
@@ -2338,6 +2470,8 @@ export async function runChangeReview(
   if (!preview) {
     try {
       input = pinnedInput(checkout, reviewedTree, scratch, !resolved.target);
+      for (const { name, bytes } of pinnedRecut)
+        pinRecutInput(scratch, name, bytes, old);
       if (filedOrder) {
         const filedPath = join(scratch, "filed-order.md");
         if (old) {

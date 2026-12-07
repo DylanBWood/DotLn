@@ -261,7 +261,11 @@ lifecycle final-review
 report docs/final-reviews/WO-097/FINAL-001.md fail
 lifecycle final-review-result fail "${actor_flags[@]}"
 lifecycle fix
-lifecycle repair-complete "${actor_flags[@]}"
+# The fixture follows the second repair through to its recovery checkpoint.
+printf '%s\n' '{"version":1,"stops":{"judgment-bound":"advise"}}' >"$lifecycle_repo/dotln.config.json"
+lifecycle repair-complete "${actor_flags[@]}" 2>"$saved/second-repair.err"
+grep -Fq 'judgment-bound' "$saved/second-repair.err"
+rm -- "$lifecycle_repo/dotln.config.json"
 lifecycle verify
 report docs/verifications/WO-097/VER-003.md
 lifecycle verification-result pass "${actor_flags[@]}"

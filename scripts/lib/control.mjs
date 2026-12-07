@@ -81,6 +81,13 @@ export const unrepairedRetraction = (events, { passedIn = events } = {}) => {
   );
   return retracted > passed ? events[retracted] : undefined;
 };
+// A correction relocates the recorded field. The source event and its ordinal
+// stay immutable, including in a segment shared by several orders.
+export const correctedField = (corrections, event, ordinal, name) =>
+  corrections?.findLast(
+    (row) => row.subject.ordinal === ordinal && row.fields[name] !== undefined,
+  )?.fields[name] ?? event[name];
+
 export const CORRECTABLE_ATTESTATION_FIELDS = [
   "model",
   "effort",
@@ -468,6 +475,15 @@ const scanControl = (events, visit) => {
         });
         break;
       case "WorkOrderActivated":
+        if (
+          (event.filedDigest !== undefined &&
+            !HEX_64.test(event.filedDigest)) ||
+          (event.filedRevision !== undefined &&
+            (!event.filedDigest || !TREE_HASH.test(event.filedRevision)))
+        )
+          throw new Error(
+            `invalid activation filed identity at line ${index + 1}`,
+          );
         Object.assign(state, initialJudgments());
         delete state.planFirst;
         delete state.targetSubject;

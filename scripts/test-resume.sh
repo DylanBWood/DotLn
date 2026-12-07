@@ -506,7 +506,26 @@ assert_refusal 'usage: resume final-review-result pass|fail' final-review-result
 run_with_actor final-review-result xhigh fail
 node "$fixture_repo/scripts/resume.mjs" fix 2>/dev/null | grep -q 'FINAL-002.md'
 assert_status_read_only
-node "$fixture_repo/scripts/resume.mjs" repair-complete \
+# These two handoffs test actor and final-review source carryover. The
+# judgment suite exercises the core re-cut refusal on the same lifecycle.
+with_recut_off() (
+  local config="$fixture_repo/dotln.config.json" saved="$test_root/recut-config.json"
+  if [[ -e "$config" ]]; then
+    cp -- "$config" "$saved"
+    trap 'cp -- "$saved" "$config"' EXIT
+  else
+    trap 'rm -f -- "$config"' EXIT
+  fi
+  node - "$config" <<'NODE'
+const fs = require("node:fs");
+const file = process.argv[2];
+const config = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { version: 1 };
+config.stops = { ...config.stops, "judgment-bound": "off" };
+fs.writeFileSync(file, JSON.stringify(config));
+NODE
+  "$@"
+)
+with_recut_off node "$fixture_repo/scripts/resume.mjs" repair-complete \
   --harness claude-code \
   --harness-version fixture-1 \
   --model fixture.model/alpha \
@@ -534,7 +553,7 @@ assert.equal(reopened.sourceReportPath, "docs/final-reviews/WO-099/FINAL-002.md"
 assert.equal(events.filter((event) => event.type === "VerificationCompleted").at(-1).verificationId, "VER-003");
 assert.notEqual(reopened.sourceFindingId, "VER-003");
 NODE
-run_with_actor repair-complete xhigh
+with_recut_off run_with_actor repair-complete xhigh
 run verify
 grep -q 'VER-004.md' "$fixture_repo/docs/control/current.md"
 printf '%s\n' \

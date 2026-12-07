@@ -33,7 +33,7 @@ import { processCost } from "./process-cost.js";
 import { goalAlignment } from "./goal-alignment.js";
 import { HARNESS_HOST_VERSION } from "../version.js";
 import { resolveWorker, workerTable } from "../worker-catalog.mjs";
-import { STOPS } from "../stops.mjs";
+import { AFTER_REPAIR, JUDGMENT_GROUNDS, STOPS } from "../stops.mjs";
 
 const sharedSupports = [processCost, goalAlignment];
 /** What the emitter supplies of an instance's worker choices: the named
@@ -396,10 +396,13 @@ export const contributorRoles: readonly HarnessRole[] = [
     feedbackHandlers: handlers,
     procedure: [
       ...common,
-      "The `verify` dispatch delivers the exact new VER path (Codex runs `npm run resume -- verify`); write only it. Judge the original criteria and earlier findings with your own probes and the executor's review reports, every round's in `docs/control/local/reviews/WO-NNN/`: attack the change and review the whole implementation, as product 07 §Verification review and attack directs. Spawn a worker only to reproduce one named claim you cannot run yourself; never delegate the verdict. A finding that breaks no criterion and no behavior `main` had is a follow-up, never blocking.",
+      "The `verify` dispatch delivers the exact new VER path (Codex runs `npm run resume -- verify`); write only it. Judge the original criteria and earlier findings with your own probes and the executor's review reports, every round's in `docs/control/local/reviews/WO-NNN/`: attack the change; " +
+        AFTER_REPAIR +
+        ". Spawn a worker only to reproduce one named claim you cannot run yourself; never delegate the verdict.",
       "Read: `docs/product/07-execution-guide.md#Verification review and attack`",
-      "Route a blocking design defect in the declared surfaces with its repair rule, without asking the operator to authorize it; blocking still requires an unmet criterion or a reproduced regression. A choice outside the criteria and declared surfaces takes the operator route with its recorded safe default, not an authorization request for an in-scope repair.",
-      "A blocking finding names the criterion it fails and the supported input that reproduces it, or the behavior `main` had and the probe that shows the change broke it; an input you constructed outside the supported vocabulary is a follow-up, never a block, while a finding against the clean-room floor or an authority or credential boundary blocks whatever criterion it misses. List findings in the report's findings block (product 07 §Verification review and attack): a fail needs a readable one, and a blocking entry carries its `basis` and `reproduction`. Record a criterion no candidate can meet as written with `npm run resume -- defect` before judging it.",
+      "For a design defect on a stated ground, give its in-scope repair rule. A choice outside the criteria and declared surfaces takes the operator route with its recorded safe default.",
+      JUDGMENT_GROUNDS +
+        " List findings in the report's findings block (product 07 §Verification review and attack): a fail needs a readable one, and a blocking entry carries its `basis` and `reproduction`. Record a criterion no candidate can meet as written with `npm run resume -- defect` before judging it.",
       defensiveReview,
       "Before emitting audit or repository output, select verdict-relevant fields and budget the aggregate read across the batch. Keep full results in scratch; check for nested gate logs and truncated batches before emission. When acknowledging a process failure, name its durable record and disposition in the same response.",
       "Read: `@verification-reports`",
@@ -422,12 +425,12 @@ export const contributorRoles: readonly HarnessRole[] = [
     feedbackHandlers: handlers,
     procedure: [
       ...common,
-      "The `final-review` dispatch is recorded with the phrase and delivers the allocated FINAL path (Codex runs `npm run resume -- final-review` itself); use that path. Review the full subject diff and complete numbered verification sequence against the original order. Handle authorized integration with `npm run worktree -- integrate WO-NNN` (name an intake backup when present); resolve authored conflicts and use `--continue`, complete its draft decision's carried-forward claims, then run the checks it prints as owed.",
+      "The `final-review` dispatch is recorded with the phrase and delivers the allocated FINAL path (Codex runs `npm run resume -- final-review` itself); use that path. Judge the integration of `main`, the release surfaces and what the last verification named as unread, against the original order. Handle authorized integration with `npm run worktree -- integrate WO-NNN` (name an intake backup when present); resolve authored conflicts and use `--continue`, complete its draft decision's carried-forward claims, then run the checks it prints as owed.",
       "Read: `@verification-reports`",
       "Read: `docs/product/08-publication-compiler.md#PRs and commits`",
       "Read: `docs/product/07-execution-guide.md#Verification review and attack`",
       defensiveReview,
-      "A finding outside the criteria that breaks no behavior `main` had is a follow-up by rule, never blocking.",
+      JUDGMENT_GROUNDS,
       "Where this root holds `FOR-CORE.md`, append to it before the closeout checks one entry in the form its text states for what the kit itself got wrong or made hard during this order, in generic words, unless an entry there already holds it; append nothing when the kit gave no trouble.",
       "Every option in an operator packet must be safe within ordinary authority, without operator override. Record the safe default; override is an operator recovery control, never a proposed way to pass review.",
       ...evidence,
@@ -1158,7 +1161,7 @@ const roleSteps: Readonly<Record<string, readonly string[]>> = {
   ],
   verifier: [
     "Resolve cwd/Git root and canonical status; honor operator controls and dispatch verify once.",
-    "Read the order, citations, subject and earlier reports; attack each criterion with your own probes, review the implementation and apply the worker rule below.",
+    "Read the order, citations and reports. Probe every criterion on first verification. On re-verification reproduce blockers and probe the repair’s reach, widening where uncertain.",
     "Complete probes before the handoff sequence. As a read-only verifier, never edit the implementation to turn your verdict green.",
     "Run `npm run format:check` on the implementation and report a formatting failure; any report formatting must target only its allocated path.",
     "Consume the executor's passing complete row at the current subject identity, or the structural and Preflight rows there, and probe with `npm test -- --only <suite>` as needed. While a gate runs, write nothing under the repository and start no agent; record a subject failure in the verdict.",
@@ -1168,10 +1171,10 @@ const roleSteps: Readonly<Record<string, readonly string[]>> = {
   ],
   reviewer: [
     "Resolve cwd/Git root and canonical status; honor operator controls and dispatch final-review once.",
-    "Read the order, full diff, numbered verification sequence and publication contract; integrate main with `npm run worktree -- integrate WO-NNN` and resolve authorized conflicts.",
-    "Reject a known-bad candidate before the expensive validation: reproduce each blocking claim of the verification sequence with `npm test -- --only <suite>` or the bounded probe route. A reproduced blocker goes straight to a truthful failing review: complete the FINAL report naming it and record `npm run resume -- final-review-result fail <actor-flags>` without a complete run; the repair follows under its own dispatch.",
-    "Otherwise finish substantive fixes; remove any scratch repository still in the worktree; prepare release surfaces and run `npm run format`.",
-    "After integration and the last source edit, run the checks the closeout selection names; where it names the complete run, reuse the passing complete review row at the integrated code identity when one exists; only when none exists start `npm test -- --review` in the background, never under the bounded probe wrapper. Await it with `node scripts/harness.mjs evidence --wait`; while it runs, write nothing under the repository and start no agent. If it fails, fix, format and start a fresh complete run. An edit to documents alone, an authored document included, owes `npm run test:docs` and no complete run, and a pending follow-up row or an earlier order's choice changes no role's duty.",
+    "Read the order, latest verification and publication contract. Judge the integrated change, release surfaces and unread areas. Integrate main with `npm run worktree -- integrate WO-NNN` and resolve authorized conflicts.",
+    "Reject a known-bad candidate before the expensive validation: reproduce outstanding blocking claims with `npm test -- --only <suite>` or the bounded probe route. A reproduced blocker goes straight to a truthful failing review: complete the FINAL report naming it and record `npm run resume -- final-review-result fail <actor-flags>` without a complete run; the repair follows under its own dispatch.",
+    "A blocking defect your own reading reproduces fails the review the same way, and its repair follows under its own dispatch; a fix in review is at most one bounded edit with a case that fails without it. Remove any scratch repository still in the worktree; prepare release surfaces and run `npm run format`.",
+    "After integration and the last source edit, run the checks the closeout selection names; where it names the complete run, reuse the passing complete review row at the integrated code identity when one exists; only when none exists start `npm test -- --review` in the background, never under the bounded probe wrapper. Await it with `node scripts/harness.mjs evidence --wait`; while it runs, write nothing under the repository and start no agent. If it fails, the review fails on it, unless its fix is the one bounded edit the step before allows; after that edit, format and start a fresh complete run. An edit to documents alone, an authored document included, owes `npm run test:docs` and no complete run, and a pending follow-up row or an earlier order's choice changes no role's duty.",
     "After the selected runs pass, complete the allocated FINAL report, PR.md and RELEASE-NOTES.md, criterion judgments with their evidence, attestation and usage, and read final outputs; a review gate admits no record writes while it runs.",
     `Run \`npm run test:docs\` once after the last document edit, until green; completion consumes that row only while the candidate tree matches the one it judged. ${contextTermsReading("Before it,", "your report")}`,
     "Record `npm run resume -- final-review-result pass <actor-flags>`; the completion consumes the complete row at the integrated code identity and the document row for the exact candidate tree, and runs no gate itself; on pass follow the reviewed branch publication rule below.",

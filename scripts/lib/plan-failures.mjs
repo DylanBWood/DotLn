@@ -278,7 +278,7 @@ export function failureRecord(root) {
         kind: "amendment",
         event: event.type,
         order: event.workOrderId,
-        decision: event.decisionId,
+        decision: event.decisionId ?? event.recut?.refuter.id,
         recordedAt: event.recordedAt,
         withdrawn: withdrawals.has(event.rowOrdinal),
       };
@@ -291,7 +291,10 @@ export function failureRecord(root) {
         kind: "amendment",
         event: event.type,
         order: event.workOrderId,
-        decision: byRow.get(event.rowOrdinalWithdrawn)?.decisionId ?? "unknown",
+        decision:
+          byRow.get(event.rowOrdinalWithdrawn)?.decisionId ??
+          byRow.get(event.rowOrdinalWithdrawn)?.recut?.refuter.id ??
+          "unknown",
         recordedAt: event.recordedAt,
       });
     else if (event.type === "PlanHoldOverridden")

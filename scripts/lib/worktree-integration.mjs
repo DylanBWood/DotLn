@@ -40,6 +40,8 @@ import {
 import { hasPackageSources } from "../../packages/skeleton/src/runtime-inputs.mjs";
 import { readControl } from "./control-store.mjs";
 import { followupsPath, unionFollowups } from "./planning-followups.mjs";
+import { headingVersion } from "./release-tags.mjs";
+import { readWorkOrder } from "./work-order-document.mjs";
 import { strictVersionsIn } from "./release-records.mjs";
 import { decisionsConflicted } from "./release-preparation.mjs";
 import { refreshControlProjection } from "../resume.mjs";
@@ -414,6 +416,9 @@ function decisionStub(root, receipt) {
   const row = {
     id,
     date: receipt.date,
+    ...(Object.hasOwn(receipt, "releaseTarget")
+      ? { releaseTarget: receipt.releaseTarget }
+      : {}),
     dispatch: `resume: ${receipt.phase === "active" ? "next" : receipt.phase === "repairing" ? "fix" : "final review"}; worktree integrate ${receipt.workOrder}`,
     decision:
       "Draft integration record: preserve both bases and recovery material; reviewer must assess carried-forward claims and complete this record.",
@@ -508,12 +513,27 @@ function regenerate(root, receipt, settingsRoot) {
     pending.push("release preparation: awaits integration decision stub");
   else {
     run("release preparation", () => {
+      const state = readControl(
+        root,
+        undefined,
+        checkoutRoots(root),
+      ).orders.get(receipt.workOrder)?.state;
+      const label = () => {
+        if (!state?.workOrderPath || state.repositoryId) return null;
+        const authority = readWorkOrder(
+          readDocumentInput(root, state.workOrderPath),
+        );
+        return headingVersion(authority.title?.title ?? "");
+      };
+      const before = label();
       receipt.release = node(
         "scripts/release.mjs",
         "prepare",
         "--local",
         ...(stubbed ? [] : ["--integration"]),
       ).trim();
+      const after = label();
+      receipt.releaseTarget = before === after ? null : after;
     });
     if (pending.some((item) => item.startsWith("release preparation: "))) {
       if (!stubbed)

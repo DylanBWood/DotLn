@@ -383,7 +383,19 @@ write(
   ledger,
   "**Criterion 1:** met. Read.\n- self-review: found 0; fixed 0; recorded 0.\n",
 );
-assert.ok(!call(["repair-complete", ...flags]).stderr.includes("self-review"));
+// This handoff tests the complete self-review line at the second failure.
+// The fixture elects the instance advisory for its open review findings.
+write(
+  "dotln.config.json",
+  JSON.stringify({ version: 1, stops: { "judgment-bound": "advise" } }),
+);
+try {
+  const handoff = call(["repair-complete", ...flags]);
+  assert.ok(!handoff.stderr.includes("self-review"), handoff.stderr);
+  if (!subject) assert.match(handoff.stderr, /judgment-bound/u);
+} finally {
+  rmSync(join(root, "dotln.config.json"));
+}
 call(["verify"]);
 report("docs/verifications/WO-187/VER-003.md");
 call(["verification-result", "pass", ...flags]);

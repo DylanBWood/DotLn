@@ -290,7 +290,7 @@ const writtenTitle = (text) => {
   return { start, end, text: text.slice(start, end) };
 };
 
-const releaseAssignment = (before, after) => {
+export const releaseAssignment = (before, after) => {
   const oldTitle = writtenTitle(before)?.text;
   const newTitle = writtenTitle(after);
   // A title filed without the placeholder (the 2026-09-25 pass, WO-158-D017)
@@ -855,7 +855,9 @@ export function checkPlanContinuation(
         path,
         workOrderId,
         kind: "authorized-execution-amendment",
-        decisionId: amendment.decisionId,
+        ...(amendment.recut
+          ? { refuter: amendment.recut.refuter }
+          : { decisionId: amendment.decisionId }),
       });
       continue;
     }

@@ -1454,6 +1454,7 @@ for (const reviewed of [false, true])
     // and the README only in its version claim.
     const appended = decisionsIn().slice(decisionsBefore);
     assert.equal(appended.length, 1, JSON.stringify(appended));
+    assert.equal(appended[0].releaseTarget, "v9000.0.2");
     assert.ok(appended[0].evidence.includes(after.checkpointRef));
     assert.ok(
       appended[0].evidence.includes(
@@ -2657,6 +2658,11 @@ test("WO-086 a tag that lands after the stub is written is recorded once, by rel
     "superseded target v9000.0.5",
     "new target v9000.0.6",
   ]);
+  assert.equal(
+    rows[0].releaseTarget,
+    null,
+    "an unchanged release gives the integration no assigned target",
+  );
   assert.equal(rows[1].dispatch, "resume: fix; release prepare");
   assert.equal(
     rows.filter((row) => JSON.stringify(row).includes("v9000.0.6")).length,

@@ -506,6 +506,27 @@ test(
   },
 );
 
+test("WO-319 ships the judgment grounds at the path its installed roles cite", () => {
+  const standard = "docs/product/14-how-work-runs.md";
+  assert.match(
+    readFileSync(join(kit, standard), "utf8"),
+    /^## 3\. What ends an order$/mu,
+  );
+  assert.ok(
+    readFileSync(
+      join(kit, "docs/product/07-execution-guide.md"),
+      "utf8",
+    ).includes("14-how-work-runs.md#3-what-ends-an-order"),
+  );
+  for (const role of ["verifier", "reviewer"])
+    assert.ok(
+      readFileSync(
+        join(kit, ".claude/skills/dotln-" + role + "/SKILL.md"),
+        "utf8",
+      ).includes(standard + " §3"),
+    );
+});
+
 test("WO-238: a carried document's link to a moved record keeps its bytes and points upstream to where the record lives at the commit", () => {
   const guide = readFileSync(
     join(kit, "docs/product/07-execution-guide.md"),
@@ -727,6 +748,7 @@ test("WO-074 criterion 1: the scripts are byte-identical to UPSTREAM.md's commit
     "docs/product/07-execution-guide.md",
     "docs/product/operator-reference.md",
     "docs/product/08-publication-compiler.md",
+    "docs/product/14-how-work-runs.md",
     "docs/PLAYBOOK.md",
     "docs/KIT.md",
     "docs/OPERATOR.md",
