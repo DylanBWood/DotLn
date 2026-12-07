@@ -464,6 +464,23 @@ export class WorkerStore {
       closeSync(fd);
     }
   };
+  /** Publish an immutable review binding or acceptance under the same writer
+   * lock as the store's other results. An interrupted unpublished temporary
+   * file cannot occupy the address of the accepted value. */
+  saveReviewRecord(name: string, value: unknown): void {
+    if (!this.#locked) throw new Error("review writer lacks its host lock");
+    if (!/^(?:binding|accepted-[1-9][0-9]*)\.json$/u.test(name))
+      throw new Error("invalid review record address");
+    const destination = join(this.directory, name);
+    const staging = join(this.directory, `.review-${randomUUID()}`);
+    durableWrite(staging, JSON.stringify(value) + "\n");
+    try {
+      linkSync(staging, destination);
+      syncDirectory(this.directory);
+    } finally {
+      unlinkSync(staging);
+    }
+  }
   saveResult<R extends StoredRequest>(
     request: R,
     result: TransportResultFor<R>,

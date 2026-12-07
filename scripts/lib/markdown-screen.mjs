@@ -44,15 +44,15 @@ export const NOT_MARKDOWN = Object.freeze([
   {
     file: "scripts/lib/review-worker.mjs",
     pattern:
-      "^\\s*(?:>\\s*)*(?:[-*+]|\\(?\\d{1,3}(?:\\.\\d{1,3})*[.)]?|[a-z][.)])\\s+",
+      "^\\s*(?:>\\s*)*(?<marker>[-*+]|\\(?(?<number>\\d{1,3}(?:\\.\\d{1,3})*)[.)]?|\\(?(?<letter>[a-z])[.)])\\s+",
     reason:
       "an operator's captured message, plain text as it was typed: a point's own marker is set aside so that its words are found when a report quotes them without it",
   },
   {
-    file: "scripts/lib/review-worker.mjs",
-    pattern: "^\\s{0,3}(\\d{1,3})[.)]\\s",
+    file: "packages/skeleton/src/change-review-protocol.ts",
+    pattern: '("(?:\\\\.|[^"\\\\])*")\\s*:|"(?:\\\\.|[^"\\\\])*"|[{}]',
     reason:
-      "the numbers of the numbered points in an operator's captured message, plain text as it was typed, which a planning review's items table must answer",
+      "JSON.parse has already validated the entire return. These tokens locate repeated decoded member names within each object, which the native value otherwise discards.",
   },
   {
     file: "packages/skeleton/src/feedback-audit.ts",

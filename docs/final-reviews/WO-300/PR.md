@@ -1,0 +1,29 @@
+# Accept a review worker's result whole, against the request it was given, or record nothing
+
+A change review now binds its request before any worker starts: the reviewed tree, the brief, the assigned items and earlier findings, and the one channel the result comes back through. The reviewer the kit launches and the worker a session runs itself then return one whole JSON result for that request, and the recorder accepts it whole or records nothing. The order came from a review on 25 November whose findings were lost. The recorder read the Markdown report inside the typed result, nine annotated dispositions failed its table grammar, no review was filed and the next round had nothing to recheck. A note after a disposition is now a field of its own, and a damaged return cannot be filed as an empty review because it quotes one.
+
+**To read before merging.** This is a minor release that changes a command sessions call, and [the release notes](RELEASE-NOTES.md) carry the upgrade steps. The earlier `npm run worker -- record --kind <kind> --round <N> --from <file>` call is turned away with its replacement named. A return the recorder turns away is no longer kept in the round's lane. A round takes one request, bound to the tree it pinned, and a call for that round with another host, model or effort is turned away with a message that does not yet say what to do. An in-session record files `unknown` for a host, model or effort the session does not give. In an instance, where the new `record-input` stop defaults to `advise`, an incomplete review prints an advisory and exits 0, where the earlier helper exited 1.
+
+**What the review did.** [The verification](../../verifications/WO-300/VER-001.md) passed the order with three follow-ups. The final review integrated `main`, which had gained 22 commits and two releases, met one conflict in the evidence pointer and needed no new behavioral code. `main` had published v1.10.0 and skeleton 0.100.0, the versions this order had staged, so the release is retimed to v1.11.0 and the skeleton to 0.101.0 ([integration](../../evidence/WO-300/decisions.md#wo-300-d011)). The complete review run then passed all 46 required suites fresh on the integrated tree in 1 h 1 min, the order's 61 scenario rows among them, and [the final review](FINAL-001.md) judges each of the six criteria met at that identity. It also ran the one route the verification named as never run with a live model. A session prepared a consistency review of the integrated tree, the default worker reviewed the pinned copy, a damaged copy of its result was turned away and the unchanged result was accepted on the same request.
+
+**What the review changed.** Documents only. The kit guide and product 07 now say that a return the recorder turns away is not kept, what an in-session record files for a value the session does not give, that a round takes one request, what each level of `record-input` does to the exit status, and that a self-review's pinned copy carries no harness snapshot. The release notes are rewritten for v1.11.0.
+
+**Follow-ups.** The review lists eight findings, none blocking. Two are answered by this review's own records. Four small recorder items are open in one row for planning, the first of them the message for a round's second request ([D014](../../evidence/WO-300/decisions.md#wo-300-d014--run-one-live-in-session-review-on-the-integrated-tree-and-board-what-it-met)). The host-scratchpad grant again answered one directory two ways, which lies outside this order ([D015](../../evidence/WO-300/decisions.md#wo-300-d015--the-host-scratchpad-grant-again-gave-one-directory-two-answers)). The planning sequence on `main` stands 302 bytes past its recorded acceptance, which goes to the next planning pass ([D016](../../evidence/WO-300/decisions.md#wo-300-d016--nominate-the-planning-sequences-size-to-the-next-planning-pass)). Of the verification's follow-ups, the kept copy of a refused return is deferred until a real round loses findings, and the unattested values are settled as built ([D013](../../evidence/WO-300/decisions.md#wo-300-d013--judge-the-verifications-follow-ups-and-state-two-as-built-rules-where-a-session-reads-them)).
+
+**Size and limits.** The order estimated a net deletion of 115 production lines. The delivery adds a net 691, with 2,468 added and 1,777 removed, and the [handoff](../../evidence/WO-300/handoff.md) accounts for the difference: binding the reader's actual input tree and channel, the store of accepted results with its recovery, and the locked offline dependencies of a pinned checkout. The verification's own probes were not repeated after the integration. The executor's controls on the earlier recorder ran before the order's change. A launched Claude review ran only against the kit's stand-in transport, and no command prepares a re-cut request until WO-319.
+
+<!-- dotln-process-meter:start -->
+
+Observation cutoff: 2026-12-07T00:15:07.806Z; source: canonical control events and the recorded gate, usage and harness observations collected by npm run meta.
+
+| Dispatch | Wall clock | Tokens | USD | Commands | Steps | Bound stops | Bound acceptances |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| WO-300/executor | 2 h 57 min | 126,484,212 | unknown | unknown | 843 | 0 | 0 |
+| WO-300/verifier | 0 h 46 min | 54,013,422 | unknown | 241 | 256 | 0 | 0 |
+| WO-300/reviewer | 1 h 45 min | 71,303,438 | unknown | 482 | 667 | 0 | 1 |
+
+No dispatch is recorded for release-close, planner, refuter, router: no completed phase attempt, usage observation, journal row or bound event names those roles for WO-300.
+
+Against WO-342, the previous closed order: wall clock 10 h 55 min less; tokens unknown; USD unknown; commands 787 fewer; steps 993 fewer; bound stops unchanged; bound acceptances 1 more.
+
+<!-- dotln-process-meter:end -->

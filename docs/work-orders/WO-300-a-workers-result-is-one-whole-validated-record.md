@@ -1,4 +1,4 @@
-# WO-300 — A worker's result is one whole validated record (version assigned at activation)
+# WO-300 — A worker's result is one whole validated record (v1.11.0)
 
 **Model:** any capable model. Each role states the model and effort it actually ran.  
 **Effort:** executor xhigh; verifier xhigh; reviewer high.  

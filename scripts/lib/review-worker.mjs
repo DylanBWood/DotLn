@@ -7,6 +7,12 @@
 import { randomUUID } from "node:crypto";
 import {
   appendFileSync,
+  closeSync,
+  constants,
+  copyFileSync,
+  cpSync,
+  fstatSync,
+  openSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -16,14 +22,21 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { docPath, docRelative, stopLevel } from "./config.mjs";
 import { installedUnequippedRules } from "./build-overlay.mjs";
 import {
   stopAdvisory,
   stopRefusal,
 } from "../../packages/skeleton/src/stops.mjs";
-import { runGit } from "./git.mjs";
+import { runGit, runGitPathList } from "./git.mjs";
+import { buildFreshness } from "./build-freshness.mjs";
+import { installReviewDependencies } from "./review-dependencies.mjs";
+import {
+  hasPackageSources,
+  isKitRoot,
+  runtimePackageNames,
+} from "../../packages/skeleton/src/runtime-inputs.mjs";
 import { workingTree } from "./checkpoint.mjs";
 import { containedRegularFile, workOrderAuthorityPath } from "./paths.mjs";
 import { createScratchRoot, removeTemporaryPath } from "./temporary-roots.mjs";
@@ -36,20 +49,32 @@ import {
 import { readGateChecks } from "./gate-evidence.mjs";
 import { formatDuration } from "./duration.mjs";
 import { sha256Hex as sha256 } from "./helpers.mjs";
+import { parseMarkdown } from "./markdown-links.mjs";
+import { screenPlanPassage } from "./plan-first-screen.mjs";
+import { privatePathLines } from "./private-paths.mjs";
 import {
-  markdownCodeBlocks,
-  markdownHeadings,
-  markdownTables,
-  parseMarkdown,
-} from "./markdown-links.mjs";
+  acceptPart,
+  acceptedPart,
+  bindReview,
+  contextFor,
+  digestOf,
+  lookupReview,
+  parseReviewJson,
+  projection,
+  qualifyFindings,
+  readAcceptedReview,
+  reviewDirectory,
+  reviewRepository,
+  withReviewWriter,
+} from "./review-record.mjs";
+export { readAcceptedReview };
 import { HOST_GIT_READ } from "./github-repository.mjs";
 import { boundTargetWorktree } from "./target-worktrees.mjs";
 import {
   launchWorker,
+  modelKeyNote,
   readWire,
-  loadWorkers,
   resolveLaunch,
-  resolveWorker,
 } from "./worker-launch.mjs";
 import { dispatchJournalDirectory } from "../../packages/skeleton/src/dispatch-journal.mjs";
 
@@ -68,7 +93,7 @@ const refuse = (message) => {
 };
 
 export const REVIEW_USAGE =
-  "usage: npm run worker -- review --kind criteria|design|consistency|combined --host codex|claude [--model <worker or model>] [--effort <level>] [--order WO-NNN [--target <repository-id>] [--part <letter>|<letter>-<letter>] | --subject planning [--capture <file>]...] [--since <tree>] [--round N] [--recheck <report>]... [--dry-run]";
+  "usage: npm run worker -- review --kind criteria|design|consistency|combined [--host codex|claude | --prepare] [--model <worker or model>] [--effort <level>] [--order WO-NNN [--target <repository-id>] [--part <letter>|<letter>-<letter>] | --subject planning [--capture <file>]...] [--since <tree>] [--round N] [--recheck <report>]... [--dry-run] [--batch N]";
 
 /** @param {readonly string[]} args @param {string} [usage] */
 export function parseReviewArgs(args, usage = REVIEW_USAGE) {
@@ -94,10 +119,18 @@ export function parseReviewArgs(args, usage = REVIEW_USAGE) {
     else if (arg === "--round") options.round = value();
     else if (arg === "--recheck") options.recheck.push(value());
     else if (arg === "--dry-run") options.dryRun = true;
+    else if (arg === "--prepare") options.prepare = true;
+    else if (arg === "--batch") options.batch = value();
     else refuse(`unknown option ${arg}; ${usage}`);
   }
   if (!KINDS.includes(options.kind ?? ""))
     refuse(`--kind must be one of ${KINDS.join(", ")}; ${usage}`);
+  if (options.prepare && options.dryRun)
+    refuse("--prepare and --dry-run are exclusive");
+  if (options.batch && (!options.prepare || !/^[1-9]\d*$/u.test(options.batch)))
+    refuse("--batch selects a prepared batch by number");
+  if (options.prepare && !options.host)
+    options.host = process.env.CODEX_THREAD_ID ? "codex" : "claude";
   if (!Object.hasOwn(REVIEW_HOSTS, options.host ?? ""))
     refuse(`--host must be codex or claude; ${usage}`);
   if (options.order && options.subject)
@@ -312,7 +345,7 @@ function planningLane(branch) {
 /** The newest report record in a subject's lane, its since-<tree>/ ladders
  * included and a repair's own lane left out, or null when the lane holds
  * none. */
-function lastReview(lane) {
+function lastReview(root, lane) {
   const paths = [];
   const visit = (directory, nested) => {
     if (!existsSync(directory)) return;
@@ -327,7 +360,7 @@ function lastReview(lane) {
     paths
       .flatMap((path) => {
         try {
-          const record = JSON.parse(readFileSync(path, "utf8"));
+          const record = readAcceptedReview(root, path);
           return record?.kind === "change-review-report" &&
             typeof record.reviewedTree === "string"
             ? [{ path, record }]
@@ -363,14 +396,9 @@ function readPrior(root, path) {
   if (!containedRegularFile(absolute, root))
     refuse(`--recheck ${path}: no readable report record at ${absolute}`);
   const text = readFileSync(absolute, "utf8");
-  let record;
-  try {
-    record = JSON.parse(text);
-  } catch {
-    refuse(`--recheck ${path}: the report record is not JSON`);
-  }
+  const record = readAcceptedReview(root, absolute);
   if (
-    record?.schemaVersion !== 1 ||
+    ![1, 2].includes(record?.schemaVersion) ||
     record.kind !== "change-review-report" ||
     !Array.isArray(record.findings) ||
     !KINDS.includes(record.review?.kind) ||
@@ -382,10 +410,10 @@ function readPrior(root, path) {
     path: relative(root, absolute),
     record,
     recordSha256: sha256(text),
-    findings: record.findings.map((finding) => ({
-      ...finding,
-      id: `${record.review.kind}.${record.review.round}.${finding.id}`,
-    })),
+    findings: qualifyFindings(
+      record.findings,
+      record.review.kind + "." + record.review.round + ".",
+    ),
   };
 }
 
@@ -438,62 +466,43 @@ function readCaptures(root, paths) {
  * base since which nothing changed (a fresh --since ladder over the branch's
  * own tree) falls back to the branch's base, so the round reviews the whole
  * branch rather than nothing. */
-function subjectDocuments(root, resolved, since, fallback = since) {
+function subjectDocuments(root, resolved, since, fallback, reviewedTree) {
   if (resolved.workOrder)
     return [
       {
         path: resolved.orderPath,
-        text: readFileSync(join(root, resolved.orderPath), "utf8"),
+        text: resolved.target
+          ? readFileSync(join(root, resolved.orderPath), "utf8")
+          : runGit(root, ["show", reviewedTree + ":" + resolved.orderPath], {
+              trim: false,
+            }),
       },
     ];
-  const roots = [
-    relative(root, docPath(root, "planning")),
-    relative(root, docPath(root, "workOrders")),
-  ];
-  // An untracked document is changed since a base tree only when that tree
-  // lacks it or holds other bytes: a --since tree written from this working
-  // tree already carries the untracked files it snapshotted.
-  const untrackedChangedSince = (base) =>
-    runGit(root, ["ls-files", "--others", "--exclude-standard", "--", ...roots])
-      .split("\n")
-      .filter((path) => path.endsWith(".md"))
-      .filter((path) => {
-        let committed;
-        try {
-          committed = runGit(root, [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            `${base}:${path}`,
-          ]).trim();
-        } catch {
-          return true;
-        }
-        return runGit(root, ["hash-object", "--", path]).trim() !== committed;
-      });
-  const changedSince = (base) => {
-    const changed = runGit(root, [
+  const roots = ["planning", "workOrders"].map((key) =>
+    relative(root, docPath(root, key)),
+  );
+  const changed = (base) =>
+    runGit(root, [
       "diff",
       "--name-only",
       "--diff-filter=AM",
       base,
+      reviewedTree,
       "--",
       ...roots,
     ])
       .split("\n")
       .filter((path) => path.endsWith(".md"))
-      .concat(untrackedChangedSince(base));
-    return [...new Set(changed)].sort();
-  };
-  let unique = changedSince(since);
-  if (!unique.length && fallback !== since) unique = changedSince(fallback);
-  if (!unique.length)
+      .sort();
+  let paths = changed(since);
+  if (!paths.length && fallback !== since) paths = changed(fallback);
+  if (!paths.length)
     refuse(
       "this planning branch changes no planning document or work order since its base",
     );
-  return unique.map((path) => ({
+  return paths.map((path) => ({
     path,
-    text: readFileSync(join(root, path), "utf8"),
+    text: runGit(root, ["show", reviewedTree + ":" + path], { trim: false }),
   }));
 }
 
@@ -506,7 +515,20 @@ function subjectDocuments(root, resolved, since, fallback = since) {
 async function planRoundBriefs(
   root,
   checkout,
-  { options, resolved, plan, priors, captures, reviewedTree },
+  {
+    options,
+    resolved,
+    plan,
+    priors,
+    captures,
+    reviewedTree,
+    filedOrder,
+    address,
+    recut,
+    items,
+    consumerIds,
+    changeReviewInstructions,
+  },
 ) {
   const { round, since, sinceSource } = plan;
   const stat = runGit(checkout, [
@@ -521,7 +543,9 @@ async function planRoundBriefs(
   // base: the merge base for round 1 and a recheck, the tree the earlier
   // round reviewed for the combined round, or what --since names; a base
   // since which nothing changed falls back to the branch's own base.
-  const documents = subjectDocuments(root, resolved, since, plan.documentsBase);
+  const documents = filedOrder
+    ? [{ path: resolved.orderPath, text: filedOrder }]
+    : subjectDocuments(root, resolved, since, plan.documentsBase, reviewedTree);
   const render = (batch) =>
     renderReviewBrief(root, {
       kind: options.kind,
@@ -544,6 +568,7 @@ async function planRoundBriefs(
         : documents,
       captures,
       part: options.part ?? null,
+      filedOrder: Boolean(filedOrder),
       ...(batch?.brief
         ? { batch: batch.brief, ceiling: CHANGE_REVIEW_BRIEF_CEILING }
         : {}),
@@ -552,12 +577,72 @@ async function planRoundBriefs(
   // into batches over more workers, never refused or narrowed for its size.
   const whole = await render(null);
   const measured = whole.brief.length;
+  const priorFindingIds = priors.flatMap((p) => p.findings.map((f) => f.id));
+  const assignment = (count, index) => ({
+    items: items.filter((_, n) => n % count === index),
+    consumerIds,
+    ...(recut
+      ? {
+          recut: {
+            ...recut,
+            assignments: recut.assignments.filter(
+              (_, n) => n % count === index,
+            ),
+          },
+        }
+      : {}),
+  });
+  // The final digest has a known width. Size the exact output instructions
+  // with that width before allocating any worker or return slot.
+  const instructions = (count, index) =>
+    changeReviewInstructions({
+      kind: options.kind,
+      round,
+      subject: resolved.subject,
+      priorFindingIds,
+      requestId: address + "/" + (index + 1) + "-" + "0".repeat(64),
+      ...assignment(count, index),
+    }).length;
+  let count = 1,
+    reserve = instructions(1, 0);
+  if (measured + reserve > CHANGE_REVIEW_BRIEF_CEILING) {
+    const index = documents.map((d, at) => ({
+      path: d.path,
+      batch: at + 1,
+      bytes: Buffer.byteLength(d.text),
+    }));
+    const fixed = (
+      await render({
+        paths: [],
+        brief: { number: 1, count: index.length, index },
+      })
+    ).brief.length;
+    const maxCount = Math.max(items.length, recut?.assignments.length ?? 0, 1);
+    while (fixed + reserve >= CHANGE_REVIEW_BRIEF_CEILING && count < maxCount) {
+      count = Math.min(count * 2, maxCount);
+      reserve = Array.from({ length: count }, (_, i) =>
+        instructions(count, i),
+      ).reduce((max, n) => Math.max(max, n), 0);
+    }
+  }
   const planned = await planBatches(
     render,
     documents,
     measured,
-    CHANGE_REVIEW_BRIEF_CEILING,
+    CHANGE_REVIEW_BRIEF_CEILING - reserve,
   );
+  if (planned.length < count) {
+    const index = planned.flatMap((b) =>
+      b.paths.map((path) => ({
+        path,
+        batch: b.number,
+        bytes: Buffer.byteLength(documents.find((d) => d.path === path).text),
+      })),
+    );
+    while (planned.length < count)
+      planned.push({ number: planned.length + 1, paths: [] });
+    for (const batch of planned) Object.assign(batch, { count, index });
+  }
   const batches = [];
   for (const batch of planned) {
     // One batch that points at a document is rendered again: the whole
@@ -574,11 +659,19 @@ async function planRoundBriefs(
               index: batch.index,
             },
           });
-    if (rendered.brief.length > CHANGE_REVIEW_BRIEF_CEILING)
+    const promptLength =
+      rendered.brief.trimEnd().length +
+      instructions(planned.length, batch.number - 1);
+    if (promptLength > CHANGE_REVIEW_BRIEF_CEILING)
       refuse(
-        `batch ${batch.number} of ${batch.count} renders ${rendered.brief.length} characters against the ceiling of ${CHANGE_REVIEW_BRIEF_CEILING}; shorten the captures before launching`,
+        `batch ${batch.number} of ${batch.count} renders ${promptLength} characters against the ceiling of ${CHANGE_REVIEW_BRIEF_CEILING}; shorten the captures before launching`,
       );
-    batches.push({ ...batch, ...rendered });
+    batches.push({
+      ...batch,
+      ...rendered,
+      promptLength,
+      ...assignment(planned.length, batch.number - 1),
+    });
   }
   return { stat, documents, measured, batches };
 }
@@ -715,7 +808,7 @@ function roundPlan(root, checkout, options, resolved, priors, usage) {
           last.record.review.round === 1 &&
           last.record.review.kind !== options.kind
             ? null
-            : last)(lastReview(subjectLane))
+            : last)(lastReview(root, subjectLane))
       : null,
     lane: ladder ? join(subjectLane, ladder.lane) : subjectLane,
   };
@@ -762,33 +855,15 @@ const partRule = (part) =>
 const findingLine = (finding) =>
   `- **${finding.id}** (${finding.severity}${finding.basis ? `; ${"criterion" in finding.basis ? `criterion ${finding.basis.criterion}` : `regression: ${finding.basis.regression}`}` : ""}) \`${finding.file || "no single file"}${finding.line ? `:${finding.line}` : ""}\`: ${finding.summary}`;
 
-const ITEM_DISPOSITIONS = ["acted on", "reviewed", "missing"];
-/** What a report owes beyond its findings, told to the worker in the brief
- * and checked by `reportRefusal` before anything is recorded. */
 const reportRules = (kind, captured) => [
-  ...(kind === "consistency"
+  ...(["consistency", "combined"].includes(kind)
     ? [
-        "End your report with this table, one row per consumer you traced, each naming the command you ran and what it showed; the generated pages and fixture manifests rows are required, and a consistency report without the table is not recorded:",
-        "",
-        "## Traced consumers",
-        "",
-        "| Changed contract | Consumer | Command | Result |",
-        "| --- | --- | --- | --- |",
-        "| generated pages | <path> | <command> | <result> |",
-        "| fixture manifests | <path> | <command> | <result> |",
-        "",
+        "Return tracedConsumers as typed rows. Name the changed contract, consumer, command run and observation. Include generated-pages and fixture-manifests.",
       ]
     : []),
   ...(captured
     ? [
-        "The operator's dispatch for this pass closes this brief. Answer every item and every later message in it in this table, saying where the subject acts on it or reviews it, or `missing`; quote none of the operator's words in your report, and name each item by its number and the subject's location:",
-        "",
-        "## Items",
-        "",
-        "| Item | Location in the subject | Disposition |",
-        "| --- | --- | --- |",
-        `| <number> | <document and section, or order and step> | ${ITEM_DISPOSITIONS.join(", ")} |`,
-        "",
+        "Answer the assigned capture items in items. Name each by its assigned id, with one disposition, its location or reason, and a separate note. Paraphrase the operator.",
       ]
     : []),
 ];
@@ -813,6 +888,7 @@ export async function renderReviewBrief(
     documents,
     captures = [],
     part = null,
+    filedOrder = false,
     batch = null,
     ceiling = null,
   },
@@ -839,7 +915,6 @@ export async function renderReviewBrief(
         )
       : [reviewerBriefs[kind]];
   const prior = priors.flatMap((report) => report.findings);
-  const checkout = resolved.target?.worktree ?? root;
   const rules = reportRules(kind, captures.length > 0);
   const head = [
     `# Change review: ${kind}, round ${round}, ${resolved.workOrder ?? `planning branch ${resolved.branch}`}`,
@@ -875,11 +950,11 @@ export async function renderReviewBrief(
     "",
     ...(resolved.target
       ? [
-          `This is ${resolved.workOrder}'s change in registered target ${resolved.target.repositoryId}: the checkout below is that target's worktree on ${resolved.target.branch}, and the order is the launchpad's, at ${root}.`,
+          `This is ${resolved.workOrder}'s change in registered target ${resolved.target.repositoryId}: the assigned checkout holds the target branch ${resolved.target.branch}. The brief carries the launchpad's order.`,
           "",
         ]
       : []),
-    `The checkout is ${checkout}. The reviewed tree is ${reviewedTree}: this checkout's working tree, untracked files included and ignored files left out, written as a Git tree. The base is ${since} (${sinceSource}). Read the change with \`git diff ${since} ${reviewedTree} -- <path>\` and a file as that tree holds it with \`git --no-pager show ${reviewedTree}:<path>\`, since another writer may change the checkout while you read, and open your report with the line \`Reviewed tree: ${reviewedTree}\`.${priorTree ? ` The earlier round reviewed tree ${priorTree}; \`git diff ${priorTree} ${reviewedTree}\` shows what its fixes changed.` : ""} The stat is:`,
+    `The assigned working directory contains the pinned checkout. The reviewed tree is ${reviewedTree}: this checkout's working tree, untracked files included and ignored files left out, written as a Git tree. The base is ${since} (${sinceSource}). Read the change with \`git diff ${since} ${reviewedTree} -- <path>\` and a file as that tree holds it with \`git --no-pager show ${reviewedTree}:<path>\`, since another writer may change the checkout while you read.${priorTree ? ` The earlier round reviewed tree ${priorTree}; \`git diff ${priorTree} ${reviewedTree}\` shows what its fixes changed.` : ""} The stat is:`,
     "",
     fence(stat.trim() || "(no change)"),
     ...(prior.length
@@ -911,12 +986,18 @@ export async function renderReviewBrief(
           "",
         ]
       : []),
+    ...(filedOrder
+      ? [
+          "Read the whole bound order at ../filed-order.md in the assigned review input.",
+          "",
+        ]
+      : []),
     ...documents.flatMap(documentBlock),
     ...(rules.length ? ["## Report", "", ...rules] : []),
   ].join("\n");
   if (!captures.length) return { brief: head, recordedBrief: head };
   const label = (capture) =>
-    `${capture.name}, ${capture.bytes} bytes, sha256 ${capture.sha256}:`;
+    `Capture of ${capture.bytes} bytes, sha256 ${capture.sha256}:`;
   const dispatch = (body) =>
     [
       "",
@@ -1021,336 +1102,9 @@ async function planBatches(render, documents, measured, ceiling) {
   }));
 }
 
-/** A report's headings one level deeper, so a batch's own `## Items` never
- * stands where the merged table must: each top-level heading the parser
- * reads at levels one to five that is written on one line, with its
- * opening marker, gains one more. Fenced code holds no heading, a level-six
- * heading has no deeper level, and an underlined heading has no marker. */
-const demoteHeadings = (text) =>
-  markdownHeadings(text)
-    .filter(
-      ({ depth, start, end }) =>
-        depth <= 5 && !text.slice(start, end).includes("\n"),
-    )
-    .reverse()
-    .reduce(
-      (demoted, { start }) =>
-        `${demoted.slice(0, start)}#${demoted.slice(start)}`,
-      text,
-    );
-
-/** Reserve every short prefixed id before assigning fallbacks for long ids,
- * so a fallback cannot take another finding's name in either input order.
- * Leave room for a later recheck's kind and round prefix. */
-const MERGED_ID_ROOM = 64 - "consistency.".length - "999.".length;
-function mergeFindings(parts) {
-  const named = parts.flatMap(({ batch, result }) =>
-    result.findings.map((finding, at) => ({
-      finding,
-      prefix: `b${batch.number}.`,
-      id: `b${batch.number}.${finding.id}`,
-      ordinal: at + 1,
-    })),
-  );
-  const used = new Set(
-    named.filter(({ id }) => id.length <= MERGED_ID_ROOM).map(({ id }) => id),
-  );
-  return named.map(({ finding, prefix, id, ordinal }) => {
-    if (id.length > MERGED_ID_ROOM) {
-      do id = `${prefix}F${ordinal++}`;
-      while (used.has(id));
-      used.add(id);
-    }
-    return { ...finding, id };
-  });
-}
-
-const ITEM_COLUMNS = [
-  ["item", /item/iu],
-  ["location", /location|where/iu],
-  ["disposition", /disposition|status/iu],
-];
-const TRACED_COLUMNS = [
-  ["changed contract", /contract/iu],
-  ["consumer", /consumer/iu],
-  ["command", /command/iu],
-  ["result", /result/iu],
-];
-/** The cells of a later batch's table row in the first table's column order,
- * using the validator's semantic columns. Extra columns match by name. */
-const alignRow = (header, table, row, required) => {
-  const name = (cell) => plain(cell).toLowerCase();
-  const target = headerColumns(header, required).columns;
-  const source = headerColumns(table.header, required).columns;
-  return header.map((cell, index) => {
-    const column = target.indexOf(index);
-    const at =
-      column < 0
-        ? table.header.findIndex((other) => name(other) === name(cell))
-        : source[column];
-    return at < 0 ? "" : (row[at] ?? "");
-  });
-};
-/** One validated result for a round reviewed in batches, with unique findings,
- * joined rechecks, and every batch's table rows ahead of the original bodies. */
-async function mergeBatchResults(parts, kind, priors = []) {
-  const findings = mergeFindings(parts);
-  // A prior finding is expected from the batch that carried its file; a
-  // batch that carried it and returned no recheck leaves it not held, so
-  // incomplete coverage never reads as confirmation.
-  const expectedBatches = (id) => {
-    const file = priors
-      .flatMap((report) => report.findings)
-      .find((finding) => finding.id === id)?.file;
-    return parts
-      .filter(({ batch }) => file && batch.paths.includes(file))
-      .map(({ batch }) => batch.number);
-  };
-  const rechecks = [];
-  for (const { batch, result } of parts)
-    for (const recheck of result.rechecks) {
-      const note = `batch ${batch.number}: ${recheck.note}`;
-      const existing = rechecks.find((row) => row.id === recheck.id);
-      if (!existing)
-        rechecks.push({
-          id: recheck.id,
-          outcome: recheck.outcome,
-          note,
-          judgedBy: [batch.number],
-        });
-      else {
-        existing.outcome =
-          existing.outcome === "held" && recheck.outcome === "held"
-            ? "held"
-            : "not-held";
-        existing.note = `${existing.note}; ${note}`;
-        existing.judgedBy.push(batch.number);
-      }
-    }
-  for (const recheck of rechecks) {
-    const missing = expectedBatches(recheck.id).filter(
-      (number) => !recheck.judgedBy.includes(number),
-    );
-    if (missing.length) {
-      recheck.outcome = "not-held";
-      recheck.note = `${recheck.note}; not judged by ${missing.map((number) => `batch ${number}`).join(", ")}, which carried its file`;
-    }
-    delete recheck.judgedBy;
-  }
-  const filesRead = [
-    ...new Set(parts.flatMap(({ result }) => result.filesRead)),
-  ];
-  const tables = [
-    ["Items", ITEM_COLUMNS],
-    ...(kind === "consistency" ? [["Traced consumers", TRACED_COLUMNS]] : []),
-  ]
-    .map(([title, required]) => {
-      const found = parts
-        .map(({ result }) => tableUnder(result.report, title))
-        .filter(Boolean);
-      if (!found.length) return null;
-      const header = found[0].header;
-      const rows = found.flatMap((table) =>
-        table.rows.map((row) => alignRow(header, table, row, required)),
-      );
-      return [
-        `## ${title}`,
-        "",
-        `| ${header.map(tableCell).join(" | ")} |`,
-        `| ${header.map(() => "---").join(" | ")} |`,
-        ...rows.map((row) => `| ${row.map(tableCell).join(" | ")} |`),
-        "",
-      ];
-    })
-    .filter(Boolean)
-    .flat();
-  const report = [
-    ...tables,
-    ...parts.flatMap(({ batch, result }) => [
-      `## Batch ${batch.number} of ${batch.count}`,
-      "",
-      `Documents: ${batch.paths.join(", ")}.`,
-      "",
-      demoteHeadings(result.report.trim()),
-      "",
-    ]),
-  ].join("\n");
-  const { validateChangeReviewResult } = await skeleton(
-    "change-review-protocol",
-  );
-  return validateChangeReviewResult(
-    { schemaVersion: 1, findings, rechecks, filesRead, report },
-    {
-      review: {
-        priorFindingIds: priors.flatMap((prior) =>
-          prior.findings.map(({ id }) => id),
-        ),
-      },
-    },
-  );
-}
-
-/** One Markdown table under a heading named `title`: its header cells and
- * its rows' cells, an escaped pipe read as a pipe, or null when no table
- * directly follows the first heading that names it. */
-function tableUnder(text, title) {
-  // Only an actual report section can supply its table: a top-level heading
-  // and the block after it. Code, quotations and HTML examples are other
-  // blocks even when their text matches.
-  const tree = parseMarkdown(text);
-  const named = new RegExp(`^${title}\\b`, "iu");
-  const heading = markdownHeadings(text, tree).find((found) =>
-    named.test(found.title),
-  );
-  if (!heading) return null;
-  const blocks = tree.children;
-  const next =
-    blocks[
-      blocks.findIndex((node) => node.position.start.offset === heading.start) +
-        1
-    ];
-  if (next?.type !== "table") return null;
-  const [header, ...rows] = markdownTables(text, tree)
-    .find((table) => table.start === next.position.start.offset)
-    .rows.map((row) => row.cells);
-  return { header, rows };
-}
-/** A cell as a table row writes it: a pipe in its text escaped. */
-const tableCell = (cell) => cell.replaceAll("|", "\\|");
-/** A cell's words without Markdown emphasis or code marks; a cell still
- * holding the brief's `<placeholder>` says nothing. */
-const plain = (cell) => {
-  const words = (cell ?? "").replace(/[`*_]/gu, "").trim();
-  return /^<[^<>]*>$/u.test(words) ? "" : words;
-};
-/** Whether a cell says what was done or found: a dash, a question mark or a
- * word for nothing done (n/a, not run, tbd) says nothing, while "none" can
- * be a command's result, such as a search that found nothing. */
-const NOTHING =
-  /^(?:[-\u2013\u2014.?]+|n\/?a|none|not run|not checked|tbd|todo|skipped)$/iu;
-const filled = (cell, { noneIsResult = false } = {}) => {
-  const words = plain(cell);
-  return (
-    Boolean(words) &&
-    (!NOTHING.test(words) || (noneIsResult && /^none$/iu.test(words)))
-  );
-};
-/** Each required column's index in a table's header, read from the one cell
- * that names it: a column no cell names is missing, and one that two cells
- * name, or that shares its cell with another column, is ambiguous, so every
- * required cell of a row is read from a column of its own. */
-function headerColumns(header, required) {
-  const names = header.map((cell) => plain(cell));
-  const hits = required.map(([, pattern]) =>
-    names.flatMap((name, index) => (pattern.test(name) ? [index] : [])),
-  );
-  const all = hits.flat();
-  const shared = new Set(all.filter((index, at) => all.indexOf(index) !== at));
-  return {
-    missing: required.filter((_, at) => !hits[at].length).map(([name]) => name),
-    ambiguous: required
-      .filter(
-        (_, at) =>
-          hits[at].length > 1 || hits[at].some((index) => shared.has(index)),
-      )
-      .map(([name]) => name),
-    columns: hits.map((list) => list[0]),
-  };
-}
-
-/** Why a consistency report cannot be recorded: its `Traced consumers` table
- * is missing, lacks a column, is empty, leaves a consumer, command or result
- * unfilled, or has no generated pages or fixture manifests row. Null when it
- * is whole. */
-export function tracedConsumersRefusal(text) {
-  const named =
-    "a consistency report carries a `Traced consumers` table (changed contract, consumer, command, result)";
-  const table = tableUnder(text, "Traced consumers");
-  if (!table) return `${named}, and this report has none`;
-  const { missing, ambiguous, columns } = headerColumns(
-    table.header,
-    TRACED_COLUMNS,
-  );
-  if (missing.length)
-    return `${named}; this report's table has no ${missing.join(", ")} column`;
-  if (ambiguous.length)
-    return `${named}, each in a column of its own; this report's table names ${ambiguous.join(" and ")} in a shared or repeated header cell`;
-  const rows = table.rows.filter((row) => row.some((cell) => plain(cell)));
-  if (!rows.length)
-    return `the \`Traced consumers\` table is empty: ${named} with a row for each consumer traced`;
-  // A row traces one consumer: it names the consumer, the command run on it
-  // and what that showed.
-  const unfilled = rows.filter(
-    (row) =>
-      !filled(row[columns[1]]) ||
-      !filled(row[columns[2]]) ||
-      !filled(row[columns[3]], { noneIsResult: true }),
-  );
-  if (unfilled.length)
-    return `the \`Traced consumers\` table has ${unfilled.length} row${unfilled.length === 1 ? "" : "s"} without the consumer traced, the command run or its result`;
-  for (const [name, pattern] of [
-    ["generated pages", /generated page/iu],
-    ["fixture manifests", /fixture manifest/iu],
-  ])
-    if (!rows.some((row) => pattern.test(plain(row[columns[0]]))))
-      return `the \`Traced consumers\` table has no ${name} row; name the command run there and its result`;
-  return null;
-}
-
-/** The `## Items` table a criteria review given the operator's dispatch
- * returns: a refusal when it is missing, lacks a column, is empty, names a
- * disposition outside acted on, reviewed and missing, leaves a row's item
- * unnamed, or leaves an acted-on or reviewed row without its location in the
- * subject (a missing item has none); else the items it names. */
-export function itemsTable(text) {
-  const named =
-    "a criteria review given the operator's dispatch answers it in an `## Items` table (item, location in the subject, disposition)";
-  const table = tableUnder(text, "Items");
-  if (!table) return { refusal: `${named}, and this report has none` };
-  const { missing, ambiguous, columns } = headerColumns(
-    table.header,
-    ITEM_COLUMNS,
-  );
-  if (missing.length)
-    return {
-      refusal: `${named}; this report's table lacks one of those columns`,
-    };
-  if (ambiguous.length)
-    return {
-      refusal: `${named}, each in a column of its own; this report's table names ${ambiguous.join(" and ")} in a shared or repeated header cell`,
-    };
-  const rows = table.rows.filter((row) => row.some((cell) => plain(cell)));
-  if (!rows.length)
-    return { refusal: `the \`## Items\` table is empty: ${named}` };
-  const outside = rows.filter(
-    (row) => !ITEM_DISPOSITIONS.includes(plain(row[columns[2]]).toLowerCase()),
-  );
-  if (outside.length)
-    return {
-      refusal: `the \`## Items\` table's disposition is one of ${ITEM_DISPOSITIONS.join(", ")}; ${outside.length} row${outside.length === 1 ? "" : "s"} name${outside.length === 1 ? "s" : ""} another`,
-    };
-  const count = (list, noun) =>
-    `${list.length} ${noun}${list.length === 1 ? "" : "s"}`;
-  const unnamed = rows.filter((row) => !filled(row[columns[0]]));
-  if (unnamed.length)
-    return {
-      refusal: `the \`## Items\` table has ${count(unnamed, "row")} that name${unnamed.length === 1 ? "s" : ""} no item`,
-    };
-  const unplaced = rows.filter(
-    (row) =>
-      plain(row[columns[2]]).toLowerCase() !== "missing" &&
-      !filled(row[columns[1]]),
-  );
-  if (unplaced.length)
-    return {
-      refusal: `the \`## Items\` table has ${count(unplaced, "acted-on or reviewed row")} without the item's location in the subject`,
-    };
-  return { refusal: null, items: rows.map((row) => plain(row[columns[0]])) };
-}
-
 const OMITTED = "[the operator's words, omitted]";
 const ITEM_MARKER =
-  /^\s*(?:>\s*)*(?:[-*+]|\(?\d{1,3}(?:\.\d{1,3})*[.)]?|[a-z][.)])\s+/u;
+  /^\s*(?:>\s*)*(?<marker>[-*+]|\(?(?<number>\d{1,3}(?:\.\d{1,3})*)[.)]?|\(?(?<letter>[a-z])[.)])\s+/u;
 /** A text's words, lowercased, with their spans. A JSON escape reads as a
  * space, so words quoted inside a findings object's report field match as
  * they do in prose. */
@@ -1366,27 +1120,11 @@ const wordSpans = (text) => {
     }),
   );
 };
-/** Every string the record keeps from the worker's return, with each passage
- * it quotes from the operator's captures replaced, so no record keeps the
- * operator's words: the report, each finding's summary, file and basis, each
- * recheck's note, each path read and the returned text; only the identifiers
- * and the closed words (severity, outcome) stay as they are. Also how many
- * passages the return held: in its returned text when the record keeps one,
- * else in those fields. A passage is any run of six or more consecutive words
- * of a capture line, its item marker left out and whatever marks or
- * punctuation surround the words, or the three to five words of a whole line
- * of twenty characters or more, marker included, quoted with or without the
- * marker; a shorter line (a heading, a bare item number) is no quotation, and
- * neither are the words the brief's own report rules gave the worker, such as
- * a table's header, even where a capture repeats them. */
-function omitDispatch(
-  captures,
-  kind,
-  { report, text, findings, rechecks, filesRead },
-) {
+// Fingerprints let a prepared recorder screen passages even after the original
+// capture moves. The allocation retains no capture text.
+function captureFingerprints(captures, kind) {
   const RUN = 6;
-  // The brief's own report rules: words a capture shares with them are the
-  // protocol's, which the report must keep for its tables to stand.
+  // A phrase shared with the public instructions can remain in the report.
   const protocol = new Set();
   const ruled = wordSpans(reportRules(kind, true).join("\n")).map(
     (span) => span.word,
@@ -1406,16 +1144,24 @@ function omitDispatch(
       if (words.length >= RUN)
         for (let index = 0; index + RUN <= words.length; index++) {
           const run = words.slice(index, index + RUN).join(" ");
-          if (!protocol.has(run)) runs.add(run);
+          if (!protocol.has(run)) runs.add(sha256(run));
         }
       else if (
         words.length >= 3 &&
         line.trim().length >= 20 &&
         !protocol.has(words.join(" "))
       )
-        lines.add(words.join(" "));
+        lines.add(sha256(words.join(" ")));
     }
-  const omit = (value) => {
+  return { runs: [...runs], lines: [...lines] };
+}
+
+function captureOmission(fingerprints) {
+  const RUN = 6;
+  const runs = new Set(fingerprints.runs),
+    lines = new Set(fingerprints.lines);
+  return (value) => {
+    if (!runs.size && !lines.size) return { body: value, count: 0 };
     const body = String(value ?? "");
     const spans = wordSpans(body);
     const joined = (from, size) =>
@@ -1429,13 +1175,16 @@ function omitDispatch(
       let last = -1;
       for (
         let window = index;
-        window + RUN <= spans.length && runs.has(joined(window, RUN));
+        window + RUN <= spans.length && runs.has(sha256(joined(window, RUN)));
         window++
       )
         last = window + RUN - 1;
       if (last < 0)
         for (const size of [5, 4, 3])
-          if (index + size <= spans.length && lines.has(joined(index, size))) {
+          if (
+            index + size <= spans.length &&
+            lines.has(sha256(joined(index, size)))
+          ) {
             last = index + size - 1;
             break;
           }
@@ -1454,131 +1203,7 @@ function omitDispatch(
     }
     return { body: `${kept}${body.slice(at)}`, count: cuts.length };
   };
-  let found = 0;
-  const keep = (value) => {
-    const kept = omit(value);
-    found += kept.count;
-    return kept.body;
-  };
-  const kept = {
-    report: keep(report),
-    findings: findings.map((finding) => ({
-      ...finding,
-      summary: keep(finding.summary),
-      file: keep(finding.file),
-      basis:
-        finding.basis &&
-        Object.fromEntries(
-          Object.entries(finding.basis).map(([key, value]) => [
-            key,
-            keep(value),
-          ]),
-        ),
-    })),
-    rechecks: rechecks.map((recheck) => ({
-      ...recheck,
-      note: keep(recheck.note),
-    })),
-    filesRead: filesRead.map(keep),
-  };
-  if (text === undefined) return { ...kept, text: undefined, count: found };
-  const returned = omit(text);
-  return { ...kept, text: returned.body, count: returned.count };
 }
-const omittedAdvisory = (count) =>
-  count
-    ? `DotLn advisory: ${count} quoted passage${count === 1 ? "" : "s"} of the operator's dispatch ${count === 1 ? "was" : "were"} omitted from the record.\n`
-    : "";
-
-/** Why a returned report cannot be recorded as this review, or null. */
-function reportRefusal(kind, captured, text) {
-  if (kind === "consistency") {
-    const reason = tracedConsumersRefusal(text);
-    if (reason) return reason;
-  }
-  return captured ? itemsTable(text).refusal : null;
-}
-
-/** Why a report cannot be recorded: the rules it fails as returned, or those
- * the body to be written fails once the dispatch's quoted words are omitted
- * from it, so a recorded report always meets them. */
-function recordedReportRefusal(kind, captured, returned, written) {
-  const refusal = reportRefusal(kind, captured, returned);
-  if (refusal) return refusal;
-  const kept = reportRefusal(kind, captured, written);
-  return kept ? `with the operator's quoted words omitted, ${kept}` : null;
-}
-
-/** A report the round does not record is kept for the executor to read: the
- * worker's text with the operator's quoted words left out, in the round's
- * lane under a name that says what it is and never under the round's own, so
- * the round still has no report. `mark` is `refused` for the report that was
- * refused and `unrecorded` for a batch's report that passed before another
- * was. Returns the path written, relative to the launchpad. */
-function keepUnrecorded(root, lane, name, mark, text, why) {
-  mkdirSync(lane, { recursive: true, mode: 0o700 });
-  let path = join(lane, `${name}.${mark}.md`);
-  for (let again = 2; existsSync(path); again++)
-    path = join(lane, `${name}.${mark}-${again}.md`);
-  writeFileSync(path, `${why}\n\n${text.trim()}\n`, {
-    flag: "wx",
-    mode: 0o600,
-  });
-  return relative(root, path);
-}
-const REFUSED_NOTE = (refusal) =>
-  `Not this round's record. The helper refused this report, since ${refusal}.`;
-const UNRECORDED_NOTE =
-  "Not this round's record. This batch's report passed; the round ended at another batch (a refused report, no report, or a launch that was refused) and records none.";
-/** What a kept report holds: the worker's findings, rechecks and files read
- * as a recorded report lists them, then its text, the operator's quoted
- * words already left out. On the helper's route the worker's result lives
- * only in this process, so the kept file is its one copy. */
-const keptBody = (result) =>
-  [
-    "## Findings",
-    "",
-    ...(result.findings?.length ? result.findings.map(findingLine) : ["None."]),
-    ...(result.rechecks?.length
-      ? [
-          "",
-          "## Rechecks",
-          "",
-          ...result.rechecks.map(
-            (row) => `- ${row.id}: ${row.outcome}. ${row.note}`,
-          ),
-        ]
-      : []),
-    "",
-    "## Files read",
-    "",
-    ...(result.filesRead?.length
-      ? result.filesRead.map((path) => `- \`${path}\``)
-      : ["None reported."]),
-    "",
-    "## The worker's report",
-    "",
-    (result.report ?? "").trim() || "(empty)",
-  ].join("\n");
-
-/** The numbered items of the operator's captures that an `## Items` table
- * names no row for: a reading aid for the executor, never a refusal, since a
- * capture's numbering is the operator's own and may count other things. */
-function unansweredItems(captures, text) {
-  if (!captures.length) return [];
-  const answered = new Set(
-    (itemsTable(text).items ?? []).flatMap(
-      (item) => /\d{1,3}/u.exec(item)?.[0] ?? [],
-    ),
-  );
-  const numbered = captures.flatMap((capture) =>
-    [...capture.text.matchAll(/^\s{0,3}(\d{1,3})[.)]\s/gmu)].map(
-      (match) => match[1],
-    ),
-  );
-  return [...new Set(numbered)].filter((item) => !answered.has(item));
-}
-
 /** One row in the session's harness journal, the same file the hooks write,
  * so `harness usage` and a verifier read the launch beside the session's
  * other calls. Without a session variable there is no journal to write. */
@@ -1688,26 +1313,35 @@ const SELECTION_TEXT = {
 
 /** The Markdown report of one record, the helper's own and the one an
  * executor writes for an Agent-route worker's returned text. */
-export function renderReport(record) {
+export function renderReport(record, viewPath, screen = (text) => text) {
   const counts = (severity) =>
     record.findings.filter((finding) => finding.severity === severity).length;
   const tokens = record.tokens.value ?? "unknown";
-  return [
+  const priorLinks = record.prior.map((path) => {
+    if (!viewPath) return path;
+    const href = relative(dirname(viewPath), path)
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/");
+    return (
+      "[" + basename(path).replace(/[\[\]\\]/g, "\\$&") + "](" + href + ")"
+    );
+  });
+  const header = [
     `# Change review: ${record.review.kind}, round ${record.review.round}, ${record.workOrder ?? `planning branch ${record.branch}`}`,
     "",
     `- Host: ${record.host} (\`${record.transport}\` ${record.harnessVersion}); model \`${record.model.value}\` at effort \`${record.effort.value}\`, ${SOURCE_TEXT[record.model.source] ?? record.model.source}${record.option ? `; name \`${record.option.name}\`, ${SELECTION_TEXT[record.option.selection] ?? record.option.selection}` : ""}; host readback: ${record.readback ? record.readback.models.join(", ") : "none printed"}; effective effort unknown.`,
     ...(record.target
       ? [
-          `- Target: ${record.target.repositoryId}, worktree \`${record.target.worktree}\`, activation base \`${record.target.baseCommit}\`.`,
+          `- Target: ${record.target.repositoryId}, worktree \`${record.target.worktree ?? record.target.worktreeDigest}\`, activation base \`${record.target.baseCommit}\`.`,
         ]
       : []),
     `- Reviewed tree \`${record.reviewedTree}\`${record.reviewedTreeSource ? ` (${record.reviewedTreeSource})` : ""} against \`${record.since}\` (${record.sinceSource})${record.priorReviewedTree ? `; the earlier round reviewed \`${record.priorReviewedTree}\`` : ""}${record.ladder ? `; its ladder's base \`${record.ladder.base}\`` : ""}.`,
-    `- Started ${record.startedAt}, ended ${record.endedAt}: ${formatDuration(record.durationMs)}; tokens ${tokens} (${record.tokens.source}).`,
+    `- Started ${record.startedAt ?? "at an unknown time"}, ended ${record.endedAt}: ${record.durationMs === null ? "duration unknown" : formatDuration(record.durationMs)}; tokens ${tokens} (${record.tokens.source}).`,
     `- Findings: ${record.findings.length} (${counts("blocking")} blocking, ${counts("should-fix")} should-fix, ${counts("note")} notes).`,
-    `- Checkout: ${record.checkout.unchanged ? "unchanged across the episode" : `its contents changed during the episode, by the worker or another writer: ${record.checkout.changed.join(", ")}`}.`,
-    ...(record.prior.length
-      ? [`- Rechecked: ${record.prior.join(", ")}.`]
-      : []),
+    `- Checkout: ${record.checkout.unchanged === null ? "the worker used the prepared input; the mutable checkout was not observed" : record.checkout.unchanged ? "unchanged across the episode" : `its contents changed during the episode, by the worker or another writer: ${record.checkout.changed.join(", ")}`}.`,
+  ];
+  const body = [
     ...(record.captures?.length
       ? [
           `- The operator's dispatch: ${record.captures.map((capture) => `${capture.bytes} bytes, sha256 \`${capture.sha256}\``).join("; ")}; its bytes are not recorded.`,
@@ -1736,6 +1370,76 @@ export function renderReport(record) {
         ]
       : []),
     "",
+    ...(record.items?.length
+      ? [
+          "## Items",
+          "",
+          ...record.items.map(
+            (row) =>
+              `- **${row.id}** — ${row.disposition}. ${row.location}${row.note ? " — " + row.note : ""}`,
+          ),
+          "",
+        ]
+      : []),
+    ...(record.tracedConsumers?.length
+      ? [
+          "## Traced consumers",
+          "",
+          ...record.tracedConsumers.map(
+            (row) =>
+              `- **${row.consumer}** — ${row.contract}. ${row.command}. ${row.observation}`,
+          ),
+          "",
+        ]
+      : []),
+    ...(record.recut?.length
+      ? [
+          "## Re-cut answers",
+          "",
+          ...record.recut.flatMap((row) => [
+            "- **" +
+              row.key +
+              "** — " +
+              (row.decision ?? row.judgment) +
+              ". " +
+              (row.repair ?? row.reason ?? row.replacement),
+            ...(row.retiredEvidence
+              ? ["  Evidence retired: " + row.retiredEvidence]
+              : []),
+            ...(row.ownerCut
+              ? [
+                  "  Filed order " +
+                    row.ownerCut.revision +
+                    ": " +
+                    row.ownerCut.passage,
+                ]
+              : []),
+            "  Source reports: " +
+              row.reports
+                .map(
+                  (ref) =>
+                    ref.id +
+                    " (" +
+                    ref.digest +
+                    ", completion " +
+                    ref.completionId +
+                    ")",
+                )
+                .join(", ") +
+              ".",
+            ...(row.priorRound
+              ? [
+                  "  Planner round " +
+                    row.priorRound.id +
+                    " (" +
+                    row.priorRound.digest +
+                    ").",
+                ]
+              : []),
+          ]),
+          "",
+        ]
+      : []),
     "## Files read",
     "",
     ...(record.filesRead.length
@@ -1746,6 +1450,14 @@ export function renderReport(record) {
     "",
     record.report.trim() || "(empty)",
     "",
+  ];
+  if (!priorLinks.length) return screen([...header, ...body].join("\n"));
+  // These destinations come from the accepted prior identities. Screen the
+  // assembled worker text on either side of the generated provenance link.
+  return [
+    screen(header.join("\n")),
+    `- Rechecked: ${priorLinks.join(", ")}.`,
+    screen(body.join("\n")),
   ].join("\n");
 }
 
@@ -1759,7 +1471,7 @@ const roundFields = (plan, resolved, priors, captures) => ({
   target: resolved.target
     ? {
         repositoryId: resolved.target.repositoryId,
-        worktree: resolved.target.worktree,
+        worktreeDigest: sha256(resolved.target.worktree),
         baseCommit: resolved.target.baseCommit,
       }
     : null,
@@ -1774,19 +1486,624 @@ const roundFields = (plan, resolved, priors, captures) => ({
   })),
 });
 
-/**
- * Run one change review. Returns the printed line and the written paths; a
- * dry run returns the argv it would launch and the brief it renders and writes
- * no report (the reviewed tree's objects still land in the repository's
- * object store).
- * @param {string} root
- * @param {readonly string[]} args
- * @param {{write?: (text: string) => void}} [io]
- */
-export async function runChangeReview(
+function assignedItems(captures) {
+  const repeats = new Map();
+  return captures.flatMap((capture) => {
+    const occurrence = repeats.get(capture.sha256) ?? 0;
+    repeats.set(capture.sha256, occurrence + 1);
+    const positions = new Map();
+    const visit = (node) => {
+      if (node.type === "list") {
+        node.children.forEach((item, index) => {
+          const offset = item.position.start.offset;
+          const marker = ITEM_MARKER.exec(capture.text.slice(offset));
+          positions.set(
+            offset,
+            marker?.groups.number ?? String((node.start ?? 1) + index),
+          );
+        });
+      } else if (node.type === "paragraph") {
+        // CommonMark keeps continued numbering after a preamble and markers
+        // such as (2) inside prose. Only paragraph lines can contribute here.
+        const start = node.position.start.offset;
+        let offset = capture.text.lastIndexOf("\n", start - 1) + 1;
+        for (const line of capture.text
+          .slice(offset, node.position.end.offset)
+          .split("\n")) {
+          const marker = ITEM_MARKER.exec(line);
+          if (marker?.groups.number || marker?.groups.letter) {
+            const at = offset + marker[0].indexOf(marker.groups.marker);
+            if (!positions.has(at))
+              positions.set(at, marker.groups.number ?? marker.groups.letter);
+          }
+          offset += line.length + 1;
+        }
+      }
+      node.children?.forEach(visit);
+    };
+    visit(parseMarkdown(capture.text));
+    const entries = [...positions]
+      .sort(([left], [right]) => left - right)
+      .map(([offset, display]) => ({ offset, display }));
+    if (!entries.length) entries.push({ offset: 0, display: "message" });
+    return entries.map(({ offset, display }) => ({
+      id: "I" + digestOf([capture.sha256, occurrence, offset]).slice(0, 24),
+      display,
+      captureSha256: capture.sha256,
+      offset,
+    }));
+  });
+}
+
+function incomplete(root, failure, write) {
+  const level = stopLevel(root, "record-input");
+  const line = "review incomplete: " + failure;
+  if (level === "refuse") write(stopRefusal("record-input", line) + "\n");
+  else if (level === "advise")
+    write("DotLn advisory: " + stopAdvisory("record-input", line) + "\n");
+  return {
+    status: "incomplete",
+    failure,
+    report: null,
+    record: null,
+    ...(level === "refuse" ? { refused: failure } : {}),
+  };
+}
+
+// Screen before validation so an unknown key or a bad reference cannot leak
+// through a diagnostic. A re-cut is exact text, including its source passage.
+function screenReturn(root, bound, value, exact = false) {
+  const omit = captureOmission(bound.value.fingerprints);
+  const fields = new Set([
+    "schemaVersion",
+    "requestId",
+    "findings",
+    "id",
+    "severity",
+    "summary",
+    "file",
+    "line",
+    "basis",
+    "criterion",
+    "regression",
+    "rechecks",
+    "outcome",
+    "note",
+    "filesRead",
+    "report",
+    "items",
+    "disposition",
+    "location",
+    "tracedConsumers",
+    "consumer",
+    "contract",
+    "command",
+    "observation",
+    "recut",
+    "key",
+    "reports",
+    "digest",
+    "completionId",
+    "completionDigest",
+    "role",
+    "decision",
+    "repair",
+    "replacement",
+    "retiredEvidence",
+    "ownerCut",
+    "revision",
+    "passage",
+    "priorRound",
+    "judgment",
+    "reason",
+  ]);
+  const inspect = (text, field, exact) => {
+    const kept = omit(text);
+    if (
+      (exact && kept.count) ||
+      privatePathLines("review.md", text).length ||
+      privatePathLines("review.json", text).length ||
+      screenPlanPassage(root, {}, text).status === "refused"
+    )
+      refuse("protected content in " + field);
+    return kept.body;
+  };
+  const visit = (v, field, exact) => {
+    if (typeof v === "string") return inspect(v, field, exact);
+    if (Array.isArray(v)) return v.map((row) => visit(row, field, exact));
+    if (!v || typeof v !== "object") return v;
+    return Object.fromEntries(
+      Object.entries(v).map(([key, row]) => {
+        inspect(key, "field name", true);
+        return [
+          key,
+          visit(
+            row,
+            fields.has(key) ? key : "unknown field",
+            exact ||
+              [
+                "recut",
+                "id",
+                "requestId",
+                "file",
+                "filesRead",
+                "consumer",
+                "criterion",
+                "location",
+                "disposition",
+                "outcome",
+                "severity",
+              ].includes(key),
+          ),
+        ];
+      }),
+    );
+  };
+  return visit(value, "result", exact);
+}
+
+function safeFailure(root, bound, error) {
+  const text = error instanceof Error ? error.message : String(error);
+  if (
+    captureOmission(bound.value.fingerprints)(text).count ||
+    screenPlanPassage(root, {}, text).status === "refused" ||
+    privatePathLines("review.md", text).length ||
+    privatePathLines("review.json", text).length
+  )
+    return "review input or transport unavailable";
+  return text;
+}
+
+const slotName = (mode, host) =>
+  mode === "session"
+    ? "reply.json"
+    : host === "codex"
+      ? "last-message.txt"
+      : "result.json";
+function gitlinks(input, tree) {
+  const entries = runGitPathList(input, [
+    ...HOST_GIT_READ,
+    "ls-tree",
+    "-r",
+    "-z",
+    tree,
+  ]);
+  return entries.flatMap((entry) => {
+    const link = /^160000 commit ([a-f0-9]{40,64})\t(.+)$/su.exec(entry);
+    return link ? [{ commit: link[1], path: link[2] }] : [];
+  });
+}
+
+function pinnedTreeMatches(input, tree) {
+  const refsPath = join(input, ".git", "dotln-unpopulated-gitlinks.json");
+  const unpopulated = existsSync(refsPath)
+    ? JSON.parse(readFileSync(refsPath, "utf8"))
+    : [];
+  const links = gitlinks(input, tree);
+  if (
+    !Array.isArray(unpopulated) ||
+    unpopulated.some((path) => !links.some((link) => link.path === path))
+  )
+    return false;
+  const only = new Set(unpopulated);
+  if (unpopulated.some((path) => !emptyGitlink(join(input, path))))
+    return false;
+  if (
+    workingTree(
+      input,
+      HOST_GIT_READ,
+      links.filter((link) => only.has(link.path)),
+    ) !== tree
+  )
+    return false;
+  return links
+    .filter((link) => !only.has(link.path))
+    .every(({ path, commit }) => {
+      const nested = join(input, path);
+      return (
+        runGit(nested, [...HOST_GIT_READ, "rev-parse", "HEAD"]) === commit &&
+        pinnedTreeMatches(nested, treeOf(nested, commit, "submodule"))
+      );
+    });
+}
+
+function emptyGitlink(path) {
+  const entry = lstatSync(path, { throwIfNoEntry: false });
+  return !entry || (entry.isDirectory() && readdirSync(path).length === 0);
+}
+
+function materializeGitlinks(checkout, input, tree) {
+  const unpopulated = [];
+  for (const { commit, path } of gitlinks(input, tree)) {
+    const source = join(checkout, path),
+      destination = join(input, path);
+    if (emptyGitlink(source)) {
+      unpopulated.push(path);
+      continue;
+    }
+    if (
+      runGit(source, [...HOST_GIT_READ, "rev-parse", "--show-toplevel"]) !==
+      realpathSync(source)
+    )
+      refuse("pinned submodule unavailable");
+    runGit(source, [
+      ...HOST_GIT_READ,
+      "clone",
+      "--local",
+      "--no-checkout",
+      "--quiet",
+      "--",
+      source,
+      destination,
+    ]);
+    runGit(destination, [...HOST_GIT_READ, "remote", "remove", "origin"]);
+    runGit(destination, [
+      ...HOST_GIT_READ,
+      "checkout",
+      "--quiet",
+      "--detach",
+      commit,
+    ]);
+    materializeGitlinks(source, destination, commit);
+  }
+  if (unpopulated.length)
+    writeFileSync(
+      join(input, ".git", "dotln-unpopulated-gitlinks.json"),
+      JSON.stringify(unpopulated),
+      { flag: "wx", mode: 0o400 },
+    );
+}
+
+function provideProbeRuntime(checkout, input) {
+  if (
+    !containedRegularFile(join(input, "scripts/harness.mjs"), input) ||
+    !containedRegularFile(join(input, "package-lock.json"), input)
+  )
+    return;
+  if (hasPackageSources(input)) {
+    if (!buildFreshness(checkout).current) return;
+    for (const name of runtimePackageNames(input)) {
+      const dist = "packages/" + name + "/dist";
+      if (existsSync(join(checkout, dist)) && !existsSync(join(input, dist)))
+        cpSync(join(checkout, dist), join(input, dist), { recursive: true });
+    }
+    mkdirSync(join(input, ".runtime"), { recursive: true });
+    copyFileSync(
+      join(checkout, ".runtime/build-freshness.json"),
+      join(input, ".runtime/build-freshness.json"),
+    );
+    if (!buildFreshness(input).current)
+      refuse("probe build differs from the pinned sources");
+  } else if (!isKitRoot(input)) return;
+  // Install the pinned public package archives in the copy. A workspace
+  // link then resolves inside this checkout, and package scripts never run.
+  if (!installReviewDependencies(checkout, input))
+    process.stderr.write(
+      "DotLn advisory: the pinned source is available; its bounded-test dependencies could not be provisioned from the active cache or the verified archives retained at build time.\n",
+    );
+}
+
+function pinnedInput(checkout, tree, directory, withKitRuntime) {
+  const input = join(directory, "subject");
+  if (!existsSync(input)) {
+    runGit(checkout, [
+      ...HOST_GIT_READ,
+      "clone",
+      "--local",
+      "--no-checkout",
+      "--quiet",
+      "--",
+      checkout,
+      input,
+    ]);
+    runGit(input, [...HOST_GIT_READ, "remote", "remove", "origin"]);
+    runGit(input, [...HOST_GIT_READ, "read-tree", "--reset", "-u", tree]);
+    materializeGitlinks(checkout, input, tree);
+    if (withKitRuntime) provideProbeRuntime(checkout, input);
+  }
+  if (!pinnedTreeMatches(input, tree)) refuse("pinned input unavailable");
+  return realpathSync(input);
+}
+
+function attestation(extra) {
+  const host = extra.host ?? "unknown",
+    model = extra.model ?? "unknown",
+    effort = extra.effort ?? "unknown";
+  const durationMs =
+    extra.durationMs === undefined ? null : Number(extra.durationMs);
+  const endedAt = new Date();
+  return {
+    host,
+    transport: "agent-tool",
+    harnessVersion: "unknown",
+    model: {
+      value: model,
+      source: extra.model ? "recorder-attested" : "unavailable",
+    },
+    effort: {
+      value: effort,
+      source: extra.effort ? "recorder-attested" : "unavailable",
+    },
+    readback: null,
+    startedAt:
+      durationMs === null
+        ? null
+        : new Date(+endedAt - durationMs).toISOString(),
+    endedAt: endedAt.toISOString(),
+    durationMs,
+    tokens: {
+      value: extra.tokens === undefined ? null : Number(extra.tokens),
+      source: extra.tokens === undefined ? "unavailable" : "agent-tool-usage",
+    },
+    costUsd: null,
+    turns: null,
+    checkout: { unchanged: null, changed: [] },
+  };
+}
+
+function decodeWhole(bytes) {
+  try {
+    return parseReviewJson(
+      new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes),
+    );
+  } catch (error) {
+    if (error.message.includes("duplicate JSON member"))
+      refuse("duplicate JSON member");
+    refuse("one whole JSON result required");
+  }
+}
+function readSlot(slot) {
+  if (realpathSync(slot) !== slot) refuse("return channel differs");
+  const fd = openSync(
+    slot,
+    constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+  );
+  try {
+    const info = fstatSync(fd);
+    if (!info.isFile() || info.nlink !== 1) refuse("return channel differs");
+    return readFileSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+}
+function inputAvailable(bound, index) {
+  const input = join(bound.value.scratch, "subject");
+  const recut = bound.value.batches[index].recut;
+  try {
+    return (
+      pinnedTreeMatches(input, bound.value.common.reviewedTree) &&
+      (!recut ||
+        sha256(readFileSync(join(bound.value.scratch, "filed-order.md"))) ===
+          recut.filedDigest)
+    );
+  } catch {
+    return false;
+  }
+}
+function admitBytes(root, store, bound, index, bytes, observation) {
+  return acceptPart(
+    root,
+    store,
+    bound,
+    index,
+    bytes,
+    () => {
+      if (!inputAvailable(bound, index)) refuse("pinned input unavailable");
+      const value = decodeWhole(bytes);
+      const result = screenReturn(root, bound, value);
+      return { result, scrub: digestOf(result) !== digestOf(value) };
+    },
+    observation,
+  ).scrub;
+}
+function reportLine(bound, row, recorded = false) {
+  const review = bound.value.common.review;
+  return `review: ${review.kind} round ${review.round} found ${row.findings} (${row.blocking} blocking); ${recorded ? "recorded from the Agent route" : formatDuration(row.durationMs)}${row.batches ? "; " + row.batches + " batches" : ""}`;
+}
+
+function projectReview(root, directory, bound, write) {
+  try {
+    return projection(root, directory, bound, (record, path) =>
+      renderReport(record, path, (text) => screenReturn(root, bound, text)),
+    );
+  } catch {
+    // Filesystem errors may identify a private directory. The binding is
+    // sufficient to retry the view without reading or launching a worker.
+    return incomplete(
+      root,
+      "review view unavailable; recover with npm run worker -- record --request " +
+        contextFor(bound, 0).requestId +
+        " --recover",
+      write,
+    );
+  }
+}
+
+async function recoverReview(
+  root,
+  directory,
+  bound,
+  write,
+  missing = "no complete accepted result",
+) {
+  const row = await withReviewWriter(directory, () => {
+    for (const [index, batch] of bound.value.batches.entries()) {
+      const part = acceptedPart(root, directory, bound, index);
+      if (!part?.scrub) continue;
+      try {
+        if (sha256(readSlot(batch.returnSlot)) === part.submissionDigest)
+          removeTemporaryPath(batch.returnSlot, { force: true });
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+    return projectReview(root, directory, bound, write);
+  }).catch(() => incomplete(root, "review store unavailable", write));
+  if (row.failure) return row;
+  if (!row.report) return incomplete(root, missing, write);
+  if (bound.value.mode === "launch")
+    removeTemporaryPath(bound.value.scratch, { recursive: true, force: true });
+  else {
+    removeTemporaryPath(join(bound.value.scratch, "subject"), {
+      recursive: true,
+      force: true,
+    });
+    removeTemporaryPath(join(bound.value.scratch, "filed-order.md"), {
+      force: true,
+    });
+  }
+  const line = reportLine(bound, row, bound.value.mode === "session");
+  write(line + "\n");
+  return { ...row, line };
+}
+
+export const RECORD_USAGE =
+  "usage: npm run worker -- record --request <request-id> --from <assigned-slot> [--host claude|codex] [--model <actual model>] [--effort <actual effort>] [--duration-ms N] [--tokens N] | npm run worker -- record --request <request-id> --recover";
+
+export async function recordAgentReview(
   root,
   args,
   { write = (text) => process.stdout.write(text) } = {},
+) {
+  root = realpathSync(root);
+  if (
+    !args.includes("--request") ||
+    args.includes("--format") ||
+    args.includes("--kind")
+  ) {
+    const kind = args[args.indexOf("--kind") + 1],
+      round = args[args.indexOf("--round") + 1];
+    return incomplete(
+      root,
+      `run npm run worker -- review --kind ${KINDS.includes(kind) ? kind : "criteria"} --round ${/^[1-9]\d{0,2}$/u.test(round) ? round : 1} --prepare and submit the worker's whole JSON result with npm run worker -- record --request <request-id> --from <assigned-slot>`,
+      write,
+    );
+  }
+  const extra = {};
+  const flags = {
+    "--request": "request",
+    "--from": "from",
+    "--host": "host",
+    "--model": "model",
+    "--effort": "effort",
+    "--tokens": "tokens",
+    "--duration-ms": "durationMs",
+  };
+  const recover = args.includes("--recover");
+  if (recover) {
+    args = args.filter((word) => word !== "--recover");
+    if (args.length !== 2 || args[0] !== "--request") refuse(RECORD_USAGE);
+  }
+  for (let i = 0; i < args.length; i += 2) {
+    if (
+      !Object.hasOwn(flags, args[i]) ||
+      !args[i + 1] ||
+      args[i + 1].startsWith("--")
+    )
+      refuse(RECORD_USAGE);
+    extra[flags[args[i]]] = args[i + 1];
+  }
+  if (
+    (!recover && !extra.from) ||
+    !extra.request ||
+    (extra.host && !Object.hasOwn(REVIEW_HOSTS, extra.host)) ||
+    (extra.model && !/^[a-z0-9][a-z0-9.-]{0,99}$/u.test(extra.model)) ||
+    (extra.effort &&
+      !["low", "medium", "high", "xhigh", "max", "unknown"].includes(
+        extra.effort,
+      )) ||
+    [extra.tokens, extra.durationMs].some(
+      (x) => x !== undefined && !/^\d{1,15}$/u.test(x),
+    )
+  )
+    refuse(RECORD_USAGE);
+  let allocation;
+  try {
+    allocation = lookupReview(root, extra.request);
+  } catch {
+    return incomplete(root, "unknown or unavailable request binding", write);
+  }
+  const { directory, bound, index } = allocation;
+  if (recover) return recoverReview(root, directory, bound, write);
+  const slot = bound.value.batches[index].returnSlot;
+  if (
+    bound.value.mode !== "session" ||
+    resolve(dirname(slot), extra.from) !== slot
+  )
+    return incomplete(root, "return channel differs", write);
+  let bytes;
+  try {
+    bytes = readSlot(slot);
+  } catch (error) {
+    if (error.code === "ENOENT" && !lstatSync(slot, { throwIfNoEntry: false }))
+      return recoverReview(
+        root,
+        directory,
+        bound,
+        write,
+        "final output absent",
+      );
+    return incomplete(
+      root,
+      error.message === "return channel differs"
+        ? "return channel differs"
+        : "final output absent",
+      write,
+    );
+  }
+  let scrub = false;
+  let response;
+  try {
+    await withReviewWriter(directory, (store) => {
+      try {
+        scrub = admitBytes(
+          root,
+          store,
+          bound,
+          index,
+          bytes,
+          screenReturn(root, bound, attestation(extra)),
+        );
+      } catch (error) {
+        response = incomplete(root, safeFailure(root, bound, error), write);
+        return;
+      }
+      response = projectReview(root, directory, bound, write);
+    });
+  } catch {
+    response = incomplete(root, "review store unavailable", write);
+  } finally {
+    if (scrub || response?.failure) {
+      // Leave a replacement delivered by another submitter in its slot.
+      try {
+        if (readSlot(slot).equals(bytes))
+          removeTemporaryPath(slot, { force: true });
+      } catch {
+        /* The submitting session already removed the ephemeral file. */
+      }
+    }
+  }
+  if (response.failure) return response;
+  if (response.report) {
+    removeTemporaryPath(join(bound.value.scratch, "subject"), {
+      recursive: true,
+      force: true,
+    });
+    removeTemporaryPath(join(bound.value.scratch, "filed-order.md"), {
+      force: true,
+    });
+  }
+  const line = response.report
+    ? reportLine(bound, response, true)
+    : "review incomplete: batch accepted; waiting for the remaining assigned batches";
+  write(line + "\n");
+  return { ...response, line };
+}
+
+export async function runChangeReview(
+  root,
+  args,
+  { write = (text) => process.stdout.write(text), recut, afterPrepare } = {},
 ) {
   root = realpathSync(root);
   const options = parseReviewArgs(args);
@@ -1801,1130 +2118,505 @@ export async function runChangeReview(
     priors,
     REVIEW_USAGE,
   );
-  const { round, since, sinceSource, lane } = plan;
-  // What the launch runs: the worker or model --model names, else the
-  // default worker, on the provider --host names.
+  const { round, lane } = plan;
+  const name = `round-${round}-${options.kind}`;
+  const address = relative(
+    docPath(root, "control", "local/reviews"),
+    join(lane, name),
+  );
+  const directory = reviewDirectory(root, address);
+  const reportPath = join(lane, name + ".md");
+  const mode = options.prepare ? "session" : "launch";
+  const oldPath = join(directory, "binding.json");
   const option = resolveLaunch(root, options.model, {
     provider: options.host,
     effort: options.effort,
   });
   const captures = readCaptures(root, options.capture);
-  const reviewedTree = snapshot(resolved, checkout);
-  const { CHANGE_REVIEW_TOOLS, CHANGE_REVIEW_EFFECT } = await skeleton(
-    "change-review-protocol",
-  );
-  const { documents, measured, batches } = await planRoundBriefs(
-    root,
-    checkout,
-    { options, resolved, plan, priors, captures, reviewedTree },
-  );
-  const { brief, recordedBrief } = batches[0];
-  const fixture = process.env.DOTLN_WORKER_FIXTURE;
-  const transport = fixture ? "fake" : REVIEW_HOSTS[options.host];
-  const name = `round-${round}-${options.kind}`;
-  const reportPath = join(lane, `${name}.md`);
-  const jsonPath = join(lane, `${name}.json`);
-  // A report is the record a verifier reads; a second launch under the same
-  // name never replaces it.
-  if (!options.dryRun && (existsSync(reportPath) || existsSync(jsonPath)))
-    refuse(
-      `${relative(root, reportPath)} already holds this round's ${options.kind} report; a later round takes the next --round, a fresh round 1 names its base with --since, and a report you mean to replace is removed by hand first`,
-    );
-  const priorFindingIds = priors.flatMap((report) =>
-    report.findings.map((finding) => finding.id),
-  );
-  const episode = `${resolved.subject.toLowerCase()}_${name}_${randomUUID().slice(0, 8)}`;
-  // Each launch's transport writes its wire records in a lane of its own;
-  // every lane is removed afterward.
-  const wireDirectories = [];
-  const wireLane = () => {
-    const directory = createScratchRoot(
-      join(tmpdir(), "dotln-review-capture-"),
-    );
-    wireDirectories.push(directory);
-    return directory;
-  };
-  try {
-    // A batch beyond the first carries its number in its command and episode
-    // ids, so each launch is recorded as its own.
-    const requestFor = (batch, capture) => {
-      const suffix = batch.count > 1 ? `_b${batch.number}` : "";
-      return {
-        kind: "change-review",
-        command: {
-          commandId: `cmd_review_${episode}${suffix}`,
-          workstreamId: "ws_change_review",
-          intent: {
-            kind: "Act",
-            effect: CHANGE_REVIEW_EFFECT,
-            payload: { subject: resolved.subject, kind: options.kind, round },
-          },
-        },
-        episodeId: `ep_review_${episode}${suffix}`.replace(
-          /[^a-zA-Z0-9_-]/gu,
-          "_",
-        ),
-        model: option.model,
-        effort: option.effort,
-        cwd: checkout,
-        capture,
-        review: {
-          kind: options.kind,
-          round,
-          subject: resolved.subject,
-          priorFindingIds,
-        },
-        brief: batch.brief,
-        profile: {
-          profileId: "change-review-v1",
-          modelTools: [...CHANGE_REVIEW_TOOLS],
-        },
-      };
-    };
-    const request = requestFor(batches[0], wireLane());
-    const batchPlan = {
-      brief: measured,
-      ceiling: CHANGE_REVIEW_BRIEF_CEILING,
-      batches: batches.map((batch) => ({
-        number: batch.number,
-        documents: batch.paths,
-        brief: batch.brief.length,
-      })),
-    };
-    if (options.dryRun) {
-      // The argv does not depend on the CLI's version, so a dry run reads
-      // none and runs no CLI; the recorded observation stands in for it.
-      const { canonicalWorkerArgs, OBSERVED_CLI_VERSIONS } =
-        await skeleton("worker-transport");
-      const argv = canonicalWorkerArgs(
-        REVIEW_HOSTS[options.host],
-        request,
-        "<output schema file>",
-        OBSERVED_CLI_VERSIONS[options.host],
-      );
-      const { changeReviewPrompt } = await skeleton("change-review-protocol");
-      const dry = {
-        dryRun: true,
-        host: options.host,
-        binary: options.host,
-        option: { name: option.name, selection: option.selection },
-        argv,
-        report: relative(root, reportPath),
-        since,
-        reviewedTree,
-        briefSha256: sha256(brief),
-        measured: batchPlan,
-        // Every batch's worker input, the brief with its Budget and Output
-        // sections, so a route outside the helper's transports reads the
-        // whole round; a split round is recorded batch by batch.
-        batches: batches.map((batch) => {
-          // A capture lane the transport would make, named for the prompt's
-          // validation and never created by a dry run.
-          const prompt = changeReviewPrompt(
-            requestFor(batch, join(tmpdir(), "dotln-review-capture-dry-run")),
-          );
-          return {
-            number: batch.number,
-            count: batch.count,
-            documents: batch.paths,
-            pointers: batch.pointers ?? [],
-            briefSha256: sha256(batch.brief),
-            promptSha256: sha256(prompt),
-            prompt,
-          };
-        }),
-        ...(rerollAdvisory(root, plan, reviewedTree)
-          ? { advisory: rerollAdvisory(root, plan, reviewedTree).trim() }
-          : {}),
-        brief,
-      };
-      write(`${JSON.stringify(dry)}\n`);
-      return dry;
-    }
-    const host = (launched) => ({
-      host: options.host,
-      transport: launched?.transport ?? transport,
-      harnessVersion: launched?.harnessVersion ?? "unknown",
-      model: { value: option.model, source: "command-line" },
-      effort: { value: option.effort, source: "command-line" },
-      option: { name: option.name, selection: option.selection },
-    });
-    const journalBase = {
-      workOrder: resolved.workOrder,
-      subject: resolved.subject,
-      branch: resolved.branch,
-      ...(resolved.target ? { target: resolved.target.repositoryId } : {}),
-      kind: options.kind,
-      round,
-    };
-    // A journal that cannot take the row costs an advisory, never the line
-    // or the report the caller reads.
-    const journal = (row) => {
-      try {
-        journalLaunch(root, { ...journalBase, ...row });
-        return "";
-      } catch (error) {
-        return `DotLn advisory: the launch was not journaled: ${error instanceof Error ? error.message : String(error)}.\n`;
-      }
-    };
-    const batchLabel = (batch) =>
-      batch.count > 1 ? `batch ${batch.number} of ${batch.count} ` : "";
-    // A batch read before a later one fails keeps its observation: its row
-    // is appended as soon as the round stops, named unpublished, so the
-    // session journal carries every launch's tokens, cost and duration.
-    const journalCompleted = (reason) =>
-      results
-        .map(({ observed, result }) =>
-          journal({
-            ...observed,
-            outcome: "batch-unpublished",
-            findings: result.findings.length,
-            failure: reason,
-          }),
-        )
-        .join("");
-    // One worker per batch, each launch admitted, journaled and read on its
-    // own; a batch that returns no report, or a refused one, ends the round
-    // with nothing written, naming the batch.
-    const results = [];
-    // The reports of the batches that passed before the round ended early,
-    // each kept beside the lane's records, and the clause that names them.
-    const keepPassed = () => {
-      const kept = results.map((row) =>
-        keepUnrecorded(
-          root,
-          lane,
-          `${name}.batch-${row.batch.number}`,
-          "unrecorded",
-          keptBody(row.omitted),
-          UNRECORDED_NOTE,
-        ),
-      );
-      return kept.length
-        ? `; the round records no report, and the earlier batches' reports are kept at ${kept.join(", ")}`
-        : "";
-    };
-    for (const batch of batches) {
-      const admission = await admitCodexLaunch(root, options.host);
-      if (admission?.refusal) {
-        const kept = keepPassed();
-        write(
-          `${admission.refusal}${kept}\n${journalCompleted(admission.refusal)}`,
-        );
-        return { refused: admission.refusal };
-      }
-      if (admission?.advisory) write(`${admission.advisory}\n`);
-      const batchRequest =
-        batch.number === 1 ? request : requestFor(batch, wireLane());
-      const attemptStarted = new Date();
-      let launched;
-      let failure = null;
-      try {
-        launched = await launchWorker(root, batchRequest, {
-          transport,
-          role: `review-${options.kind}`,
-          dispatch: batchRequest.episodeId,
-          workOrder: resolved.workOrder,
-          label: "review worker",
-          modelKey: option.modelKey,
-          fake: async () => {
-            const { fakeReviewTransport } =
-              await import("./review-worker-fake.mjs");
-            return fakeReviewTransport(fixture, batchRequest, {
-              launch: batch.number,
-            });
-          },
-        });
-      } catch (error) {
-        failure = error instanceof Error ? error.message : String(error);
-      }
-      const wire = launched
-        ? readWire(batchRequest.capture, launched.transport)
-        : null;
-      const attemptEnded = new Date();
-      // A usage observation carries its counters under `usage`.
-      const tokens = {
-        value: launched?.usage?.usage?.totalTokens ?? null,
-        source: launched?.usage?.source ?? "unavailable",
-      };
-      const observed = {
-        ...host(launched),
-        readback: wire?.models?.length
-          ? { models: wire.models, source: "claude-print-result-modelUsage" }
-          : null,
-        startedAt: launched?.startedAt ?? attemptStarted.toISOString(),
-        endedAt: launched?.endedAt ?? attemptEnded.toISOString(),
-        durationMs: launched?.durationMs ?? attemptEnded - attemptStarted,
-        tokens,
-        costUsd: wire?.costUsd ?? null,
-        turns: wire?.turns ?? null,
-        ...(batch.count > 1
-          ? {
-              batch: {
-                number: batch.number,
-                count: batch.count,
-                documents: batch.paths,
-              },
-            }
-          : {}),
-      };
-      if (!launched) {
-        const line = `review: ${options.kind} round ${round}: ${batchLabel(batch) || "the worker "}returned no report (${failure}); ${formatDuration(observed.durationMs)}; nothing written to ${relative(root, lane)}${keepPassed()}`;
-        const advisory = journal({
-          ...observed,
-          outcome: "no-report",
-          failure,
-        });
-        write(`${line}\n${advisory}${journalCompleted(failure)}`);
-        return { line, report: null, failure };
-      }
-      const result = launched.returned;
-      // No record keeps a passage of the operator's dispatch the worker
-      // quoted, and the report written meets the rules the returned one met.
-      const omitted = omitDispatch(captures, options.kind, {
-        report: result.report,
-        findings: result.findings,
-        rechecks: result.rechecks,
-        filesRead: result.filesRead,
-      });
-      const refusal = recordedReportRefusal(
-        options.kind,
-        captures.length > 0 && batch.count === 1,
-        result.report,
-        omitted.report,
-      );
-      if (refusal) {
-        // A report that lacks what its brief required is not a review: the
-        // round is run again, and the findings it returned are only counted.
-        // The refused text is kept beside the lane's records, with the
-        // reports of the batches that passed before it.
-        const part = batch.count > 1 ? `.batch-${batch.number}` : "";
-        const kept = [
-          ...results.map((row) =>
-            keepUnrecorded(
-              root,
-              lane,
-              `${name}.batch-${row.batch.number}`,
-              "unrecorded",
-              keptBody(row.omitted),
-              UNRECORDED_NOTE,
-            ),
-          ),
-          keepUnrecorded(
-            root,
-            lane,
-            `${name}${part}`,
-            "refused",
-            keptBody(omitted),
-            REFUSED_NOTE(refusal),
-          ),
-        ];
-        const line = `review: ${options.kind} round ${round}: ${batchLabel(batch)}the worker's report is refused, since ${refusal}; it returned ${result.findings.length} findings; ${formatDuration(launched.durationMs)}; the round records no report, and the refused report is kept at ${kept.at(-1)}${kept.length > 1 ? ` with the earlier batches' reports at ${kept.slice(0, -1).join(", ")}` : ""}`;
-        const advisory = journal({
-          ...observed,
-          outcome: "refused-report",
-          failure: refusal,
-          findings: result.findings.length,
-        });
-        write(`${line}\n${advisory}${journalCompleted(refusal)}`);
-        return { line, report: null, failure: refusal };
-      }
-      results.push({
-        batch,
-        request: batchRequest,
-        launched,
-        observed,
-        result,
-        omitted,
-      });
-    }
-    // The checkout's contents are compared, not its status lines, so a
-    // change to an already modified or untracked file is seen too.
-    const afterTree = snapshot(resolved, checkout);
-    const changed =
-      afterTree === reviewedTree
-        ? []
-        : runGit(checkout, [
-            ...HOST_GIT_READ,
-            "diff",
-            "--name-only",
-            reviewedTree,
-            afterTree,
-          ])
-            .split("\n")
-            .filter(Boolean);
-    const first = results[0];
-    const last = results.at(-1);
-    const single = results.length === 1;
-    // A round in batches records one merged result; a single batch records
-    // the worker's result as it was returned.
-    const parts = (field) =>
-      results.map(({ batch, [field]: value }) => ({ batch, result: value }));
-    const returned = single
-      ? first.result
-      : await mergeBatchResults(parts("result"), options.kind, priors);
-    const written = single
-      ? first.omitted
-      : {
-          ...(await mergeBatchResults(parts("omitted"), options.kind, priors)),
-          count: results.reduce((sum, row) => sum + row.omitted.count, 0),
-        };
-    const mergedRefusal = single
-      ? null
-      : recordedReportRefusal(
-          options.kind,
-          captures.length > 0,
-          returned.report,
-          written.report,
-        );
-    if (mergedRefusal) {
-      const kept = [
-        ...results.map((row) =>
-          keepUnrecorded(
-            root,
-            lane,
-            `${name}.batch-${row.batch.number}`,
-            "unrecorded",
-            keptBody(row.omitted),
-            UNRECORDED_NOTE,
-          ),
-        ),
-        keepUnrecorded(
-          root,
-          lane,
-          `${name}.merged`,
-          "refused",
-          keptBody(written),
-          REFUSED_NOTE(mergedRefusal),
-        ),
-      ];
-      const line = `review: ${options.kind} round ${round}: the merged report is refused, since ${mergedRefusal}; the round records no report, and the refused report is kept at ${kept.at(-1)} with the batches' reports at ${kept.slice(0, -1).join(", ")}`;
-      write(`${line}\n${journalCompleted(mergedRefusal)}`);
-      return { line, report: null, failure: mergedRefusal };
-    }
-    const sumKnown = (values) =>
-      values.every((value) => value === null)
-        ? null
-        : values.reduce((sum, value) => sum + (value ?? 0), 0);
-    const record = {
-      schemaVersion: 1,
-      kind: "change-review-report",
-      workOrder: resolved.workOrder,
-      subject: resolved.subject,
-      branch: resolved.branch,
-      review: { kind: options.kind, round },
-      ...host(first.launched),
-      readback: first.observed.readback,
-      ...roundFields(plan, resolved, priors, captures),
-      reviewedTree,
-      reviewedTreeSource: "the working tree the helper launched the worker on",
-      startedAt: first.launched.startedAt,
-      endedAt: last.launched.endedAt,
-      durationMs: results.reduce(
-        (sum, row) => sum + row.launched.durationMs,
-        0,
-      ),
-      tokens: single
-        ? first.observed.tokens
-        : {
-            value: sumKnown(results.map((row) => row.observed.tokens.value)),
-            source: first.observed.tokens.source,
-          },
-      costUsd: sumKnown(results.map((row) => row.observed.costUsd)),
-      turns: sumKnown(results.map((row) => row.observed.turns)),
-      checkout: { unchanged: !changed.length, changed },
-      priorFindingIds,
-      briefSha256: sha256(brief),
-      brief: recordedBrief,
-      ...(single
-        ? {}
-        : {
-            batches: results.map(
-              ({ batch, request: batchRequest, launched, observed }) => ({
-                number: batch.number,
-                count: batch.count,
-                documents: batch.paths,
-                episodeId: batchRequest.episodeId,
-                briefSha256: sha256(batch.brief),
-                briefLength: batch.brief.length,
-                brief: batch.recordedBrief,
-                startedAt: launched.startedAt,
-                endedAt: launched.endedAt,
-                durationMs: launched.durationMs,
-                tokens: observed.tokens,
-                costUsd: observed.costUsd,
-              }),
-            ),
-          }),
-      findings: written.findings,
-      rechecks: written.rechecks,
-      filesRead: written.filesRead,
-      report: written.report,
-      omittedDispatchLines: written.count,
-    };
-    mkdirSync(lane, { recursive: true, mode: 0o700 });
-    writeFileSync(jsonPath, `${JSON.stringify(record, null, 2)}\n`, {
-      flag: "wx",
-      mode: 0o600,
-    });
-    writeFileSync(reportPath, renderReport(record), {
-      flag: "wx",
-      mode: 0o600,
-    });
-    const blocking = returned.findings.filter(
-      (finding) => finding.severity === "blocking",
-    ).length;
-    const advisory = results
-      .map(({ observed, result }) =>
-        journal({
-          ...observed,
-          outcome: "report",
-          findings: result.findings.length,
-          blocking: result.findings.filter(
-            (finding) => finding.severity === "blocking",
-          ).length,
-          report: relative(root, reportPath),
-        }),
-      )
-      .join("");
-    const unanswered = unansweredItems(captures, returned.report);
-    const line = `review: ${options.kind} round ${round} found ${returned.findings.length} (${blocking} blocking); ${formatDuration(record.durationMs)}${single ? "" : `; ${results.length} batches`}`;
-    write(
-      `${line}\n${changed.length ? `DotLn advisory: the checkout's contents changed during the review: ${changed.join(", ")}.\n` : ""}${unanswered.length ? `DotLn advisory: the Items table names no row for the dispatch's numbered items ${unanswered.join(", ")}.\n` : ""}${omittedAdvisory(written.count)}${rerollAdvisory(root, plan, reviewedTree)}${advisory}`,
-    );
-    return {
-      line,
-      report: relative(root, reportPath),
-      record: relative(root, jsonPath),
-      findings: returned.findings.length,
-      blocking,
-      ...(single ? {} : { batches: results.length }),
-    };
-  } finally {
-    for (const directory of wireDirectories)
-      removeTemporaryPath(directory, { recursive: true, force: true });
-  }
-}
-
-export const RECORD_USAGE =
-  "usage: npm run worker -- record --kind criteria|design|consistency|combined --from <returned-text file> [--format prose|json] [--host claude|codex] [--model <model>] [--effort <level>] [--tree <object>] [--order WO-NNN [--target <repository-id>] [--part <letter>|<letter>-<letter>] | --subject planning [--capture <file>]...] [--round N] [--recheck <report>]... [--since <tree>] [--batch N] [--brief-sha256 <digest>] [--tokens N] [--duration-ms N]";
-const isPlainObject = (value) =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
-/** Whether an object carries a key that only the result itself carries. */
-const namesResult = (value) =>
-  Object.hasOwn(value, "schemaVersion") || Object.hasOwn(value, "findings");
-
-/** The JSON object that opens at `start` in the text and the index just past
- * its closing brace, or null when none parses there; braces inside strings
- * are skipped. */
-function objectAt(text, start) {
-  let depth = 0;
-  let quoted = false;
-  for (let index = start; index < text.length; index++) {
-    const char = text[index];
-    if (quoted) {
-      if (char === "\\") index++;
-      else if (char === '"') quoted = false;
-    } else if (char === '"') quoted = true;
-    else if (char === "{") depth++;
-    else if (char === "}" && --depth === 0) {
-      try {
-        const value = JSON.parse(text.slice(start, index + 1));
-        return isPlainObject(value) ? { value, end: index + 1 } : null;
-      } catch {
-        return null;
-      }
-    }
-  }
-  return null;
-}
-
-/** Root-level fenced blocks, which can carry a complete JSON return, with
- * where each one's contents start and end. Container and inline context are
- * the shared Markdown parser's. */
-function fencedBlocks(text, ast) {
-  const roots = new Set(
-    ast.children
-      .filter((node) => node.type === "code")
-      .map((node) => node.position.start.offset),
-  );
-  return markdownCodeBlocks(text, ast)
-    .filter((block) => roots.has(block.start))
-    .map(({ start, end, closed }) => {
-      const written = text.slice(start, end);
-      const opening = written.indexOf("\n");
-      return {
-        start,
-        end,
-        bodyStart: opening < 0 ? end : start + opening + 1,
-        bodyEnd: closed ? start + written.lastIndexOf("\n") + 1 : end,
-      };
-    });
-}
-
-/** The recorder supplies the intent of mixed prose and JSON: prose keeps
- * every example, JSON binds exactly one result regardless of surrounding
- * prose. Without a format, accept a whole JSON return (optionally fenced)
- * or plain prose, but refuse any embedded possible result. Neither code
- * context, position, schema validity nor an introduction establishes intent. */
-function readReturn(text, format) {
-  if (format === "prose") return undefined;
-  try {
-    const value = JSON.parse(text);
-    return format === "json" || (isPlainObject(value) && namesResult(value))
-      ? { value, start: 0, end: text.length }
-      : undefined;
-  } catch {
-    // Prose around an object, or no object at all.
-  }
-  const ast = parseMarkdown(text);
-  const fences = fencedBlocks(text, ast);
-  const [only] = fences;
-  if (
-    fences.length === 1 &&
-    !text.slice(0, only.start).trim() &&
-    !text.slice(only.end).trim()
-  ) {
-    let value;
+  const selection = digestOf({
+    mode,
+    host: options.host,
+    model: option.model,
+    effort: option.effort,
+    subject: resolved.subject,
+    branch: resolved.branch,
+    target: resolved.target?.repositoryId ?? null,
+    part: options.part ?? null,
+    kind: options.kind,
+    round,
+    since: plan.since,
+    rechecks: priors.map((p) => p.recordSha256),
+    captures: captures.map((c) => c.sha256),
+    recut: recut ?? null,
+  });
+  let old;
+  if (!options.dryRun && existsSync(oldPath)) {
+    let stored;
     try {
-      value = JSON.parse(text.slice(only.bodyStart, only.bodyEnd));
+      stored = JSON.parse(readFileSync(oldPath, "utf8"));
     } catch {
-      if (format === "json")
-        refuse("--format json: invalid JSON in the result fence");
-      value = undefined;
+      return incomplete(root, "request binding unavailable", write);
     }
     if (
-      value !== undefined &&
-      (format === "json" || (isPlainObject(value) && namesResult(value)))
+      !stored ||
+      stored.value?.repository !== reviewRepository(root) ||
+      stored.value.address !== address ||
+      digestOf(stored.value) !== stored.digest
     )
-      return { value, start: 0, end: text.length };
-  }
-  const claims = [];
-  // Each opening brace starts a candidate that ends at its balanced close; a
-  // brace that never parses moves the scan to the next one, and an object's
-  // own braces are not read again.
-  for (let from = text.indexOf("{"); from >= 0;) {
-    const found = objectAt(text, from);
-    if (!found) {
-      if (format === "json")
-        refuse(
-          "--format json: invalid JSON object; put the result alone in the input file",
-        );
-      from = text.indexOf("{", from + 1);
-      continue;
-    }
-    const at = from;
-    from = text.indexOf("{", found.end);
-    if (!namesResult(found.value)) continue;
-    const fence = fences.find(
-      (block) => at >= block.bodyStart && found.end <= block.bodyEnd,
-    );
-    const fillsFence =
-      fence &&
-      !text.slice(fence.bodyStart, at).trim() &&
-      !text.slice(found.end, fence.bodyEnd).trim();
-    claims.push({
-      value: found.value,
-      start: fillsFence ? fence.start : at,
-      end: fillsFence ? fence.end : found.end,
-    });
-  }
-  if (format === "json") {
-    if (claims.length !== 1)
-      refuse(
-        `--format json needs exactly one findings object; found ${claims.length}. Put the result alone in the input file when it also quotes result examples.`,
+      return incomplete(root, "request binding unavailable", write);
+    old = stored;
+    if (old.value.selection !== selection)
+      return incomplete(
+        root,
+        "this round already has a different prepared request",
+        write,
       );
-    return claims[0];
-  }
-  if (claims.length)
-    refuse(
-      "mixed review text contains a possible findings object: use --format prose to preserve examples, or --format json to bind one result, including a result followed by prose; nothing was recorded",
-    );
-  return undefined;
-}
-
-/** The tree a returned report says it reviewed, from the `Reviewed tree:`
- * line that opens it, or null; a line quoted later, as from an earlier
- * report, names nothing. */
-const namedTree = (text) => {
-  const opening =
-    String(text ?? "")
-      .split(/\r?\n/u)
-      .find((line) => line.trim()) ?? "";
-  return (
-    /^[\s>*_`-]*reviewed tree[*_`]*\s*:?[*_`\s]*([0-9a-f]{40}|[0-9a-f]{64})\b/iu.exec(
-      opening,
-    )?.[1] ?? null
-  );
-};
-
-/**
- * Record an Agent-route worker's returned text in the reviews lane as the same
- * `.json` record and `.md` report the helper writes, so a verifier reads every
- * round and a fresh helper worker can recheck it whatever route launched it.
- * The recorder declares mixed input with --format prose|json; an omitted
- * format admits only an unambiguous return or prose. A claimed result is
- * bound by the same validator a launched worker's return
- * meets, and both by the same report rules. The reviewed tree is the one `--tree` names, else the
- * working tree when the record is written, which must then be the tree the
- * report's `Reviewed tree:` line names when it names one. The host, model and
- * effort are what the recorder attests ran, else the host's defaults.
- * @param {string} root
- * @param {readonly string[]} args
- * @param {{now?: () => Date, write?: (text: string) => void}} [io]
- */
-export async function recordAgentReview(
-  root,
-  args,
-  { now = () => new Date(), write = (text) => process.stdout.write(text) } = {},
-) {
-  root = realpathSync(root);
-  const extra = {};
-  const reviewArgs = [];
-  for (let index = 0; index < args.length; index++) {
-    const arg = args[index];
-    const value = () => {
-      const next = args[++index];
-      if (next === undefined || next.startsWith("--"))
-        refuse(`${arg} needs a value; ${RECORD_USAGE}`);
-      return next;
-    };
-    if (arg === "--from") extra.from = value();
-    else if (arg === "--format") extra.format = value();
-    else if (arg === "--batch") extra.batch = value();
-    else if (arg === "--tokens") extra.tokens = value();
-    else if (arg === "--duration-ms") extra.durationMs = value();
-    else if (arg === "--host") extra.host = value();
-    else if (arg === "--model") extra.model = value();
-    else if (arg === "--effort") extra.effort = value();
-    else if (arg === "--tree") extra.tree = value();
-    else if (arg === "--brief-sha256") extra.briefSha256 = value();
-    else if (arg === "--dry-run")
-      refuse(`${arg} is the launch's; ${RECORD_USAGE}`);
-    else reviewArgs.push(arg);
-  }
-  if (!extra.from) refuse(`--from names the returned text; ${RECORD_USAGE}`);
-  if (extra.format !== undefined && !["prose", "json"].includes(extra.format))
-    refuse(`--format is prose or json; ${RECORD_USAGE}`);
-  for (const [name, text] of [
-    ["--tokens", extra.tokens],
-    ["--duration-ms", extra.durationMs],
-  ])
-    if (text !== undefined && !/^\d{1,15}$/u.test(text))
-      refuse(`${name} is a whole number; ${RECORD_USAGE}`);
-  if (
-    extra.model !== undefined &&
-    !/^[a-z][a-z0-9.-]{0,99}$/u.test(extra.model)
-  )
-    refuse(`--model names the model that ran; ${RECORD_USAGE}`);
-  if (
-    extra.effort !== undefined &&
-    !["low", "medium", "high", "xhigh", "max", "unknown"].includes(extra.effort)
-  )
-    refuse(
-      `--effort is low, medium, high, xhigh, max or unknown; ${RECORD_USAGE}`,
-    );
-  if (extra.tree !== undefined && !/^[0-9a-f]{7,64}$/u.test(extra.tree))
-    refuse(`--tree names the reviewed tree by its object id; ${RECORD_USAGE}`);
-  if (extra.host !== undefined && !Object.hasOwn(REVIEW_HOSTS, extra.host))
-    refuse(`--host must be claude or codex; ${RECORD_USAGE}`);
-  // What each name runs here, from the one table. A model named by a
-  // worker's name, a model's or an id the table holds carries its host and
-  // effort; any other model id is recorded as the recorder states it. A
-  // worker bound to several providers is read, with no --host, as Claude's.
-  const table = loadWorkers(root);
-  const known =
-    extra.model !== undefined &&
-    (Object.hasOwn(table.workers, extra.model) ||
-      Object.hasOwn(table.models, extra.model) ||
-      Object.values(table.models).some((row) => row.id === extra.model));
-  let named;
-  if (known) {
-    const bound = Object.keys(table.workers[extra.model]?.bindings ?? {});
-    try {
-      named = resolveWorker(table, extra.model, {
-        provider:
-          extra.host ??
-          (bound.length > 1 && bound.includes("claude") ? "claude" : null),
-      });
-    } catch (error) {
-      refuse(
-        `--model ${extra.model}: ${error instanceof Error ? error.message : error}; ${RECORD_USAGE}`,
-      );
+    if (
+      !options.prepare &&
+      old.value.mode === "launch" &&
+      !existsSync(reportPath) &&
+      old.value.host === options.host
+    ) {
+      const recovered = await withReviewWriter(directory, () =>
+        projectReview(root, directory, old, write),
+      ).catch(() => incomplete(root, "review store unavailable", write));
+      if (recovered.failure) return recovered;
+      if (recovered.report) {
+        write(reportLine(old, recovered) + "\n");
+        removeTemporaryPath(old.value.scratch, {
+          recursive: true,
+          force: true,
+        });
+        return recovered;
+      }
     }
   }
-  const hostName = extra.host ?? named?.provider ?? "claude";
-  if (!Object.hasOwn(REVIEW_HOSTS, hostName))
-    refuse(`--host must be claude or codex; ${RECORD_USAGE}`);
-  const options = parseReviewArgs(
-    [...reviewArgs, "--host", hostName],
-    RECORD_USAGE,
-  );
-  const resolved = resolveSubject(root, options);
-  const checkout = resolved.target?.worktree ?? root;
-  const priors = options.recheck.map((path) => readPrior(root, path));
-  const plan = roundPlan(
-    root,
-    checkout,
-    options,
-    resolved,
-    priors,
-    RECORD_USAGE,
-  );
-  const { round, lane } = plan;
-  const captures = readCaptures(root, options.capture);
-  const text = readFileSync(resolve(root, extra.from), "utf8");
-  const priorFindingIds = priors.flatMap((report) =>
-    report.findings.map((finding) => finding.id),
-  );
-  const { validateChangeReviewResult } = await skeleton(
-    "change-review-protocol",
-  );
-  // A claimed findings object is bound by the validator, and a malformed one
-  // is refused; a prose report is kept as the worker's report with no
-  // findings a later recheck could name, so every round stays readable.
-  const claimed = readReturn(text, extra.format);
-  const structured = claimed !== undefined;
-  const result = structured
-    ? validateChangeReviewResult(claimed.value, { review: { priorFindingIds } })
-    : { findings: [], rechecks: [], filesRead: [], report: text.trim() };
-  // The report rules hold where the worker wrote its report: the claimed
-  // result's report field, whose newlines the raw text carries escaped, or
-  // the prose around the object. The body that passes, as returned and as it
-  // is written with the dispatch's quoted words omitted, is the one recorded.
-  const prose = structured
-    ? `${text.slice(0, claimed.start)}${text.slice(claimed.end)}`.trim()
-    : text.trim();
-  const judged = (structured ? [result.report, prose] : [prose]).map(
-    (body) => ({
-      body,
-      // A batch of a split round owes no Items table: the merged report
-      // owes it once.
-      written: omitDispatch(captures, options.kind, {
-        report: body,
-        findings: [],
-        rechecks: [],
-        filesRead: [],
-      }).report,
-    }),
-  );
-  for (const row of judged)
-    row.refusal = recordedReportRefusal(
-      options.kind,
-      captures.length > 0 && extra.batch === undefined,
-      row.body,
-      row.written,
-    );
-  const passing = judged.find((row) => !row.refusal);
-  if (!passing) {
-    const kept = keepUnrecorded(
-      root,
-      lane,
-      `round-${round}-${options.kind}${extra.batch === undefined ? "" : `.batch-${extra.batch}`}`,
-      "refused",
-      judged[0].written,
-      REFUSED_NOTE(judged[0].refusal),
-    );
+  if (!options.dryRun && existsSync(reportPath))
     refuse(
-      `the returned report is not recorded: ${judged[0].refusal}; the round records no report, and the refused report is kept at ${kept}`,
+      relative(root, reportPath) +
+        " already holds this round's " +
+        options.kind +
+        " report; use a later round; a fresh round 1 names its base with --since",
     );
-  }
-  // The tree the worker judged: named with --tree, or the working tree now,
-  // which a report that names another tree, in its opening line or its
-  // result's report field, cannot be recorded against.
-  const current = snapshot(resolved, checkout);
-  const said =
-    namedTree(text) ?? (structured ? namedTree(result.report) : null);
-  let reviewedTree = current;
-  let reviewedTreeSource = said
-    ? "named in the report; the working tree when it was recorded"
-    : "the working tree when it was recorded";
-  if (extra.tree !== undefined) {
-    reviewedTree = treeOf(checkout, extra.tree, "--tree");
-    if (said && said !== reviewedTree)
-      refuse(
-        `the report names reviewed tree ${said}, and --tree names ${reviewedTree}`,
+  if (!options.dryRun && !old && existsSync(join(lane, name + ".json")))
+    refuse("this round already holds a filed result");
+  const reviewedTree =
+    old?.value.common.reviewedTree ?? snapshot(resolved, checkout);
+  const {
+    CHANGE_REVIEW_TOOLS,
+    CHANGE_REVIEW_EFFECT,
+    changeReviewPrompt,
+    changeReviewInstructions,
+    validateRecutRequest,
+  } = await skeleton("change-review-protocol");
+  let filedOrder;
+  if (recut) {
+    validateRecutRequest(recut);
+    if (resolved.orderPath)
+      filedOrder = runGit(
+        root,
+        [
+          "--no-replace-objects",
+          "show",
+          recut.filedRevision + ":" + resolved.orderPath,
+        ],
+        { trim: false },
       );
-    reviewedTreeSource = "named with --tree";
-  } else if (said && said !== current)
-    refuse(
-      `the report reviewed tree ${said}, and the working tree is now ${current}: name the tree it judged with --tree ${said}`,
-    );
-  const name = `round-${round}-${options.kind}`;
-  const reportPath = join(lane, `${name}.md`);
-  const jsonPath = join(lane, `${name}.json`);
-  if (existsSync(reportPath) || existsSync(jsonPath))
-    refuse(
-      `${relative(root, reportPath)} already holds this round's ${options.kind} report; a later round takes the next --round, a fresh round 1 names its base with --since, and a report you mean to replace is removed by hand first`,
-    );
-  // No record keeps a passage of the operator's dispatch the worker quoted.
-  let omitted = omitDispatch(captures, options.kind, {
-    report: passing.body,
-    text,
-    findings: result.findings,
-    rechecks: result.rechecks,
-    filesRead: result.filesRead,
-  });
-  // A round whose brief is split into batches is recorded batch by batch:
-  // each part keeps its worker's result under the lane until every batch is
-  // in, and the merged report is then recorded as the launch records it; a
-  // single report never stands for a split round.
-  const { batches } = await planRoundBriefs(root, checkout, {
+    if (!filedOrder || sha256(filedOrder) !== recut.filedDigest)
+      return incomplete(root, "filed order revision differs", write);
+  }
+  const items = assignedItems(captures);
+  const consumerIds = ["combined", "consistency"].includes(options.kind)
+    ? ["generated-pages", "fixture-manifests"]
+    : [];
+  const { measured, batches } = await planRoundBriefs(root, checkout, {
     options,
     resolved,
     plan,
     priors,
     captures,
     reviewedTree,
+    filedOrder,
+    address,
+    recut,
+    items,
+    consumerIds,
+    changeReviewInstructions,
   });
-  // The dry run's digest of the brief a worker received: a plan that moved
-  // since (a document edited, or a tree the plan was not made for) refuses
-  // before anything is recorded, so a part never stands for a prompt no
-  // worker saw (round 3's F3).
-  if (extra.briefSha256 !== undefined) {
-    const planned =
-      batches[(extra.batch === undefined ? 1 : Number(extra.batch)) - 1];
-    const now = planned ? sha256(planned.brief) : null;
-    if (planned && now !== extra.briefSha256)
-      refuse(
-        `--brief-sha256 ${extra.briefSha256} is not the digest of ${extra.batch === undefined ? "this round's brief" : `batch ${extra.batch}'s brief`} now (${now}): the documents or the tree changed since the dry run that printed it; make a fresh dry run and launch the workers again`,
-      );
-  }
-  let recordedBatches = null;
-  if (batches.length > 1 || extra.batch !== undefined) {
-    const count = batches.length;
-    if (count === 1)
-      refuse(
-        `this round's brief is one batch; record its report without --batch`,
-      );
-    const number = Number(extra.batch);
-    if (!Number.isSafeInteger(number) || number < 1 || number > count)
-      refuse(
-        `this round's brief is split into ${count} batches (the dry run prints each batch's prompt under batches[]); record each batch's report with --batch 1 to ${count}, and the merged report is recorded when every batch is in`,
-      );
-    const partPath = (at) => join(lane, `${name}.batch-${at}.json`);
-    if (existsSync(partPath(number)))
-      refuse(
-        `${relative(root, partPath(number))} already holds batch ${number} of ${count}; a part you mean to replace is removed by hand first`,
-      );
-    const batch = batches[number - 1];
-    mkdirSync(lane, { recursive: true, mode: 0o700 });
-    writeFileSync(
-      partPath(number),
-      `${JSON.stringify(
-        {
-          schemaVersion: 1,
-          kind: "change-review-report-batch",
-          batch: {
-            number,
-            count,
-            documents: batch.paths,
-            pointers: batch.pointers ?? [],
-            briefLength: batch.brief.length,
-            briefSha256: sha256(batch.brief),
-          },
-          reviewedTree,
-          result,
-          omitted,
-          tokens: extra.tokens === undefined ? null : Number(extra.tokens),
-          durationMs:
-            extra.durationMs === undefined ? null : Number(extra.durationMs),
-        },
-        null,
-        2,
-      )}\n`,
-      { flag: "wx", mode: 0o600 },
-    );
-    const present = Array.from({ length: count }, (_, at) => at + 1).filter(
-      (at) => existsSync(partPath(at)),
-    );
-    if (present.length < count) {
-      const line = `review: ${options.kind} round ${round}: recorded batch ${number} of ${count} from the Agent route; waiting for ${Array.from(
-        { length: count },
-        (_, at) => at + 1,
-      )
-        .filter((at) => !present.includes(at))
-        .map((at) => `batch ${at}`)
-        .join(", ")} before the merged report is recorded`;
-      write(`${line}\n`);
-      return {
-        line,
-        report: null,
-        record: null,
-        part: relative(root, partPath(number)),
-      };
-    }
-    const parts = present.map((at) =>
-      JSON.parse(readFileSync(partPath(at), "utf8")),
-    );
-    if (parts.some((part) => part.reviewedTree !== reviewedTree))
-      refuse(
-        `the batches' parts name different reviewed trees (${parts.map((part) => part.reviewedTree.slice(0, 12)).join(", ")}); every batch reviews one tree`,
-      );
-    // Each part is bound to the plan rendered when it was recorded, and
-    // through --brief-sha256 to the brief its worker received: a plan that
-    // changed since a part was recorded (a document edited, or a tree named
-    // that the plan was not made for) refuses naming the part.
-    const stale = parts.filter(
-      (part) =>
-        part.batch.briefSha256 !== sha256(batches[part.batch.number - 1].brief),
-    );
-    if (stale.length)
-      refuse(
-        `the brief of ${stale.map((part) => `batch ${part.batch.number}`).join(", ")} differs from the plan now (the documents or the tree changed since the part was recorded); remove the parts under ${relative(root, lane)} and record the round again from a fresh dry run`,
-      );
-    const asParts = (field) =>
-      parts.map((part) => ({
-        batch: {
-          number: part.batch.number,
-          count,
-          paths: part.batch.documents,
-        },
-        result: part[field],
-      }));
-    const merged = await mergeBatchResults(
-      asParts("result"),
-      options.kind,
-      priors,
-    );
-    omitted = {
-      ...(await mergeBatchResults(asParts("omitted"), options.kind, priors)),
-      text: parts.map((part) => part.omitted.text).join("\n\n"),
-      count: parts.reduce((sum, part) => sum + part.omitted.count, 0),
-    };
-    const mergedRefusal = recordedReportRefusal(
-      options.kind,
-      captures.length > 0,
-      merged.report,
-      omitted.report,
-    );
-    if (mergedRefusal) {
-      const kept = [
-        ...parts.map((part) =>
-          keepUnrecorded(
-            root,
-            lane,
-            `${name}.batch-${part.batch.number}`,
-            "unrecorded",
-            part.omitted.report,
-            UNRECORDED_NOTE,
-          ),
-        ),
-        keepUnrecorded(
-          root,
-          lane,
-          `${name}.merged`,
-          "refused",
-          omitted.report,
-          REFUSED_NOTE(mergedRefusal),
-        ),
-      ];
-      refuse(
-        `the merged report is not recorded: ${mergedRefusal}; the refused report is kept at ${kept.at(-1)} with the batches' reports at ${kept.slice(0, -1).join(", ")}; the parts ${present.map((at) => relative(root, partPath(at))).join(", ")} stay and are removed by hand before the round is recorded again`,
-      );
-    }
-    recordedBatches = parts.map((part) => ({
-      number: part.batch.number,
-      count,
-      documents: part.batch.documents,
-      pointers: part.batch.pointers,
-      briefLength: part.batch.briefLength,
-      briefSha256: part.batch.briefSha256,
-      episodeId: null,
-      startedAt: null,
-      endedAt: null,
-      durationMs: part.durationMs,
-      tokens: {
-        value: part.tokens,
-        source: part.tokens === null ? "unavailable" : "agent-tool-usage",
-      },
-      costUsd: null,
-    }));
-  }
-  const fallback = resolveWorker(table, "default", { provider: hostName });
-  const attested = extra.model !== undefined || extra.effort !== undefined;
-  const model = named?.model.id ?? extra.model ?? fallback.model.id;
-  const effort =
-    extra.effort ??
-    (named ? named.effort : extra.model ? "unknown" : fallback.effort);
-  const defaultSource =
-    hostName === "claude" ? "generated-definition" : "host-default";
-  const record = {
-    schemaVersion: 1,
-    kind: "change-review-report",
+  if (options.batch && Number(options.batch) > batches.length)
+    refuse("no such prepared batch");
+  const preview = options.dryRun;
+  const scratch = preview
+    ? join(tmpdir(), "dotln-review-preview")
+    : (old?.value.scratch ??
+      realpathSync(
+        createScratchRoot(join(tmpdir(), "dotln-review-allocation-")),
+      ));
+  const common = {
     workOrder: resolved.workOrder,
     subject: resolved.subject,
     branch: resolved.branch,
+    orderPath: resolved.orderPath ?? null,
+    part: options.part ?? null,
     review: { kind: options.kind, round },
-    host: hostName,
-    transport: hostName === "codex" ? "codex-spawn-agent" : "agent-tool",
-    harnessVersion: "unknown",
-    model: {
-      value: model,
-      source: extra.model !== undefined ? "recorder-attested" : defaultSource,
-    },
-    // An effort the recorder states, or the one its named model implies
-    // (unknown for a model the table does not hold), is the recorder's.
-    effort: {
-      value: effort,
-      source: attested ? "recorder-attested" : defaultSource,
-    },
-    option: named
-      ? { name: named.name, selection: "recorder-attested" }
-      : attested
-        ? null
-        : { name: fallback.name, selection: "host-default" },
-    readback: null,
     ...roundFields(plan, resolved, priors, captures),
     reviewedTree,
-    reviewedTreeSource,
-    startedAt: null,
-    endedAt: now().toISOString(),
-    durationMs:
-      extra.durationMs === undefined ? null : Number(extra.durationMs),
-    tokens: {
-      value: extra.tokens === undefined ? null : Number(extra.tokens),
-      source: extra.tokens === undefined ? "unavailable" : "agent-tool-usage",
-    },
-    costUsd: null,
-    turns: null,
-    checkout: { unchanged: true, changed: [] },
-    priorFindingIds,
-    // A digest the recorder gave and the plan confirmed is kept, so a reader
-    // sees that the brief was proved; the Agent route holds no brief bytes.
-    briefSha256: extra.briefSha256 ?? null,
-    brief: null,
-    ...(recordedBatches ? { batches: recordedBatches } : {}),
-    findings: omitted.findings,
-    rechecks: omitted.rechecks,
-    filesRead: omitted.filesRead,
-    report: omitted.report,
-    // Whether the worker returned the closed findings object or prose.
-    structured,
-    inputFormat: extra.format ?? "auto",
-    returnedText: omitted.text,
-    omittedDispatchLines: omitted.count,
+    priorFindingIds: priors.flatMap((p) => p.findings.map((f) => f.id)),
   };
-  mkdirSync(lane, { recursive: true, mode: 0o700 });
-  writeFileSync(jsonPath, `${JSON.stringify(record, null, 2)}\n`, {
-    flag: "wx",
-    mode: 0o600,
+  const guard = {
+    value: { fingerprints: captureFingerprints(captures, options.kind) },
+  };
+  // A local path is optional evidence. Its digest always binds the intended checkout.
+  if (
+    common.target &&
+    !privatePathLines("review.md", resolved.target.worktree).length
+  )
+    common.target.worktree = resolved.target.worktree;
+  const keptBrief = (text) => {
+    try {
+      return screenReturn(root, guard, text);
+    } catch {
+      return "(The retained brief is identified by its digest.)";
+    }
+  };
+  try {
+    screenReturn(
+      root,
+      guard,
+      {
+        common,
+        address,
+        documents: batches.flatMap((b) => b.paths),
+        model: option.model,
+        effort: option.effort,
+      },
+      true,
+    );
+    if (recut) screenReturn(root, guard, { recut });
+  } catch {
+    return incomplete(
+      root,
+      "protected content in the request assignment",
+      write,
+    );
+  }
+  const binding = {
+    version: 2,
+    repository: reviewRepository(root),
+    selection,
+    address,
+    scratch,
+    mode,
+    host: options.host,
+    model: option.model,
+    effort: option.effort,
+    common,
+    fingerprints: guard.value.fingerprints,
+    batches: batches.map((b) => ({
+      number: b.number,
+      documents: b.paths,
+      briefLength: b.brief.length,
+      brief: keptBrief(b.recordedBrief),
+      briefSha256: sha256(b.brief),
+      items: b.items,
+      consumerIds: b.consumerIds,
+      ...(b.recut ? { recut: b.recut } : {}),
+      returnSlot: join(
+        scratch,
+        "batch-" + b.number,
+        slotName(mode, options.host),
+      ),
+    })),
+  };
+  if (!preview && old && old.digest !== digestOf(binding))
+    return incomplete(
+      root,
+      "this round already has a different prepared request",
+      write,
+    );
+  let input = checkout;
+  if (!preview) {
+    try {
+      input = pinnedInput(checkout, reviewedTree, scratch, !resolved.target);
+      if (filedOrder) {
+        const filedPath = join(scratch, "filed-order.md");
+        if (old) {
+          if (
+            !containedRegularFile(filedPath, scratch) ||
+            sha256(readFileSync(filedPath)) !== recut.filedDigest
+          )
+            refuse("pinned filed order unavailable");
+        } else
+          writeFileSync(filedPath, filedOrder, { flag: "wx", mode: 0o400 });
+      }
+    } catch {
+      if (!old) removeTemporaryPath(scratch, { recursive: true, force: true });
+      return incomplete(root, "pinned input unavailable", write);
+    }
+  }
+  let bound;
+  try {
+    bound = preview
+      ? { value: binding, digest: digestOf(binding) }
+      : await withReviewWriter(directory, (store) =>
+          bindReview(store, binding),
+        );
+  } catch (error) {
+    if (!preview && !old)
+      removeTemporaryPath(scratch, { recursive: true, force: true });
+    return incomplete(root, safeFailure(root, guard, error), write);
+  }
+  const requests = batches.map((b, i) => {
+    const review = contextFor(bound, i),
+      id = sha256(review.requestId).slice(0, 24) + "_b" + b.number;
+    const capture = join(scratch, "batch-" + b.number);
+    if (!preview) mkdirSync(capture, { recursive: true, mode: 0o700 });
+    return {
+      kind: "change-review",
+      command: {
+        commandId: "cmd_review_" + id,
+        workstreamId: "ws_change_review",
+        intent: {
+          kind: "Act",
+          effect: CHANGE_REVIEW_EFFECT,
+          payload: { subject: resolved.subject, kind: options.kind, round },
+        },
+      },
+      episodeId: "ep_review_" + id,
+      model: option.model,
+      effort: option.effort,
+      cwd: input,
+      capture,
+      review,
+      brief: b.brief,
+      profile: {
+        profileId: "change-review-v2",
+        modelTools: [...CHANGE_REVIEW_TOOLS],
+      },
+    };
   });
-  writeFileSync(reportPath, renderReport(record), { flag: "wx", mode: 0o600 });
-  const blocking = omitted.findings.filter(
-    (finding) => finding.severity === "blocking",
-  ).length;
-  const unanswered = unansweredItems(captures, omitted.report);
-  const notes = `${unanswered.length ? `DotLn advisory: the Items table names no row for the dispatch's numbered items ${unanswered.join(", ")}.\n` : ""}${omittedAdvisory(omitted.count)}${rerollAdvisory(root, plan, reviewedTree)}`;
-  const line = recordedBatches
-    ? `review: ${options.kind} round ${round} found ${omitted.findings.length} (${blocking} blocking); recorded from the Agent route; ${recordedBatches.length} batches`
-    : structured
-      ? `review: ${options.kind} round ${round} found ${result.findings.length} (${blocking} blocking); recorded from the Agent route`
-      : `review: ${options.kind} round ${round}: recorded the worker's prose report from the Agent route; it holds no findings object a recheck can name`;
-  write(`${line}\n${notes}`);
-  return {
-    line,
-    report: relative(root, reportPath),
-    record: relative(root, jsonPath),
-  };
+  if (preview || options.prepare) {
+    const selections = batches.map((b, i) => {
+      const prompt = changeReviewPrompt(requests[i]);
+      return {
+        ...requests[i].review,
+        reviewedTree,
+        number: b.number,
+        count: b.count,
+        documents: b.paths,
+        pointers: b.pointers ?? [],
+        briefSha256: sha256(b.brief),
+        promptSha256: sha256(prompt),
+        prompt,
+        ...(!preview
+          ? { returnSlot: binding.batches[i].returnSlot, inputDirectory: input }
+          : {}),
+      };
+    });
+    const { canonicalWorkerArgs, OBSERVED_CLI_VERSIONS } =
+      await skeleton("worker-transport");
+    const advisory = rerollAdvisory(root, plan, reviewedTree).trim();
+    const response = {
+      option: { name: option.name, selection: option.selection },
+      dryRun: Boolean(preview),
+      prepared: Boolean(options.prepare),
+      report: relative(root, reportPath),
+      since: plan.since,
+      reviewedTree,
+      briefSha256: binding.batches[0].briefSha256,
+      brief: batches[0].brief,
+      measured: {
+        brief: measured,
+        ceiling: CHANGE_REVIEW_BRIEF_CEILING,
+        batches: batches.map((b) => ({
+          number: b.number,
+          documents: b.paths,
+          brief: b.brief.length,
+          prompt: b.promptLength,
+        })),
+      },
+      ...(preview
+        ? {
+            argv: canonicalWorkerArgs(
+              REVIEW_HOSTS[options.host],
+              requests[0],
+              "<output schema file>",
+              OBSERVED_CLI_VERSIONS[options.host],
+            ),
+            batches: selections,
+          }
+        : {
+            requests: options.batch
+              ? [selections[Number(options.batch) - 1]]
+              : selections,
+          }),
+      ...(advisory ? { advisory } : {}),
+    };
+    write(JSON.stringify(response) + "\n");
+    return response;
+  }
+  // Each launched process opens the private checkout of the pinned tree.
+  // A missing copy or a changed copy cannot attest a read of that tree.
+  return withReviewWriter(directory, async (store) => {
+    await afterPrepare?.({ checkout, input, reviewedTree });
+    const fixture = process.env.DOTLN_WORKER_FIXTURE;
+    for (const [index, request] of requests.entries()) {
+      if (existsSync(join(directory, "accepted-" + (index + 1) + ".json")))
+        continue;
+      if (!existsSync(input) || !pinnedTreeMatches(input, reviewedTree)) {
+        journalLaunch(root, {
+          event: "ReviewInputIncomplete",
+          requestId: request.review.requestId,
+          outcome: "incomplete",
+          failure: "pinned input unavailable",
+        });
+        return incomplete(root, "pinned input unavailable", write);
+      }
+      const admission = await admitCodexLaunch(root, options.host);
+      if (admission?.refusal) {
+        write(admission.refusal + "\n");
+        return { refused: admission.refusal };
+      }
+      if (admission?.advisory) write(admission.advisory + "\n");
+      const slot = binding.batches[index].returnSlot;
+      // A retry of an unsuccessful transport cannot consume an earlier final file.
+      if (existsSync(slot)) removeTemporaryPath(slot, { force: true });
+      const startedAt = new Date().toISOString();
+      let launched;
+      const journal = {
+        workOrder: resolved.workOrder,
+        subject: resolved.subject,
+        branch: resolved.branch,
+        kind: options.kind,
+        round,
+        ...(resolved.target ? { target: resolved.target.repositoryId } : {}),
+        ...(batches.length > 1
+          ? {
+              batch: {
+                number: index + 1,
+                count: batches.length,
+                documents: batches[index].paths,
+              },
+            }
+          : {}),
+      };
+      let observation;
+      try {
+        launched = await launchWorker(root, request, {
+          transport: fixture ? "fake" : REVIEW_HOSTS[options.host],
+          role: "review-" + options.kind,
+          dispatch: request.episodeId,
+          workOrder: resolved.workOrder,
+          label: "review worker",
+          modelKey: option.modelKey,
+          fake: async () =>
+            (await import("./review-worker-fake.mjs")).fakeReviewTransport(
+              fixture,
+              request,
+              { launch: index + 1, host: options.host },
+            ),
+        });
+        if (!pinnedTreeMatches(input, reviewedTree))
+          refuse("pinned input changed during the review");
+        const wire = readWire(request.capture, launched.transport);
+        let checkoutObservation = { unchanged: null, changed: [] };
+        try {
+          const after = snapshot(resolved, checkout);
+          const changed =
+            after === reviewedTree
+              ? []
+              : runGit(checkout, [
+                  ...HOST_GIT_READ,
+                  "diff",
+                  "--name-only",
+                  reviewedTree,
+                  after,
+                ])
+                  .split("\n")
+                  .filter(Boolean);
+          checkoutObservation = { unchanged: after === reviewedTree, changed };
+        } catch {
+          // The source checkout can move independently of the verified input.
+        }
+        observation = screenReturn(root, bound, {
+          host: options.host,
+          transport: launched.transport,
+          harnessVersion: launched.harnessVersion,
+          model: { value: option.model, source: "command-line" },
+          effort: { value: option.effort, source: "command-line" },
+          option: { name: option.name, selection: option.selection },
+          episodeId: request.episodeId,
+          readback: wire?.models?.length
+            ? { models: wire.models, source: "claude-print-result-modelUsage" }
+            : null,
+          startedAt: launched.startedAt,
+          endedAt: launched.endedAt,
+          durationMs: launched.durationMs,
+          tokens: {
+            value: launched.usage?.usage?.totalTokens ?? null,
+            source: launched.usage?.source ?? "unavailable",
+          },
+          costUsd: wire?.costUsd ?? null,
+          turns: wire?.turns ?? null,
+          checkout: checkoutObservation,
+        });
+        if (!existsSync(slot)) refuse("final output absent");
+        admitBytes(root, store, bound, index, readSlot(slot), observation);
+      } catch (error) {
+        let failure = safeFailure(root, bound, error);
+        if (
+          failure === "review input or transport unavailable" &&
+          option.modelKey
+        )
+          failure = safeFailure(
+            root,
+            bound,
+            new Error(failure + modelKeyNote(option.model, option.modelKey)),
+          );
+        const endedAt = new Date().toISOString();
+        journalLaunch(root, {
+          ...journal,
+          host: options.host,
+          transport:
+            launched?.transport ??
+            (fixture ? "fake" : REVIEW_HOSTS[options.host]),
+          harnessVersion: launched?.harnessVersion ?? "unknown",
+          model: { value: option.model, source: "command-line" },
+          effort: { value: option.effort, source: "command-line" },
+          episodeId: request.episodeId,
+          startedAt,
+          endedAt,
+          durationMs: Date.parse(endedAt) - Date.parse(startedAt),
+          tokens: {
+            value: launched?.usage?.usage?.totalTokens ?? null,
+            source: launched?.usage?.source ?? "unavailable",
+          },
+          costUsd: null,
+          turns: null,
+          ...observation,
+          outcome: "no-report",
+          failure,
+        });
+        return incomplete(root, failure, write);
+      } finally {
+        removeTemporaryPath(request.capture, { recursive: true, force: true });
+      }
+      journalLaunch(root, {
+        ...journal,
+        ...observation,
+        outcome: "report",
+        findings: launched.returned.findings.length,
+        blocking: launched.returned.findings.filter(
+          (f) => f.severity === "blocking",
+        ).length,
+        report: relative(root, reportPath),
+      });
+    }
+    const row = projectReview(root, directory, bound, write);
+    if (row.failure) return row;
+    const line = reportLine(bound, row);
+    write(line + "\n" + rerollAdvisory(root, plan, reviewedTree));
+    removeTemporaryPath(scratch, { recursive: true, force: true });
+    return { ...row, line };
+  }).catch(() => incomplete(root, "review store unavailable", write));
 }

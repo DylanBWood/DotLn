@@ -2517,11 +2517,12 @@ writes its report and a `.json` record to
 | `--model <name>` | Names a worker or a model of this instance's table (`npm run worker -- list` prints it; [What each worker runs](#what-each-worker-runs) says how to change it). |
 | `--effort <level>` | Names an effort for that one launch. Without `--model` and `--effort` the launch runs the `default` worker for that host. |
 | `--subject planning` | On a `planning/` branch, reviews that branch's planning documents and orders into `planning-<branch>/`: the name after `planning/`, any character but a letter, digit, dot, underscore or hyphen URL-escaped, so no two branches share it. |
-| `--capture <file>` | Gives the planning subject's criteria review the operator's dispatch, which the report answers item by item in an `## Items` table. |
+| `--capture <file>` | Gives the planning subject's criteria review the operator's dispatch, which assigns each item an ID for its typed disposition, location or reason, and note. |
 | `--target <id> --order WO-NNN` | Reviews a registered target's order on the target's base and worktree. |
 | `--since <tree>` | Starts a fresh round 1 over that base in a ladder of its own. |
 | `--part <letter>` | Names the part of an order in parts whose criteria are due. The brief tells the worker to judge the order's design frame and that part's own text, and that the other parts' criteria are not due. |
-| `--dry-run` | Prints the command line and the brief it would run. |
+| `--dry-run` | Previews the command, brief and batch plan. |
+| `--prepare` | Allocates the request, pins its input tree and prints the worker prompt and assigned return slot for each batch. This consumes zero launches. |
 
 - The worker is told a budget of about 30 minutes and 120 tool calls and
   returns what it has as it nears either, well before the hard limits stop
@@ -2529,53 +2530,72 @@ writes its report and a `.json` record to
 - The review helper is the route to a Codex reviewer from a Claude session
   and to a Claude print reviewer from Codex, and needs that CLI installed
   and signed in.
+- A self-review of a built kit carries the matching compiled runtime into
+  its pinned checkout. The helper provisions locked dependencies from npm’s
+  offline cache or from the public npm archives retained by the kit build.
+  Each retained archive must match the digest in the pinned lockfile. If both
+  sources lack a required package, the helper reports the missing test runtime.
+  The pinned checkout carries no harness snapshot, so
+  `node scripts/harness.mjs check` and the authority evidence check report a
+  missing snapshot there. Run those two in the session's own checkout.
+- A round takes one request, bound to the tree it pinned. Until its report
+  is filed, the options that prepared or launched it resume that request on
+  that tree, and other options are refused. To review a newer tree or use
+  other options, start a fresh round 1 by naming its base with `--since`, or
+  give a recheck or a combined round the next `--round`
+  ([a round's second request](evidence/WO-300/decisions.md#wo-300-d014--run-one-live-in-session-review-on-the-integrated-tree-and-board-what-it-met "Core evidence")).
 
-#### What a report must hold
+#### What a review result holds
 
-- A consistency report needs its `Traced consumers` table (changed contract,
-  consumer, command, result) with a generated pages row and a fixture
-  manifests row, or it is not recorded.
-- Required tables belong to actual report sections; tables quoted in code,
-  HTML or blockquotes do not satisfy the requirement.
-- When a round is split into batches, the merger reads required columns by
-  meaning, including accepted alternative headings and reordered columns.
-- Finding IDs stay unique across the merged result and leave room for a
-  later recheck's prefix. The helper validates the merged result before
-  filing it, including on the recorded-part route.
+The worker returns one JSON object with `schemaVersion: 2`, its assigned
+`requestId`, `findings`, `rechecks`, `filesRead`, `report`, `items` and
+`tracedConsumers`. All lists are required. Use an empty list for an unassigned
+field. The Markdown in `report` can contain examples. A re-cut assignment
+also requires a `recut` answer for each assigned key.
 
-#### Record an Agent worker's report
+Each assigned item has an ID, disposition (`acted on`, `reviewed`, `missing`
+or `deferred`), location or reason, and a separate note. A consistency review
+gives each traced consumer, changed contract, command and observation,
+including `generated-pages` and `fixture-manifests`. A recheck answers each
+assigned prior finding with `held` or `not-held` and its evidence. The next
+round can pass the filed report to `--recheck`. Previously filed v1 reports
+remain readable.
 
-The command's form:
+#### Record an in-session review
 
-```text
-npm run worker -- record --kind <kind> --round <N> --from <file> [--format prose|json] [--batch N] [--brief-sha256 <digest>]
-```
-
-For example:
-
-<!-- operator-commands aside: a session records the text an Agent worker returned -->
+<!-- operator-commands aside: a session prepares and records its review worker -->
 ```sh
-npm run worker -- record --kind criteria --round 1 --from <file> --format prose
+npm run worker -- review --kind criteria --round 1 --prepare
+npm run worker -- record --request "$request_id" --from "$return_slot"
 ```
 
-This writes an `Agent` worker's returned text to the same lane as the same
-record, with `--host`, `--model` and `--effort` for what ran and `--tree`
-for the tree it reviewed.
+Use the `requestId` and `returnSlot` printed for the batch as the two shell
+variables above. Give the worker its printed `prompt` and `inputDirectory`.
+Save the complete worker JSON to the assigned slot before running `record`.
+Supply the `--host`, `--model`, `--effort`, `--duration-ms` and `--tokens`
+the host reports. The record files what the session attests: a value left
+out is `unknown`, and a worker's name given to `--model` is filed as typed.
+For a split round, submit each batch under its own ID. The report appears
+after every batch has an accepted result.
 
-| Input | What happens |
-| --- | --- |
-| `--format prose` | For a prose report containing JSON examples. It preserves the report and adopts no example findings. |
-| `--format json` | For one structured result, including a fenced result followed by closing prose. Its findings and report field retain their meaning. Multiple possible results are refused, and so is a brace in the surrounding prose that opens no JSON object: put the chosen result alone in the input file. |
-| No `--format` | A whole JSON result (optionally fenced) and plain prose remain supported. Mixed text with a possible result, including one inside a same-line or multiline code span, is refused before anything is recorded, naming the two formats. |
+The launch route reads Claude’s successful structured output or Codex’s
+assigned final file. Repeating an accepted submission with identical bytes
+recovers its report. A conflicting submission leaves the first result in
+place. If rendering is interrupted after acceptance, run
+`npm run worker -- record --request "$request_id" --recover`. This reads the
+accepted batches and uses zero worker launches, including at the worker cap.
+The `record-input` setting controls how the command reports an
+incomplete return. Use `refuse`, `advise` or `off` in the root’s `stops` section.
+At `refuse` the command prints a refusal and exits nonzero. At `advise`, an
+instance's default, it prints an advisory and exits 0, and at `off` it exits 0
+in silence. At every level the review stays incomplete until a valid result
+is accepted, so check for the filed report where the exit status is 0.
 
-Position and schema validity do not decide whether an object is an example.
-The record's `inputFormat` names the caller's selection, or `auto` when
-omitted.
-
-Decisions:
-[a review launch names the part whose criteria are due](evidence/WO-276/decisions.md#wo-276-d023--a-review-launch-names-the-part-whose-criteria-are-due),
-[batch tables and unique finding identities](evidence/WO-257/decisions.md#wo-257-d041--preserve-batch-table-semantics-and-unique-finding-identities),
-[an embedded possible result needs declared intent](evidence/WO-255/decisions.md#wo-255-d042--every-embedded-possible-result-requires-declared-intent).
+A return the recorder refuses is not kept. The command says why, discards a
+launched worker's output and clears the session's slot. Keep the worker's
+reply until its record is accepted, then save the corrected result to the
+same slot and run `record` again, or have the worker restate its result
+([refused returns and unattested values](evidence/WO-300/decisions.md#wo-300-d013--judge-the-verifications-follow-ups-and-state-two-as-built-rules-where-a-session-reads-them "Core evidence")).
 
 ### The review ladder
 

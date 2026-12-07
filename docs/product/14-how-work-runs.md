@@ -89,6 +89,12 @@ leaves the repository. What the owner types to a documented command is that
 command's input. The pinned Markdown parser stays for those, and for replaying
 a record by the version it was filed under.
 
+WO-300 implements this boundary for change reviews. Both review routes bind
+the subject and assigned channel in advance. The next worker reads the
+accepted findings, dispositions, traces and rechecks from that record.
+Previously accepted v1 reviews remain available to recheck. The WO-288
+direction expires when the WO-300 release is published.
+
 **The directive this answers.** The owner's rule of 2026-11-25 was that no kit
 or platform code parses Markdown and that whatever is read has a contract
 first. This page adopts it for all new code and for the readers that failed or

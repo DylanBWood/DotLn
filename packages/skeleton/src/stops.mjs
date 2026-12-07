@@ -545,6 +545,13 @@ export const STOPS = Object.freeze([
     ["S134"],
   ),
   row(
+    "record-input",
+    "record",
+    "a completed change review bound to its prepared request",
+    "the review launcher and the in-session recorder",
+    [],
+  ),
+  row(
     "gate-entropy",
     "record",
     "entropy receipts that are valid",

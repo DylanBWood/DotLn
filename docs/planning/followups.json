@@ -25727,6 +25727,13 @@
           "title": "WO-117-D013: Planner at the next queue review: reconcile docs/planning/sequence.md at 13,965 bytes with docs/control/budgets.json sequenceBytes 8,192 and its recorded 12,369-byte acceptance, using the",
           "summary": "{ \"id\": \"WO-117-D013\", \"date\": \"2026-09-29\", \"dispatch\": \"resume: final review\", \"decision\": \"Preserve the inherited sequence-size advisory and nominate its reconciliation to planning. It does not change this order's implementation, criteria or publication authority.\", \"evidence\": [ \"The meter reports sequenceBytes 13,965 against configured 8,192. docs/planning/sequence.md is byte-identical to HEAD at 13,965 bytes and WO-117 does not edit it.\", \"docs/control/budgets.json retains a 2026-09-22 acceptance at 12,369 bytes alongside the configured 8,192 ceiling; the current sequence exceeds both. All role cold-start sizes are within their configured ceilings.\" ], \"rationale\": \"Keep the observed p",
           "missing": false
+        },
+        {
+          "hash": "758a2f5d493824a8e970dbc5d64ecc08588ae9c4ef5cca488f1aeaeb895c8907",
+          "ref": "docs/evidence/WO-117/decisions.md#wo-117-d013",
+          "title": "WO-117-D013: Planner at the next queue review: reconcile docs/planning/sequence.md at 13,965 bytes with docs/control/budgets.json sequenceBytes 8,192 and its recorded 12,369-byte acceptance, using…",
+          "summary": "{ \"id\": \"WO-117-D013\", \"date\": \"2026-09-29\", \"dispatch\": \"resume: final review\", \"decision\": \"Preserve the inherited sequence-size advisory and nominate its reconciliation to planning. It does not change this order's implementation, criteria or publication authority.\", \"evidence\": [ \"The meter reports sequenceBytes 13,965 against configured 8,192. docs/planning/sequence.md is byte-identical to HEAD at 13,965 bytes and WO-117 does not edit it.\", \"docs/control/budgets.json retains a 2026-09-22 acceptance at 12,369 bytes alongside the configured 8,192 ceiling; the current sequence exceeds both. All role cold-start sizes are within their configured ceilings.\" ], \"rationale\": \"Keep the observed p",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -25745,6 +25752,14 @@
           "reopenWhen": "docs/planning/sequence.md exceeds 8,192 bytes again",
           "targets": [],
           "at": "2026-09-30T14:01:27.243Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Reopened at WO-300's final review (WO-300-D016): docs/planning/sequence.md measures 18,330 bytes on main at 68f9a6266, 302 bytes past the acceptance of 18,028 recorded on 2026-11-16, and the meter reports the breach in every checkout. The next planning pass accepts the measured size under the standing route or folds the sequence under its acceptance.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-07T00:23:42.644Z"
         }
       ]
     },
@@ -64904,6 +64919,13 @@
           "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
           "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
           "missing": false
+        },
+        {
+          "hash": "2e34cb52ecb46eda802d414a3781827c80eee6cbfe17aafec0259b8f0872b013",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -64914,6 +64936,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T21:00:14.588Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "open",
+          "reason": "Met again in WO-300's final review on Claude Code 2.1.337: the session's own file write into the scratchpad the host printed was refused, a spawned worker's redirects into the same directory landed, and that worker's removal of them was refused (WO-300-D015). Earlier: four sessions of WO-342 and its final review (WO-342-D048).",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T23:56:47.263Z"
         }
       ]
     },
@@ -65230,6 +65260,117 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T21:00:14.572Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-d2e5affb45e417fd",
+      "key": "decision:docs/evidence/WO-300/decisions.md#wo-300-d006",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "ed75092e8cf7b0a158c0521d241f9d28530302a55665de4e969c3fcd370a9089",
+          "ref": "docs/evidence/WO-300/decisions.md#wo-300-d006--resolve-the-paired-first-review",
+          "title": "WO-300-D006: Before changing the v2 aggregate projection grammar or field ordering, qualify an already accepted v2 batch round and introduce a versioned round receipt or reader if needed.",
+          "summary": "{ \"id\": \"WO-300-D006\", \"date\": \"2026-12-02\", \"dispatch\": \"resume: next\", \"decision\": \"Repair the supported input failures and the missing controls identified by the paired first round. Preserve a follow-up for a future aggregate-format revision. Each recheck receives its own earlier findings.\", \"evidence\": [ \"Four independent public Codex workers reviewed tree f72d4afafe48be900064b45077e2e2c5b3618e94 before fixes. The criteria, design, consistency and combined reports contain 9, 8, 12 and 11 raw findings. Their local files are round-1-criteria.md, round-1-design.md, round-1-consistency.md and round-1-combined.md in the WO-300 reviews lane.\", \"The revised schema and prompt changed a feedback-",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "A guard for a later change with nothing to do now: WO-300 ships the v2 aggregate projection, and no filed order changes its grammar or field ordering.",
+          "reopenWhen": "An order changes the v2 aggregate projection's grammar or field ordering.",
+          "targets": [],
+          "at": "2026-12-06T23:56:47.324Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-292f54c72ae69855",
+      "key": "decision:docs/evidence/WO-300/decisions.md#wo-300-d009",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "cae50602f6dd6ac9fcd56692bc7834c4652cafc3cb112dd6e327930078ccfa23",
+          "ref": "docs/evidence/WO-300/decisions.md#wo-300-d009--board-the-retired-copy-of-a-refused-review-return",
+          "title": "WO-300-D009: Either restore a screened, non-record copy of a refused launched or in-session return in the round's lane, or record a decision retiring WO-276-D039 item 6 and link it from product 07…",
+          "summary": "{ \"id\": \"WO-300-D009\", \"date\": \"2026-12-02\", \"dispatch\": \"resume: verify\", \"decision\": \"Board the retired copy of a refused review return as a follow-up without failing the verification. When the recorder refuses a launched or in-session return, it now keeps only the journal row and the incomplete line. WO-276-D039 item 6 had kept the worker's screened findings as a .refused.md copy and each passed batch as an .unrecorded.md copy. No WO-300 decision retires that item.\", \"evidence\": [ \"VER-001 probe P10 ran a launched planning criteria review through npm run worker -- review with --host codex and with --host claude. The kit's fixture double returned a result that answered neither assigned cap",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "WO-300's final review states the as-built rule in product 07 and the kit guide, and records that item 6 of WO-276-D039 no longer describes the kit from v1.11.0 (WO-300-D013). Restoring a kept copy stays undecided: no return through the v2 route has been refused (nine of nine launches for WO-300 filed), and the twelve refused reports among 248 retained launches all came under the earlier recorder. The C1 test's title is unchanged, because a test file is part of the code identity the complete run judged.",
+          "reopenWhen": "A real round loses a refused return's findings that the executor needs, or an order next edits the recorder's refusal path or scripts/test-review-worker.mjs.",
+          "targets": [],
+          "at": "2026-12-06T23:56:47.280Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-638590d601fc0198",
+      "key": "decision:docs/evidence/WO-300/decisions.md#wo-300-d010",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "78f5005cc4ebe4b6643fa560dc4427f27d041b463265bebf0441b73fa0eaea11",
+          "ref": "docs/evidence/WO-300/decisions.md#wo-300-d010--board-the-in-session-recorders-unattested-host-model-and-effort",
+          "title": "WO-300-D010: Record the attribution rule for an unattested in-session review. Either keep unknown with source unavailable and state it in the kit guide's in-session passage, or restore the configured…",
+          "summary": "{ \"id\": \"WO-300-D010\", \"date\": \"2026-12-02\", \"dispatch\": \"resume: verify\", \"decision\": \"Board the in-session recorder's changed attribution as a follow-up without failing the verification. When record receives no --host, --model or --effort, the candidate files each value as unknown with source unavailable. The base filed host claude and the default worker's model and effort, with source generated-definition for Claude and host-default for Codex. A worker name given to --model is now filed as typed instead of resolved through the worker table. No WO-300 decision records the change.\", \"evidence\": [ \"VER-001 probe P12 recorded a valid in-session result in three ways. Without flags, it filed ho",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Settled by WO-300-D013: an in-session record files what the session attests, unknown where a flag is absent and a worker's name given to --model as typed. The kit guide's in-session passage and product 07 say so from v1.11.0.",
+          "reopenWhen": "A reader other than the rendered report consumes a review record's host, model or effort, or a filed in-session report must show the configured default.",
+          "targets": [],
+          "at": "2026-12-06T23:56:47.296Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-a4fdd0a0780bb430",
+      "key": "decision:docs/evidence/WO-300/decisions.md#wo-300-d014",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "e8ea42a3f85c187a7466e0180080bd91dbb76b9949207e331ab9551bc7eaed91",
+          "ref": "docs/evidence/WO-300/decisions.md#wo-300-d014--run-one-live-in-session-review-on-the-integrated-tree-and-board-what-it-met",
+          "title": "WO-300-D014: At the next order that edits the review recorder (scripts/lib/review-worker.mjs, scripts/lib/review-record.mjs or scripts/worker.mjs): (1) make the refusal 'this round already has a…",
+          "summary": "{ \"id\": \"WO-300-D014\", \"date\": \"2026-12-06\", \"dispatch\": \"resume: final review\", \"decision\": \"Run one consistency review of the integrated tree through the prepare-and-record route, which VER-001 named as never run with a live model, and judge what it returned. The route worked: preparation launched nothing, the default worker reviewed the pinned tree, a damaged copy of its result was refused and the unchanged result was accepted on the same request. None of its four findings is a ground for return. This review's own records answer two of them: the skeleton's retimed version (D011 and the release notes) and the retired record call (the release notes). The other two are boarded here with two ",
+          "missing": false
+        },
+        {
+          "hash": "861053fb34e89a766fed59b92347956b69b951a4d591c7e284905e57688b9859",
+          "ref": "docs/evidence/WO-300/decisions.md#wo-300-d014--run-one-live-in-session-review-on-the-integrated-tree-and-board-what-it-met",
+          "title": "WO-300-D014: At the next order that edits the review recorder (scripts/lib/review-worker.mjs, scripts/lib/review-record.mjs or scripts/worker.mjs): (1) make the refusal 'this round already has a…",
+          "summary": "{ \"id\": \"WO-300-D014\", \"date\": \"2026-12-06\", \"dispatch\": \"resume: final review\", \"decision\": \"Run one consistency review of the integrated tree through the prepare-and-record route, which VER-001 named as never run with a live model, and judge what it returned. The route worked: preparation launched nothing, the default worker reviewed the pinned tree, a damaged copy of its result was refused and the unchanged result was accepted on the same request. None of its four findings is a ground for return. This review's own records answer two of them: the skeleton's retimed version (D011 and the release notes) and the retired record call (the release notes). The other two are boarded here with two ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Boarded at WO-300's final review: four small recorder items, the first a refusal that names no remedy when a round that already has a request is prepared or launched with other options. The guides and the v1.11.0 release notes carry the remedy meanwhile. WO-319 edits the same module next, and no order covers these items yet.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-06T23:56:47.310Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Boarded at WO-300's final review: four small recorder items, the first a message that names no remedy when a round that already has a request is prepared or launched with other options. The guides and the v1.11.0 release notes carry the remedy meanwhile. WO-319 edits the same module next, and no order covers these items yet.",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-07T00:10:34.949Z"
         }
       ]
     }

@@ -38,6 +38,7 @@ export const machinerySources = {
     "scripts/sync.mjs",
     "scripts/lib/generated-artifacts.mjs",
     "scripts/lib/build-freshness.mjs",
+    "scripts/lib/review-dependencies.mjs",
     // The table whose miss text the suite's time-limit case reads (WO-284).
     "packages/skeleton/src/time-limits.mjs",
     // The operator commands page's generator and its inputs (WO-275).
@@ -60,6 +61,7 @@ export const machinerySources = {
     "packages/compiler/src/harness.ts",
     "packages/console/src/index.ts",
     "scripts/build.mjs",
+    "scripts/lib/review-dependencies.mjs",
     "scripts/bootstrap.mjs",
     "scripts/harness.mjs",
     "scripts/license-surfaces.mjs",
@@ -187,6 +189,7 @@ export const machinerySources = {
     // the shared launch module (WO-255).
     "scripts/lib/worker-launch.mjs",
     "scripts/build.mjs",
+    "scripts/lib/review-dependencies.mjs",
     "scripts/lib/planning-document.mjs",
     "scripts/lib/off-ramps.mjs",
     "scripts/lib/release-close-handoff.mjs",
@@ -446,7 +449,13 @@ export const machinerySources = {
     // (WO-250).
     "scripts/lib/worker-launch.mjs",
     "scripts/lib/review-worker.mjs",
+    "scripts/lib/review-record.mjs",
+    "scripts/lib/review-dependencies.mjs",
     "scripts/lib/review-worker-fake.mjs",
+    "scripts/lib/private-paths.mjs",
+    "scripts/lib/worktree-removal.mjs",
+    "packages/skeleton/src/worker-store.ts",
+    "packages/skeleton/src/stops.mjs",
     // A registered target's order is bound through the target registry and
     // read with the host's safe Git options (WO-255).
     "scripts/lib/target-worktrees.mjs",
@@ -454,6 +463,8 @@ export const machinerySources = {
     "scripts/lib/checkpoint.mjs",
     "scripts/worker.mjs",
     "scripts/test-review-worker.mjs",
+    "scripts/test-review-record.mjs",
+    "scripts/review-boundary.fixture.mjs",
     "packages/skeleton/src/change-review-protocol.ts",
     "packages/skeleton/src/loadouts/contributor.ts",
     "packages/compiler/src/harness.ts",
@@ -549,6 +560,7 @@ export const machinerySources = {
     "packages/skeleton/src/version.ts",
     "scripts/authority-evidence.mjs",
     "scripts/build.mjs",
+    "scripts/lib/review-dependencies.mjs",
     "scripts/fixtures/historical-compiler-loader.mjs",
     "scripts/lib/lifecycle-evidence.mjs",
     "scripts/lib/release-records.mjs",
@@ -672,6 +684,7 @@ export const machinerySources = {
     "scripts/lib/planning-conditions.mjs",
     defaultDocRelative("planning", "followups.json"),
     "scripts/build.mjs",
+    "scripts/lib/review-dependencies.mjs",
     "scripts/work-orders.mjs",
     "scripts/discover.mjs",
     "packages/skeleton/src/usage-observation.mjs",
@@ -724,6 +737,7 @@ export const machinerySources = {
     "packages/skeleton/src/worker-store.ts",
     "packages/skeleton/test/scenario.test.ts",
     "scripts/build.mjs",
+    "scripts/lib/review-dependencies.mjs",
     "scripts/lib/evidence-sources.mjs",
     "scripts/test-evidence-sources.mjs",
     "scripts/feedback-evidence.mjs",
@@ -735,6 +749,7 @@ export const machinerySources = {
   registrations: [
     "scripts/lib/planning-document.mjs",
     "scripts/lib/build-freshness.mjs",
+    "scripts/lib/review-dependencies.mjs",
     // Direct entry imports and literal first-party script inputs (WO-174).
     "packages/kernel/src/index.ts",
     `${defaultDocRelative("docs")}/`,
