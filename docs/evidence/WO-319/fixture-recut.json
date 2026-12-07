@@ -1,0 +1,221 @@
+{
+  "order": "WO-999",
+  "transport": "fixture",
+  "planningReceipt": "synthetic direct-session fixture",
+  "rounds": [
+    {
+      "role": "planner",
+      "record": "docs/control/local/reviews/WO-999/repair-2/since-a4b99fe2134b/round-1-criteria.json",
+      "requestId": "WO-999/repair-2/since-a4b99fe2134b/round-1-criteria/1-c779457a68d9a3ef075b5428bb808af2b4275448ee6e45c917c10affd435dbc8",
+      "acceptedDigest": "226d363f29d636d3df7d6506f2775c706698100b4519cb579f014199d1be6be5",
+      "request": {
+        "role": "planner",
+        "activation": "2026-12-07T02:13:41.796Z",
+        "filedRevision": "70fdef7db03304ffa0d267b833d5ceffb993cf49",
+        "filedDigest": "33b21286f4bb9f61e5bfd2a73ec2d00f5090d3cbdf7ce4165bc36a1151f7f623",
+        "assignments": [
+          {
+            "key": "criterion:1",
+            "criterion": "1",
+            "reports": [
+              {
+                "id": "VER-001",
+                "digest": "2e887ab444f697fb76b44a61445b7937daaa4768d9ef9ccf2ed4fdf199551d5a",
+                "completionId": "WO-999:4",
+                "completionDigest": "c8bec5f41711d8b05bb95a51ddb30ee80da54c7bbc536f9454271a5db96214a0"
+              },
+              {
+                "id": "VER-002",
+                "digest": "9a63783b4616ede0ddceb40e8763dbc45727b7fed80423cca482c08c20e06cd6",
+                "completionId": "WO-999:8",
+                "completionDigest": "4bc5a7db9e4ae16c432d2df34c10fd7ea9b3666428e25864815e81eb4189327b"
+              }
+            ]
+          },
+          {
+            "key": "VER-002:F2",
+            "criterion": null,
+            "reports": [
+              {
+                "id": "VER-002",
+                "digest": "9a63783b4616ede0ddceb40e8763dbc45727b7fed80423cca482c08c20e06cd6",
+                "completionId": "WO-999:8",
+                "completionDigest": "4bc5a7db9e4ae16c432d2df34c10fd7ea9b3666428e25864815e81eb4189327b"
+              }
+            ]
+          }
+        ]
+      },
+      "answers": [
+        {
+          "key": "criterion:1",
+          "criterion": "1",
+          "reports": [
+            {
+              "id": "VER-001",
+              "digest": "2e887ab444f697fb76b44a61445b7937daaa4768d9ef9ccf2ed4fdf199551d5a",
+              "completionId": "WO-999:4",
+              "completionDigest": "c8bec5f41711d8b05bb95a51ddb30ee80da54c7bbc536f9454271a5db96214a0"
+            },
+            {
+              "id": "VER-002",
+              "digest": "9a63783b4616ede0ddceb40e8763dbc45727b7fed80423cca482c08c20e06cd6",
+              "completionId": "WO-999:8",
+              "completionDigest": "4bc5a7db9e4ae16c432d2df34c10fd7ea9b3666428e25864815e81eb4189327b"
+            }
+          ],
+          "role": "planner",
+          "decision": "re-evidence",
+          "replacement": "1. Observe the recorded value with the CLI.\n\n   | Input | Observable |\n   | --- | --- |\n   | One record | The same value on stdout |",
+          "retiredEvidence": "The separate output capture.",
+          "ownerCut": null
+        },
+        {
+          "key": "VER-002:F2",
+          "criterion": null,
+          "reports": [
+            {
+              "id": "VER-002",
+              "digest": "9a63783b4616ede0ddceb40e8763dbc45727b7fed80423cca482c08c20e06cd6",
+              "completionId": "WO-999:8",
+              "completionDigest": "4bc5a7db9e4ae16c432d2df34c10fd7ea9b3666428e25864815e81eb4189327b"
+            }
+          ],
+          "role": "planner",
+          "decision": "stands",
+          "repair": "Repair the recorded result."
+        }
+      ]
+    },
+    {
+      "role": "refuter",
+      "record": "docs/control/local/reviews/WO-999/repair-2/since-a4b99fe2134b/round-2-criteria.json",
+      "requestId": "WO-999/repair-2/since-a4b99fe2134b/round-2-criteria/1-3a36cb16b4fdf409f4e5ca77d083666593e0871970adcfd1672c5a68b6b95b7e",
+      "acceptedDigest": "66f449ee7ecddd5d943079dd7a48fac0e3e69e0b49bf631230f5b9f03a5463ec",
+      "request": {
+        "role": "refuter",
+        "activation": "2026-12-07T02:13:41.796Z",
+        "filedRevision": "70fdef7db03304ffa0d267b833d5ceffb993cf49",
+        "filedDigest": "33b21286f4bb9f61e5bfd2a73ec2d00f5090d3cbdf7ce4165bc36a1151f7f623",
+        "assignments": [
+          {
+            "key": "criterion:1",
+            "criterion": "1",
+            "reports": [
+              {
+                "id": "VER-001",
+                "digest": "2e887ab444f697fb76b44a61445b7937daaa4768d9ef9ccf2ed4fdf199551d5a",
+                "completionId": "WO-999:4",
+                "completionDigest": "c8bec5f41711d8b05bb95a51ddb30ee80da54c7bbc536f9454271a5db96214a0"
+              },
+              {
+                "id": "VER-002",
+                "digest": "9a63783b4616ede0ddceb40e8763dbc45727b7fed80423cca482c08c20e06cd6",
+                "completionId": "WO-999:8",
+                "completionDigest": "4bc5a7db9e4ae16c432d2df34c10fd7ea9b3666428e25864815e81eb4189327b"
+              }
+            ]
+          },
+          {
+            "key": "VER-002:F2",
+            "criterion": null,
+            "reports": [
+              {
+                "id": "VER-002",
+                "digest": "9a63783b4616ede0ddceb40e8763dbc45727b7fed80423cca482c08c20e06cd6",
+                "completionId": "WO-999:8",
+                "completionDigest": "4bc5a7db9e4ae16c432d2df34c10fd7ea9b3666428e25864815e81eb4189327b"
+              }
+            ]
+          }
+        ],
+        "priorRound": {
+          "id": "WO-999/repair-2/since-a4b99fe2134b/round-1-criteria/1-c779457a68d9a3ef075b5428bb808af2b4275448ee6e45c917c10affd435dbc8",
+          "digest": "226d363f29d636d3df7d6506f2775c706698100b4519cb579f014199d1be6be5"
+        }
+      },
+      "answers": [
+        {
+          "key": "criterion:1",
+          "criterion": "1",
+          "reports": [
+            {
+              "id": "VER-001",
+              "digest": "2e887ab444f697fb76b44a61445b7937daaa4768d9ef9ccf2ed4fdf199551d5a",
+              "completionId": "WO-999:4",
+              "completionDigest": "c8bec5f41711d8b05bb95a51ddb30ee80da54c7bbc536f9454271a5db96214a0"
+            },
+            {
+              "id": "VER-002",
+              "digest": "9a63783b4616ede0ddceb40e8763dbc45727b7fed80423cca482c08c20e06cd6",
+              "completionId": "WO-999:8",
+              "completionDigest": "4bc5a7db9e4ae16c432d2df34c10fd7ea9b3666428e25864815e81eb4189327b"
+            }
+          ],
+          "role": "refuter",
+          "priorRound": {
+            "id": "WO-999/repair-2/since-a4b99fe2134b/round-1-criteria/1-c779457a68d9a3ef075b5428bb808af2b4275448ee6e45c917c10affd435dbc8",
+            "digest": "226d363f29d636d3df7d6506f2775c706698100b4519cb579f014199d1be6be5"
+          },
+          "judgment": "admit",
+          "reason": "The promise is preserved."
+        },
+        {
+          "key": "VER-002:F2",
+          "criterion": null,
+          "reports": [
+            {
+              "id": "VER-002",
+              "digest": "9a63783b4616ede0ddceb40e8763dbc45727b7fed80423cca482c08c20e06cd6",
+              "completionId": "WO-999:8",
+              "completionDigest": "4bc5a7db9e4ae16c432d2df34c10fd7ea9b3666428e25864815e81eb4189327b"
+            }
+          ],
+          "role": "refuter",
+          "priorRound": {
+            "id": "WO-999/repair-2/since-a4b99fe2134b/round-1-criteria/1-c779457a68d9a3ef075b5428bb808af2b4275448ee6e45c917c10affd435dbc8",
+            "digest": "226d363f29d636d3df7d6506f2775c706698100b4519cb579f014199d1be6be5"
+          },
+          "judgment": "admit",
+          "reason": "The promise is preserved."
+        }
+      ]
+    }
+  ],
+  "amendment": {
+    "schemaVersion": 5,
+    "type": "PlanExecutionAmended",
+    "recordedAt": "2026-12-07T02:13:47.834Z",
+    "receiptId": "2026-12-07-fixture-001",
+    "receiptHash": "sha256:e4b38914ad00794810598ca0de8df93e7079b21d8a6f4dd60b43ae5957531317",
+    "workOrderId": "WO-999",
+    "sourceOrderHash": "sha256:c2c383702b45d0939c1abb145de910859e505a1b4974536c8fc26b32d13dad72",
+    "orderHash": "sha256:25bf360cb91a1d61d72dcf1b2a694b8e2fdb333ea3c680cd33c85d7a8c34fa24",
+    "orderLength": 409,
+    "recut": {
+      "activation": "2026-12-07T02:13:41.796Z",
+      "filedRevision": "70fdef7db03304ffa0d267b833d5ceffb993cf49",
+      "filedDigest": "33b21286f4bb9f61e5bfd2a73ec2d00f5090d3cbdf7ce4165bc36a1151f7f623",
+      "planner": {
+        "id": "WO-999/repair-2/since-a4b99fe2134b/round-1-criteria/1-c779457a68d9a3ef075b5428bb808af2b4275448ee6e45c917c10affd435dbc8",
+        "digest": "226d363f29d636d3df7d6506f2775c706698100b4519cb579f014199d1be6be5"
+      },
+      "refuter": {
+        "id": "WO-999/repair-2/since-a4b99fe2134b/round-2-criteria/1-3a36cb16b4fdf409f4e5ca77d083666593e0871970adcfd1672c5a68b6b95b7e",
+        "digest": "66f449ee7ecddd5d943079dd7a48fac0e3e69e0b49bf631230f5b9f03a5463ec"
+      },
+      "replacements": [
+        {
+          "key": "criterion:1",
+          "criterion": "1",
+          "retiredEvidence": "The separate output capture."
+        }
+      ]
+    },
+    "reason": "The refuter admitted the planner's exact replacement of the returned evidence."
+  },
+  "planningGate": {
+    "command": "npm run plan -- check",
+    "result": "pass"
+  }
+}

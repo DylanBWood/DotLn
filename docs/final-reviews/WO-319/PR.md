@@ -1,0 +1,33 @@
+# Have a fresh planner and refuter judge what two failed judgments returned before the next repair is accepted
+
+When a verification or a final review fails an order for the second time in one activation, `resume: fix` now names both failed reports and prints two worker commands. A fresh planner answers each returned criterion and each blocking finding that names no criterion: either it stands, with the repair, or its evidence is replaced, with the exact replacement criterion and what the replacement no longer requires. A fresh refuter judges each answer against the filed order and the two reports. Until now the repair handoff asked nothing of the count, and a change to a running order's criterion waited for the owner's recorded authorization.
+
+The repair session copies an admitted replacement into the order verbatim and binds it with `npm run plan -- amend-order WO-NNN --recut <refuter-report>`. The command compares bytes: every changed span must be exactly one admitted replacement, and a smaller promise binds only where the filed order already holds the passage that names it. `npm run resume -- status` then names the refuter round, the evidence each replacement retires and the command that withdraws the binding. A withdrawn pair cannot bind again, so its replacement needs two fresh rounds.
+
+`repair-complete` after the second failure reads the latest planner round and the refuter round over it. It records when every returned item has an admitted repair, a bound replacement or the owner's waiver recorded after that failure. Otherwise the existing `judgment-bound` stop decides: it refuses in core and names the open items and the commands, records with one advisory where the stop advises, which is an instance's default, and records at `off`. One level therefore governs both this handoff and the hold at the third failed judgment.
+
+The verifier's and the final reviewer's instructions now state the five grounds on which an order returns to repair, from [How work runs §3](../../product/14-how-work-runs.md#3-what-ends-an-order). After a repair the verifier reproduces the blockers, judges what the repair reaches and names what it could not read. The final review judges the integration, the release surfaces and those unread areas, and hands a blocking defect to a repair instead of fixing it, one bounded edit excepted.
+
+Verification passed all six criteria ([VER-001](../../verifications/WO-319/VER-001.md)). The final review ran each criterion's named case again at this tree: 41 subtests and cases, all passing. It reused the complete review run recorded at this code identity, 45 suites in 0 h 19 min, because integrating `main` took in nothing. It also ran what the verification had named as unread. On the kit's target fixture it took a registered target's order to its second failed judgment, recorded a planner and a refuter round through the stand-in worker, and handed the repair in. On the judgment suite's fixture it bound a re-cut after an integration decision, written in the integration writer's form, re-timed the release label, bound another under a release decision of the older form, and saw an authored label and a superseded one refused at line 1. In a scratch copy of the scripts it planted five faults, and the kept cases failed on each. The document gate passed after the last document edit ([FINAL-001](FINAL-001.md)).
+
+Three follow-ups are recorded, and none returns the order. For a registered target's order the two printed worker commands omit `--target <repository-id>`: as printed, the workers are given the launchpad's records and not the target's change, and with the flag added by hand they are given the target branch. The handoff accepts a pair recorded either way ([WO-319-D018](../../evidence/WO-319/decisions.md#wo-319-d018--board-the-target-missing-from-a-target-orders-re-cut-commands)). The binding reads a release label from a release decision, from an integration decision or, for a decision recorded before this release, from the order's retained checkpoints. All three held when the final review ran them, and a kept case runs only the first ([WO-319-D019](../../evidence/WO-319/decisions.md#wo-319-d019--board-the-release-label-paths-of-the-binding-that-no-kept-case-reads)). Product 07 §Verification review and attack still states the older two-ground blocking rule in three passages beside the five grounds ([WO-319-D017](../../evidence/WO-319/decisions.md#wo-319-d017--board-product-07s-older-blocking-rule-beside-the-cited-grounds)).
+
+The order's own known issues stand. The re-cut runs once in an activation. For a failure recorded before completions stored what they returned, the planner lists the returned items and the refuter judges the list. Whether a replacement keeps the promise is the refuter's judgment, which the owner can withdraw.
+
+The change is larger than the order's forecast of about 135 net lines: 18 implementation files gain 1,332 lines and lose 103. Of the added lines, 1,089 are in two new modules, `scripts/lib/recut-rounds.mjs` and `scripts/lib/recut.mjs`, and in the amendment, request and byte-comparison code of `plan-receipts.mjs`, `review-worker.mjs` and `plan-subject.mjs`. The [handoff](../../evidence/WO-319/handoff.md) attributes part of the difference to what three rounds of independent review asked for on inputs the kit's own writers produce: the authority of a release label, a relocated report, reactivation, replay from a branch-only clone and withdrawal ([review judgments](../../evidence/WO-319/decisions.md#wo-319-d008--judge-the-first-independent-reviews)). It releases as v1.12.0 with skeleton 0.102.0 ([release notes](RELEASE-NOTES.md)).
+
+<!-- dotln-process-meter:start -->
+
+Observation cutoff: 2026-12-07T15:07:52.584Z; source: canonical control events and the recorded gate, usage and harness observations collected by npm run meta.
+
+| Dispatch | Wall clock | Tokens | USD | Commands | Steps | Bound stops | Bound acceptances |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| WO-319/executor | 4 h 24 min | 141,809,775 | unknown | unknown | 913 | 0 | 0 |
+| WO-319/verifier | 0 h 32 min | 44,115,692 | unknown | 193 | 229 | 0 | 0 |
+| WO-319/reviewer | 0 h 59 min | 66,929,219 | unknown | 234 | 365 | 0 | 0 |
+
+No dispatch is recorded for release-close, planner, refuter, router: no completed phase attempt, usage observation, journal row or bound event names those roles for WO-319.
+
+Against WO-300, the previous closed order: wall clock 94 h 39 min less; tokens 1,053,614 more; USD unknown; commands 296 fewer; steps 329 fewer; bound stops unchanged; bound acceptances 1 fewer.
+
+<!-- dotln-process-meter:end -->
