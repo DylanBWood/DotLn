@@ -18,23 +18,27 @@ import assert from "node:assert/strict";
 import {
   chmodSync,
   existsSync,
+  mkdirSync,
+  rmdirSync,
+  readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   capAnswer,
-  itemsTable,
   recordAgentReview,
+  readAcceptedReview,
   reviewsLane,
   runChangeReview,
-  tracedConsumersRefusal,
 } from "./lib/review-worker.mjs";
 import { workingTree } from "./lib/checkpoint.mjs";
 import { reviewerBriefs } from "../packages/skeleton/dist/src/loadouts/contributor.js";
-import { validateChangeReviewResult } from "../packages/skeleton/dist/src/change-review-protocol.js";
+import { wholeReviewCases } from "./test-review-record.mjs";
+import { spawnSync } from "node:child_process";
 import {
   initializeSubagentCounter,
   subagentUsage,
@@ -115,37 +119,20 @@ function planningRepository(parent, branch) {
   return repo;
 }
 
-/** A consistency report's required table, with both named rows filled. */
-const TRACED = [
-  "## Traced consumers",
-  "",
-  "| Changed contract | Consumer | Command | Result |",
-  "| --- | --- | --- | --- |",
-  "| generated pages | docs/README.md | node scripts/meta.mjs --check | current |",
-  "| fixture manifests | scripts/fixtures.json | grep -rn module scripts | no pin names the module |",
-  "| src/module.mjs value | src/consumer.mjs | node --test src | passes |",
-  "",
-].join("\n");
-
-/** A Traced consumers table whose "Command result" header names two required
- * columns, with every real Command cell empty. */
-const SHARED_HEADER = [
-  "## Traced consumers",
-  "",
-  "| Changed contract | Consumer | Command result | Command |",
-  "| --- | --- | --- | --- |",
-  "| generated pages | docs/README.md | current | |",
-  "| fixture manifests | scripts/fixtures.json | no matches | |",
-  "",
-].join("\n");
-
 const canned = (parent, name, value) => {
   const path = join(parent, `${name}.json`);
-  write(parent, `${name}.json`, prettyJson(value));
+  write(
+    parent,
+    `${name}.json`,
+    prettyJson({ result: value, answerAssignments: true }),
+  );
   return path;
 };
 const roundOne = {
-  schemaVersion: 1,
+  schemaVersion: 2,
+  requestId: "fixture-request",
+  items: [],
+  tracedConsumers: [],
   findings: [
     {
       id: "F1",
@@ -188,7 +175,7 @@ async function review(repo, args, env, now) {
   try {
     const result = await runChangeReview(repo, args, {
       write: (text) => (printed += text),
-      ...(now ? { now } : {}),
+      ...(typeof now === "function" ? { now } : now),
     });
     return { result, printed };
   } finally {
@@ -214,7 +201,52 @@ export async function reviewWorkerFixtures() {
   const parent = realpathSync(
     createFixtureRoot(join(tmpdir(), "dotln-review-worker-fixtures-")),
   );
+  // The fixture owns its prepared inputs, including those deliberately left
+  // incomplete for a retry. Remove them with the fixture at the end of the run.
+  const previousTemporaryDirectory = process.env.TMPDIR;
+  process.env.TMPDIR = parent;
   try {
+    const launchCount = (repo) => {
+      const dir = join(repo, "docs/control/local/harness");
+      return existsSync(dir)
+        ? readdirSync(dir)
+            .filter((name) => name.endsWith(".jsonl"))
+            .flatMap((name) =>
+              readFileSync(join(dir, name), "utf8").split("\n"),
+            )
+            .filter((line) => line.includes('"event":"WorkerLaunched"')).length
+        : 0;
+    };
+    const reviewArtifacts = (repo) => {
+      const dir = join(repo, "docs/control/local/reviews");
+      return readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) =>
+          readFileSync(join(entry.parentPath, entry.name), "utf8"),
+        );
+    };
+    const workerCli = (repo, args, env = {}) =>
+      spawnSync("npm", ["run", "--silent", "worker", "--", ...args], {
+        cwd: new URL("..", import.meta.url),
+        env: { ...process.env, ...env, DOTLN_LAUNCHPAD: repo },
+        encoding: "utf8",
+        maxBuffer: 8 * 1024 * 1024,
+      });
+    await wholeReviewCases(parent, {
+      orderRepository,
+      planningRepository,
+      roundOne,
+      git,
+      write,
+      canned,
+      review,
+      workingTree,
+      launchCount,
+      reviewArtifacts,
+      workerCli,
+      mkdir: mkdirSync,
+      rmdir: rmdirSync,
+    });
     await test("a criteria review on Codex writes its report pair, prints its counts, journals the launch and counts one use", async () => {
       // A launch that names no worker runs the default worker.
       const codexDefault = await kitLaunch("default", "codex");
@@ -565,28 +597,15 @@ export async function reviewWorkerFixtures() {
       const missing = await review(repo, planning, {
         DOTLN_WORKER_FIXTURE: `${first},none`,
       });
-      assert.equal(missing.result.report, null);
-      assert.match(
-        missing.printed,
-        /^review: criteria round 1: batch 2 of 2 returned no report \(/u,
-      );
+      assert.equal(missing.result.status, "incomplete");
+      assert.match(missing.result.failure, /final output absent/);
       const lane = join(
         repo,
         "docs/control/local/reviews/planning-2030-01-03-batches",
       );
       assert.ok(!existsSync(join(lane, "round-1-criteria.md")));
-      // The batch that passed before it is kept, named as no record of the
-      // round, with its findings (WO-276, the attack on Part C).
-      assert.match(
-        missing.printed,
-        /; the round records no report, and the earlier batches' reports are kept at \S+\/round-1-criteria\.batch-1\.unrecorded\.md$/mu,
-      );
-      assert.match(
-        readFileSync(
-          join(lane, "round-1-criteria.batch-1.unrecorded.md"),
-          "utf8",
-        ),
-        /^Not this round's record\. This batch's report passed;[^\n]*\n\n## Findings\n/u,
+      assert.ok(
+        existsSync(join(lane, "round-1-criteria.requests/accepted-1.json")),
       );
       // One worker per batch, each brief under the ceiling with the round's
       // index, and one report keyed by batch.
@@ -624,18 +643,9 @@ export async function reviewWorkerFixtures() {
         report,
         /^- Batches: 1 of 2 \(docs\/planning\/fixture-pass\.md, docs\/work-orders\/WO-903-fixture-order\.md, docs\/work-orders\/WO-904-fixture-order\.md; brief \d+ characters; 0 h 0 min\); 2 of 2 \(docs\/work-orders\/WO-905-fixture-order\.md; brief \d+ characters; 0 h 0 min\); each finding is keyed by its batch\.$/mu,
       );
-      // The merged Items table carries every batch's rows ahead of the
-      // batches' own reports, whose headings are demoted.
-      const merged = report.slice(report.indexOf("## The worker's report"));
-      assert.ok(merged.indexOf("## Items") < merged.indexOf("## Batch 1 of 2"));
-      assert.match(
-        merged,
-        /\| 1 \| WO-903 criterion 1 \| acted on \|\n\| 2 \| WO-905 criterion 1 \| reviewed \|/u,
-      );
-      assert.match(
-        merged,
-        /## Batch 2 of 2\n\nDocuments: docs\/work-orders\/WO-905-fixture-order\.md\.\n\n.*\n\n### Items/su,
-      );
+      assert.equal(record.items.length, 2);
+      assert.equal(new Set(record.items.map((item) => item.id)).size, 2);
+      assert.ok(record.items.every((item) => item.disposition === "reviewed"));
       // A --since round carries only the documents changed since that tree.
       write(
         repo,
@@ -661,388 +671,6 @@ export async function reviewWorkerFixtures() {
       assert.equal(under.measured.batches.length, 1);
       assert.ok(under.measured.brief <= under.measured.ceiling);
       assert.ok(!under.brief.includes("this is batch"));
-    });
-
-    await test("WO-257 round 1: a split round is recorded batch by batch through the record route, a single report never stands for it, and the dry run prints every batch's prompt", async () => {
-      const repo = planningRepository(
-        parent,
-        "planning/2030-01-05-record-batches",
-      );
-      const filler = (id) =>
-        `# ${id} — Fixture order\n\n${`${id} carries a long paragraph of fixture prose for the review. `.repeat(2400)}\n`;
-      for (const id of ["WO-903", "WO-904", "WO-905"])
-        write(repo, `docs/work-orders/${id}-fixture-order.md`, filler(id));
-      commit(repo, "three large orders");
-      const capture = join(parent, "record-batch-dispatch.md");
-      write(
-        parent,
-        "record-batch-dispatch.md",
-        "planning: fixture\n\n1. first item\n2. second item\n",
-      );
-      const planning = [
-        "--kind",
-        "criteria",
-        "--host",
-        "claude",
-        "--subject",
-        "planning",
-        "--capture",
-        capture,
-      ];
-      const dry = JSON.parse(
-        (await review(repo, [...planning, "--dry-run"], {})).printed,
-      );
-      assert.equal(dry.measured.batches.length, 2);
-      // Every batch's worker input, with its Budget and Output sections, is
-      // printed with its digest, so the Agent route reads the whole round.
-      assert.equal(dry.batches.length, 2);
-      for (const batch of dry.batches) {
-        assert.ok(batch.prompt.includes(`this is batch ${batch.number} of 2`));
-        assert.ok(batch.prompt.includes("## Budget"));
-        assert.ok(batch.prompt.includes("## Output"));
-        assert.deepEqual(
-          batch.documents,
-          dry.measured.batches[batch.number - 1].documents,
-        );
-      }
-      const items = (rows) =>
-        `Read the orders against the dispatch.\n\n## Items\n\n| Item | Location in the subject | Disposition |\n| --- | --- | --- |\n${rows.map((row) => `| ${row} |`).join("\n")}\n`;
-      const part = (name, result) => {
-        write(parent, `${name}.json`, JSON.stringify(result));
-        return join(parent, `${name}.json`);
-      };
-      const first = part("record-batch-one", {
-        ...roundOne,
-        report: items(["1 | WO-903 criterion 1 | acted on"]),
-      });
-      const second = part("record-batch-two", {
-        ...roundOne,
-        findings: [roundOne.findings[1]],
-        report: items(["2 | WO-905 criterion 1 | reviewed"]),
-      });
-      // Every part names the dry run's tree, so a document edited between
-      // the parts is caught by the plan the brief digest binds, not by the
-      // tree the working tree would name.
-      const record = (args) =>
-        recordAgentReview(
-          repo,
-          [
-            ...planning,
-            "--format",
-            "json",
-            "--tree",
-            dry.reviewedTree,
-            ...args,
-          ],
-          { write: () => {} },
-        );
-      // One report cannot stand for the split round.
-      await assert.rejects(
-        record(["--from", first]),
-        /this round's brief is split into 2 batches \(the dry run prints each batch's prompt under batches\[\]\); record each batch's report with --batch 1 to 2/u,
-      );
-      await assert.rejects(
-        record(["--from", first, "--batch", "3"]),
-        /--batch 1 to 2/u,
-      );
-      const one = await record(["--from", first, "--batch", "1"]);
-      assert.equal(one.report, null);
-      assert.match(
-        one.line,
-        /^review: criteria round 1: recorded batch 1 of 2 from the Agent route; waiting for batch 2 before the merged report is recorded$/u,
-      );
-      assert.ok(
-        existsSync(
-          join(
-            repo,
-            "docs/control/local/reviews/planning-2030-01-05-record-batches/round-1-criteria.batch-1.json",
-          ),
-        ),
-      );
-      await assert.rejects(
-        record(["--from", first, "--batch", "1"]),
-        /already holds batch 1 of 2/u,
-      );
-      // The dry run's brief digest binds a part to the prompt its worker
-      // received: another digest is refused before anything is recorded
-      // (round 3's F3).
-      await assert.rejects(
-        record([
-          "--from",
-          second,
-          "--batch",
-          "2",
-          "--brief-sha256",
-          "0".repeat(64),
-        ]),
-        /--brief-sha256 0{64} is not the digest of batch 2's brief now \([0-9a-f]{64}\): the documents or the tree changed since the dry run/u,
-      );
-      // A part recorded under a plan that changed since (a document edited
-      // between the record and the merge) is refused naming the part
-      // (round 2's design F2).
-      const edited = join(repo, "docs/work-orders/WO-905-fixture-order.md");
-      const original = readFileSync(edited, "utf8");
-      writeFileSync(
-        edited,
-        `${original}\nAn amendment after batch 1 was recorded.\n`,
-      );
-      await assert.rejects(
-        record(["--from", second, "--batch", "2"]),
-        /the brief of batch 1 differs from the plan now/u,
-      );
-      writeFileSync(edited, original);
-      rmSync(
-        join(
-          repo,
-          "docs/control/local/reviews/planning-2030-01-05-record-batches/round-1-criteria.batch-2.json",
-        ),
-        { force: true },
-      );
-      const two = await record([
-        "--from",
-        second,
-        "--batch",
-        "2",
-        "--brief-sha256",
-        dry.batches[1].briefSha256,
-      ]);
-      assert.match(
-        two.line,
-        /^review: criteria round 1 found 3 \(1 blocking\); recorded from the Agent route; 2 batches$/u,
-      );
-      const merged = JSON.parse(readFileSync(join(repo, two.record), "utf8"));
-      assert.deepEqual(
-        merged.findings.map((finding) => finding.id),
-        ["b1.F1", "b1.F2", "b2.F2"],
-      );
-      assert.deepEqual(
-        merged.batches.map((batch) => batch.documents),
-        dry.measured.batches.map((batch) => batch.documents),
-      );
-      const report = readFileSync(join(repo, two.report), "utf8");
-      assert.match(
-        report,
-        /^- Batches: 1 of 2 \(.*; brief \d+ characters; duration unknown\); 2 of 2/mu,
-      );
-      assert.match(
-        report,
-        /\| 1 \| WO-903 criterion 1 \| acted on \|\n\| 2 \| WO-905 criterion 1 \| reviewed \|/u,
-      );
-    });
-
-    await test("WO-257 repair: both batch routes preserve semantic table columns and unique recheckable finding IDs", async () => {
-      const table = (title, header, rows) =>
-        [
-          `## ${title}`,
-          "",
-          `| ${header.join(" | ")} |`,
-          `| ${header.map(() => "---").join(" | ")} |`,
-          ...rows.map((row) => `| ${row.join(" | ")} |`),
-          "",
-        ].join("\n");
-      const capture = join(parent, "merge-dispatch.md");
-      write(
-        parent,
-        "merge-dispatch.md",
-        "planning: fixture\n1. First item\n2. Second item\n",
-      );
-      for (const kind of ["criteria", "consistency"]) {
-        const reports =
-          kind === "criteria"
-            ? [
-                table(
-                  "Items",
-                  ["Evidence", "**Status**", "Item", "Where"],
-                  [["proof one", "reviewed", "1", "WO-903 criterion 1"]],
-                ),
-                table(
-                  "Items",
-                  [
-                    "Item number",
-                    "Disposition",
-                    "Location in the subject",
-                    "Evidence",
-                  ],
-                  [["2", "acted on", "WO-905 criterion 1", "proof two"]],
-                ),
-              ]
-            : [
-                TRACED,
-                table(
-                  "Traced consumers",
-                  [
-                    "Result summary",
-                    "Run command",
-                    "Downstream consumer",
-                    "Contract changed",
-                  ],
-                  [
-                    [
-                      "current",
-                      "node scripts/meta.mjs --check",
-                      "docs/OTHER.md",
-                      "generated pages",
-                    ],
-                    [
-                      "none",
-                      "rg module scripts/other.json",
-                      "scripts/other.json",
-                      "fixture manifests",
-                    ],
-                  ],
-                ),
-              ];
-        for (const report of reports)
-          assert.equal(
-            kind === "criteria"
-              ? itemsTable(report).refusal
-              : tracedConsumersRefusal(report),
-            null,
-          );
-        // Short ids occupy the fallback's first choices both before and
-        // after long ids. The second batch repeats an id from the first.
-        const results = reports.map((report, at) => ({
-          ...roundOne,
-          report,
-          findings: (at === 0
-            ? ["L".repeat(64), "F1", "F3", "M".repeat(52), "F4", "F5"]
-            : ["F2"]
-          ).map((id) => ({ ...roundOne.findings[1], id })),
-        }));
-        for (const route of ["transport", "record"]) {
-          const label = `${kind}-${route}`;
-          const repo = planningRepository(
-            parent,
-            `planning/2030-01-06-merge-${label}`,
-          );
-          for (const id of ["WO-903", "WO-904", "WO-905"])
-            write(
-              repo,
-              `docs/work-orders/${id}-fixture-order.md`,
-              `# ${id}\n\n${"Ordinary planning document text. ".repeat(5000)}\n`,
-            );
-          commit(repo, "large planning subject");
-          const args = [
-            "--kind",
-            kind,
-            "--host",
-            "codex",
-            "--subject",
-            "planning",
-            ...(kind === "criteria" ? ["--capture", capture] : []),
-          ];
-          const dry = JSON.parse(
-            (await review(repo, [...args, "--dry-run"], {})).printed,
-          );
-          assert.equal(dry.batches.length, 2);
-          const files = results.map((result, at) =>
-            canned(parent, `merge-${label}-${at}`, result),
-          );
-          let merged;
-          if (route === "transport") {
-            merged = (
-              await review(repo, args, {
-                DOTLN_WORKER_FIXTURE: files.join(","),
-              })
-            ).result;
-          } else {
-            for (const [at, file] of files.entries())
-              merged = await recordAgentReview(
-                repo,
-                [
-                  ...args,
-                  "--from",
-                  file,
-                  "--format",
-                  "json",
-                  "--batch",
-                  String(at + 1),
-                  "--tree",
-                  dry.reviewedTree,
-                  "--brief-sha256",
-                  dry.batches[at].briefSha256,
-                ],
-                { write: () => {} },
-              );
-          }
-          assert.ok(merged.report, `${label} files the merged report`);
-          const record = JSON.parse(
-            readFileSync(join(repo, merged.record), "utf8"),
-          );
-          const ids = record.findings.map(({ id }) => id);
-          assert.equal(ids.length, 7);
-          assert.equal(new Set(ids).size, ids.length);
-          for (const id of ["F1", "F3", "F4", "F5"])
-            assert.ok(ids.includes(`b1.${id}`), "short ids keep their names");
-          assert.ok(ids.every((id) => `consistency.999.${id}`.length <= 64));
-          validateChangeReviewResult(
-            {
-              schemaVersion: 1,
-              findings: record.findings,
-              rechecks: record.rechecks,
-              filesRead: record.filesRead,
-              report: record.report,
-            },
-            { review: { priorFindingIds: [] } },
-          );
-          // Inspect the merged table, not the retained original batch bodies.
-          const summary = record.report.split("## Batch 1 of 2")[0];
-          if (kind === "criteria") {
-            assert.equal(itemsTable(summary).refusal, null);
-            assert.match(
-              summary,
-              /\| proof one \| reviewed \| 1 \| WO-903 criterion 1 \|/u,
-            );
-            assert.match(
-              summary,
-              /\| proof two \| acted on \| 2 \| WO-905 criterion 1 \|/u,
-            );
-          } else {
-            assert.equal(tracedConsumersRefusal(summary), null);
-            assert.match(
-              summary,
-              /\| generated pages \| docs\/OTHER.md \| node scripts\/meta.mjs --check \| current \|/u,
-            );
-            assert.match(
-              summary,
-              /\| fixture manifests \| scripts\/other.json \| rg module scripts\/other.json \| none \|/u,
-            );
-          }
-          // A later worker must be able to address every merged finding,
-          // not just deserialize a list whose identifiers appear valid.
-          const rechecks = ids.map((id) => ({
-            id: `${kind}.1.${id}`,
-            outcome: "held",
-            note: "Checked the fixture finding.",
-          }));
-          const recheckFiles = reports.map((report, at) =>
-            canned(parent, `merge-recheck-${label}-${at}`, {
-              schemaVersion: 1,
-              findings: [],
-              rechecks,
-              filesRead: [],
-              report,
-            }),
-          );
-          const rechecked = (
-            await review(
-              repo,
-              [...args, "--round", "2", "--recheck", merged.record],
-              {
-                DOTLN_WORKER_FIXTURE: recheckFiles.join(","),
-              },
-            )
-          ).result;
-          assert.ok(rechecked.report, `${label} can be rechecked`);
-          const next = JSON.parse(
-            readFileSync(join(repo, rechecked.record), "utf8"),
-          );
-          assert.deepEqual(
-            next.rechecks.map(({ id }) => id),
-            rechecks.map(({ id }) => id),
-          );
-        }
-      }
     });
 
     await test("WO-257 round 2: a document past the room a batch's captures leave is a pointer, and an untracked document unchanged since the named tree is left out", async () => {
@@ -1185,11 +813,14 @@ export async function reviewWorkerFixtures() {
           kind: "criteria",
           round: 1,
           subject: "WO-901",
+          requestId: "fixture-request",
+          items: [],
+          consumerIds: [],
           priorFindingIds: [],
         },
         brief: "x".repeat(length),
         profile: {
-          profileId: "change-review-v1",
+          profileId: "change-review-v2",
           modelTools: ["Read", "Grep", "Glob", "Bash"],
         },
       });
@@ -1210,10 +841,8 @@ export async function reviewWorkerFixtures() {
         },
       );
       assert.equal(result.report, null);
-      assert.match(
-        printed,
-        /^review: design round 1: the worker returned no report \(.*final-message-absent.*\); 0 h 0 min; nothing written to docs\/control\/local\/reviews\/WO-901\n$/u,
-      );
+      assert.equal(result.status, "incomplete");
+      assert.match(printed, /final output absent/);
       assert.ok(
         !existsSync(
           join(repo, "docs/control/local/reviews/WO-901/round-1-design.md"),
@@ -1505,120 +1134,6 @@ export async function reviewWorkerFixtures() {
       );
     });
 
-    await test("an Agent worker's returned text is recorded as the same record, which a fresh worker can recheck", async () => {
-      const repo = orderRepository(parent);
-      const returned = join(parent, "agent-returned.txt");
-      write(
-        parent,
-        "agent-returned.txt",
-        `Here is my review.\n\n${JSON.stringify(roundOne)}\n\n${TRACED}`,
-      );
-      const recorded = await recordAgentReview(
-        repo,
-        [
-          "--kind",
-          "consistency",
-          "--from",
-          returned,
-          "--format",
-          "json",
-          "--tokens",
-          "1234",
-        ],
-        { write: () => {} },
-      );
-      assert.equal(
-        recorded.report,
-        "docs/control/local/reviews/WO-901/round-1-consistency.md",
-      );
-      const record = JSON.parse(
-        readFileSync(join(repo, recorded.record), "utf8"),
-      );
-      assert.equal(record.transport, "agent-tool");
-      assert.deepEqual(record.tokens, {
-        value: 1234,
-        source: "agent-tool-usage",
-      });
-      assert.equal(record.returnedText.startsWith("Here is my review."), true);
-      await assert.rejects(
-        recordAgentReview(
-          repo,
-          ["--kind", "consistency", "--from", returned, "--format", "json"],
-          {
-            write: () => {},
-          },
-        ),
-        /already holds this round's consistency report/u,
-      );
-      // A prose report is kept as the round's report, with no findings a
-      // recheck could name; a malformed findings object is refused.
-      write(parent, "prose-returned.txt", "# Design review\n\nNo findings.\n");
-      let printed = "";
-      const prose = await recordAgentReview(
-        repo,
-        ["--kind", "design", "--from", join(parent, "prose-returned.txt")],
-        { write: (text) => (printed += text) },
-      );
-      assert.match(
-        printed,
-        /recorded the worker's prose report from the Agent route/u,
-      );
-      const proseRecord = JSON.parse(
-        readFileSync(join(repo, prose.record), "utf8"),
-      );
-      assert.equal(proseRecord.structured, false);
-      assert.deepEqual(proseRecord.findings, []);
-      assert.equal(proseRecord.report, "# Design review\n\nNo findings.");
-      write(
-        parent,
-        "malformed-returned.txt",
-        '{"schemaVersion":2,"findings":[]}\n',
-      );
-      await assert.rejects(
-        recordAgentReview(
-          repo,
-          [
-            "--kind",
-            "criteria",
-            "--from",
-            join(parent, "malformed-returned.txt"),
-          ],
-          { write: () => {} },
-        ),
-        /change review result shape/u,
-      );
-      await assert.rejects(
-        recordAgentReview(
-          repo,
-          ["--kind", "criteria", "--round", "2", "--from", returned],
-          { write: () => {} },
-        ),
-        /round 2 rechecks an earlier report: name it with --recheck/u,
-      );
-      const recheck = await review(
-        repo,
-        [
-          "--kind",
-          "consistency",
-          "--host",
-          "codex",
-          "--recheck",
-          recorded.report,
-        ],
-        {
-          DOTLN_WORKER_FIXTURE: canned(parent, "agent-recheck", {
-            ...roundOne,
-            findings: [],
-            rechecks: [
-              { id: "consistency.1.F1", outcome: "held", note: "Fixed." },
-            ],
-            report: TRACED,
-          }),
-        },
-      );
-      assert.match(recheck.printed, /^review: consistency round 2 found 0/u);
-    });
-
     await test("the checkout witness compares contents, and a planning recheck still finds the branch's documents", async () => {
       const repo = orderRepository(parent);
       // src/module.mjs is already modified; changing it again keeps its
@@ -1631,17 +1146,8 @@ export async function reviewWorkerFixtures() {
           DOTLN_WORKER_FIXTURE_TOUCH: "src/module.mjs",
         },
       );
-      const record = JSON.parse(
-        readFileSync(join(repo, touched.result.record), "utf8"),
-      );
-      assert.deepEqual(record.checkout, {
-        unchanged: false,
-        changed: ["src/module.mjs"],
-      });
-      assert.match(
-        touched.printed,
-        /DotLn advisory: the checkout's contents changed during the review: src\/module\.mjs\./u,
-      );
+      assert.equal(touched.result.status, "incomplete");
+      assert.match(touched.result.failure, /pinned input changed/);
       const planning = realpathSync(
         createFixtureRoot(join(parent, "planning-")),
       );
@@ -2243,13 +1749,13 @@ export async function reviewWorkerFixtures() {
       const failing = { DOTLN_WORKER_FIXTURE: join(parent, "absent.json") };
       assert.match(
         (await review(repo, args, failing)).printed,
-        /returned no report \(.* The model model-a came from dotln\.models\.json#models\.haiku and dotln\.config\.json#workers\.default\.claude; a model the host does not offer is corrected there\.\)/u,
+        /review incomplete: .* The model model-a came from dotln\.models\.json#models\.haiku and dotln\.config\.json#workers\.default\.claude; a model the host does not offer is corrected there\./u,
       );
       const bare = orderRepository(parent);
       const unconfigured = await review(bare, args, failing);
-      assert.match(unconfigured.printed, /returned no report \(/u);
+      assert.match(unconfigured.printed, /review incomplete:/u);
       assert.ok(
-        !/dotln\.(?:config|models)\.json/u.test(unconfigured.printed),
+        !/The model .* came from/u.test(unconfigured.printed),
         unconfigured.printed,
       );
     });
@@ -2304,11 +1810,14 @@ export async function reviewWorkerFixtures() {
           kind: "criteria",
           round: 1,
           subject: "WO-901",
+          requestId: "fixture-request",
+          items: [],
+          consumerIds: [],
           priorFindingIds: [],
         },
         brief: "# Fixture brief\n",
         profile: {
-          profileId: "change-review-v1",
+          profileId: "change-review-v2",
           modelTools: ["Read", "Grep", "Glob", "Bash"],
         },
       };
@@ -2579,8 +2088,7 @@ export async function reviewWorkerFixtures() {
       assert.equal(recheckRecord.since, base);
       assert.equal(recheckRecord.priorReviewedTree, record.reviewedTree);
       // The record route takes the same lane and the same --since rule.
-      write(parent, "lane-record.txt", "# Design review\n\nNo findings.\n");
-      const recorded = await recordAgentReview(
+      const prepared = await runChangeReview(
         repo,
         [
           "--kind",
@@ -2589,1170 +2097,21 @@ export async function reviewWorkerFixtures() {
           "planning",
           "--since",
           base,
-          "--from",
-          join(parent, "lane-record.txt"),
+          "--prepare",
         ],
-        { write: () => {} },
+        { write() {} },
+      );
+      const [request] = prepared.requests;
+      writeFileSync(
+        request.returnSlot,
+        JSON.stringify({ ...roundOne, requestId: request.requestId }),
+      );
+      const recorded = await recordAgentReview(
+        repo,
+        ["--request", request.requestId, "--from", request.returnSlot],
+        { write() {} },
       );
       assert.equal(recorded.report, `${ladder}/round-1-design.md`);
-    });
-
-    await test("a consistency report is recorded only with its Traced consumers table, on the helper route and the record route", async () => {
-      const { KIT_MODELS } =
-        await import("../packages/skeleton/src/worker-models.mjs");
-      const astra = KIT_MODELS.astra.id;
-      const repo = orderRepository(parent);
-      const session = "fixture-traced-session";
-      const refused = await review(
-        repo,
-        ["--kind", "consistency", "--host", "codex"],
-        {
-          DOTLN_WORKER_FIXTURE: canned(parent, "untraced", roundOne),
-          CLAUDE_CODE_SESSION_ID: session,
-        },
-      );
-      assert.equal(refused.result.report, null);
-      assert.match(
-        refused.printed,
-        /^review: consistency round 1: the worker's report is refused, since a consistency report carries a `Traced consumers` table \(changed contract, consumer, command, result\), and this report has none; it returned 2 findings; 0 h 0 min; the round records no report, and the refused report is kept at docs\/control\/local\/reviews\/WO-901\/round-1-consistency\.refused\.md\n$/u,
-      );
-      assert.ok(
-        !existsSync(
-          join(
-            repo,
-            "docs/control/local/reviews/WO-901/round-1-consistency.md",
-          ),
-        ),
-      );
-      const journal = readFileSync(
-        join(repo, "docs/control/local/harness", `${sha256(session)}.jsonl`),
-        "utf8",
-      );
-      assert.match(journal, /"outcome":"refused-report"/u);
-      const traced = await review(
-        repo,
-        ["--kind", "consistency", "--host", "codex"],
-        {
-          DOTLN_WORKER_FIXTURE: canned(parent, "traced", {
-            ...roundOne,
-            report: `Traced the change.\n\n${TRACED}`,
-          }),
-        },
-      );
-      assert.equal(
-        traced.result.report,
-        "docs/control/local/reviews/WO-901/round-1-consistency.md",
-      );
-      // A table whose rows name no consumer is refused on the helper route.
-      const unnamed = await review(
-        orderRepository(parent),
-        ["--kind", "consistency", "--host", "codex"],
-        {
-          DOTLN_WORKER_FIXTURE: canned(parent, "unnamed-consumer", {
-            ...roundOne,
-            report: TRACED.replace("docs/README.md", "<path>"),
-          }),
-        },
-      );
-      assert.equal(unnamed.result.report, null);
-      assert.match(
-        unnamed.printed,
-        /the worker's report is refused, since the `Traced consumers` table has 1 row without the consumer traced/u,
-      );
-      const sharedHeader = await review(
-        orderRepository(parent),
-        ["--kind", "consistency", "--host", "codex"],
-        {
-          DOTLN_WORKER_FIXTURE: canned(parent, "shared-header", {
-            ...roundOne,
-            report: SHARED_HEADER,
-          }),
-        },
-      );
-      assert.equal(sharedHeader.result.report, null);
-      assert.match(
-        sharedHeader.printed,
-        /refused, since .*each in a column of its own; this report's table names command and result/u,
-      );
-      // The record route refuses the same reports by the same rule.
-      const other = orderRepository(parent);
-      const record = (name, text, extra = []) => {
-        write(parent, name, text);
-        return recordAgentReview(
-          other,
-          ["--kind", "consistency", ...extra, "--from", join(parent, name)],
-          { write: () => {} },
-        );
-      };
-      for (const [name, text, refusal] of [
-        [
-          "untraced.txt",
-          "# Consistency review\n\nEvery write-back agrees.\n",
-          /not recorded: a consistency report carries a `Traced consumers` table/u,
-        ],
-        [
-          "no-manifests.txt",
-          TRACED.replace(/\| fixture manifests[^\n]*\n/u, ""),
-          /has no fixture manifests row/u,
-        ],
-        [
-          "template.txt",
-          TRACED.replace("node scripts/meta.mjs --check", "<command>"),
-          /1 row without the consumer traced, the command run or its result/u,
-        ],
-        // A row names the consumer it traced: an empty cell and the brief's
-        // placeholder each name none, in every row as in one.
-        [
-          "no-consumers.txt",
-          TRACED.replace(
-            /^(\| [^|\n]+ \| )[^|\n]+( \|)/gmu,
-            (row, head, tail) =>
-              /Changed contract|---/u.test(row) ? row : `${head}${tail}`,
-          ),
-          /3 rows without the consumer traced, the command run or its result/u,
-        ],
-        [
-          "placeholder-consumer.txt",
-          TRACED.replace("scripts/fixtures.json", "<path>"),
-          /1 row without the consumer traced/u,
-        ],
-        // Each required column is read from a header cell of its own: a
-        // "Command result" column would otherwise stand for both, leaving the
-        // real Command cells unread.
-        [
-          "shared-header.txt",
-          SHARED_HEADER,
-          /each in a column of its own; this report's table names command and result in a shared or repeated header cell/u,
-        ],
-        [
-          "empty.txt",
-          TRACED.split("| generated pages")[0],
-          /the `Traced consumers` table is empty/u,
-        ],
-        [
-          "no-result.txt",
-          TRACED.replace("| Result |", "| Outcome |"),
-          /has no result column/u,
-        ],
-      ])
-        await assert.rejects(record(name, text), refusal, name);
-      // A claimed result may carry its table in its report field, where the
-      // returned text holds it with escaped newlines.
-      const third = orderRepository(parent);
-      write(
-        parent,
-        "in-field.txt",
-        `${JSON.stringify({ ...roundOne, report: `Traced.\n\n${TRACED}` })}\n`,
-      );
-      const fieldRecord = await recordAgentReview(
-        third,
-        ["--kind", "consistency", "--from", join(parent, "in-field.txt")],
-        { write: () => {} },
-      );
-      assert.equal(
-        JSON.parse(readFileSync(join(third, fieldRecord.record), "utf8"))
-          .structured,
-        true,
-      );
-      // A recorded table carries the host, model and effort the recorder
-      // attests, never the Claude defaults it did not run.
-      const recorded = await record(
-        "traced.txt",
-        `# Consistency review\n\n${TRACED}`,
-        ["--host", "codex", "--model", astra, "--effort", "max"],
-      );
-      const json = JSON.parse(
-        readFileSync(join(other, recorded.record), "utf8"),
-      );
-      assert.equal(json.host, "codex");
-      assert.equal(json.transport, "codex-spawn-agent");
-      assert.deepEqual(json.model, {
-        value: astra,
-        source: "recorder-attested",
-      });
-      assert.deepEqual(json.effort, {
-        value: "max",
-        source: "recorder-attested",
-      });
-      assert.deepEqual(json.option, {
-        name: "astra",
-        selection: "recorder-attested",
-      });
-      assert.ok(
-        readFileSync(join(other, recorded.report), "utf8").includes(
-          `model \`${astra}\` at effort \`max\`, as the recorder attests; name \`astra\`, named with --model on record`,
-        ),
-      );
-      await assert.rejects(
-        recordAgentReview(
-          other,
-          [
-            "--kind",
-            "design",
-            "--host",
-            "claude",
-            "--model",
-            "astra",
-            "--from",
-            join(parent, "traced.txt"),
-          ],
-          { write: () => {} },
-        ),
-        /--model astra: "astra" is a codex model, and this launch is on claude; claude has opus, fable, sonnet; usage: npm run worker -- record/u,
-      );
-    });
-
-    await test("record binds the tree a report reviewed: --tree names it, an unknown object is refused, and a report whose tree is no longer the working tree needs the flag", async () => {
-      const repo = orderRepository(parent);
-      const dry = JSON.parse(
-        (
-          await review(
-            repo,
-            ["--kind", "design", "--host", "claude", "--dry-run"],
-            {},
-          )
-        ).printed,
-      );
-      const tree = dry.reviewedTree;
-      assert.ok(
-        dry.brief.includes(
-          `open your report with the line \`Reviewed tree: ${tree}\``,
-        ),
-      );
-      write(
-        parent,
-        "named-tree.txt",
-        `Reviewed tree: ${tree}\n\nNo findings.\n`,
-      );
-      const from = ["--from", join(parent, "named-tree.txt")];
-      const named = await recordAgentReview(
-        repo,
-        ["--kind", "design", ...from],
-        {
-          write: () => {},
-        },
-      );
-      const namedRecord = JSON.parse(
-        readFileSync(join(repo, named.record), "utf8"),
-      );
-      assert.equal(namedRecord.reviewedTree, tree);
-      assert.equal(
-        namedRecord.reviewedTreeSource,
-        "named in the report; the working tree when it was recorded",
-      );
-      // A later edit: the same report is bound to the tree it judged only
-      // when --tree names it.
-      write(repo, "src/module.mjs", "export const value = 3;\n");
-      await assert.rejects(
-        recordAgentReview(repo, ["--kind", "criteria", ...from], {
-          write: () => {},
-        }),
-        new RegExp(
-          `the report reviewed tree ${tree}, and the working tree is now [0-9a-f]{40}: name the tree it judged with --tree ${tree}`,
-          "u",
-        ),
-      );
-      const bound = await recordAgentReview(
-        repo,
-        ["--kind", "criteria", "--tree", tree, ...from],
-        { write: () => {} },
-      );
-      const boundRecord = JSON.parse(
-        readFileSync(join(repo, bound.record), "utf8"),
-      );
-      assert.equal(boundRecord.reviewedTree, tree);
-      assert.equal(boundRecord.reviewedTreeSource, "named with --tree");
-      const unknown = "0".repeat(40);
-      await assert.rejects(
-        recordAgentReview(
-          repo,
-          [
-            "--kind",
-            "combined",
-            "--round",
-            "3",
-            "--since",
-            tree,
-            "--tree",
-            unknown,
-            ...from,
-          ],
-          { write: () => {} },
-        ),
-        new RegExp(
-          `--tree ${unknown} names no commit or tree in this repository`,
-          "u",
-        ),
-      );
-    });
-
-    await test("record keeps a prose report holding a JSON example as prose, binds a claimed result after an example and refuses a malformed claimed one", async () => {
-      const repo = orderRepository(parent);
-      const text =
-        '# Criteria review\n\nThe order\'s example reads:\n\n```json\n{"value":2}\n```\n\nNo findings.\n';
-      write(parent, "json-example.txt", text);
-      let printed = "";
-      const prose = await recordAgentReview(
-        repo,
-        ["--kind", "criteria", "--from", join(parent, "json-example.txt")],
-        { write: (line) => (printed += line) },
-      );
-      assert.match(printed, /recorded the worker's prose report/u);
-      const proseRecord = JSON.parse(
-        readFileSync(join(repo, prose.record), "utf8"),
-      );
-      assert.equal(proseRecord.structured, false);
-      assert.equal(proseRecord.report, text.trim());
-      write(
-        parent,
-        "example-then-result.txt",
-        `An example {"value":2} first.\n\n${JSON.stringify(roundOne)}\n`,
-      );
-      const structured = await recordAgentReview(
-        repo,
-        [
-          "--kind",
-          "design",
-          "--from",
-          join(parent, "example-then-result.txt"),
-          "--format",
-          "json",
-        ],
-        { write: () => {} },
-      );
-      const structuredRecord = JSON.parse(
-        readFileSync(join(repo, structured.record), "utf8"),
-      );
-      assert.equal(structuredRecord.structured, true);
-      assert.equal(structuredRecord.findings.length, 2);
-      write(
-        parent,
-        "malformed-claim.txt",
-        'Here:\n\n{"schemaVersion":1,"findings":"none"}\n',
-      );
-      await assert.rejects(
-        recordAgentReview(
-          repo,
-          [
-            "--kind",
-            "combined",
-            "--round",
-            "3",
-            "--since",
-            git(repo, ["rev-parse", "HEAD^{tree}"]),
-            "--from",
-            join(parent, "malformed-claim.txt"),
-            "--format",
-            "json",
-          ],
-          { write: () => {} },
-        ),
-        /change review result shape/u,
-      );
-    });
-
-    await test("record separates prose examples from JSON returns by explicit format, keeps trailing prose results, and refuses undeclared mixed input before writing", async () => {
-      const record = async (
-        name,
-        text,
-        kind = "consistency",
-        format = "prose",
-      ) => {
-        const repo = orderRepository(parent);
-        write(parent, `${name}.txt`, text);
-        let printed = "";
-        const recorded = await recordAgentReview(
-          repo,
-          [
-            "--kind",
-            kind,
-            "--from",
-            join(parent, `${name}.txt`),
-            ...(format ? ["--format", format] : []),
-          ],
-          { write: (line) => (printed += line) },
-        );
-        return {
-          ...JSON.parse(readFileSync(join(repo, recorded.record), "utf8")),
-          printed,
-        };
-      };
-      const fenced = (value) => `\`\`\`json\n${JSON.stringify(value)}\n\`\`\``;
-      const shape = { findings: [], rechecks: [], filesRead: [] };
-      const result = { ...roundOne, report: `Read the module.\n\n${TRACED}` };
-      // The same bytes can be an example or the actual result. Declaring
-      // prose preserves every example, including a valid terminal one with
-      // sample findings and a return-shaped object inside a sentence.
-      for (const [name, text, kind = "consistency"] of [
-        [
-          "example-version",
-          `The reviewed payload is this JSON example:\n\n${fenced({ schemaVersion: 1, value: 2 })}\n\nThe consumer handles it.\n\n${TRACED}`,
-        ],
-        [
-          "example-findings",
-          `The API response example below documents an empty search:\n\n${fenced({ findings: [], total: 0 })}\n\nThe response is an example, not this review result.\n\n${TRACED}`,
-        ],
-        [
-          "example-own-keys",
-          `The recorder's malformed control reads:\n\n${fenced({ schemaVersion: 2, findings: [] })}\n\nIt is refused.\n\n${TRACED}`,
-        ],
-        [
-          "example-code-span",
-          `The control \`{"schemaVersion":2,"findings":[]}\` stays refused, as does\n\`{"findings":"none"}\`.\n\n${TRACED}`,
-        ],
-        [
-          "example-sentence",
-          `A record such as {"schemaVersion":1,"findings":[]} names no tree.\n\n${TRACED}`,
-        ],
-        [
-          "example-foreign-key",
-          `The search returns:\n\n{"findings":[],"total":0}\n\nfor an empty query.\n\n${TRACED}`,
-        ],
-        [
-          "example-whole-shape",
-          `The refused control reads:\n\n${fenced({ schemaVersion: 2, ...shape, report: "example" })}\n\nIt is refused.\n\n${TRACED}`,
-        ],
-        [
-          "example-valid-shape",
-          `A recorded result looks like:\n\n${fenced({ schemaVersion: 1, ...shape, report: "example" })}\n\nThis review found nothing else.\n\n${TRACED}`,
-        ],
-        [
-          "example-with-findings",
-          `A recorded result looks like:\n\n${fenced({ ...roundOne, report: "example" })}\n\nThis review found nothing else.\n\n${TRACED}`,
-        ],
-        [
-          "example-at-the-end",
-          `# Consistency review\n\n${TRACED}\nA negative-control example the recorder refuses:\n\n${fenced({ schemaVersion: 2, ...shape, report: "example" })}\n`,
-        ],
-        [
-          "example-alone-at-the-end",
-          `Here:\n\n${fenced({ schemaVersion: 2, ...shape, report: "example" })}\n`,
-          "design",
-        ],
-        [
-          "fenced-then-prose",
-          `Here is my review.\n\n${fenced(result)}\n\nThat is all.\n`,
-          "design",
-        ],
-        [
-          "inline-result",
-          `My result is ${JSON.stringify(result)} and nothing more.\n`,
-          "design",
-        ],
-        [
-          "valid-example-at-end",
-          `# Consistency review\n\nThis review found no issues.\n\n${TRACED}\nThe following JSON is only a documented example of a review record:\n\n${fenced({ ...roundOne, report: "sample report" })}\n`,
-        ],
-        [
-          "valid-example-with-table-at-end",
-          `# Consistency review\n\n${TRACED}\nExample:\n\n${fenced(result)}\n`,
-        ],
-        [
-          "unfenced-example-at-end",
-          `# Consistency review\n\n${TRACED}\nExample:\n\n${JSON.stringify(result)}\n`,
-        ],
-      ]) {
-        const prose = await record(name, text, kind);
-        assert.equal(prose.structured, false, name);
-        assert.deepEqual(prose.findings, [], name);
-        assert.equal(prose.report, text.trim(), name);
-        assert.equal(prose.inputFormat, "prose", name);
-      }
-      // Genuine results keep their findings and report-field table when
-      // they have a closing sentence, a preface, both or neither.
-      for (const [name, text] of [
-        [
-          "printed-result",
-          `Here is my review.\n\n${JSON.stringify(result, null, 2)}\n\nThat is all.\n`,
-        ],
-        ["fenced-result", `Here is my review.\n\n${fenced(result)}\n`],
-        [
-          "fenced-trailing-result",
-          `Here is my review.\n\n${fenced(result)}\n\nThat is all.\n`,
-        ],
-        [
-          "fenced-trailing-result-crlf",
-          `${fenced(result)}\n\nThat is all.\n`.replaceAll("\n", "\r\n"),
-        ],
-        [
-          "inline-result",
-          `My result is ${JSON.stringify(result)} and nothing more.\n`,
-        ],
-      ]) {
-        const structured = await record(name, text, "consistency", "json");
-        assert.equal(structured.structured, true, name);
-        assert.equal(structured.inputFormat, "json", name);
-        assert.equal(structured.report, result.report, name);
-        assert.deepEqual(
-          structured.findings.map((finding) => finding.id),
-          ["F1", "F2"],
-          name,
-        );
-        const repo = orderRepository(parent);
-        write(parent, "ambiguous-return.txt", text);
-        await assert.rejects(
-          recordAgentReview(
-            repo,
-            [
-              "--kind",
-              "consistency",
-              "--from",
-              join(parent, "ambiguous-return.txt"),
-            ],
-            { write: () => {} },
-          ),
-          /use --format prose.*--format json.*nothing was recorded/u,
-          name,
-        );
-        assert.equal(
-          existsSync(join(repo, "docs/control/local/reviews")),
-          false,
-        );
-      }
-      // Whole JSON and a whole fence retain the existing no-flag interface.
-      for (const [name, text] of [
-        ["whole-json", JSON.stringify(result)],
-        ["whole-fence", fenced(result)],
-      ]) {
-        const structured = await record(name, text, "consistency", null);
-        assert.equal(structured.structured, true);
-        assert.deepEqual(structured.findings, roundOne.findings);
-        assert.equal(structured.inputFormat, "auto");
-      }
-      // A declared malformed result is refused, even when prose could have
-      // met the report rules. No search for a different valid object repairs it.
-      for (const [name, text] of [
-        ["fenced-alone", `${fenced({ schemaVersion: 2, findings: [] })}\n`],
-        [
-          "block-then-prose",
-          `Here:\n\n{"schemaVersion":1,"findings":"none"}\n\nMore after it.\n`,
-        ],
-      ])
-        await assert.rejects(
-          record(name, text, "design", "json"),
-          /change review result shape/u,
-          name,
-        );
-      for (const [name, text, message] of [
-        [
-          "empty-json",
-          "No JSON result here.",
-          /exactly one findings object; found 0/u,
-        ],
-        [
-          "two-results",
-          `${fenced(result)}\n\n${fenced(roundOne)}`,
-          /exactly one findings object; found 2/u,
-        ],
-        [
-          "invalid-and-valid",
-          `${fenced({ schemaVersion: 2, findings: [] })}\n\n${fenced(result)}`,
-          /exactly one findings object; found 2/u,
-        ],
-        [
-          "broken-fence",
-          `\`\`\`json\n{"schemaVersion":1, "nested":${JSON.stringify(result)},}\n\`\`\``,
-          /invalid JSON in the result fence/u,
-        ],
-        [
-          "broken-outer",
-          `Here:\n{"schemaVersion":1, "nested":${JSON.stringify(result)},}\n`,
-          /invalid JSON object/u,
-        ],
-      ])
-        await assert.rejects(
-          record(name, text, "design", "json"),
-          message,
-          name,
-        );
-      await assert.rejects(
-        record("bad-format", "No findings.", "design", "yaml"),
-        /--format is prose or json/u,
-      );
-      for (const [name, text] of [
-        [
-          "separate-paragraphs",
-          `Literal backtick (\`).\n\n${JSON.stringify(result)}\n\nAnother backtick (\`).\n\n${TRACED}`,
-        ],
-        [
-          "blockquote-fence",
-          `> \`\`\`json\n> ${JSON.stringify(result)}\n> \`\`\`\n\n${TRACED}`,
-        ],
-        [
-          "list-fence",
-          `- \`\`\`json\n  ${JSON.stringify(result)}\n  \`\`\`\n\n${TRACED}`,
-        ],
-        [
-          "heading-boundary",
-          `Literal backtick (\`).\n# New block\n${JSON.stringify(result)}\nClosing backtick (\`).\n\n${TRACED}`,
-        ],
-        [
-          "setext-heading-boundary",
-          `Literal backtick (\`).\n---\n${JSON.stringify(result)}\nClosing backtick (\`).\n\n${TRACED}`,
-        ],
-        [
-          "list-item-boundary",
-          `- Literal backtick (\`).\n- ${JSON.stringify(result)}\n- Closing backtick (\`).\n\n${TRACED}`,
-        ],
-        [
-          "genuine-same-line-span",
-          `My review result is \`${JSON.stringify(result)}\`.\n\n${TRACED}`,
-        ],
-        [
-          "genuine-multiline-span",
-          `My review result is \`\n${JSON.stringify(result)}\n\`.\n\n${TRACED}`,
-        ],
-        [
-          "genuine-double-backtick-span",
-          `My review result is \`\`\n${JSON.stringify(result)}\n\`\`.\n\n${TRACED}`,
-        ],
-      ]) {
-        await assert.rejects(
-          record(name, text, "consistency", null),
-          /use --format prose.*--format json/u,
-          name,
-        );
-        const structured = await record(name, text, "consistency", "json");
-        assert.deepEqual(structured.findings, result.findings, name);
-        const prose = await record(name, text, "consistency", "prose");
-        assert.equal(prose.report, text.trim(), name);
-        assert.deepEqual(prose.findings, [], name);
-      }
-    });
-
-    await test("record requires explicit prose for possible-result examples inside same-line and multiline code spans", async () => {
-      const payload = '{"schemaVersion":1,"findings":[]}';
-      for (const [name, span] of [
-        ["same-line", `\`${payload}\``],
-        ["multiline-one", `\`\n${payload}\n\``],
-        ["multiline-two", `\`\`\n${payload}\n\`\``],
-        ["different-run-inside", `\`\`\n\`\n${payload}\n\`\``],
-        ["multiline-crlf", `\`\r\n${payload}\r\n\``],
-      ]) {
-        const repo = orderRepository(parent);
-        const text = `An example is ${span}.\n\n${TRACED}`;
-        write(parent, `${name}.txt`, text);
-        await assert.rejects(
-          recordAgentReview(
-            repo,
-            ["--kind", "consistency", "--from", join(parent, `${name}.txt`)],
-            { write: () => {} },
-          ),
-          /use --format prose.*--format json/u,
-          name,
-        );
-        const saved = await recordAgentReview(
-          repo,
-          [
-            "--kind",
-            "consistency",
-            "--from",
-            join(parent, `${name}.txt`),
-            "--format",
-            "prose",
-          ],
-          { write: () => {} },
-        );
-        const record = JSON.parse(
-          readFileSync(join(repo, saved.record), "utf8"),
-        );
-        assert.equal(record.structured, false, name);
-        assert.equal(record.report, text.trim(), name);
-        assert.deepEqual(record.findings, [], name);
-      }
-    });
-
-    await test("required report tables exclude code examples on both routes and a quoted table cannot shadow the real section", async () => {
-      const items =
-        "## Items\n\n| Item | Location in the subject | Disposition |\n| --- | --- | --- |\n| 1 | docs/planning/fixture-pass.md | reviewed |\n";
-      const wrappers = [
-        (table) => `\`\`\`markdown\n${table}\n\`\`\``,
-        (table) => `~~~~markdown\n${table}\n~~~~`,
-        (table) => `\`\`\`\`markdown\n\`\`\`\n${table}\n\`\`\`\``,
-        (table) => `\`\`\`markdown\n- \`\`\`\n${table}\n\`\`\``,
-        (table) =>
-          `- \`\`\`markdown\n${table
-            .split("\n")
-            .map((line) => `  ${line}`)
-            .join("\n")}\n  \`\`\``,
-        (table) =>
-          table
-            .split("\n")
-            .map((line) => `> ${line}`)
-            .join("\n"),
-        (table) => `<!--\n${table}\n-->`,
-        (table) => `<pre>\n${table}\n</pre>`,
-        (table) =>
-          table
-            .split("\n")
-            .map((line) => `    ${line}`)
-            .join("\n"),
-      ];
-      write(
-        parent,
-        "table-context-capture.txt",
-        "1. Review this synthetic pass.\n",
-      );
-      for (const [kind, table] of [
-        ["consistency", TRACED],
-        ["criteria", items],
-      ]) {
-        for (const [number, wrap] of wrappers.entries()) {
-          for (const route of ["record", "helper"]) {
-            const repo =
-              kind === "criteria"
-                ? planningRepository(parent, "planning/2030-01-02-context")
-                : orderRepository(parent);
-            const args = [
-              "--kind",
-              kind,
-              ...(kind === "criteria"
-                ? [
-                    "--subject",
-                    "planning",
-                    "--capture",
-                    join(parent, "table-context-capture.txt"),
-                  ]
-                : []),
-            ];
-            const example = `This is only an example; no report table was supplied.\n\n${wrap(table)}\n`;
-            const name = `${kind}-${number}-${route}`;
-            if (route === "record") {
-              write(parent, `${name}.txt`, example);
-              await assert.rejects(
-                recordAgentReview(
-                  repo,
-                  [
-                    ...args,
-                    "--format",
-                    "prose",
-                    "--from",
-                    join(parent, `${name}.txt`),
-                  ],
-                  { write: () => {} },
-                ),
-                /this report has none/u,
-                name,
-              );
-              write(parent, `${name}.txt`, `${example}\n${table}`);
-              const saved = await recordAgentReview(
-                repo,
-                [
-                  ...args,
-                  "--format",
-                  "prose",
-                  "--from",
-                  join(parent, `${name}.txt`),
-                ],
-                { write: () => {} },
-              );
-              assert.ok(saved.report, name);
-            } else {
-              const absent = await review(repo, [...args, "--host", "codex"], {
-                DOTLN_WORKER_FIXTURE: canned(parent, name, {
-                  ...roundOne,
-                  report: example,
-                }),
-              });
-              assert.equal(absent.result.report, null, name);
-              assert.match(absent.printed, /this report has none/u, name);
-              const present = await review(repo, [...args, "--host", "codex"], {
-                DOTLN_WORKER_FIXTURE: canned(parent, name, {
-                  ...roundOne,
-                  report: `${example}\n${table}`,
-                }),
-              });
-              assert.ok(present.result.report, name);
-            }
-          }
-        }
-      }
-    });
-
-    await test("a planning criteria review carries the operator's dispatch to the worker, requires an Items table and records only the dispatch's digest, the base and the report it answered", async () => {
-      const repo = planningRepository(parent, "planning/2030-01-04-capture");
-      const capturePath = join(parent, "dispatch-capture.md");
-      const captureText =
-        "# Dispatch\n\n1. Key the lane by branch.\n2. Read the whole change at the recheck.\n3. DISPATCH-SENTINEL have the adversary read this.\n12. Fix the lane bug\n";
-      write(parent, "dispatch-capture.md", captureText);
-      const planning = [
-        "--kind",
-        "criteria",
-        "--host",
-        "claude",
-        "--subject",
-        "planning",
-        "--capture",
-        capturePath,
-      ];
-      const dry = JSON.parse(
-        (await review(repo, [...planning, "--dry-run"], {})).printed,
-      );
-      assert.ok(dry.brief.endsWith(captureText));
-      assert.ok(
-        dry.brief.includes(
-          `\n## The operator's dispatch\n\ndispatch-capture.md, ${Buffer.byteLength(captureText)} bytes, sha256 ${sha256(captureText)}:\n\n${captureText}`,
-        ),
-      );
-      assert.ok(
-        dry.brief.includes("| Item | Location in the subject | Disposition |"),
-      );
-      await assert.rejects(
-        review(
-          repo,
-          [
-            "--kind",
-            "design",
-            "--host",
-            "claude",
-            "--subject",
-            "planning",
-            "--capture",
-            capturePath,
-            "--dry-run",
-          ],
-          {},
-        ),
-        /--capture carries the operator's dispatch to a planning subject's criteria review/u,
-      );
-      const items = (rows) =>
-        [
-          "## Items",
-          "",
-          "| Item | Location in the subject | Disposition |",
-          "| --- | --- | --- |",
-          ...rows,
-          "",
-        ].join("\n");
-      const answered = items([
-        "| 1 | docs/planning/fixture-pass.md | acted on |",
-        "| 2 | WO-901 criterion 2 | reviewed |",
-      ]);
-      // The helper route: a report without the table is refused; one with it
-      // is recorded, and the dispatch's bytes reach no record.
-      const missing = await review(repo, planning, {
-        DOTLN_WORKER_FIXTURE: canned(parent, "uncovered", roundOne),
-      });
-      assert.equal(missing.result.report, null);
-      assert.match(missing.printed, /answers it in an `## Items` table/u);
-      // A row acted on or reviewed names its location, and every row its item.
-      const unplaced = await review(repo, planning, {
-        DOTLN_WORKER_FIXTURE: canned(parent, "unplaced", {
-          ...roundOne,
-          report: items(["| 1 |  | acted on |"]),
-        }),
-      });
-      assert.equal(unplaced.result.report, null);
-      assert.match(
-        unplaced.printed,
-        /refused, since the `## Items` table has 1 acted-on or reviewed row without the item's location in the subject/u,
-      );
-      // Every string the record keeps from the return passes the omission:
-      // a finding's file and basis and a path read, beside its summary.
-      const quoted = "DISPATCH-SENTINEL have the adversary read this";
-      const launched = await review(repo, planning, {
-        DOTLN_WORKER_FIXTURE: canned(parent, "covered", {
-          ...roundOne,
-          findings: [
-            {
-              ...roundOne.findings[0],
-              basis: { criterion: `item 3, ${quoted}` },
-            },
-            {
-              ...roundOne.findings[1],
-              file: `notes/${quoted}.md`,
-              basis: { regression: `main had ${quoted}` },
-            },
-          ],
-          filesRead: [...roundOne.filesRead, `notes/${quoted}.md`],
-          report: `Read the pass.\n\n${answered}`,
-        }),
-      });
-      assert.match(
-        launched.printed,
-        /DotLn advisory: the Items table names no row for the dispatch's numbered items 3, 12\./u,
-      );
-      const recordText = readFileSync(
-        join(repo, launched.result.record),
-        "utf8",
-      );
-      const record = JSON.parse(recordText);
-      assert.deepEqual(record.captures, [
-        { sha256: sha256(captureText), bytes: Buffer.byteLength(captureText) },
-      ]);
-      assert.equal(record.since, git(repo, ["merge-base", "HEAD", "main"]));
-      assert.equal(record.briefSha256, dry.briefSha256);
-      assert.ok(
-        !`${recordText}${readFileSync(join(repo, launched.result.report), "utf8")}`.includes(
-          "DISPATCH-SENTINEL",
-        ),
-        "no record keeps the dispatch's words",
-      );
-      // The record route: the same refusals, and a recheck names the report
-      // it answered by its record's digest.
-      const recordWith = (name, text, extra = []) => {
-        write(parent, name, text);
-        return recordAgentReview(
-          repo,
-          [
-            "--kind",
-            "criteria",
-            "--subject",
-            "planning",
-            "--capture",
-            capturePath,
-            ...extra,
-            "--from",
-            join(parent, name),
-          ],
-          { write: () => {} },
-        );
-      };
-      const recheck = ["--recheck", launched.result.report];
-      await assert.rejects(
-        recordWith(
-          "no-items.txt",
-          "# Criteria recheck\n\nNo findings.\n",
-          recheck,
-        ),
-        /not recorded: a criteria review given the operator's dispatch answers it in an `## Items` table/u,
-      );
-      await assert.rejects(
-        recordWith(
-          "bad-items.txt",
-          items(["| 1 | docs/planning/fixture-pass.md | skipped |"]),
-          recheck,
-        ),
-        /disposition is one of acted on, reviewed, missing; 1 row names another/u,
-      );
-      for (const [name, row, refusal] of [
-        [
-          "unplaced-items.txt",
-          "| 2 | — | reviewed |",
-          /1 acted-on or reviewed row without the item's location in the subject/u,
-        ],
-        [
-          "placeholder-items.txt",
-          "| 2 | <document and section, or order and step> | acted on |",
-          /1 acted-on or reviewed row without the item's location/u,
-        ],
-        [
-          "unnamed-items.txt",
-          "|  | docs/planning/fixture-pass.md | reviewed |",
-          /the `## Items` table has 1 row that names no item/u,
-        ],
-      ])
-        await assert.rejects(
-          recordWith(name, items([row]), recheck),
-          refusal,
-          name,
-        );
-      // An Items header cell that names two columns reads neither.
-      const sharedItems =
-        "## Items\n\n| Item location | Where | Disposition |\n| --- | --- | --- |\n| 1 | docs/planning/fixture-pass.md | acted on |\n";
-      await assert.rejects(
-        recordWith("shared-items-header.txt", sharedItems, recheck),
-        /each in a column of its own; this report's table names item and location in a shared or repeated header cell/u,
-      );
-      const sharedLaunch = await review(repo, [...planning, ...recheck], {
-        DOTLN_WORKER_FIXTURE: canned(parent, "shared-items", {
-          ...roundOne,
-          report: sharedItems,
-        }),
-      });
-      assert.equal(sharedLaunch.result.report, null);
-      assert.match(
-        sharedLaunch.printed,
-        /refused, since .*names item and location in a shared or repeated header cell/u,
-      );
-      const rechecked = await recordWith(
-        "items-recheck.txt",
-        `# Criteria recheck\n\n${items(["| 1 | docs/planning/fixture-pass.md | acted on |", "| 2 | WO-901 | reviewed |", "| 3 | — | missing |"])}`,
-        recheck,
-      );
-      const recheckText = readFileSync(join(repo, rechecked.record), "utf8");
-      const recheckRecord = JSON.parse(recheckText);
-      assert.deepEqual(recheckRecord.answered, [
-        { path: launched.result.record, recordSha256: sha256(recordText) },
-      ]);
-      assert.deepEqual(recheckRecord.captures, record.captures);
-      assert.equal(recheckRecord.since, record.since);
-      assert.ok(!recheckText.includes("DISPATCH-SENTINEL"));
-      // A report that quotes the dispatch keeps none of its words, however
-      // it quotes them: in prose without the item's marker or full stop, and
-      // inside its findings object's report field, where JSON escapes the
-      // quotation marks. Each passage is replaced and counted once.
-      const quotingReport = `Item 3: "DISPATCH-SENTINEL have the adversary read this."\n\n${items(["| 3 | WO-901 | reviewed |"])}`;
-      write(
-        parent,
-        "quoting.txt",
-        `The dispatch asks that DISPATCH-SENTINEL have the adversary read this, for item 3, and item 1 says to Key the lane by branch, and it ends with 12. Fix the lane bug as written.\n\n${JSON.stringify({ schemaVersion: 1, findings: [], rechecks: [], filesRead: [], report: quotingReport })}\n`,
-      );
-      let printed = "";
-      const quoting = await recordAgentReview(
-        repo,
-        [
-          "--kind",
-          "criteria",
-          "--subject",
-          "planning",
-          "--capture",
-          capturePath,
-          "--round",
-          "3",
-          "--recheck",
-          rechecked.report,
-          "--from",
-          join(parent, "quoting.txt"),
-          "--format",
-          "json",
-        ],
-        { write: (line) => (printed += line) },
-      );
-      assert.match(
-        printed,
-        /DotLn advisory: 4 quoted passages of the operator's dispatch were omitted from the record\./u,
-      );
-      const quotingText = `${readFileSync(join(repo, quoting.record), "utf8")}${readFileSync(join(repo, quoting.report), "utf8")}`;
-      assert.ok(!/DISPATCH-SENTINEL/iu.test(quotingText));
-      // A short item quoted without its number is the item's whole text,
-      // and one quoted with its number is caught as well.
-      assert.ok(!/key the lane by branch/iu.test(quotingText));
-      assert.ok(!/fix the lane bug/iu.test(quotingText));
-      assert.ok(quotingText.includes("[the operator's words, omitted]"));
-      // The record route omits the same strings from a structured return.
-      write(
-        parent,
-        "basis-quoting.txt",
-        `${JSON.stringify({
-          schemaVersion: 1,
-          findings: [
-            {
-              id: "F1",
-              severity: "note",
-              summary: "The pass names item 3.",
-              file: `notes/${quoted}.md`,
-              line: null,
-              basis: { criterion: `item 3, ${quoted}` },
-            },
-          ],
-          rechecks: [],
-          filesRead: [`notes/${quoted}.md`],
-          report: items(["| 3 | WO-901 | reviewed |"]),
-        })}\n`,
-      );
-      const basisQuoting = await recordAgentReview(
-        repo,
-        [
-          "--kind",
-          "criteria",
-          "--subject",
-          "planning",
-          "--capture",
-          capturePath,
-          "--round",
-          "4",
-          "--recheck",
-          quoting.report,
-          "--from",
-          join(parent, "basis-quoting.txt"),
-        ],
-        { write: () => {} },
-      );
-      const basisRecord = readFileSync(join(repo, basisQuoting.record), "utf8");
-      assert.ok(
-        !/DISPATCH-SENTINEL/iu.test(
-          `${basisRecord}${readFileSync(join(repo, basisQuoting.report), "utf8")}`,
-        ),
-      );
-      assert.deepEqual(JSON.parse(basisRecord).findings[0].basis, {
-        criterion: "item 3, [the operator's words, omitted]",
-      });
-    });
-
-    await test("a record keeps the words the brief's own report rules gave the worker where a capture repeats them, and refuses a report whose table the omission would break, on both routes", async () => {
-      const repo = planningRepository(parent, "planning/2030-01-05-rules");
-      const capturePath = join(parent, "header-capture.md");
-      write(
-        parent,
-        "header-capture.md",
-        "# Dispatch\n\n1. Answer each item in this table:\n\n| Item | Location in the subject | Disposition |\n\n2. Key the lane by branch.\n",
-      );
-      const header = "| Item | Location in the subject | Disposition |";
-      const table = (rows) =>
-        ["## Items", "", header, "| --- | --- | --- |", ...rows, ""].join("\n");
-      const answered = table([
-        "| 1 | docs/planning/fixture-pass.md | acted on |",
-        "| 2 | WO-901 | reviewed |",
-      ]);
-      const planning = [
-        "--kind",
-        "criteria",
-        "--host",
-        "claude",
-        "--subject",
-        "planning",
-        "--capture",
-        capturePath,
-      ];
-      const launched = await review(repo, planning, {
-        DOTLN_WORKER_FIXTURE: canned(parent, "rules-table", {
-          ...roundOne,
-          report: answered,
-        }),
-      });
-      assert.ok(
-        readFileSync(join(repo, launched.result.report), "utf8").includes(
-          header,
-        ),
-      );
-      const record = (name, text, extra) => {
-        write(parent, name, text);
-        return recordAgentReview(
-          repo,
-          [
-            "--kind",
-            "criteria",
-            "--subject",
-            "planning",
-            "--capture",
-            capturePath,
-            ...extra,
-            "--from",
-            join(parent, name),
-          ],
-          { write: () => {} },
-        );
-      };
-      const recorded = await record(
-        "rules-record.txt",
-        `Read the pass.\n\n${answered}`,
-        ["--recheck", launched.result.report],
-      );
-      assert.ok(
-        JSON.parse(
-          readFileSync(join(repo, recorded.record), "utf8"),
-        ).report.includes(header),
-      );
-      // A row that quotes the dispatch across its cells meets the rules as
-      // returned, and its omission would leave a row without a disposition.
-      const split = table(["| 2 Key the | lane by branch | acted on |"]);
-      const later = ["--round", "3", "--recheck", recorded.report];
-      await assert.rejects(
-        record("split-quote.txt", split, later),
-        /not recorded: with the operator's quoted words omitted, the `## Items` table's disposition is one of acted on, reviewed, missing/u,
-      );
-      const launchedSplit = await review(repo, [...planning, ...later], {
-        DOTLN_WORKER_FIXTURE: canned(parent, "split-quote", {
-          ...roundOne,
-          report: split,
-        }),
-      });
-      assert.equal(launchedSplit.result.report, null);
-      assert.match(
-        launchedSplit.printed,
-        /refused, since with the operator's quoted words omitted, the `## Items` table's disposition/u,
-      );
     });
 
     await test("WO-276 criterion C1: every kind's round-one brief states what blocks and asks for the writer, a recheck's brief states what blocks beside its own rule, and a refused criteria report is kept under a name that marks it refused while the round records none", async () => {
@@ -3803,163 +2162,6 @@ export async function reviewWorkerFixtures() {
       assert.ok(recheck.includes(blocking), recheck);
       assert.ok(recheck.includes("A new finding is admitted only when"));
       assert.ok(!recheck.includes(asks));
-
-      // A criteria report whose Items table holds a disposition outside the
-      // three admitted is refused, kept under a name that says so, and the
-      // round has no recorded report.
-      const planning = planningRepository(
-        parent,
-        "planning/2030-01-07-refused",
-      );
-      const capturePath = join(parent, "c1-capture.md");
-      write(
-        parent,
-        "c1-capture.md",
-        "# Dispatch\n\n1. Key the lane by branch.\n",
-      );
-      const bad = [
-        "Read the pass.",
-        "",
-        "## Items",
-        "",
-        "| Item | Location in the subject | Disposition |",
-        "| --- | --- | --- |",
-        "| 1 | docs/planning/fixture-pass.md | perhaps later |",
-        "",
-      ].join("\n");
-      const args = [
-        "--kind",
-        "criteria",
-        "--subject",
-        "planning",
-        "--capture",
-        capturePath,
-      ];
-      const refused = await review(planning, [...args, "--host", "claude"], {
-        DOTLN_WORKER_FIXTURE: canned(parent, "c1-bad-items", {
-          ...roundOne,
-          report: bad,
-        }),
-      });
-      assert.equal(refused.result.report, null);
-      const kept = /the refused report is kept at (\S+)\n/u.exec(
-        refused.printed,
-      )?.[1];
-      assert.match(
-        kept ?? refused.printed,
-        /\/round-1-criteria\.refused\.md$/u,
-      );
-      const keptText = readFileSync(join(planning, kept), "utf8");
-      assert.match(
-        keptText,
-        /^Not this round's record\. The helper refused this report, since .*disposition is one of acted on, reviewed, missing/u,
-      );
-      assert.ok(keptText.includes("perhaps later"));
-      const laneOf = (path) => join(planning, path, "..");
-      for (const name of ["round-1-criteria.md", "round-1-criteria.json"])
-        assert.ok(!existsSync(join(laneOf(kept), name)), name);
-      // The record route keeps a refused report the same way, beside the
-      // first, and the round still has none.
-      write(parent, "c1-bad-record.txt", bad);
-      await assert.rejects(
-        recordAgentReview(
-          planning,
-          [...args, "--from", join(parent, "c1-bad-record.txt")],
-          { write: () => {} },
-        ),
-        /not recorded: .*disposition is one of acted on, reviewed, missing; 1 row names another; the round records no report, and the refused report is kept at \S+\/round-1-criteria\.refused-2\.md$/u,
-      );
-      assert.ok(
-        existsSync(join(laneOf(kept), "round-1-criteria.refused-2.md")),
-      );
-      assert.ok(!existsSync(join(laneOf(kept), "round-1-criteria.json")));
-    });
-
-    await test("WO-276 criterion C9: a split round owes its Items table once, in the merged report, and a refused merged report is kept with each batch's report under names that say which is which", async () => {
-      const repo = planningRepository(parent, "planning/2030-01-08-split");
-      const filler = (id) =>
-        `# ${id} — Fixture order\n\n${`${id} carries a long paragraph of fixture prose for the review. `.repeat(2400)}\n`;
-      for (const id of ["WO-903", "WO-904", "WO-905"])
-        write(repo, `docs/work-orders/${id}-fixture-order.md`, filler(id));
-      commit(repo, "three large orders");
-      const capture = join(parent, "c9-dispatch.md");
-      write(
-        parent,
-        "c9-dispatch.md",
-        "planning: fixture\n\n1. first item\n2. second item\n",
-      );
-      const planning = [
-        "--kind",
-        "criteria",
-        "--host",
-        "codex",
-        "--subject",
-        "planning",
-        "--capture",
-        capture,
-      ];
-      const items = (rows) =>
-        `Read the orders against the dispatch.\n\n## Items\n\n| Item | Location in the subject | Disposition |\n| --- | --- | --- |\n${rows.map((row) => `| ${row} |`).join("\n")}\n`;
-      const withTable = canned(parent, "c9-batch-one", {
-        ...roundOne,
-        report: items([
-          "1 | WO-903 criterion 1 | acted on",
-          "2 | WO-905 criterion 1 | reviewed",
-        ]),
-      });
-      const without = canned(parent, "c9-batch-two", {
-        ...roundOne,
-        findings: [roundOne.findings[1]],
-        report: "Read WO-905 against the dispatch; nothing further.",
-      });
-      // The second batch returns no table: the merged report carries the
-      // first batch's, and the round is recorded.
-      const merged = await review(repo, planning, {
-        DOTLN_WORKER_FIXTURE: `${withTable},${without}`,
-      });
-      assert.ok(merged.result.report, merged.printed);
-      assert.ok(
-        readFileSync(join(repo, merged.result.report), "utf8").includes(
-          "| 2 | WO-905 criterion 1 | reviewed |",
-        ),
-      );
-      // No batch returns the table: the merged report is refused, and the
-      // lane holds the first batch's report and the refused one.
-      const bare = canned(parent, "c9-batch-bare", {
-        ...roundOne,
-        report: "Read the first orders against the dispatch.",
-      });
-      const refused = await review(
-        repo,
-        [...planning, "--round", "2", "--recheck", merged.result.report],
-        {
-          DOTLN_WORKER_FIXTURE: `${bare},${without}`,
-        },
-      );
-      assert.equal(refused.result.report, null);
-      assert.match(
-        refused.printed,
-        /^review: criteria round 2: the merged report is refused, since .*`## Items` table.*; the round records no report, and the refused report is kept at (\S+\/round-2-criteria\.merged\.refused\.md) with the batches' reports at (\S+\/round-2-criteria\.batch-1\.unrecorded\.md), (\S+\/round-2-criteria\.batch-2\.unrecorded\.md)\n/u,
-      );
-      const lane = join(
-        repo,
-        "docs/control/local/reviews/planning-2030-01-08-split",
-      );
-      assert.match(
-        readFileSync(
-          join(lane, "round-2-criteria.batch-1.unrecorded.md"),
-          "utf8",
-        ),
-        // The kept file is the batch's one copy: its findings, rechecks and
-        // files read as a recorded report lists them, then its text.
-        /^Not this round's record\. This batch's report passed;[^\n]*\n\n## Findings\n\n(?:- \*\*F\d+\*\* \([^\n]+\n)+[\s\S]*\n## Files read\n[\s\S]*\n## The worker's report\n\nRead the first orders against the dispatch\.\n$/u,
-      );
-      assert.match(
-        readFileSync(join(lane, "round-2-criteria.merged.refused.md"), "utf8"),
-        /^Not this round's record\. The helper refused this report, since /u,
-      );
-      for (const name of ["round-2-criteria.md", "round-2-criteria.json"])
-        assert.ok(!existsSync(join(lane, name)), name);
     });
 
     await test("WO-276 criterion C6: the failures report counts each paired order's rounds by class and by who found each finding, with its first verification and the sums, and an order that declares no paired round contributes nothing", async () => {
@@ -4267,7 +2469,11 @@ export async function reviewWorkerFixtures() {
         !stat.includes("src/module.mjs"),
         "the launchpad's change is not reviewed",
       );
-      assert.ok(dry.brief.includes(`The checkout is ${target}.`));
+      assert.ok(
+        dry.brief.includes(
+          "The assigned working directory contains the pinned checkout.",
+        ),
+      );
       assert.ok(dry.brief.includes("registered target service"));
       assert.ok(dry.brief.includes(ORDER.trim()));
       const session = "fixture-target-thread";
@@ -4285,9 +2491,11 @@ export async function reviewWorkerFixtures() {
       const record = JSON.parse(
         readFileSync(join(launchpad, result.record), "utf8"),
       );
-      assert.deepEqual(record.target, {
+      const { worktree: targetDisplay, ...targetIdentity } = record.target;
+      assert.ok(targetDisplay === undefined || targetDisplay === target);
+      assert.deepEqual(targetIdentity, {
         repositoryId: "service",
-        worktree: target,
+        worktreeDigest: sha256(target),
         baseCommit,
       });
       assert.equal(record.since, baseCommit);
@@ -4325,6 +2533,25 @@ export async function reviewWorkerFixtures() {
         review(launchpad, [...args.slice(0, 6), "--dry-run"], {}),
         /--target binds a registered target's order: name it with --order WO-NNN/u,
       );
+      const relocated = target + "-moved";
+      const sourceTree = workingTree(target);
+      const { result: moved } = await review(
+        launchpad,
+        [...args, "--kind", "design"],
+        {
+          DOTLN_WORKER_FIXTURE: canned(parent, "target-moved", roundOne),
+        },
+        { afterPrepare: () => renameSync(target, relocated) },
+      );
+      try {
+        assert.equal(moved.status, "completed");
+        const held = readAcceptedReview(launchpad, moved.record);
+        assert.equal(held.reviewedTree, sourceTree);
+        assert.equal(held.checkout.unchanged, null);
+        assert.equal(held.findings[0].id, "F1");
+      } finally {
+        renameSync(relocated, target);
+      }
       // A repository the launchpad no longer registers binds nothing, as for
       // the close and target publication.
       write(
@@ -4449,85 +2676,6 @@ export async function reviewWorkerFixtures() {
       );
     });
 
-    await test("record reads the tree a structured report's field names, ignores a tree line quoted later, and records the body whose table passed", async () => {
-      const repo = orderRepository(parent);
-      const dry = JSON.parse(
-        (
-          await review(
-            repo,
-            ["--kind", "design", "--host", "claude", "--dry-run"],
-            {},
-          )
-        ).printed,
-      );
-      const tree = dry.reviewedTree;
-      write(repo, "src/module.mjs", "export const value = 4;\n");
-      // The closed object alone, its report opening with the tree line.
-      write(
-        parent,
-        "json-tree.txt",
-        `${JSON.stringify({ ...roundOne, report: `Reviewed tree: ${tree}\n\nRead the order.` })}\n`,
-      );
-      await assert.rejects(
-        recordAgentReview(
-          repo,
-          ["--kind", "design", "--from", join(parent, "json-tree.txt")],
-          { write: () => {} },
-        ),
-        new RegExp(
-          `the report reviewed tree ${tree}, and the working tree is now`,
-          "u",
-        ),
-      );
-      // A tree line quoted further down names nothing.
-      write(
-        parent,
-        "quoted-tree.txt",
-        `# Criteria review\n\nThe earlier report said:\n\n- Reviewed tree: ${tree}\n\nNo findings.\n`,
-      );
-      const quoted = await recordAgentReview(
-        repo,
-        ["--kind", "criteria", "--from", join(parent, "quoted-tree.txt")],
-        { write: () => {} },
-      );
-      const quotedRecord = JSON.parse(
-        readFileSync(join(repo, quoted.record), "utf8"),
-      );
-      assert.notEqual(quotedRecord.reviewedTree, tree);
-      assert.equal(
-        quotedRecord.reviewedTreeSource,
-        "the working tree when it was recorded",
-      );
-      // The prose carries the table and the field only a summary: the prose,
-      // without the claimed object, is the report recorded.
-      write(
-        parent,
-        "prose-table.txt",
-        `Reviewed tree: ${quotedRecord.reviewedTree}\n\n${TRACED}\n${JSON.stringify({ ...roundOne, report: "One line." })}\n`,
-      );
-      const table = await recordAgentReview(
-        repo,
-        [
-          "--kind",
-          "consistency",
-          "--from",
-          join(parent, "prose-table.txt"),
-          "--format",
-          "json",
-        ],
-        { write: () => {} },
-      );
-      const tableRecord = JSON.parse(
-        readFileSync(join(repo, table.record), "utf8"),
-      );
-      assert.ok(tableRecord.report.includes("## Traced consumers"));
-      assert.ok(!tableRecord.report.includes('"schemaVersion"'));
-      assert.match(
-        readFileSync(join(repo, table.report), "utf8"),
-        /## Traced consumers/u,
-      );
-    });
-
     await test("a combined round named by --since alone is the ladder's last round, and a fresh round 1 over the tree its lane last reviewed is named a re-roll", async () => {
       const repo = orderRepository(parent);
       const env = { DOTLN_WORKER_FIXTURE: canned(parent, "reroll", roundOne) };
@@ -4627,42 +2775,6 @@ export async function reviewWorkerFixtures() {
         design.printed,
         /DotLn advisory: this fresh round 1/u,
       );
-    });
-
-    await test("a Traced consumers cell of a dash or a word for nothing done says nothing, while none is a result", async () => {
-      const repo = orderRepository(parent);
-      const record = (name, text) => {
-        write(parent, name, text);
-        return recordAgentReview(
-          repo,
-          ["--kind", "consistency", "--from", join(parent, name)],
-          { write: () => {} },
-        );
-      };
-      for (const [name, row] of [
-        ["dash.txt", "| generated pages | - | - | - |"],
-        ["not-run.txt", "| generated pages | docs/README.md | not run | n/a |"],
-        [
-          "none-command.txt",
-          "| generated pages | docs/README.md | none | current |",
-        ],
-      ])
-        await assert.rejects(
-          record(
-            name,
-            TRACED.replace(
-              "| generated pages | docs/README.md | node scripts/meta.mjs --check | current |",
-              row,
-            ),
-          ),
-          /without the consumer traced, the command run or its result/u,
-          name,
-        );
-      const none = await record(
-        "none-result.txt",
-        TRACED.replace("| no pin names the module |", "| none |"),
-      );
-      assert.ok(none.record);
     });
 
     await test("every planning branch names a lane of its own that decodes back to it, so passes whose names differ only in escaped characters each run their round 1, and a name too long for a directory is refused before any worker starts", async () => {
@@ -4775,6 +2887,8 @@ export async function reviewWorkerFixtures() {
       );
     });
   } finally {
+    if (previousTemporaryDirectory === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = previousTemporaryDirectory;
     rmSync(parent, { recursive: true, force: true });
   }
 }

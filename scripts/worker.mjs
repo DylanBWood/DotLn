@@ -94,7 +94,14 @@ if (isMainModule(import.meta.url)) {
       // A refused launch and a worker that returned no report both exit
       // nonzero, so a caller never reads a missing review as a clean one.
       if (result?.refused) process.exitCode = 2;
-      else if (result && !result.dryRun && !result.report) process.exitCode = 1;
+      else if (
+        result &&
+        !result.dryRun &&
+        !result.prepared &&
+        !result.status &&
+        !result.report
+      )
+        process.exitCode = 1;
     })
     .catch((error) => {
       process.stderr.write(

@@ -1,0 +1,538 @@
+{
+  "sourceRevision": "v0.16.0",
+  "historicalEvidence": [
+    {
+      "path": "docs/evidence/WO-042/authority.json",
+      "hash": "sha256:9913761f191d1296caca8be6cb1e6dd096684b41e7ba6ab2f1a6a3b33ad29636",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/WO-042/bundle-diff.json",
+      "hash": "sha256:597edafb738a1a3fc3334bf8c971b681b2a5b02dbbe774e0f204e1a0d718fd43",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/WO-042/artifact-identity/semantic-hash-inventory.json",
+      "hash": "sha256:db5ee14a066d7f08d0b2ecd4eb1738ab616da71636f2b7a26943f49a86824c0f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/WO-042/artifact-identity/scenario.jsonl",
+      "hash": "sha256:a1e029360211a8c57d5541c4424d0b2a2719acd8bb04f7c982e05885dd6c2feb",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/WO-042/artifact-identity/audit.json",
+      "hash": "sha256:425f5f3d80607291234465087754d4dfbfeaddd80629bd8fba1541d140819acd",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/WO-042/artifact-identity/negative-transcripts.json",
+      "hash": "sha256:af0bc7acfbac7a901753ba70580b2ab9ebc6f4256c3abc9cadd90dfbf8e8a28c",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/WO-042/verification/events.jsonl",
+      "hash": "sha256:1db1f0482c43f7bad9aba701e1182924ffdc912885b5c3b87565f35ec5b5ec6a",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/WO-042/verification/matrix.json",
+      "hash": "sha256:23b6f816aaaad1c6850d35ebf1ef8f4ed8f5c5c948867403dbe650953cd058c7",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/WO-042/verification/stale-status.json",
+      "hash": "sha256:454839ec5926c78da6bf677da5ed8b0f97afb1df040202f0d47381e7d3177ed1",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/WO-042/verification/stale-status.txt",
+      "hash": "sha256:67ee575a14fdad6979fe0b5b2a419a0ff55a03e89294cd238db2093d81a38231",
+      "unchanged": true
+    }
+  ],
+  "generatedSurfaces": 37,
+  "files": [
+    {
+      "path": ".agents/skills/dotln-executor/SKILL.md",
+      "change": "changed",
+      "before": "sha256:0ccd050c472284df4ebc8d93c2314b41ed18ed2127abe8d04345484c5ca67bfe",
+      "after": "sha256:e1e70a010fdc6d7c592da13b0b0a6c137952204f953d1c4240045fb3aec4048d"
+    },
+    {
+      "path": ".agents/skills/dotln-planner/SKILL.md",
+      "change": "changed",
+      "before": "sha256:c3ce28c88b59f7293757777ec15e1aad74e7b2ef9927b1eda7b1d5242c6815f5",
+      "after": "sha256:9ef176ea98044c4668742391f1592b15dd30855b8e7c1108a859163b1a122bf5"
+    },
+    {
+      "path": ".agents/skills/dotln-refuter/SKILL.md",
+      "change": "added",
+      "before": null,
+      "after": "sha256:82360774761a31971edc4a318f6e7a2faf733e6d8fd55743654e25ec392baada"
+    },
+    {
+      "path": ".agents/skills/dotln-release-close/SKILL.md",
+      "change": "changed",
+      "before": "sha256:cfd5402f17517d6a2dba8481f91981ef631e70d9e800f0ec23ceeb90304ed1ef",
+      "after": "sha256:fe15622c80677507dfae99fccfdf5f69404f094f5dd10088bf154ce3e73c09a6"
+    },
+    {
+      "path": ".agents/skills/dotln-reviewer/SKILL.md",
+      "change": "changed",
+      "before": "sha256:f1bc3fbc5b11230b9fd2b2de62cfc7befc2949692e91ef358543ee0c23bf0dfe",
+      "after": "sha256:c46d44f14ed7f4fe37c9422b3a9bdeb19ce6b3a172d25784d752cfec763024c3"
+    },
+    {
+      "path": ".agents/skills/dotln-router/SKILL.md",
+      "change": "added",
+      "before": null,
+      "after": "sha256:34a1849d950814df6423c7e2bcd12eda65d9e77137fee6380765175b7bea1068"
+    },
+    {
+      "path": ".agents/skills/dotln-verifier/SKILL.md",
+      "change": "changed",
+      "before": "sha256:bbc52866dc1877e029ea73df81549e895c35b971c8b06b037f02b72b83ccdddc",
+      "after": "sha256:ab1b374cdc06865a7be21ea847757fd02d33ce876e58498e3759f30a12a8ba20"
+    },
+    {
+      "path": ".claude/agents/dotln-executor.md",
+      "change": "added",
+      "before": null,
+      "after": "sha256:a8910e7efdc641a2bd9f32538a143ff3e869813b7d6ceb6e20d04f3dd6611b51"
+    },
+    {
+      "path": ".claude/agents/dotln-release-close.md",
+      "change": "added",
+      "before": null,
+      "after": "sha256:b0d6a17b033d335d7dd101600ba5009a850e28a0771ae5092e3329f3025a93d6"
+    },
+    {
+      "path": ".claude/agents/dotln-reviewer.md",
+      "change": "added",
+      "before": null,
+      "after": "sha256:48fe7daa881ecb9d5aa4a666f0e1170f5f4822b14d21b9ed788493b8ef2eaf84"
+    },
+    {
+      "path": ".claude/agents/dotln-verifier.md",
+      "change": "added",
+      "before": null,
+      "after": "sha256:f51b6387d660b56d458341505419e5ac998b092ff99847165f24dc760b8e6c45"
+    },
+    {
+      "path": ".claude/agents/dotln-worker.md",
+      "change": "added",
+      "before": null,
+      "after": "sha256:77a74f90377c4ab96421e2a3f1caa6115a2e9a7cb315f3f761bc1779309a63b3"
+    },
+    {
+      "path": ".claude/harness-manifest.json",
+      "change": "changed",
+      "before": "sha256:ffe3c8d16eda25d7b95b0aef93ed9a8cdc3a45f1a7b91d8bfa2540ab2acb7ce6",
+      "after": "sha256:23350b7ef13796e51efe04e873f79069ba244aefebacf717d1399cf88a42cfe7"
+    },
+    {
+      "path": ".claude/hooks/agent-finished.mjs",
+      "change": "added",
+      "before": null,
+      "after": "sha256:1c9fc4ab9111bcd91b40df666f92507a102e132bb97f26271f6ae27d348f825e"
+    },
+    {
+      "path": ".claude/hooks/commit-msg.mjs",
+      "change": "changed",
+      "before": "sha256:81833397574af1de4b51fe82002538a9321b8008a8df3a42f8ff81fbb3cc1636",
+      "after": "sha256:eb1de44357ed3a470b1962523d8640b696ae9571e88d149215be21c2a8217a80"
+    },
+    {
+      "path": ".claude/hooks/concurrent-work-requires-worktrees.mjs",
+      "change": "changed",
+      "before": "sha256:b4643070bc39090dfc63b5cec3c9b995a83fd30f3b63612654f08f9f4b21a0a4",
+      "after": "sha256:4517258180aa66b7092212ead60c791a2945d55bb38a27d8299097d472c1c52b"
+    },
+    {
+      "path": ".claude/hooks/failure-observer.mjs",
+      "change": "added",
+      "before": null,
+      "after": "sha256:633722cb40ef378422ae04dad33c8cf07d0bd5a359103cbac3e77917ed21d948"
+    },
+    {
+      "path": ".claude/hooks/finish.mjs",
+      "change": "changed",
+      "before": "sha256:507ad4ff88df3ee473536e007ba4cad10a588e192e85624aaf161602b582cbab",
+      "after": "sha256:56932eefd2937ed64a92930a79e7856492e186fc53f6c987ee190b7367831689"
+    },
+    {
+      "path": ".claude/hooks/no-attribution.mjs",
+      "change": "changed",
+      "before": "sha256:48e4d90766522947cffe037ec545df1842e9032f649f6bfc30cd51ae7af342a0",
+      "after": "sha256:738c7201a8e43d10b6369a98d3f1178bde02057262f2682755623f56a2f6dcd9"
+    },
+    {
+      "path": ".claude/hooks/no-lint-type-disables-as-fixes.mjs",
+      "change": "changed",
+      "before": "sha256:bf5242b06217fc0ccee134c910196eb992e80af92ab1c2374f153161789389ec",
+      "after": "sha256:7071343da5a005e14d9fa75b26a0a082bcb055ef7db8f897bc97b54cca41fd2f"
+    },
+    {
+      "path": ".claude/hooks/no-partial-completion.mjs",
+      "change": "removed",
+      "before": "sha256:d3dc9ba41d8a010d4ed29250341b3ad4e682609f72e0a96781dd8b256ef83f72",
+      "after": null
+    },
+    {
+      "path": ".claude/hooks/permission-denied.mjs",
+      "change": "added",
+      "before": null,
+      "after": "sha256:f62915361494cb327a254278b5357338809765f3f82ef3d8fb104ce2add0308d"
+    },
+    {
+      "path": ".claude/hooks/permissions.mjs",
+      "change": "changed",
+      "before": "sha256:025b2f4d5ea813f2ec071d5227cc22deb6c617279a02ff797fd6376215fe8177",
+      "after": "sha256:a40bf07ca0b926edd1a64a1945d12ec66eb100c514e758f3cba5bf8809317c7b"
+    },
+    {
+      "path": ".claude/hooks/read-observer.mjs",
+      "change": "changed",
+      "before": "sha256:597c4b0e946b7376eece05fa9ad42ab16bb03a5b2672dd8014a51f2e516da3db",
+      "after": "sha256:e265c20c4196bf15825a0d25ebb34603b98007059a85774c85239a78b54850d7"
+    },
+    {
+      "path": ".claude/hooks/read-your-own-output.mjs",
+      "change": "removed",
+      "before": "sha256:281cb61ab498d6535d2762ab13a1a9d739c5e281f7ddb90c482e98351962558f",
+      "after": null
+    },
+    {
+      "path": ".claude/hooks/session.mjs",
+      "change": "changed",
+      "before": "sha256:1dca42f7938197193cdce1ff245926e103a7e1ff97f984255b52b883ec433d9a",
+      "after": "sha256:db9c3e5fbe71735df792fef74d827e7d07693d1232057262e8920957aecef11b"
+    },
+    {
+      "path": ".claude/hooks/verify-app-before-done.mjs",
+      "change": "removed",
+      "before": "sha256:b9e33795c5022af5cc6c9305920bc90d3717def8b3545b5fb56f48ac8ce423d3",
+      "after": null
+    },
+    {
+      "path": ".claude/hooks/write-observer.mjs",
+      "change": "added",
+      "before": null,
+      "after": "sha256:5712276e9dc49b2621724db320208349db6c67a49aaf15349aaaa68c949b22f3"
+    },
+    {
+      "path": ".claude/settings.json",
+      "change": "changed",
+      "before": "sha256:734ef402c8da7ac27547e673005a7f9f314c9af9c7599757467ea3e41a73b1c0",
+      "after": "sha256:64635a0fc694450e4f4432b51615a6afe3486e76432804b5ff534115911bb451"
+    },
+    {
+      "path": ".claude/skills/dotln-executor/SKILL.md",
+      "change": "changed",
+      "before": "sha256:7022395edf278f7a0e3c6ccf9a74f9a6d13551ab31afd6a03ee0615350b1e173",
+      "after": "sha256:e1e70a010fdc6d7c592da13b0b0a6c137952204f953d1c4240045fb3aec4048d"
+    },
+    {
+      "path": ".claude/skills/dotln-planner/SKILL.md",
+      "change": "changed",
+      "before": "sha256:7546dc8e4925f5e8d7f5b37e6ae69911f3fb2b5ffd807f6dc90e7e4f07834dcd",
+      "after": "sha256:9ef176ea98044c4668742391f1592b15dd30855b8e7c1108a859163b1a122bf5"
+    },
+    {
+      "path": ".claude/skills/dotln-refuter/SKILL.md",
+      "change": "added",
+      "before": null,
+      "after": "sha256:82360774761a31971edc4a318f6e7a2faf733e6d8fd55743654e25ec392baada"
+    },
+    {
+      "path": ".claude/skills/dotln-release-close/SKILL.md",
+      "change": "changed",
+      "before": "sha256:9b3cb4923bc2f0f89726cd948a4f0ed478fcd553b8a0825ac16eff9dfa87d29e",
+      "after": "sha256:fe15622c80677507dfae99fccfdf5f69404f094f5dd10088bf154ce3e73c09a6"
+    },
+    {
+      "path": ".claude/skills/dotln-reviewer/SKILL.md",
+      "change": "changed",
+      "before": "sha256:8e284d04794f9f595238d85c15b8e015a17be3ddd2b87f217fc3a616f69ccee5",
+      "after": "sha256:c46d44f14ed7f4fe37c9422b3a9bdeb19ce6b3a172d25784d752cfec763024c3"
+    },
+    {
+      "path": ".claude/skills/dotln-router/SKILL.md",
+      "change": "added",
+      "before": null,
+      "after": "sha256:34a1849d950814df6423c7e2bcd12eda65d9e77137fee6380765175b7bea1068"
+    },
+    {
+      "path": ".claude/skills/dotln-verifier/SKILL.md",
+      "change": "changed",
+      "before": "sha256:c49b9e6c020fa3aeb3932caf3bb8fc868a1144f5f0701a051719a464fb7f201e",
+      "after": "sha256:ab1b374cdc06865a7be21ea847757fd02d33ce876e58498e3759f30a12a8ba20"
+    },
+    {
+      "path": ".codex/config.toml",
+      "change": "added",
+      "before": null,
+      "after": "sha256:fc1e5fe1a12f023b0cfd1811ce4e39ca4a2ee06973effc8398f58ccf35a25131"
+    },
+    {
+      "path": ".codex/hooks.json",
+      "change": "added",
+      "before": null,
+      "after": "sha256:224ad305aa1324f6c4fbf80cc52184a646292a4fc176963248432f255cf1b1a5"
+    },
+    {
+      "path": ".codex/hooks/continuation.mjs",
+      "change": "added",
+      "before": null,
+      "after": "sha256:354db40a5b4bba58777fe4745ba4616f14d215f685ba37add4cbb6e84389567a"
+    },
+    {
+      "path": "CLAUDE.md",
+      "change": "changed",
+      "before": "sha256:c35c21eb282cede1f6782d9bbc93e996e9b3dc0537b7f637159af074abcdf579",
+      "after": "sha256:2df6edbc7dc8da561652c7b2b3e71cd455179057f94d0c8f60741268de191085"
+    }
+  ],
+  "comparison": "v0.16.0 to WO-300 revision 001 unequipped build; current support-only projection compared separately",
+  "supportEquipment": {
+    "supportIds": [
+      "adjacent-repair",
+      "decision-receipts",
+      "follow-up-queue",
+      "operator-check-in",
+      "communication-intent",
+      "tinkerer-economy"
+    ],
+    "savedHash": "fnv1a64:21808c5d186f7f73",
+    "equippedHash": "fnv1a64:d4966c8799a49830",
+    "authorityUnchanged": true,
+    "hostBehaviorUnchanged": true,
+    "otherRoleProceduresUnchanged": true,
+    "files": [
+      {
+        "path": ".agents/skills/dotln-executor/SKILL.md",
+        "change": "declared executor support fragments, repair modifier and build identity",
+        "before": "sha256:e1e70a010fdc6d7c592da13b0b0a6c137952204f953d1c4240045fb3aec4048d",
+        "after": "sha256:f91e6e419bd492d48ebbf40400fd61965804c1203dedc944c8996696426736b4"
+      },
+      {
+        "path": ".agents/skills/dotln-planner/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:9ef176ea98044c4668742391f1592b15dd30855b8e7c1108a859163b1a122bf5",
+        "after": "sha256:bf2f849c4b01f49e3be5dcefbe71e598c6e309746c2393fc59df97e6b74e5476"
+      },
+      {
+        "path": ".agents/skills/dotln-refuter/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:82360774761a31971edc4a318f6e7a2faf733e6d8fd55743654e25ec392baada",
+        "after": "sha256:6870ec7732be4c8f9ce792536105e2c5e874243ee6d1fbade9e2257a81a86b4e"
+      },
+      {
+        "path": ".agents/skills/dotln-release-close/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:fe15622c80677507dfae99fccfdf5f69404f094f5dd10088bf154ce3e73c09a6",
+        "after": "sha256:7ab481dbe9d55f1512944edee08b3a3701619d3c406ea8db8b9dfcdcda47bf4c"
+      },
+      {
+        "path": ".agents/skills/dotln-reviewer/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:c46d44f14ed7f4fe37c9422b3a9bdeb19ce6b3a172d25784d752cfec763024c3",
+        "after": "sha256:9812dbf00db46ec732a6cc8a2f97b27550ac8c4a17012c5d86a973018269a503"
+      },
+      {
+        "path": ".agents/skills/dotln-router/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:34a1849d950814df6423c7e2bcd12eda65d9e77137fee6380765175b7bea1068",
+        "after": "sha256:252ac7db7f62c824f9810c9b52b787e4facdda77de2bc8790e14f97b3d338b19"
+      },
+      {
+        "path": ".agents/skills/dotln-verifier/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:ab1b374cdc06865a7be21ea847757fd02d33ce876e58498e3759f30a12a8ba20",
+        "after": "sha256:72363e5cde9de98780664e1554f5c44235cc90fc4f3ea8edb8f7d1c613c6ece6"
+      },
+      {
+        "path": ".claude/agents/dotln-executor.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:a8910e7efdc641a2bd9f32538a143ff3e869813b7d6ceb6e20d04f3dd6611b51",
+        "after": "sha256:f5aaa50ccce8703b69426e227267c1b131a5715aebd768a04c36f86be1678fbe"
+      },
+      {
+        "path": ".claude/agents/dotln-release-close.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:b0d6a17b033d335d7dd101600ba5009a850e28a0771ae5092e3329f3025a93d6",
+        "after": "sha256:55eca74d058b735cfb8a5399a205ece38e4fc17424522387a9242a395d17c1ab"
+      },
+      {
+        "path": ".claude/agents/dotln-reviewer.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:48fe7daa881ecb9d5aa4a666f0e1170f5f4822b14d21b9ed788493b8ef2eaf84",
+        "after": "sha256:cdc4f279726e9044aa37d0f40715d3bc64ac3f9cdefdae7119f434b1fbad6f5b"
+      },
+      {
+        "path": ".claude/agents/dotln-verifier.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:f51b6387d660b56d458341505419e5ac998b092ff99847165f24dc760b8e6c45",
+        "after": "sha256:a65b7790661dda8a1fd4c5c1ff4e15d67844e1830dc68ce906074492f0f0a0b3"
+      },
+      {
+        "path": ".claude/agents/dotln-worker.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:77a74f90377c4ab96421e2a3f1caa6115a2e9a7cb315f3f761bc1779309a63b3",
+        "after": "sha256:99315a4a3d943dc54447e3026de93faef6d203188405482112c1aa187cabeaea"
+      },
+      {
+        "path": ".claude/harness-manifest.json",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:23350b7ef13796e51efe04e873f79069ba244aefebacf717d1399cf88a42cfe7",
+        "after": "sha256:2f43cbc6617fd828afa759a51fa2b5c4a725876397a862907c357d23aa20c514"
+      },
+      {
+        "path": ".claude/hooks/agent-finished.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:1c9fc4ab9111bcd91b40df666f92507a102e132bb97f26271f6ae27d348f825e",
+        "after": "sha256:9bb0fd86a384bb317ee0c3569d9420f58ea93be0329c6d9bcdd3a13b92d78797"
+      },
+      {
+        "path": ".claude/hooks/commit-msg.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:eb1de44357ed3a470b1962523d8640b696ae9571e88d149215be21c2a8217a80",
+        "after": "sha256:b1310649e646e504fd7d9859c2052d3a5ce2ee3361eee192f1032beeb506d3d8"
+      },
+      {
+        "path": ".claude/hooks/concurrent-work-requires-worktrees.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:4517258180aa66b7092212ead60c791a2945d55bb38a27d8299097d472c1c52b",
+        "after": "sha256:c72ecd43fa2b55d7d8e3e7310d4c63f0a8838031d0ba504c8036ba68ed3dc981"
+      },
+      {
+        "path": ".claude/hooks/failure-observer.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:633722cb40ef378422ae04dad33c8cf07d0bd5a359103cbac3e77917ed21d948",
+        "after": "sha256:e507d3bb6a53893accc738cc3937af8d6038f2b366d6476a9d3c3b11ffca0e35"
+      },
+      {
+        "path": ".claude/hooks/finish.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:56932eefd2937ed64a92930a79e7856492e186fc53f6c987ee190b7367831689",
+        "after": "sha256:d6de207e30f48a0a7f3249b062e76be3fd7fb907f74cca836c2fd71eb263efbf"
+      },
+      {
+        "path": ".claude/hooks/no-attribution.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:738c7201a8e43d10b6369a98d3f1178bde02057262f2682755623f56a2f6dcd9",
+        "after": "sha256:49a0daaf1eb73e8cf2151afcef1d86e14eeabc2f984e72c2e34db2049e2a6be2"
+      },
+      {
+        "path": ".claude/hooks/no-lint-type-disables-as-fixes.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:7071343da5a005e14d9fa75b26a0a082bcb055ef7db8f897bc97b54cca41fd2f",
+        "after": "sha256:9eefa8ca0ec868f12b403761bdcc6f678a72087e78b4938fce13aaba09ddeabc"
+      },
+      {
+        "path": ".claude/hooks/permission-denied.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:f62915361494cb327a254278b5357338809765f3f82ef3d8fb104ce2add0308d",
+        "after": "sha256:b060433a84a1bf102ccdaef14b36b2b88d59e15d8cfe2470023e8d4e6a6a2a0a"
+      },
+      {
+        "path": ".claude/hooks/permissions.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:a40bf07ca0b926edd1a64a1945d12ec66eb100c514e758f3cba5bf8809317c7b",
+        "after": "sha256:0e475f1489af257e4fc08645904ef120e86607a61fff6981b4e1cf3e4e4148c9"
+      },
+      {
+        "path": ".claude/hooks/read-observer.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:e265c20c4196bf15825a0d25ebb34603b98007059a85774c85239a78b54850d7",
+        "after": "sha256:bdeea5c8a6508be6d41f991c13072b8ed6cb2aa5f845384cefbc2eb60e7496cd"
+      },
+      {
+        "path": ".claude/hooks/session.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:db9c3e5fbe71735df792fef74d827e7d07693d1232057262e8920957aecef11b",
+        "after": "sha256:b9a1829153c05c8b65c74dc5afd84814396ded8506702e48e656ecabf6d172e4"
+      },
+      {
+        "path": ".claude/hooks/write-observer.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:5712276e9dc49b2621724db320208349db6c67a49aaf15349aaaa68c949b22f3",
+        "after": "sha256:6cc4bb9796b80da1a9828151beb17c5014dfb02aa01b8ff8f3fa23687f40fe3c"
+      },
+      {
+        "path": ".claude/settings.json",
+        "change": "byte-identical",
+        "before": "sha256:64635a0fc694450e4f4432b51615a6afe3486e76432804b5ff534115911bb451",
+        "after": "sha256:64635a0fc694450e4f4432b51615a6afe3486e76432804b5ff534115911bb451"
+      },
+      {
+        "path": ".claude/skills/dotln-executor/SKILL.md",
+        "change": "declared executor support fragments, repair modifier and build identity",
+        "before": "sha256:e1e70a010fdc6d7c592da13b0b0a6c137952204f953d1c4240045fb3aec4048d",
+        "after": "sha256:f91e6e419bd492d48ebbf40400fd61965804c1203dedc944c8996696426736b4"
+      },
+      {
+        "path": ".claude/skills/dotln-planner/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:9ef176ea98044c4668742391f1592b15dd30855b8e7c1108a859163b1a122bf5",
+        "after": "sha256:bf2f849c4b01f49e3be5dcefbe71e598c6e309746c2393fc59df97e6b74e5476"
+      },
+      {
+        "path": ".claude/skills/dotln-refuter/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:82360774761a31971edc4a318f6e7a2faf733e6d8fd55743654e25ec392baada",
+        "after": "sha256:6870ec7732be4c8f9ce792536105e2c5e874243ee6d1fbade9e2257a81a86b4e"
+      },
+      {
+        "path": ".claude/skills/dotln-release-close/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:fe15622c80677507dfae99fccfdf5f69404f094f5dd10088bf154ce3e73c09a6",
+        "after": "sha256:7ab481dbe9d55f1512944edee08b3a3701619d3c406ea8db8b9dfcdcda47bf4c"
+      },
+      {
+        "path": ".claude/skills/dotln-reviewer/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:c46d44f14ed7f4fe37c9422b3a9bdeb19ce6b3a172d25784d752cfec763024c3",
+        "after": "sha256:9812dbf00db46ec732a6cc8a2f97b27550ac8c4a17012c5d86a973018269a503"
+      },
+      {
+        "path": ".claude/skills/dotln-router/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:34a1849d950814df6423c7e2bcd12eda65d9e77137fee6380765175b7bea1068",
+        "after": "sha256:252ac7db7f62c824f9810c9b52b787e4facdda77de2bc8790e14f97b3d338b19"
+      },
+      {
+        "path": ".claude/skills/dotln-verifier/SKILL.md",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:ab1b374cdc06865a7be21ea847757fd02d33ce876e58498e3759f30a12a8ba20",
+        "after": "sha256:72363e5cde9de98780664e1554f5c44235cc90fc4f3ea8edb8f7d1c613c6ece6"
+      },
+      {
+        "path": ".codex/config.toml",
+        "change": "byte-identical",
+        "before": "sha256:fc1e5fe1a12f023b0cfd1811ce4e39ca4a2ee06973effc8398f58ccf35a25131",
+        "after": "sha256:fc1e5fe1a12f023b0cfd1811ce4e39ca4a2ee06973effc8398f58ccf35a25131"
+      },
+      {
+        "path": ".codex/hooks.json",
+        "change": "byte-identical",
+        "before": "sha256:224ad305aa1324f6c4fbf80cc52184a646292a4fc176963248432f255cf1b1a5",
+        "after": "sha256:224ad305aa1324f6c4fbf80cc52184a646292a4fc176963248432f255cf1b1a5"
+      },
+      {
+        "path": ".codex/hooks/continuation.mjs",
+        "change": "support origins and derived build/file identities only",
+        "before": "sha256:354db40a5b4bba58777fe4745ba4616f14d215f685ba37add4cbb6e84389567a",
+        "after": "sha256:edc978a20c5efaed4b86f6ff7b3e1e764b24b34cf8b4655578b18606bce403a2"
+      },
+      {
+        "path": "CLAUDE.md",
+        "change": "byte-identical",
+        "before": "sha256:2df6edbc7dc8da561652c7b2b3e71cd455179057f94d0c8f60741268de191085",
+        "after": "sha256:2df6edbc7dc8da561652c7b2b3e71cd455179057f94d0c8f60741268de191085"
+      }
+    ]
+  }
+}

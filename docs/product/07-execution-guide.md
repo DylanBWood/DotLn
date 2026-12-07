@@ -2921,8 +2921,9 @@ own self-review and never replace the refuter. The criteria adversary of a
 planning subject reads the operator's dispatch and answers item by item
 where each was acted on or reviewed (the operator's item 15 of 2026-11-03):
 `npm run worker -- review --kind criteria --host codex|claude --subject planning --capture <file>`
-gives it the ignored dispatch capture, and its report answers in an `## Items`
-table or is refused (§Review helper and round reports). The helper's planning
+gives it the ignored dispatch capture. Return one typed `items` row for every
+assigned ID, with its disposition, location or reason, and a separate note
+(§Review helper and round reports). The helper's planning
 lane is named by the pass's branch, so a pass that crosses midnight and a
 second pass on one day each run their own round 1 through it
 ([WO-255-D002](../evidence/WO-255/decisions.md#wo-255-d002--the-planning-lane-is-the-branch-and-a---since-round-1-starts-a-ladder-of-its-own),
@@ -4214,15 +4215,10 @@ Preserve intentional contract pins; update expectations from requirements,
 replacing incidental prose coupling with semantic assertions. A suite's case
 titles are no pin to trace: they are checked for duplicates within a file
 and against no registry, so a case added, renamed or moved between files
-changes no list ([WO-276-D053](../evidence/WO-276/decisions.md#wo-276-d053--part-e-as-built-case-titles-checked-for-duplicates-no-per-case-time-bound-a-fixed-self-host-edition-the-statement-wordings-as-a-table-and-one-vertical-task-a-file)). Report concrete
-producer/consumer pairs, their disposition and unsearched boundaries in a
-`Traced consumers` table (changed contract, consumer, command, result) with
-a generated pages row and a fixture manifests row, each naming the command
-run; the review helper and `npm run worker -- record` refuse a consistency
-report without that table. A required table must be an actual report section;
-code, HTML and blockquote examples cannot supply it. This applies to the
-capture's `Items` table too, so a review that traced nothing is never recorded
-as one ([WO-255-D004](../evidence/WO-255/decisions.md#wo-255-d004--a-consistency-report-carries-its-traced-consumers-table-or-it-is-not-recorded)).
+changes no list ([WO-276-D053](../evidence/WO-276/decisions.md#wo-276-d053--part-e-as-built-case-titles-checked-for-duplicates-no-per-case-time-bound-a-fixed-self-host-edition-the-statement-wordings-as-a-table-and-one-vertical-task-a-file)). Report each producer and consumer in `tracedConsumers` with its changed
+contract, consumer, command and observation. Include `generated-pages` and
+`fixture-manifests` and describe unsearched boundaries in `report`. The
+recorder checks those assignments against the prepared request.
 It does not duplicate criterion attacks or design review.
 An issue discovered in another reviewer's brief is transferred,
 not reviewed twice. The executor judges every distinct finding before it
@@ -4437,31 +4433,13 @@ to the checkout. A brief past the ceiling (400,000 characters, the one
 constant `CHANGE_REVIEW_BRIEF_CEILING` in `scripts/lib/review-worker.mjs`)
 is split into batches of whole documents, one worker per batch, each brief
 under the ceiling and carrying the round's whole document index with its
-batch numbers; the batch reports are merged into the round's one report, its
-findings keyed by batch (`b2.F1`), its `## Items` and `## Traced consumers`
-tables carrying every batch's rows and each batch's body under its own
-heading. Required columns keep their meaning across accepted heading names
-and column orders. Short finding IDs keep their batch prefix; long IDs receive
-an unused batch ordinal, with room reserved for the later recheck's kind and
-round prefix. Both the launched and recorded-part routes validate the merged
-result before filing it
-([WO-257-D041](../evidence/WO-257/decisions.md#wo-257-d041--preserve-batch-table-semantics-and-unique-finding-identities)).
-A batch whose worker returns no report records no merged report and
-is named, so a merged report is never recorded over a missing one. A round in
-batches owes its `Items` table once, in the merged report, so a batch that
-returns none is not refused for it. A report the helper refuses, a single
-one, a batch's or the merged one, on the launch route and on the record
-route, is kept in the round's lane with the operator's words left out, under
-a name that ends `.refused.md`, beside the reports of the batches that
-passed before it, which end `.unrecorded.md`; the refusal line names each
-path, and the round still records no report
-([WO-276-D039](../evidence/WO-276/decisions.md#wo-276-d039--part-c-as-built-the-blocking-rule-in-every-brief-one-review-for-a-fix-the-ladder-line-and-the-paired-record)).
-`--dry-run` prints the measured size, the ceiling and the batch plan, with
-every batch's full worker prompt and digest under `batches[]`, so the ordinary
-Claude route reads the whole round: `npm run worker -- record --batch N` keeps
-each batch's report as a part under the lane and records the merged report
-when every batch is in, and a single report is refused for a split round
-(WO-257).
+batch numbers. Each batch answers its assigned capture IDs and every assigned
+prior finding. The aggregate qualifies finding IDs by batch (`b2.F1`),
+reserving room for a later kind and round prefix. It includes all typed item
+dispositions and traces. One `not-held` answer keeps that aggregate recheck
+`not-held`. The round remains incomplete until all batches have accepted
+results. A retry can finish the missing batch or reconstruct the Markdown
+view from a previously accepted result.
 It is the route to a Codex worker from a Claude session, a Claude print worker
 from Codex, a planning subject and a target's order; in a Claude session the
 `Agent` tool with `dotln-worker` stays the ordinary route. It launches through
@@ -4501,74 +4479,55 @@ A `.json` beside each report carries the closed findings shape (`id`,
 `severity` `blocking|should-fix|note`, `summary`, `file`, `line` and a `basis`
 of `{criterion}` or `{regression}`, the vocabulary a verifier's blocking entry
 carries, or null), the base and the reports the round answered with their
-records' digests. A planning subject's criteria review takes the operator's
-dispatch capture with `--capture <file>`: its bytes close the brief under
-`## The operator's dispatch` (the protocol's own budget and output sections
-follow them in the worker's prompt), the record keeps only each capture's
-SHA-256 and byte count, any passage the worker quotes from it (six or more
-of a line's consecutive words, or the three to five words of a whole line of
-twenty characters or more, with or without the line's item marker, each read
-through JSON escapes; the words of the brief's own report rules, such as a
-table's header, are no quotation) is replaced in every string the record keeps
-from the worker's return, a finding's file and basis and each path read among
-them. The report answers every item in an `## Items` table (item, location in
-the subject, and `acted on`, `reviewed` or `missing`, where a row acted on or
-reviewed names its location) or is refused, and the body written with the
-quotations omitted meets the same rules; a numbered item the table names no
-row for is printed as an advisory. Each table's required columns are read from
-header cells of their own, a header cell naming two of them being refused; a
-`Traced consumers` row names the consumer it traced, and a cell that holds a
-dash or a word for nothing done says nothing, while `none` stands as a result
-([WO-255-D007](../evidence/WO-255/decisions.md#wo-255-d007----capture-carries-the-operators-dispatch-and-an-items-table-answers-it),
-[WO-255-D029](../evidence/WO-255/decisions.md#wo-255-d029--the-repairs-round-1-on-astra-seven-distinct-findings-six-fixed-and-one-recorded),
-[WO-255-D031](../evidence/WO-255/decisions.md#wo-255-d031--the-repairs-round-2-on-astra-four-admitted-findings-fixed-the-claim-read-by-what-an-object-is)).
-The helper prints `review: <kind> round <N> found <N> (<B> blocking);
-<elapsed>`, that the worker returned no report, or that its report was refused
-and why, writing nothing then, and appends a `WorkerLaunched` row to the
-session's journal.
+records' digests.
+The planning criteria review accepts `--capture <file>`. Preparation gives
+each selected capture item its own ID, including items with the same display
+number in separate captures. Each worker answers the IDs it received with a
+disposition, location or reason, and separate note. A `missing` or `deferred`
+disposition remains visible for the planner to address.
 
-The executor records an `Agent` worker's returned text in the same lane under
-the round and kind name with `npm run worker -- record --kind <kind> --round
-<N> --from <file> [--host claude|codex] [--model <model>] [--effort <level>]
-[--tree <object>] [--format prose|json] [--batch N] [--brief-sha256 <digest>]`, which binds it with the same validator and report rules and
-writes the same record, so the verifier reads every round and a fresh worker
-can recheck it whatever the launch route. The record names the host, model and
-effort the recorder attests, else the host's default, and the tree `--tree`
-names, else the working tree when it records, and refuses a `--brief-sha256
-<digest>` from the dry run (each batch's `briefSha256` under `batches[]`, the
-top-level one for a round of one batch) that is not the digest of the brief
-the plan renders now, so a part is bound to the prompt its worker received and
-a verified digest is kept in the record; a report whose opening
-`Reviewed tree:` line, in its prose or in its findings object's report field,
-names another tree is refused until `--tree` names it, and the body that meets
-the report rules is the report recorded.
+Run `npm run worker -- review --kind criteria --host codex` to launch a
+review. The helper binds the repository, reviewed tree, base, selections,
+brief, batch, assignment and channel before the worker opens its pinned
+checkout. It reads Claude's successful `structured_output` or Codex's assigned
+final file, records attributable usage, and journals the launch. The source
+checkout can move while the worker reads the pinned tree
+([request binding](../evidence/WO-300/decisions.md#wo-300-d003--bind-the-input-and-the-return-channel-before-a-worker-reads "Core evidence"),
+[result schemas](../evidence/WO-300/decisions.md#wo-300-d004--give-ordinary-planner-and-refuter-requests-their-own-closed-schema "Core evidence")).
 
-The recorder declares the intent of mixed text with `--format prose|json`.
-`prose` preserves the complete report, including JSON examples in any position
-or code context, and adopts no findings from them. `json` extracts exactly one
-object carrying the result's `schemaVersion` or `findings` key and validates
-it as the structured return. It accepts genuine results with a preface or
-closing prose, fenced or unfenced, retaining their findings and report-field
-table; a brace in that prose that opens no JSON object refuses the record as
-an invalid object
-([WO-255-D046](../evidence/WO-255/decisions.md#wo-255-d046--the-json-formats-closing-prose-claim-is-wider-than-the-parser)).
-Missing or multiple possible results are refused; put the chosen result
-alone in the input file when the report also quotes result examples or its
-prose holds such a brace. A
-malformed selected result is refused, never replaced by a different valid
-object. The record carries the selected `inputFormat`.
+To use an in-session worker, run
+`npm run worker -- review --kind criteria --round 1 --prepare`. Give the
+worker its printed prompt and input directory and save its whole JSON result
+in the printed return slot. Run
+`npm run worker -- record --request "$request_id" --from "$return_slot"` with
+those printed values. Supply observed model, effort, host, duration or token
+counts when available. Preparation consumes zero launches. `--dry-run`
+previews the prompts and allocation sizes.
 
-When the flag is omitted, `inputFormat` is `auto`: a whole JSON result or a
-whole fenced result is validated as before, and prose without an embedded
-possible result is preserved. Any possible result embedded in mixed text,
-including one in a same-line or multiline code span, requires the explicit
-flag before a record is written. Its code context, position, schema validity
-and introduction cannot establish intent. Existing mixed structured returns
-therefore use `--format json`; prose reports quoting those same objects use
-`--format prose`. The helper's provider route already declares its structured
-protocol and is unchanged
-([WO-255-D005](../evidence/WO-255/decisions.md#wo-255-d005--worker-record-binds-the-host-model-effort-and-tree-the-worker-ran-on),
-[WO-255-D042](../evidence/WO-255/decisions.md#wo-255-d042--every-embedded-possible-result-requires-declared-intent)).
+The v2 result includes the request ID, version, findings, rechecks, files
+read, narrative, items and traces. A request prepared for a re-cut also
+binds the activation, filed order, assigned keys and source completions and
+reports. The refuter answers the identified planner round and digest. A
+recheck names the filed report with `--recheck`. The reader checks the
+accepted binding and digest and continues to read historically filed v1.
+An identical retry recovers its first result and a different submission
+reports a conflict. For an interrupted view, use
+`npm run worker -- record --request "$request_id" --recover` with the ID in
+the diagnostic. It reads the accepted batches and consumes zero launches.
+The `record-input` stop determines how the root reports an
+incomplete request. Suppressing its message leaves the request incomplete.
+A return the recorder refuses is not kept: a launched worker's output is
+discarded and a session's slot is cleared, so a session keeps its worker's
+reply until the record is accepted and submits a corrected result to the
+same request. A session record files the host, model and effort the session
+attests, and `unknown` for one it does not
+([refused returns and unattested values](../evidence/WO-300/decisions.md#wo-300-d013--judge-the-verifications-follow-ups-and-state-two-as-built-rules-where-a-session-reads-them "Core evidence")).
+A round takes one request, bound to the tree it pinned. Until its report is
+filed, the options that prepared or launched it resume that request on that
+tree, and other options are refused; for a newer tree or other options a
+fresh round 1 names its base with `--since`, and a recheck or a combined
+round takes the next `--round`
+([a round's second request](../evidence/WO-300/decisions.md#wo-300-d014--run-one-live-in-session-review-on-the-integrated-tree-and-board-what-it-met "Core evidence")).
 Release close moves the lane into the order's retained lane under `reviews/`,
 beside its journals. The reports are the executor's working record; the
 consolidated account and the handoff line are the committed one.

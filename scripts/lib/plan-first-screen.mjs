@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { docPath } from "./config.mjs";
 import { localTermFindings, screenLocalTerms } from "./terms.mjs";
-import { lintOutwardArtifact } from "./outward-lint.mjs";
+import { conventionalTypes, lintOutwardArtifact } from "./outward-lint.mjs";
 import { planFirstContext } from "./plan-first.mjs";
 import { containedRegularFile } from "./paths.mjs";
 
@@ -29,7 +29,7 @@ export function screenPlanPassage(root, state, text, name = "carried passage") {
   const vocabularyPath = docPath(root, "control", "outward-vocabulary.json");
   const vocabulary = existsSync(vocabularyPath)
     ? JSON.parse(readFileSync(vocabularyPath, "utf8"))
-    : undefined;
+    : { types: conventionalTypes, reviewTerms: [] };
   const result = lintOutwardArtifact({
     kind: "release-body",
     text,

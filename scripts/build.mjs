@@ -6,6 +6,7 @@ import {
 import { TOOL_ROOT } from "./lib/config.mjs";
 import { isKitRoot } from "../packages/skeleton/src/runtime-inputs.mjs";
 import { recordBuildFreshness } from "./lib/build-freshness.mjs";
+import { retainReviewPackageArchives } from "./lib/review-dependencies.mjs";
 import { isMainModule } from "./lib/paths.mjs";
 import { spawnSync } from "node:child_process";
 import {
@@ -147,6 +148,7 @@ export function atomicBuild(repo = root, observe = () => {}) {
       observe(`after:${name}`);
     }
     // Freshness is checked before gates load generated runtime consumers.
+    retainReviewPackageArchives(repo);
     recordBuildFreshness(repo);
     return names;
   } finally {

@@ -157,6 +157,7 @@ const commonSources = [
   "packages/skeleton/tsconfig.json",
   "scripts/build.mjs",
   "scripts/lib/build-freshness.mjs",
+  "scripts/lib/review-dependencies.mjs",
   "scripts/lib/gate-reuse.mjs",
   "scripts/lib/evidence-sources.mjs",
   // The import reader reads sources through the one source reader.

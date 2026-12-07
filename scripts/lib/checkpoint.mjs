@@ -59,7 +59,7 @@ function heldIn(root, staged) {
  * is written through a temporary index, so the real index is untouched; only
  * the objects land in the repository's store.
  * @param {string} root */
-export function workingTree(root, gitOptions = []) {
+export function workingTree(root, gitOptions = [], referenceOnly = []) {
   const temporary = createScratchRoot(join(tmpdir(), "dotln-checkpoint-"));
   try {
     const env = { ...process.env, GIT_INDEX_FILE: join(temporary, "index") };
@@ -106,6 +106,22 @@ export function workingTree(root, gitOptions = []) {
           "--add",
           "--",
           ...left.slice(at, at + 200),
+        ],
+        { env },
+      );
+    // A retained input can carry an uninitialized submodule as its recorded
+    // commit. The caller has verified that its checkout is still empty.
+    for (const { path, commit } of referenceOnly)
+      runGit(
+        root,
+        [
+          ...gitOptions,
+          "update-index",
+          "--add",
+          "--cacheinfo",
+          "160000",
+          commit,
+          path,
         ],
         { env },
       );

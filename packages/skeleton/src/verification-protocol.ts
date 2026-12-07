@@ -1161,7 +1161,7 @@ export function validateTransportRequest(request: TransportRequest): void {
   }
 }
 export function transportResultSchema(request: TransportRequest): object {
-  if (isChangeReviewRequest(request)) return changeReviewResultSchema();
+  if (isChangeReviewRequest(request)) return changeReviewResultSchema(request);
   if (isVerticalJudgmentRequest(request))
     return verticalJudgmentResultSchema(request);
   if (isEntropyReviewRequest(request)) return entropyReviewResultSchema();

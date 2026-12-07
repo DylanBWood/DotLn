@@ -434,6 +434,8 @@
     "push -qu",
     "push -u",
     "read-tree",
+    "read-tree --reset",
+    "read-tree -u",
     "rebase",
     "rebase --abort",
     "rebase --root",

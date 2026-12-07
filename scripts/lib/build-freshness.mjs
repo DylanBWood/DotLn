@@ -31,6 +31,7 @@ function sourceDigest(root) {
     "package-lock.json",
     "scripts/build.mjs",
     "scripts/lib/build-freshness.mjs",
+    "scripts/lib/review-dependencies.mjs",
   ])
     if (existsSync(join(root, path))) visit(path);
   for (const name of readdirSync(join(root, "packages")).sort())
