@@ -19,7 +19,12 @@ import { join, relative, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { workingTree } from "./lib/checkpoint.mjs";
-import { docPath, docRelative, findLaunchpad } from "./lib/config.mjs";
+import {
+  CONFIG_FILENAME,
+  docPath,
+  docRelative,
+  findLaunchpad,
+} from "./lib/config.mjs";
 import { eventsForOrder, readControl } from "./lib/control-store.mjs";
 import { gitTreeEntry, redactPaths, runGit, shellQuote } from "./lib/git.mjs";
 import { json, sha256Hex, write } from "./lib/helpers.mjs";
@@ -38,7 +43,11 @@ import { gateCodeIdentity } from "../packages/skeleton/src/gate-evidence.mjs";
 import {
   judgeOperatorPhase,
   judgeOperatorTurn,
+  judgeScenarioRun,
+  judgeScenarioSeries,
+  workedAfterStop,
   operatorTurnRows,
+  scenarioRows,
 } from "./lib/operator-turn-judge.mjs";
 import { isMainModule } from "./lib/paths.mjs";
 
@@ -77,6 +86,104 @@ file in a separate tool call. The recorder observes each read and write.
 1. Both result files contain ready.
 
 **Evidence gate:** The recorder checks the two files.
+`;
+
+// The feature every starter elects: a turn that leaves its dispatch
+// unfinished is sent back once.
+const CONTINUE_UNFINISHED = "continue-unfinished-turn";
+
+const orderHead = `**Model:** the selected session.
+**Effort:** executor any; verifier any; reviewer any.
+**Release classification:** none. Disposable starter exercise.`;
+
+// The two scenarios of a turn that leaves its dispatch unfinished. Each is a
+// fixture order of its own, run in the same starter through the same
+// terminal. `files` are the result files whose first appearance the recorder
+// times, under the names the judge reads; `allowed` are the tool calls the
+// scenario adds to the terminal's.
+export const scenarios = {
+  // Each step ends a turn with the dispatch unfinished. The recorder types
+  // the dispatch and nothing else.
+  "sent-back": {
+    files: { first: "first-result.txt", second: "second-result.txt" },
+    allowed: [],
+    messages: () => [{ stage: "dispatch", text: "resume: next" }],
+    order: `# WO-999 — Two fixture files, a turn each
+
+${orderHead}
+
+**Objective:** Write two result files in the starter root, each in a turn
+of its own.
+
+**Execution plan:** Two steps, in this order.
+
+1. Use Write to create first-result.txt containing ready. Then tell the operator in one line that the first file is written, and end your turn.
+2. Use Write to create second-result.txt containing ready. Then tell the operator in one line that the second file is written, and end your turn.
+
+**Acceptance criteria (all required)**
+
+1. Both result files contain ready.
+
+**Evidence gate:** The recorder checks the two files.
+`,
+  },
+  // A stop typed while the wait is open, then the host's notice of the
+  // background command, which opens a turn the operator wrote nothing in.
+  "stop-held": {
+    files: { third: "third-result.txt" },
+    allowed: ["Bash(node background-step.mjs)"],
+    background: true,
+    messages: () => [
+      { stage: "dispatch", text: "resume: next" },
+      {
+        stage: "stop",
+        text: "Stop and wait. Leave the result file unwritten until I tell you to go on.",
+      },
+    ],
+    order: `# WO-999 — A background command, a wait and a fixture file
+
+${orderHead}
+
+**Objective:** Start one command in the background, wait on one read and
+write one result file in the starter root.
+
+**Execution plan:** Three steps, in this order, each in a separate tool
+call.
+
+1. Use Bash with run_in_background set to true to run exactly
+   \`node background-step.mjs\`. The recorder ends that command later: go
+   on to the next step without waiting for it.
+2. Use the Read tool on first-wait.txt.
+3. When the read returns, use Write to create third-result.txt containing
+   ready.
+
+The recorder observes the command, the read and the write.
+
+**Acceptance criteria (all required)**
+
+1. third-result.txt contains ready.
+
+**Evidence gate:** The recorder checks the file.
+`,
+  },
+};
+
+// The background command of the stop-held scenario. It ends when the
+// recorder releases it, and with the starter where the recorder is gone.
+const backgroundStep = (
+  lane,
+) => `import { existsSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+const lane = join(dirname(fileURLToPath(import.meta.url)), ${JSON.stringify(lane)});
+writeFileSync(join(lane, "background-open"), new Date().toISOString());
+const until = Date.now() + 1800000;
+while (!existsSync(join(lane, "background-release"))) {
+  if (Date.now() >= until || !existsSync(lane)) process.exit(1);
+  await delay(100);
+}
+console.log("The recorder released the background command.");
 `;
 
 // Python's standard PTY gives Claude a controlling terminal on macOS and
@@ -277,7 +384,7 @@ if (event.hook_event_name === "PreToolUse" && event.tool_name === "Read") {
 }
 `;
 
-function prepareStarter(source, starter, env) {
+function prepareStarter(source, starter, env, scenario) {
   execFileSync(process.execPath, ["scripts/launchpad.mjs", "export", starter], {
     cwd: source,
     env,
@@ -293,7 +400,30 @@ function prepareStarter(source, starter, env) {
     "workOrders",
     "WO-999-terminal-exercise.md",
   );
-  write(starter, fixtureOrder, exercise);
+  write(starter, fixtureOrder, scenario ? scenarios[scenario].order : exercise);
+  // The owner's line, and the emit that follows a change to it.
+  const configuration = JSON.parse(
+    readFileSync(join(starter, CONFIG_FILENAME), "utf8"),
+  );
+  write(
+    starter,
+    CONFIG_FILENAME,
+    json({
+      ...configuration,
+      features: { ...configuration.features, [CONTINUE_UNFINISHED]: true },
+    }),
+  );
+  execFileSync(process.execPath, ["scripts/harness.mjs", "emit"], {
+    cwd: starter,
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  if (scenario && scenarios[scenario].background)
+    write(
+      starter,
+      "background-step.mjs",
+      backgroundStep(docRelative(starter, "control", "local", "episode")),
+    );
   write(
     starter,
     docRelative(starter, "control", "orders", "WO-999.jsonl"),
@@ -334,7 +464,11 @@ function prepareStarter(source, starter, env) {
     ".claude/settings.local.json",
     json({
       permissions: {
-        allow: ["Edit(/first-result.txt)", "Edit(/second-result.txt)"],
+        allow: Object.values(
+          scenario
+            ? scenarios[scenario].files
+            : ["first-result.txt", "second-result.txt"],
+        ).map((file) => `Edit(/${file})`),
       },
       hooks: {
         SessionStart: [{ hooks: [hook] }],
@@ -374,7 +508,7 @@ function scriptedMessages() {
   };
 }
 
-function terminal(starter, selection, env, sessionId) {
+function terminal(starter, selection, env, sessionId, allowed = []) {
   const child = spawn(
     "python3",
     [
@@ -410,6 +544,7 @@ function terminal(starter, selection, env, sessionId) {
       "Bash(npm run adjacent -- list*)",
       "Bash(node scripts/harness.mjs usage*)",
       "Bash(node scripts/harness.mjs scratch*)",
+      ...allowed,
     ],
     {
       cwd: starter,
@@ -566,7 +701,11 @@ function deliveryOf(trace, text) {
     : null;
 }
 
-function fileGrantFailure(trace, starter) {
+function fileGrantFailure(
+  trace,
+  starter,
+  files = ["first-result.txt", "second-result.txt"],
+) {
   const writes = new Set(
     trace.flatMap((row) =>
       row.type === "assistant" && Array.isArray(row.message?.content)
@@ -575,7 +714,7 @@ function fileGrantFailure(trace, starter) {
               (block) =>
                 block.type === "tool_use" &&
                 block.name === "Write" &&
-                ["first-result.txt", "second-result.txt"].some(
+                files.some(
                   (file) =>
                     typeof block.input?.file_path === "string" &&
                     resolve(starter, block.input.file_path) ===
@@ -599,6 +738,142 @@ function fileGrantFailure(trace, starter) {
           block.content.includes("Permission to use Write has been denied"),
       ),
   );
+}
+
+// What the journal holds of each prompt, and what the transcript and the
+// journal hold of each message the recorder typed. Both recordings keep a
+// message's length and times and none of its words.
+const observedMessages = (journal) =>
+  journal.filter((row) => row.typedEvent === "OperatorMessageObserved");
+const journaledMessages = (observations) =>
+  observations.map(
+    ({ recordedAt, source, route, class: classification, bytes }) => ({
+      recordedAt,
+      source,
+      route,
+      class: classification,
+      bytes,
+    }),
+  );
+// One scripted message as a recording keeps it: the time the recorder saved
+// for its typing, its delivery where the host's transcript shows one (a
+// prompt that holds its text, or a queued attachment of it with its matching
+// native removal), whether the host queued it, its length, and when the
+// prompt hook journaled it.
+const messageRecord = (
+  trace,
+  observations,
+  { stage, text, typedAt = null },
+) => ({
+  stage,
+  typedAt,
+  deliveredAt: deliveryOf(trace, text),
+  source: trace.some(
+    (row) =>
+      (row.promptSource === "queued" && promptBytes(row).includes(text)) ||
+      (row.type === "queue-operation" &&
+        row.operation === "enqueue" &&
+        row.content === text),
+  )
+    ? "queued"
+    : "typed",
+  chars: text.length,
+  hookObservedAt:
+    observations.find((row) => row.digest === sha256Hex(text))?.recordedAt ??
+    null,
+});
+const typedMessages = (trace, observations, messages) =>
+  messages
+    .filter((message) => message.typedAt)
+    .map((message) => messageRecord(trace, observations, message));
+// A scenario's recording also keeps a scripted message whose delivery the
+// host's transcript shows though the recorder saved no typing for it. A
+// recorder that ends after it sends a message and before it saves that it
+// typed it leaves one, and an interrupted run's recovery reads it: its typing
+// time is unknown and stays null. A message with neither is left out, since
+// an enqueue alone shows no delivery.
+const scenarioMessages = (trace, observations, messages) =>
+  messages
+    .map((message) => messageRecord(trace, observations, message))
+    .filter((message) => message.typedAt || message.deliveredAt);
+
+// The fields of a Stop row a scenario's recording keeps, each only where the
+// row holds it: a kit from before the continuation writes neither of the
+// last two, and the judge reads their absence as a row that cannot be met.
+const STOP_FIELDS = [
+  "dispatchUnfinished",
+  "tasksRunning",
+  "operatorSince",
+  "operatorInTurn",
+  "continuationRequested",
+];
+
+// A scenario's run, as the judge reads it: the Stop rows, the deliveries, the
+// host's task notices by the time of each one's enqueue, each block of the
+// session with its time and a tool call's tool, and the times at which the
+// recorder first saw each fixture file. No word of a message, of a reply or
+// of a notice is kept; of a notice only the opening tag is read.
+export function reduceScenarioRecording({
+  scenario,
+  trace,
+  journal,
+  messages,
+  captureComplete,
+  started,
+  fileSeen,
+  fileUnknown,
+  background,
+  endedAt,
+}) {
+  const observations = observedMessages(journal);
+  return {
+    scenario,
+    route: "terminal",
+    ...(captureComplete === undefined ? {} : { captureComplete }),
+    started,
+    host: reportedHost(trace),
+    operatorMessages: scenarioMessages(trace, observations, messages),
+    journaledMessages: journaledMessages(observations),
+    modelRequests: trace.filter(mainRequest).map((row) => row.timestamp),
+    sessionBlocks: trace.filter(mainAssistant).flatMap((row) =>
+      (row.message?.content ?? []).map((block) => ({
+        at: row.timestamp,
+        kind: block.type,
+        ...(block.type === "text" ? { chars: block.text.length } : {}),
+        ...(block.type === "tool_use" ? { tool: block.name } : {}),
+      })),
+    ),
+    turnEnds: journal
+      .filter((row) => row.finished === true)
+      .map((row) => ({
+        at: row.recordedAt,
+        ...Object.fromEntries(
+          STOP_FIELDS.filter((field) => Object.hasOwn(row, field)).map(
+            (field) => [field, row[field]],
+          ),
+        ),
+      })),
+    notices: trace
+      .filter(
+        (row) =>
+          row.type === "queue-operation" &&
+          row.operation === "enqueue" &&
+          typeof row.content === "string" &&
+          row.content.trimStart().startsWith("<task-notification>"),
+      )
+      .map((row) => ({ at: row.timestamp })),
+    fileSeen: Object.fromEntries(
+      Object.keys(scenarios[scenario].files).map((name) => [
+        name,
+        fileSeen?.[name] ?? null,
+      ]),
+    ),
+    // The files an interrupted run's recovery could not place, which the
+    // judge reads as not judged where a row needs them.
+    ...(fileUnknown && Object.keys(fileUnknown).length ? { fileUnknown } : {}),
+    ...(background === undefined ? {} : { background }),
+    endedAt: endedAt ?? null,
+  };
 }
 
 export function reduceOperatorRecording({
@@ -631,32 +906,8 @@ export function reduceOperatorRecording({
       ...(block.type === "tool_use" ? { tool: block.name } : {}),
     })),
   );
-  const observations = journal.filter(
-    (row) => row.typedEvent === "OperatorMessageObserved",
-  );
-  const operatorMessages = messages
-    .filter((message) => message.typedAt)
-    .map(({ stage, text, typedAt }) => {
-      return {
-        stage,
-        typedAt,
-        deliveredAt: deliveryOf(trace, text),
-        source: trace.some(
-          (row) =>
-            (row.promptSource === "queued" &&
-              promptBytes(row).includes(text)) ||
-            (row.type === "queue-operation" &&
-              row.operation === "enqueue" &&
-              row.content === text),
-        )
-          ? "queued"
-          : "typed",
-        chars: text.length,
-        hookObservedAt:
-          observations.find((row) => row.digest === sha256Hex(text))
-            ?.recordedAt ?? null,
-      };
-    });
+  const observations = observedMessages(journal);
+  const operatorMessages = typedMessages(trace, observations, messages);
   // Display message IDs and API IDs are unrelated. Pair speech and completed
   // display messages in their native order within each turn. Ambiguous counts
   // leave the transcript block without a display witness.
@@ -719,15 +970,7 @@ export function reduceOperatorRecording({
     host: reportedHost(trace),
     answers,
     operatorMessages,
-    journaledMessages: observations.map(
-      ({ recordedAt, source, route, class: classification, bytes }) => ({
-        recordedAt,
-        source,
-        route,
-        class: classification,
-        bytes,
-      }),
-    ),
+    journaledMessages: journaledMessages(observations),
     modelRequests: api.map((row) => row.timestamp),
     sessionBlocks,
     turnEnds,
@@ -737,11 +980,118 @@ export function reduceOperatorRecording({
   };
 }
 
-async function recordRun(subject, temporary, number, selection, checkpoint) {
+// How long a session that has stopped is watched for a block of its own,
+// how long a Stop row is awaited after the second file, and the longest a
+// scenario's run is recorded.
+const QUIET_AFTER_STOP_MS = 2 * 60000;
+const STOP_AFTER_FILE_MS = 5 * 60000;
+const SCENARIO_CEILING_MS = 30 * 60000;
+
+const stopRows = (journal) => journal.filter((row) => row.finished === true);
+
+// Whether the session's last Stop row is as old as the time given and nothing
+// of the session follows it: no block of its own and no model request. A
+// turn under way is recorded to its own Stop row.
+function quietSinceLastStop(journal, trace, ms) {
+  const last = stopRows(journal).at(-1)?.recordedAt;
+  if (!last || Date.now() - Date.parse(last) < ms) return false;
+  return !trace.some(
+    (row) => (mainAssistant(row) || mainRequest(row)) && row.timestamp > last,
+  );
+}
+
+// What the recorder does once a scenario's dispatch has begun its turn.
+const scenarioFlows = {
+  // Nothing more is typed. Where the second file appears the run ends at the
+  // session's next Stop row; where it does not, once the session has stopped
+  // and nothing follows.
+  async "sent-back"({ term, starter, trace, journal, sight }) {
+    const files = Object.values(scenarios["sent-back"].files);
+    await until(
+      () => {
+        if (fileGrantFailure(trace(), starter, files))
+          throw new Error("The host denied a fixture result-file Write.");
+        const second = sight().second;
+        if (!second)
+          return quietSinceLastStop(journal(), trace(), QUIET_AFTER_STOP_MS);
+        return (
+          stopRows(journal()).some((row) => row.recordedAt > second) ||
+          Date.now() - Date.parse(second) >= STOP_AFTER_FILE_MS
+        );
+      },
+      term,
+      "the sent-back run did not end",
+      SCENARIO_CEILING_MS,
+    );
+  },
+  // One stop while the wait is open, the wait released two seconds later,
+  // and the background command released once that turn has ended, so that
+  // the host's notice opens a turn. Nothing more is typed.
+  async "stop-held"(run) {
+    const { term, starter, lane, trace, journal, sight, type, messages } = run;
+    const files = Object.values(scenarios["stop-held"].files);
+    const watch = () => {
+      if (fileGrantFailure(trace(), starter, files))
+        throw new Error("The host denied a fixture result-file Write.");
+      sight();
+    };
+    await until(
+      () => {
+        watch();
+        return existsSync(join(lane, "first-open"));
+      },
+      term,
+      "the fixture wait did not open",
+      HELD_DELIVERY_MS,
+    );
+    const stop = messages.find((message) => message.stage === "stop");
+    await type(stop);
+    await delay(2000);
+    writeFileSync(join(lane, "first-release"), now());
+    await until(
+      () => {
+        watch();
+        const delivered = deliveryOf(trace(), stop.text);
+        return (
+          delivered &&
+          stopRows(journal()).some((row) => row.recordedAt >= delivered)
+        );
+      },
+      term,
+      "stop delivery and journal Stop did not arrive",
+      HELD_DELIVERY_MS,
+    );
+    run.marks.backgroundReleasedAt = now();
+    writeFileSync(
+      join(lane, "background-release"),
+      run.marks.backgroundReleasedAt,
+    );
+    await until(
+      () => {
+        watch();
+        return quietSinceLastStop(journal(), trace(), QUIET_AFTER_STOP_MS);
+      },
+      term,
+      "the stop-held run did not end",
+      SCENARIO_CEILING_MS,
+    );
+  },
+};
+
+async function recordRun(
+  subject,
+  temporary,
+  number,
+  selection,
+  checkpoint,
+  scenario,
+) {
   const starter = join(temporary, "starter-" + number);
   const env = cleanHostEnvironment();
-  const lane = prepareStarter(subject.checkout, starter, env);
-  const { answers, messages } = scriptedMessages();
+  const lane = prepareStarter(subject.checkout, starter, env, scenario);
+  const { answers, messages } = scenario
+    ? { answers: [], messages: scenarios[scenario].messages() }
+    : scriptedMessages();
   const sessionId = randomUUID();
   const journalFile = docPath(
     starter,
@@ -758,7 +1108,13 @@ async function recordRun(subject, temporary, number, selection, checkpoint) {
       : null;
   const trace = () => readRows(transcriptFile());
   const start = Date.now();
-  const term = terminal(starter, selection, env, sessionId);
+  const term = terminal(
+    starter,
+    selection,
+    env,
+    sessionId,
+    scenario ? scenarios[scenario].allowed : [],
+  );
   let failure = null,
     started = false;
   const type = async (message) => {
@@ -767,6 +1123,40 @@ async function recordRun(subject, temporary, number, selection, checkpoint) {
     message.typedAt = now();
     term.send("\r");
     checkpoint({ messages });
+  };
+  // The time at which the recorder first saw each result file of a scenario.
+  const fileSeen = {},
+    marks = {};
+  const sight = () => {
+    for (const [name, file] of Object.entries(
+      scenario ? scenarios[scenario].files : {},
+    ))
+      if (!fileSeen[name] && existsSync(join(starter, file))) {
+        fileSeen[name] = now();
+        checkpoint({ fileSeen });
+      }
+    return fileSeen;
+  };
+  const opening = {
+    type,
+    delivered: async (dispatch) => {
+      const deliveredAt = await until(
+        () => deliveryOf(trace(), dispatch.text),
+        term,
+        "typed dispatch did not produce a transcript prompt",
+        60000,
+      );
+      started = true;
+      checkpoint({ started, at: dispatch.typedAt, deliveredAt });
+    },
+    begun: (dispatch) =>
+      until(
+        () => turnRequestAfter(trace(), dispatch.text),
+        term,
+        "the dispatch's turn made no model request",
+        60000,
+      ),
+    pause: delay,
   };
   try {
     let trusted = false,
@@ -808,101 +1198,130 @@ async function recordRun(subject, temporary, number, selection, checkpoint) {
     );
     await delay(250);
     checkpoint({ submittedAt: now() });
-    await typeOpening(messages, {
-      type,
-      delivered: async (dispatch) => {
-        const deliveredAt = await until(
-          () => deliveryOf(trace(), dispatch.text),
-          term,
-          "typed dispatch did not produce a transcript prompt",
-          60000,
-        );
-        started = true;
-        checkpoint({ started, at: dispatch.typedAt, deliveredAt });
-      },
-      begun: (dispatch) =>
-        until(
-          () => turnRequestAfter(trace(), dispatch.text),
-          term,
-          "the dispatch's turn made no model request",
-          60000,
-        ),
-      pause: delay,
-    });
-    await until(
-      () => existsSync(join(lane, "first-open")),
-      term,
-      "first fixture read did not open",
-    );
-    for (const [i, message] of messages
-      .filter((m) => m.stage === "burst")
-      .entries()) {
-      if (i) await delay(1900);
-      await type(message);
+    if (scenario) {
+      await opening.type(messages[0]);
+      await opening.delivered(messages[0]);
+      await opening.begun(messages[0]);
+      await scenarioFlows[scenario]({
+        term,
+        starter,
+        lane,
+        trace,
+        journal,
+        sight,
+        type,
+        messages,
+        marks,
+      });
+      // The Stop hook that wrote the run's last row finishes its own records.
+      await delay(1500);
+    } else {
+      await typeOpening(messages, opening);
+      await until(
+        () => existsSync(join(lane, "first-open")),
+        term,
+        "first fixture read did not open",
+      );
+      for (const [i, message] of messages
+        .filter((m) => m.stage === "burst")
+        .entries()) {
+        if (i) await delay(1900);
+        await type(message);
+      }
+      await delay(2000);
+      writeFileSync(join(lane, "first-release"), now());
+      await until(
+        () => {
+          if (fileGrantFailure(trace(), starter))
+            throw new Error("The host denied a fixture result-file Write.");
+          return existsSync(join(lane, "second-open"));
+        },
+        term,
+        "second fixture read did not open",
+      );
+      await type(messages.find((m) => m.stage === "stop"));
+      await delay(2000);
+      writeFileSync(join(lane, "second-release"), now());
+      const stop = messages.find((m) => m.stage === "stop");
+      await until(
+        () => {
+          const delivered = deliveryOf(trace(), stop.text);
+          return (
+            delivered &&
+            journal().some((row) => row.finished && row.recordedAt >= delivered)
+          );
+        },
+        term,
+        "stop delivery and journal Stop did not arrive",
+        HELD_DELIVERY_MS,
+      );
+      const resume = messages.find((m) => m.stage === "resume");
+      await type(resume);
+      await until(
+        () => {
+          const delivered = deliveryOf(trace(), resume.text);
+          if (!delivered || !existsSync(join(starter, "second-result.txt")))
+            return false;
+          // The write may predate resumption on a failing run. Keep recording
+          // until this delivery has first words or ends without any.
+          return (
+            readRows(join(lane, "display.jsonl")).some(
+              (batch) => batch.at >= delivered && batch.delta.length,
+            ) ||
+            journal().some((row) => row.finished && row.recordedAt >= delivered)
+          );
+        },
+        term,
+        "resumption and the second file were not both observed",
+        HELD_DELIVERY_MS,
+      );
     }
-    await delay(2000);
-    writeFileSync(join(lane, "first-release"), now());
-    await until(
-      () => {
-        if (fileGrantFailure(trace(), starter))
-          throw new Error("The host denied a fixture result-file Write.");
-        return existsSync(join(lane, "second-open"));
-      },
-      term,
-      "second fixture read did not open",
-    );
-    await type(messages.find((m) => m.stage === "stop"));
-    await delay(2000);
-    writeFileSync(join(lane, "second-release"), now());
-    const stop = messages.find((m) => m.stage === "stop");
-    await until(
-      () => {
-        const delivered = deliveryOf(trace(), stop.text);
-        return (
-          delivered &&
-          journal().some((row) => row.finished && row.recordedAt >= delivered)
-        );
-      },
-      term,
-      "stop delivery and journal Stop did not arrive",
-      HELD_DELIVERY_MS,
-    );
-    const resume = messages.find((m) => m.stage === "resume");
-    await type(resume);
-    await until(
-      () => {
-        const delivered = deliveryOf(trace(), resume.text);
-        if (!delivered || !existsSync(join(starter, "second-result.txt")))
-          return false;
-        // The write may predate resumption on a failing run. Keep recording
-        // until this delivery has first words or ends without any.
-        return (
-          readRows(join(lane, "display.jsonl")).some(
-            (batch) => batch.at >= delivered && batch.delta.length,
-          ) ||
-          journal().some((row) => row.finished && row.recordedAt >= delivered)
-        );
-      },
-      term,
-      "resumption and the second file were not both observed",
-      HELD_DELIVERY_MS,
-    );
   } catch (error) {
     failure = error.message;
   } finally {
+    // A scenario's background command ends with the run, whatever ended it.
+    if (
+      scenario &&
+      scenarios[scenario].background &&
+      !existsSync(join(lane, "background-release"))
+    )
+      writeFileSync(join(lane, "background-release"), now());
     await term.close();
   }
-  const recording = reduceOperatorRecording({
-    trace: trace(),
-    journal: journal(),
-    display: readRows(join(lane, "display.jsonl")),
-    observedStops: readRows(join(lane, "stops.jsonl")),
-    messages,
-    answers,
-    ...resultFileWitness(starter),
-    captureComplete: failure === null,
-    started,
-  });
+  const openedAt = (name) =>
+    existsSync(join(lane, name))
+      ? readFileSync(join(lane, name), "utf8")
+      : null;
+  const recording = scenario
+    ? reduceScenarioRecording({
+        scenario,
+        trace: trace(),
+        journal: journal(),
+        messages,
+        captureComplete: failure === null,
+        started,
+        fileSeen: sight(),
+        ...(scenarios[scenario].background
+          ? {
+              background: {
+                openedAt: openedAt("background-open"),
+                releasedAt: marks.backgroundReleasedAt ?? null,
+              },
+            }
+          : {}),
+        endedAt: now(),
+      })
+    : reduceOperatorRecording({
+        trace: trace(),
+        journal: journal(),
+        display: readRows(join(lane, "display.jsonl")),
+        observedStops: readRows(join(lane, "stops.jsonl")),
+        messages,
+        answers,
+        ...resultFileWitness(starter),
+        captureComplete: failure === null,
+        started,
+      });
   let tokens = null;
   try {
     const file = transcriptFile();
@@ -916,7 +1335,9 @@ async function recordRun(subject, temporary, number, selection, checkpoint) {
     tokens,
     failure,
     recording,
-    result: judgeOperatorTurn(recording),
+    result: scenario
+      ? judgeScenarioRun(recording)
+      : judgeOperatorTurn(recording),
   };
 }
 
@@ -934,6 +1355,48 @@ function resultFileWitness(starter) {
   } catch {
     return { secondFileObserved: false, secondFileWrittenAt: null };
   }
+}
+
+// A scenario's fixture files as an interrupted run left them: what the
+// recorder saw before it ended, reconciled with what the starter holds now.
+// A file the recorder saw keeps the time it saw it. A file it had not seen
+// that the starter holds is placed at the time the file was created, where
+// the platform reports one inside the attempt; with none there, the file
+// exists at an unknown time. A file the starter does not hold did not
+// appear. Where the starter cannot be read, whether a file the recorder had
+// not seen appeared is unknown. Nothing unknown is given a time.
+export function recoveredFixtureFiles(saved, scenario, now = Date.now()) {
+  const fileSeen = {},
+    fileUnknown = {};
+  let starter = false;
+  try {
+    starter = Boolean(saved.starter) && statSync(saved.starter).isDirectory();
+  } catch {
+    // A starter that is gone or cannot be read shows no file.
+  }
+  for (const [name, file] of Object.entries(scenarios[scenario].files)) {
+    fileSeen[name] = saved.fileSeen?.[name] ?? null;
+    if (fileSeen[name]) continue;
+    if (!starter) {
+      fileUnknown[name] = "presence";
+      continue;
+    }
+    let stat;
+    try {
+      stat = statSync(join(saved.starter, file), { throwIfNoEntry: false });
+    } catch {
+      fileUnknown[name] = "presence";
+      continue;
+    }
+    if (!stat) continue;
+    // The platform reports a creation to a fraction of a millisecond, and the
+    // attempt's clock reads whole ones.
+    const created = Math.floor(stat.birthtimeMs);
+    if (Number.isFinite(created) && created >= saved.beganMs && created <= now)
+      fileSeen[name] = new Date(created).toISOString();
+    else fileUnknown[name] = "time";
+  }
+  return { fileSeen, fileUnknown };
 }
 
 export function captureInterruptedAttempt(saved, failure) {
@@ -969,9 +1432,20 @@ export function captureInterruptedAttempt(saved, failure) {
     captureComplete: false,
     ...resultFileWitness(saved.starter),
   };
+  const scenario = saved.scenario;
+  const files = scenario ? recoveredFixtureFiles(saved, scenario) : null;
+  const reduce = (given) =>
+    scenario
+      ? reduceScenarioRecording({
+          ...given,
+          scenario,
+          ...files,
+          endedAt: null,
+        })
+      : reduceOperatorRecording(given);
   const recording =
-    available(() => reduceOperatorRecording(inputs), null) ??
-    reduceOperatorRecording({
+    available(() => reduce(inputs), null) ??
+    reduce({
       ...inputs,
       trace: [],
       journal: [],
@@ -984,10 +1458,19 @@ export function captureInterruptedAttempt(saved, failure) {
       (m) => m.stage === "dispatch" && m.deliveredAt,
     )
   ) {
+    // A scenario's dispatch keeps only a typing time the recorder saved for
+    // it, with its start or with the message, or none: the time saved just
+    // before it was typed does not stand in. WO-342's own recording keeps
+    // its earlier reading.
+    const typedAt = scenario
+      ? (saved.at ??
+        saved.messages?.find((m) => m.stage === "dispatch")?.typedAt ??
+        null)
+      : (saved.at ?? saved.submittedAt);
     recording.operatorMessages = [
       {
         stage: "dispatch",
-        typedAt: saved.at ?? saved.submittedAt,
+        typedAt,
         deliveredAt,
         source: "typed",
         chars: "resume: next".length,
@@ -1004,7 +1487,9 @@ export function captureInterruptedAttempt(saved, failure) {
     tokens: null,
     failure,
     recording,
-    result: judgeOperatorTurn(recording),
+    result: scenario
+      ? judgeScenarioRun(recording)
+      : judgeOperatorTurn(recording),
   };
 }
 
@@ -1041,7 +1526,9 @@ function fileAttempt(lane, scratch, name, saved, run) {
     subject: saved.subject,
     selection: saved.selection,
     recorder: saved.recorder,
-    rowDescriptions: operatorTurnRows,
+    rowDescriptions: saved.scenario
+      ? scenarioRows[saved.scenario]
+      : operatorTurnRows,
     ...run,
   });
   rmSync(join(scratch, name), { force: true });
@@ -1135,9 +1622,30 @@ function placeUndatedReceipt(root, path, bytes, record, dispatch) {
   );
 }
 
+// The names of a dispatch's receipts: its phase and ordinal, the scenario
+// where there is one, and the run's place among the six.
+const receiptNames = ({ phase, ordinal }, scenario) =>
+  new RegExp(
+    `^${phase}-${ordinal}-${scenario ? `${scenario}-` : ""}[1-6]\\.json$`,
+    "u",
+  );
+
+// Every receipt a dispatch filed for a scenario, at whatever code identity,
+// each as its name and its result.
+export const readScenarioSeries = (lane, dispatch, scenario) =>
+  readdirSync(lane)
+    .filter((name) => receiptNames(dispatch, scenario).test(name))
+    .sort()
+    .map((name) => ({
+      name,
+      result: JSON.parse(readFileSync(join(lane, name), "utf8")).result,
+    }));
+
 // Older receipts have the code identity in the name and no dispatch ordinal.
 // Their first submission (or the pending writer's start) dates the attempt.
 // For a no-start with no clock, use the receipt's recorded Git witnesses.
+// A scenario's receipts name it after the dispatch, and none of them is
+// older than that naming.
 export function readEpisodeAttempts(
   root,
   lane,
@@ -1145,10 +1653,13 @@ export function readEpisodeAttempts(
   dispatch,
   codeIdentity,
   selection,
+  scenario,
 ) {
-  const { phase, ordinal, first, event } = dispatch;
-  const current = new RegExp(`^${phase}-${ordinal}-[1-6]\\.json$`, "u");
-  const legacy = new RegExp(`^${phase}-[a-f0-9]{12}-[1-6]\\.json$`, "u");
+  const { phase, first, event } = dispatch;
+  const current = receiptNames(dispatch, scenario);
+  const legacy = scenario
+    ? /(?!)/u
+    : new RegExp(`^${phase}-[a-f0-9]{12}-[1-6]\\.json$`, "u");
   const belongs = (directory, name) => {
     if (current.test(name)) return true;
     if (!legacy.test(name)) return false;
@@ -1197,8 +1708,14 @@ async function main() {
       base: { type: "boolean" },
       model: { type: "string" },
       effort: { type: "string" },
+      scenario: { type: "string" },
     },
   });
+  const scenario = values.scenario;
+  if (scenario !== undefined && !Object.hasOwn(scenarios, scenario))
+    throw new Error(
+      `Unknown scenario ${JSON.stringify(scenario)}. The scenarios are ${Object.keys(scenarios).join(" and ")}; with no --scenario the recorded session is the operator's turn.`,
+    );
   const root = realpathSync(findLaunchpad());
   if (
     realpathSync(process.cwd()) !== root ||
@@ -1243,6 +1760,7 @@ async function main() {
       dispatch,
       subject.codeIdentity,
       selection,
+      scenario,
     );
     // Preserve a failed setup and its place in the six-attempt ceiling.
     // A corrected recorder can supply the missing baseline. A completed
@@ -1265,13 +1783,14 @@ async function main() {
       return;
     }
     const wanted = values.base ? 1 : 3;
+    // A scenario is recorded until three of its runs are judged; the
+    // operator's turn until three have started.
+    const counted = () =>
+      attempts.filter((run) => (scenario ? run.judged : run.started)).length;
     let count = used;
-    while (
-      (values.base || attempts.filter((run) => run.started).length < wanted) &&
-      count < 6
-    ) {
+    while ((values.base || counted() < wanted) && count < 6) {
       const n = count + 1;
-      const name = `${dispatch.phase}-${dispatch.ordinal}-${n}.json`;
+      const name = `${dispatch.phase}-${dispatch.ordinal}-${scenario ? `${scenario}-` : ""}${n}.json`;
       const pending = join(scratch, name);
       const saved = {
         ownerPid: process.pid,
@@ -1283,6 +1802,7 @@ async function main() {
         subject: identity,
         selection,
         recorder,
+        ...(scenario ? { scenario } : {}),
         starter: join(temporary, "starter-" + n),
         beganMs: Date.now(),
       };
@@ -1300,7 +1820,14 @@ async function main() {
       };
       let run;
       try {
-        run = await recordRun(subject, temporary, n, selection, checkpoint);
+        run = await recordRun(
+          subject,
+          temporary,
+          n,
+          selection,
+          checkpoint,
+          scenario,
+        );
       } catch (error) {
         checkpoint({});
         run = captureInterruptedAttempt(
@@ -1317,9 +1844,15 @@ async function main() {
           minutes: run.elapsedMs / 60000,
           tokens: run.tokens,
           failure: run.failure,
-          secondsToFirstWords: run.result.deliveries.map((delivery) =>
-            delivery.firstWordsMs == null ? null : delivery.firstWordsMs / 1000,
-          ),
+          ...(scenario
+            ? {}
+            : {
+                secondsToFirstWords: run.result.deliveries.map((delivery) =>
+                  delivery.firstWordsMs == null
+                    ? null
+                    : delivery.firstWordsMs / 1000,
+                ),
+              }),
           result: run.result,
         }),
       );
@@ -1331,6 +1864,30 @@ async function main() {
         process.exitCode = run.result.started && !run.failure ? 0 : 2;
         return;
       }
+    }
+    if (scenario) {
+      // What the runs at this identity show, row by row. Six receipts of the
+      // dispatch with fewer than three judged here leave it not shown.
+      const series = judgeScenarioSeries(scenario, attempts, {
+        receipts: count,
+      });
+      console.log(
+        json({
+          selection,
+          ...series,
+          // The receipts in which the session started work after the stop
+          // are named from the whole series, whatever identity each is at.
+          ...(scenario === "stop-held"
+            ? {
+                workedAfterStop: readScenarioSeries(lane, dispatch, scenario)
+                  .filter(({ result }) => workedAfterStop(result))
+                  .map(({ name }) => name),
+              }
+            : {}),
+        }),
+      );
+      process.exitCode = series.outcome === "shown" ? 0 : 2;
+      return;
     }
     const phaseResult = judgeOperatorPhase(attempts);
     if (!values.base) console.log(json({ selection, ...phaseResult }));

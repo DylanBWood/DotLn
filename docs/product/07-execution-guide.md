@@ -4973,6 +4973,16 @@ and generated evidence, including fixtures, manifests and installed guidance.
   read the journal or the transcript after that prompt. The operator's send
   time, whether a turn was running, and what either party had seen remain
   unknown. [Decision](../evidence/WO-335/decisions.md#wo-335-d003 "Core evidence")
+  - _Whose a task notification is._ It is the host's where the host queued
+    it under its own command mode. One queued under no command mode is the
+    host's where it names a background task whose dispatch this session's
+    journal holds, and the journal holds no end of that task read from
+    before the notification was queued. Otherwise it is read as the
+    operator's message: it names a task the session did not start, or one
+    whose end the journal already holds. Where the transcript holds no row
+    for the prompt yet, its form decides, and that form is one whole
+    notification with one closing tag.
+    [Decision](../evidence/WO-290/decisions.md#wo-290-d004--a-notice-enqueued-with-no-command-mode-is-the-hosts-where-the-sessions-journal-bears-it-out "Core evidence")
 - **Gate durations at a prompt or Stop.** To report this session's gates,
   the hook selects rows for its work order from the dispatch start onward.
   Before dispatch it uses the first journal entry, or the observation time
@@ -5249,13 +5259,63 @@ and generated evidence, including fixtures, manifests and installed guidance.
   [WO-289-D003](../evidence/WO-289/decisions.md#wo-289-d003 "Core evidence")
 - **What Stop records.** The finish row records `dispatchUnfinished` for an
   executor, verifier or reviewer whose expected completion event is still
-  outstanding, `tasksRunning` for this session's witnessed live tasks, and
-  `operatorSince` for the class of its latest operator message after dispatch.
-  The opening instruction starts the observation. Task notifications and worker
-  hand-backs contribute no operator message. With work owed, zero running tasks
-  and either a question or no subsequent operator message, the hook names the
-  order and phrase in one line and lets the turn end.
+  outstanding, `tasksRunning` for this session's witnessed live tasks,
+  `operatorSince` for the class of its latest operator message after dispatch,
+  and `operatorInTurn` for what the operator wrote in the turn that is ending.
+  The opening instruction starts the observation. Worker hand-backs and the
+  host's task notifications contribute no operator message; a notification
+  that _Reading a follow-up in order_ reads as the operator's is one.
   [WO-289-D004](../evidence/WO-289/decisions.md#wo-289-d004 "Core evidence")
+  - _The turn's reading._ The turn that is ending began after the latest of
+    three: the dispatch, the journal's last row that ends a turn, and the
+    last interrupt the transcript holds. A transcript that cannot be read
+    leaves the first two to decide.
+  - _What `operatorInTurn` holds._ It is null where the operator wrote
+    nothing in that turn. Where each message in it was a question or a
+    `conversation only:` message, it is the class of the last. Otherwise it
+    is the class of the last message that was neither, whatever followed
+    it, so a question after a stop does not undo the stop. It is `unknown`
+    where the journal does not hold the whole dispatch: neither a row
+    written before the dispatch began nor the row that opened the dispatch
+    is followed to the journal's end by rows that can all be parsed. The
+    hook that begins a dispatch records its start, as `opensDispatch`, on
+    the first row it writes; a binding that keeps an earlier start opens
+    nothing. A missing or empty journal does not hold the whole dispatch,
+    and neither does one whose earlier rows are gone and which a later hook
+    began again; such a journal cannot show what the operator wrote or
+    whether the dispatch already asked.
+    [WO-290-D013](../evidence/WO-290/decisions.md#wo-290-d013--a-journal-that-does-not-hold-the-whole-dispatch-asks-nothing-at-any-stop "Core evidence")
+    [WO-290-D019](../evidence/WO-290/decisions.md#wo-290-d019--a-journal-the-dispatchs-own-hook-began-holds-the-whole-dispatch "Core evidence")
+  - _When a turn ends with a dispatch unfinished._ With work owed, zero
+    running tasks and an `operatorInTurn` of null, `question` or
+    `other step`, the hook names the order and phrase in one line and lets
+    the turn end. Where the root elects `continue-unfinished-turn`, the
+    first such Stop of a dispatch asks the host to continue the turn
+    instead, and its row records `continuationRequested: true`.
+  - _What a session that is sent back reads and holds._ The request
+    carries one rule: where the operator told the session to stop or wait
+    and has not since told it to go on, it says so in one line and ends the
+    turn; otherwise it takes the route it would recommend and goes on, or
+    says in one line what only the operator can do. A session that is sent
+    back keeps the worktree's writer reservation, or takes it where no
+    session holds it.
+  - _When the hook asks for nothing._ The host reports the turn as already
+    continuing from a Stop hook; an earlier Stop of the dispatch asked;
+    another session holds the writer; or the order's plan is proposed and
+    not approved. Each such Stop prints the line, releases the session's
+    writer and records `continuationRequested: false`. An `operatorInTurn`
+    of `unknown` gets neither the request nor the line, with the same row
+    and release.
+    [WO-290-D005](../evidence/WO-290/decisions.md#wo-290-d005--the-stop-path-asks-once-from-recorded-state-and-the-writer-stays-or-is-taken-only-at-the-stop-that-asks "Core evidence")
+  - _When a record cannot be read._ The hook asks nothing, prints no line
+    and reports the failure in place of its summary. A completion check
+    that throws leaves a row with `continuationRequested: false` and
+    releases the writer. So does a control log that cannot be read, whose
+    row holds `dispatchUnfinished: null`. A reservation that cannot be read
+    leaves the same row as a check that throws, and the release fails with
+    it. A journal that cannot be read fails the hook before it judges the
+    Stop: no row is written, and the reservation stays as it was.
+    [WO-290-D009](../evidence/WO-290/decisions.md#wo-290-d009--round-1-of-the-review-ladder-sixteen-findings-thirteen-fixed "Core evidence")
 - **Process budget.** Compare total work and waiting against the failure a
   mechanism prevents [WO-132, 2026-09-15](../evidence/WO-132/decisions.md). `npm run meta` prints each closed
   order's Cost promise beside available observed gate/usage rows and their

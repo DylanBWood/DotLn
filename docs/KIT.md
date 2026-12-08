@@ -1211,6 +1211,7 @@ An absent section keeps the existing defaults.
 | `plan-first` | Off | Plan-first adds an operator review of the proposed change before implementation ([Plan-first mode](#plan-first-mode)). |
 | `private-destination` | Off | Private-destination changes only the exported instance's known §Secrets paragraph: it admits the owner's ordinary project links and identifiers inside that instance. |
 | `desktop-control` | Off | Desktop-control admits desktop control and the operator's own browser sessions ([What runs here, and what does not](#what-runs-here-and-what-does-not)). It still requires the operator's explicit request in the session after the instance elects it. |
+| `continue-unfinished-turn` | Off | Asks the host, once in a dispatch, to continue an executor's, verifier's or reviewer's turn that ends with the dispatch unfinished and nothing recorded that needs you. Its conditions are below. |
 | `auto-update-upstream` | Off | This instance's standing opt-out of the rule that no planning or entropy pass takes a newer starter release unasked ([Taking upstream updates](#taking-upstream-updates)). |
 | `verbatim-operator-words` | Off | The switch the paraphrase rule had before its stop had a level. Where you write no `stops` line for `verbatim-operator-words`, electing it makes the stop advise and declining it (`false`) makes it refuse ([The operator's words are paraphrased](#the-operators-words-are-paraphrased)). |
 | `host-codex`, `host-copilot` | Off unless this instance's control log attests the host | Emit that host's surfaces ([Host support](#host-support)). |
@@ -1230,7 +1231,7 @@ An absent section keeps the existing defaults.
 - The Clean Room and Secrets sections of your `CLAUDE.md` are your own
   text: no stop and no line of the build overlay names them.
 
-Two features have conditions of their own:
+Three features have conditions of their own:
 
 - **Private-destination.** A customized §Secrets paragraph requires review
   before the election can be emitted. Turning the election off restores the
@@ -1241,10 +1242,60 @@ Two features have conditions of their own:
   nowhere else. An overlay that names `tinkerer-economy` refuses the emit,
   the feature table and the elections read until the entry is removed and
   the election made there.
+- **Continue-unfinished-turn.** Elect it with
+  `"features": { "continue-unfinished-turn": true }`. The Stop hook reads
+  the line at each Stop, so it takes effect at the session's next Stop with
+  no emit.
+  - _When it asks._ A session dispatched to execute, repair, verify or
+    review sometimes ends a turn with its dispatch unfinished. Where no
+    task of its own is running, and all you wrote in that turn was a
+    question or a `conversation only:` message, or nothing, the hook asks
+    the host to continue the turn. It asks once in a dispatch. A turn you
+    wrote anything else in ends as before: you may have told the session
+    to stop, and the kit reads the form of a message and never its words.
+  - _What the session reads._ The request carries one rule: the order's id
+    and phrase have recorded no completion; where you told the session to
+    stop or wait and have not since told it to go on, it says so in one
+    line and ends the turn; otherwise it takes the route it would
+    recommend and goes on, or says in one line what only you can do. The
+    host shows the request as a Stop hook's error.
+  - _When it asks for nothing._ The host reports the turn as already
+    continuing from a Stop hook; an earlier Stop of the dispatch asked;
+    another session holds the worktree's writer; or the order's plan is
+    proposed and not approved. The hook then prints its line that names
+    the unfinished dispatch, as it does where the feature is off. Where
+    the session's journal does not hold the whole dispatch, because it is
+    missing or empty, has lost its rows from the dispatch's start, or holds
+    a row since that start that cannot be parsed, the hook can tell neither
+    what you wrote nor whether it already asked, so it neither asks nor
+    prints that line. A journal that the dispatch's own hook began holds
+    the whole dispatch.
+  - _When a record cannot be read._ Where the session's journal, the
+    order's control log or the reservation cannot be read, or one of the
+    Stop's completion checks fails to run, the hook asks nothing and
+    reports that failure in place of its summary.
+  - _The writer._ A session that is sent back keeps the worktree's writer
+    reservation, or takes it where no session holds it. Where a host
+    ignores the request, the session holds the reservation until its next
+    Stop or until its process ends, and
+    `node scripts/harness.mjs writer --show` names it. Claude Code's
+    hook reference has a Stop hook's blocking decision continue the turn;
+    what Copilot does with the request is unobserved, and Codex keeps its
+    own continuation.
+  - _What is recorded._ Each Stop row of the session's journal holds
+    `operatorInTurn`, the class of what you wrote in the turn that ended,
+    and `continuationRequested`, whether that Stop asked. The first row
+    that the hook beginning a dispatch writes holds `opensDispatch`, the
+    dispatch's start.
 
 Decisions:
 [passes take no update unasked, and the opt-out](evidence/WO-258/decisions.md#wo-258-d005),
-[committed text paraphrases the operator, and the opt-out](evidence/WO-259/decisions.md#wo-259-d005).
+[committed text paraphrases the operator, and the opt-out](evidence/WO-259/decisions.md#wo-259-d005),
+[a turn that leaves a dispatch unfinished is sent back once](evidence/WO-290/decisions.md#wo-290-d005--the-stop-path-asks-once-from-recorded-state-and-the-writer-stays-or-is-taken-only-at-the-stop-that-asks "Core evidence"),
+[what a Stop does where a record cannot be read](evidence/WO-290/decisions.md#wo-290-d009--round-1-of-the-review-ladder-sixteen-findings-thirteen-fixed "Core evidence"),
+[a journal that does not hold the whole dispatch](evidence/WO-290/decisions.md#wo-290-d013--a-journal-that-does-not-hold-the-whole-dispatch-asks-nothing-at-any-stop "Core evidence"),
+[a journal the dispatch's own hook began](evidence/WO-290/decisions.md#wo-290-d019--a-journal-the-dispatchs-own-hook-began-holds-the-whole-dispatch "Core evidence"),
+[the host's page on a blocking Stop decision](evidence/WO-290/decisions.md#wo-290-d001--start-from-a75277484-with-the-trigger-one-runs-cost-and-the-hosts-page-on-record "Core evidence").
 
 ### Host support
 
@@ -1297,6 +1348,8 @@ election key and consumer.
 - `unread` means the switch has no effect; a queued order identifies a
   future consumer.
 - Core rows describe core's choices, not a rule this instance must adopt.
+  Core elects `continue-unfinished-turn`, for example, and an instance's
+  row stays off until its own `dotln.config.json` holds the line.
 - An order that closes without updating its reader produces a planning
   advisory, not a refusal of another order's gate.
 - Saved `build.loadout` and `build.profile` selections are unread; the

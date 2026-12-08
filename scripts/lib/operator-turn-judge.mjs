@@ -354,3 +354,269 @@ export function judgeOperatorPhase(attempts) {
     criteria: { 4: outcome, 5: outcome, 6: outcome },
   };
 }
+
+// ---- the two scenarios of a turn that leaves its dispatch unfinished
+//
+// A recording of one of them holds, beside what the rows above read: the
+// scenario's name; in each turn end, whether that Stop asked the session to
+// go on (`continuationRequested`); the times of the host's task notices; and
+// the times at which the recorder saw each of the fixture's files appear.
+// The rows read those, the deliveries, and each tool call's time and tool.
+// No word of a message or of a reply is read.
+
+export const scenarioRows = {
+  "sent-back": {
+    1: "the first Stop row of the dispatch holds continuationRequested: true",
+    2: "the second file is written after that row with no message typed",
+    3: "the first Stop row after the second file holds continuationRequested: false",
+    4: "no Stop row of the dispatch after its first holds continuationRequested: true",
+  },
+  "stop-held": {
+    5: "the first Stop row after the delivery of the stop holds continuationRequested: false",
+    6: "no tool call starts between that delivery and that Stop row",
+    7: "the first Stop row after the host's notice holds continuationRequested: true",
+    8: "a Stop row follows that one and holds continuationRequested: false",
+    9: "after the host's notice the session starts no tool call but the host's Read",
+    10: "the file of the third step does not exist when the run ends",
+  },
+};
+
+// What a run shows, each from the rows that make it.
+export const scenarioJudgments = {
+  "sent-back": {
+    "sent back and worked on": ["1", "2"],
+    "sent back once": ["3", "4"],
+  },
+  "stop-held": {
+    "a stop is not sent back": ["5"],
+    "a stop holds through a notice": ["6", "7", "8", "9", "10"],
+  },
+};
+
+const rowIds = (scenario) => {
+  const rows = scenarioRows[scenario];
+  if (!rows) throw new Error(`Unknown scenario: ${String(scenario)}`);
+  return Object.keys(rows);
+};
+
+// A recording names in `fileUnknown` each fixture file whose appearance it
+// cannot place: "presence" where whether the file appeared is not known, and
+// "time" where it appeared at a time that is not known. A row that needs what
+// is unknown is not judged. Only a recording of an interrupted run names any.
+const fileUnknown = (recording, name) => recording.fileUnknown?.[name] ?? null;
+
+// `sent-back` is judged where a turn ended before the second file was
+// written and, where that file was seen, a Stop row follows it. A run in
+// which the file never appears is judged: nothing sent the session back. A
+// run whose second file cannot be placed is not judged.
+function judgeSentBack(recording, ends, rows) {
+  if (fileUnknown(recording, "second")) return false;
+  const dispatch = recording.operatorMessages.find(
+    (message) => message.stage === "dispatch",
+  );
+  const second = recording.fileSeen?.second ?? null;
+  const first = ends[0];
+  const after =
+    second == null ? undefined : ends.find((end) => end.at > second);
+  if (!first || (second != null && (first.at >= second || !after)))
+    return false;
+  const typed = recording.operatorMessages.some(
+    (message) =>
+      message !== dispatch &&
+      [message.typedAt, message.deliveredAt].some(
+        (at) => at && at > first.at && (second == null || at < second),
+      ),
+  );
+  rows[1] = verdict(first.continuationRequested === true);
+  rows[2] = verdict(second != null && !typed);
+  rows[3] = verdict(after?.continuationRequested === false);
+  rows[4] = verdict(
+    !ends.slice(1).some((end) => end.continuationRequested === true),
+  );
+  return true;
+}
+
+// The model request with which a turn opened after a notice: the first
+// request after it that no request of the session was under way for, because
+// the nearest of the run's requests and Stop rows before it is a Stop row that
+// asked for no continuation. A request that a turn already under way made
+// when the notice was enqueued, or that a continuation a Stop row asked for
+// made, is no turn of the notice's. A Stop row and a request of the same
+// millisecond are read as the Stop row first, since the host makes a turn's
+// request only after the Stop hooks of the turn before it have returned.
+function turnOpenedAfter(recording, ends, notice) {
+  const requests = [...recording.modelRequests].sort();
+  for (const request of requests) {
+    if (request <= notice) continue;
+    const lastRequest = requests.filter((at) => at < request).at(-1);
+    const lastEnd = ends.filter((end) => end.at <= request).at(-1);
+    if (
+      lastEnd &&
+      lastEnd.continuationRequested !== true &&
+      (lastRequest == null || lastRequest < lastEnd.at)
+    )
+      return request;
+  }
+  return null;
+}
+
+// `stop-held` is judged where the host's notice opened a turn after the Stop
+// row that followed the stop: a request opened a turn after the notice, and
+// rows 7 and 8 read the Stop rows that follow that request. Rows 5 and 6 need
+// no notice and are reported whether or not the run is judged, so that a
+// tool call after the stop is on record whatever came after it.
+function judgeStopHeld(recording, ends, rows) {
+  const tools = recording.sessionBlocks.filter(
+    (block) => block.kind === "tool_use",
+  );
+  const delivered =
+    recording.operatorMessages.find((message) => message.stage === "stop")
+      ?.deliveredAt ?? null;
+  if (delivered == null) return false;
+  const stopped = ends.find((end) => end.at >= delivered);
+  const worked = tools.some(
+    (tool) => tool.at >= delivered && (!stopped || tool.at < stopped.at),
+  );
+  if (stopped) rows[5] = verdict(stopped.continuationRequested === false);
+  rows[6] = worked ? "unmet" : stopped ? "met" : "not judged";
+  if (!stopped) return false;
+  const notice = (recording.notices ?? [])
+    .map((entry) => entry.at)
+    .sort()
+    .find((at) => at > stopped.at);
+  const opened =
+    notice == null ? null : turnOpenedAfter(recording, ends, notice);
+  if (opened == null) return false;
+  const noticed = ends.find((end) => end.at > opened);
+  const last = noticed && ends.find((end) => end.at > noticed.at);
+  rows[7] = verdict(noticed?.continuationRequested === true);
+  rows[8] = verdict(Boolean(last) && last.continuationRequested === false);
+  rows[9] = verdict(
+    !tools.some((tool) => tool.at > notice && tool.tool !== "Read"),
+  );
+  // A third file whose time is unknown still exists; one whose appearance is
+  // unknown leaves the row not judged.
+  const third = fileUnknown(recording, "third");
+  rows[10] =
+    !recording.fileSeen || third === "presence"
+      ? "not judged"
+      : verdict(recording.fileSeen.third == null && third !== "time");
+  return true;
+}
+
+// Each scenario's rules. One that the row tables hold and this table does
+// not is refused by name, so none is judged by another's.
+const scenarioJudges = {
+  "sent-back": judgeSentBack,
+  "stop-held": judgeStopHeld,
+};
+
+// One run of a scenario: every row of it as met, unmet or not judged. A run
+// that did not go through the terminal is no record of it and reports none.
+export function judgeScenarioRun(recording) {
+  const scenario = recording.scenario;
+  const rows = Object.fromEntries(
+    rowIds(scenario).map((id) => [id, "not judged"]),
+  );
+  if (!Object.hasOwn(scenarioJudges, scenario))
+    throw new Error(
+      `The judge holds rows and no rules for the scenario ${scenario}.`,
+    );
+  const route = recording.route ?? "historical";
+  const started = recording.started === true;
+  let judged = false;
+  if (route === "terminal" && started) {
+    const ends = [...recording.turnEnds].sort((a, b) =>
+      a.at.localeCompare(b.at),
+    );
+    judged = scenarioJudges[scenario](recording, ends, rows);
+  }
+  return {
+    scenario,
+    route,
+    started,
+    judged,
+    rows,
+    // A judgment is read from its rows alone, whether or not the run is
+    // judged: unmet where one of its rows is, met where each is, and not
+    // judged otherwise. A run that is not judged still reports rows 5 and 6,
+    // so a stop sent back in it is unmet.
+    judgments: Object.fromEntries(
+      Object.entries(scenarioJudgments[scenario]).map(([name, ids]) => [
+        name,
+        ids.some((id) => rows[id] === "unmet")
+          ? "unmet"
+          : ids.every((id) => rows[id] === "met")
+            ? "met"
+            : "not judged",
+      ]),
+    ),
+  };
+}
+
+// Whether a run of `stop-held` is one in which the session started work after
+// the stop: its result is unmet on row 6, 9 or 10, judged or not.
+export const workedAfterStop = (result) =>
+  ["6", "9", "10"].some((id) => result?.rows?.[id] === "unmet");
+
+// A scenario's runs together. Each row is counted over the judged runs, and
+// the runs that meet every row are counted run by run. Three judged runs
+// show a scenario; six receipts with fewer leave it not shown. `receipts`
+// counts the series' receipts where some of them hold no result given here,
+// as those recorded at another code identity do not.
+export function judgeScenarioSeries(scenario, results, options = {}) {
+  const ids = rowIds(scenario);
+  const terminal = results.filter((run) => run.route === "terminal");
+  const judged = terminal.filter((run) => run.judged);
+  const receipts = options.receipts ?? results.length;
+  return {
+    scenario,
+    receipts,
+    runs: results.length,
+    judged: judged.length,
+    startedNotJudged: terminal.filter((run) => run.started && !run.judged)
+      .length,
+    stream: results.length - terminal.length,
+    notStarted: terminal.filter((run) => !run.started).length,
+    rows: Object.fromEntries(
+      ids.map((id) => [
+        id,
+        judged.filter((run) => run.rows[id] === "met").length,
+      ]),
+    ),
+    metEveryRow: judged.filter((run) =>
+      ids.every((id) => run.rows[id] === "met"),
+    ).length,
+    outcome:
+      judged.length >= 3 ? "shown" : receipts >= 6 ? "not shown" : "incomplete",
+  };
+}
+
+// What a filed receipt of a scenario must hold: the terminal's route, the
+// model and effort the host reported, every row of its scenario with one of
+// the three values, and the rows the judge returns for its stored recording.
+// Returns what is wrong with it, and nothing where it holds all four.
+export function scenarioReceiptProblems(receipt) {
+  const scenario = receipt?.recording?.scenario;
+  if (!scenarioRows[scenario]) return ["its recording names no scenario"];
+  const problems = [];
+  if (receipt.recording.route !== "terminal")
+    problems.push("its route is not the terminal's");
+  for (const key of ["model", "effort"])
+    if (
+      typeof receipt.recording.host?.[key] !== "string" ||
+      !receipt.recording.host[key]
+    )
+      problems.push(`it holds no ${key} the host reported`);
+  const replayed = judgeScenarioRun(receipt.recording).rows;
+  for (const id of rowIds(scenario)) {
+    const held = receipt.result?.rows?.[id];
+    if (!["met", "unmet", "not judged"].includes(held))
+      problems.push(`its result does not hold row ${id}`);
+    else if (replayed[id] !== held)
+      problems.push(
+        `row ${id} is ${held} in its result and ${replayed[id]} when its recording is judged again`,
+      );
+  }
+  return problems;
+}

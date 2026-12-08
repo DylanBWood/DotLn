@@ -71,6 +71,14 @@ export const featureRegistry = Object.freeze([
     "features.auto-update-upstream",
     "scripts/launchpad.mjs",
   ),
+  row(
+    "continue-unfinished-turn",
+    "instance",
+    false,
+    "Asks the host once in a dispatch to continue an executor's, verifier's or reviewer's turn that ends with the dispatch unfinished, no task of its own running and nothing recorded that needs the operator.",
+    "features.continue-unfinished-turn",
+    "packages/skeleton/src/harness-host.ts",
+  ),
   // The switch the paraphrase rule had before its stop had a level. It
   // still sets that level where a root makes the election and writes no
   // line for the stop: elected the document gate advises, declined it

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "kind": "authority-transcript-reference",
+  "source": {
+    "path": "docs/evidence/WO-300/authority/005/authority.json",
+    "blobHash": "0e9c4e9aeec69804f8be6af453a32e3bfe6ce225",
+    "bytes": 50410
+  }
+}
