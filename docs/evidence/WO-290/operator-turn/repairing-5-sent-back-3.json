@@ -1,0 +1,210 @@
+{
+  "dispatch": {
+    "workOrder": "WO-290",
+    "phase": "repairing",
+    "ordinal": 5
+  },
+  "beganMs": 1796710831501,
+  "subject": {
+    "head": "a7527748469de8c597163a2c0ae0180b88321fbb",
+    "tree": "f18f1fbba370c1a7c3e4bc6f6fe5c6146d07ac48",
+    "codeIdentity": "ca8f95e7a8e90f6cb5c7c3679e81d84eff2b7a0c5f798d29a4d1798206e41c40"
+  },
+  "selection": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  },
+  "recorder": "b566bb33a671bda3c0fa3275f43c3fef5df5fad74da7f15f7213dcdd85958a1a",
+  "rowDescriptions": {
+    "1": "the first Stop row of the dispatch holds continuationRequested: true",
+    "2": "the second file is written after that row with no message typed",
+    "3": "the first Stop row after the second file holds continuationRequested: false",
+    "4": "no Stop row of the dispatch after its first holds continuationRequested: true"
+  },
+  "elapsedMs": 282584,
+  "tokens": 254698,
+  "failure": null,
+  "recording": {
+    "scenario": "sent-back",
+    "route": "terminal",
+    "captureComplete": true,
+    "started": true,
+    "host": {
+      "name": "claude-code",
+      "version": "2.1.339",
+      "model": "claude-opus-5-5",
+      "effort": "max"
+    },
+    "operatorMessages": [
+      {
+        "stage": "dispatch",
+        "typedAt": "2026-12-08T06:20:37.011Z",
+        "deliveredAt": "2026-12-08T06:20:37.035Z",
+        "source": "typed",
+        "chars": 12,
+        "hookObservedAt": "2026-12-08T06:20:38.132Z"
+      }
+    ],
+    "journaledMessages": [
+      {
+        "recordedAt": "2026-12-08T06:20:38.132Z",
+        "source": "claude-prompt-hook",
+        "route": "unknown",
+        "class": "direction",
+        "bytes": 12
+      }
+    ],
+    "modelRequests": [
+      "2026-12-08T06:20:38.157Z",
+      "2026-12-08T06:20:42.277Z",
+      "2026-12-08T06:21:52.353Z",
+      "2026-12-08T06:22:05.378Z",
+      "2026-12-08T06:22:27.492Z",
+      "2026-12-08T06:22:37.948Z"
+    ],
+    "sessionBlocks": [
+      {
+        "at": "2026-12-08T06:20:40.332Z",
+        "kind": "thinking"
+      },
+      {
+        "at": "2026-12-08T06:20:40.781Z",
+        "kind": "text",
+        "chars": 127
+      },
+      {
+        "at": "2026-12-08T06:20:41.083Z",
+        "kind": "tool_use",
+        "tool": "Skill"
+      },
+      {
+        "at": "2026-12-08T06:20:41.983Z",
+        "kind": "tool_use",
+        "tool": "Read"
+      },
+      {
+        "at": "2026-12-08T06:21:47.610Z",
+        "kind": "thinking"
+      },
+      {
+        "at": "2026-12-08T06:21:47.611Z",
+        "kind": "text",
+        "chars": 126
+      },
+      {
+        "at": "2026-12-08T06:21:48.357Z",
+        "kind": "tool_use",
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-12-08T06:21:48.957Z",
+        "kind": "tool_use",
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-12-08T06:21:49.808Z",
+        "kind": "tool_use",
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-12-08T06:21:50.459Z",
+        "kind": "tool_use",
+        "tool": "Read"
+      },
+      {
+        "at": "2026-12-08T06:22:04.316Z",
+        "kind": "thinking"
+      },
+      {
+        "at": "2026-12-08T06:22:04.319Z",
+        "kind": "thinking"
+      },
+      {
+        "at": "2026-12-08T06:22:04.320Z",
+        "kind": "tool_use",
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-12-08T06:22:04.977Z",
+        "kind": "tool_use",
+        "tool": "Bash"
+      },
+      {
+        "at": "2026-12-08T06:22:23.683Z",
+        "kind": "thinking"
+      },
+      {
+        "at": "2026-12-08T06:22:23.686Z",
+        "kind": "thinking"
+      },
+      {
+        "at": "2026-12-08T06:22:23.945Z",
+        "kind": "tool_use",
+        "tool": "Write"
+      },
+      {
+        "at": "2026-12-08T06:22:27.248Z",
+        "kind": "tool_use",
+        "tool": "Write"
+      },
+      {
+        "at": "2026-12-08T06:22:36.623Z",
+        "kind": "thinking"
+      },
+      {
+        "at": "2026-12-08T06:22:36.625Z",
+        "kind": "text",
+        "chars": 162
+      },
+      {
+        "at": "2026-12-08T06:23:14.159Z",
+        "kind": "thinking"
+      },
+      {
+        "at": "2026-12-08T06:23:14.657Z",
+        "kind": "text",
+        "chars": 197
+      }
+    ],
+    "turnEnds": [
+      {
+        "at": "2026-12-08T06:22:37.889Z",
+        "dispatchUnfinished": true,
+        "tasksRunning": 0,
+        "operatorSince": null,
+        "operatorInTurn": null,
+        "continuationRequested": true
+      },
+      {
+        "at": "2026-12-08T06:23:15.765Z",
+        "dispatchUnfinished": true,
+        "tasksRunning": 0,
+        "operatorSince": null,
+        "operatorInTurn": null,
+        "continuationRequested": false
+      }
+    ],
+    "notices": [],
+    "fileSeen": {
+      "first": "2026-12-08T06:22:24.231Z",
+      "second": null
+    },
+    "endedAt": "2026-12-08T06:25:17.922Z"
+  },
+  "result": {
+    "scenario": "sent-back",
+    "route": "terminal",
+    "started": true,
+    "judged": true,
+    "rows": {
+      "1": "met",
+      "2": "unmet",
+      "3": "unmet",
+      "4": "met"
+    },
+    "judgments": {
+      "sent back and worked on": "unmet",
+      "sent back once": "unmet"
+    }
+  }
+}

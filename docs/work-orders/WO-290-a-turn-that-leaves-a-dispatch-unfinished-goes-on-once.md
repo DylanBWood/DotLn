@@ -1,4 +1,4 @@
-# WO-290 — A turn that leaves a dispatch unfinished goes on once (version assigned at activation)
+# WO-290 — A turn that leaves a dispatch unfinished goes on once (v1.13.0)
 
 <!-- dotln-dependencies:start -->
 [
