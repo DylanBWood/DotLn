@@ -928,6 +928,10 @@
     {
       "name": "v1.12.0",
       "object": "8ebf821d3804b138bc359ea75c1f6f67e27c58ee"
+    },
+    {
+      "name": "v1.13.0",
+      "object": "d6bfd5ce1ba05aa5e938ec794adac191e2c11558"
     }
   ],
   "table": "v1.0.1"

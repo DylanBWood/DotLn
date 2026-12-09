@@ -1,24 +1,23 @@
 # Current control state
 
-## WO-290
+## WO-343
 
-- Work order: WO-290
-- Work-order path: docs/work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md
+- Work order: WO-343
+- Work-order path: docs/work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md
 - Phase: closed
-- Judgments: 2 failed of a ceiling of 3.
-- Latest verification: VER-003
-- Verification path: docs/verifications/WO-290/VER-003.md
+- Judgments: 0 failed of a ceiling of 3.
+- Latest verification: VER-001
+- Verification path: docs/verifications/WO-343/VER-001.md
 - Latest verdict: pass
 - Final review: FINAL-001
-- Final-review path: docs/final-reviews/WO-290/FINAL-001.md
-- Latest attestation: harness claude-code; version 2.1.339; model claude-fable-5-2; effort max; source claude-session-readback; account not-applicable
-- Effort drift: none
-- Latest recordedAt: 2026-12-08T23:53:49.633Z
-- Elapsed implementation: 7 h 56 min
-- Elapsed verification: 0 h 6 min
-- Elapsed repair: 2 h 46 min
-- Elapsed finalReview: 0 h 44 min
-- Latest checkpoint: 8bb1da76813d9fded059fa83d032c8ddca3bf638 (restore: `git checkout refs/dotln/checkpoint/WO-290/14 -- .`)
+- Final-review path: docs/final-reviews/WO-343/FINAL-001.md
+- Latest attestation: harness claude-code; version 2.1.340; model claude-fable-5-2; effort max; source claude-session-readback; account not-applicable
+- Effort drift: xhigh -> max
+- Latest recordedAt: 2026-12-09T15:43:40.508Z
+- Elapsed implementation: 2 h 59 min
+- Elapsed verification: 0 h 17 min
+- Elapsed finalReview: 0 h 42 min
+- Latest checkpoint: 7c4d2030a015854e292cc1aac4024c0a02c8146a (restore: `git checkout refs/dotln/checkpoint/WO-343/6 -- .`)
 - Legal next actions: release-close, next, activate
 - Legal off-ramps: correct, override-record, retract
 

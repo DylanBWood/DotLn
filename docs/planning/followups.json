@@ -64941,6 +64941,13 @@
           "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
           "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
           "missing": false
+        },
+        {
+          "hash": "9b64a3d25f572aa97c1454dae2dcdd4afd5a0addac5fa0babea167c79edeadb4",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -64967,6 +64974,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:39.037Z"
+        },
+        {
+          "sourceRevision": 5,
+          "status": "open",
+          "reason": "Met again in WO-343's final review on Claude Code 2.1.340: the session's redirect into the scratchpad the host printed for it was refused as an outside-project write with no equipped grant for the reviewer, and the reviewer wrote to DotLn session scratch instead (WO-343-D013). The row's earlier records are on 2.1.337 and 2.1.339. [WO-343's final review (docs/final-reviews/WO-343/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-09T15:23:37.945Z"
         }
       ]
     },
@@ -65777,6 +65792,93 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:39.009Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-27423199ac2bba2e",
+      "key": "decision:docs/evidence/WO-343/decisions.md#wo-343-d008",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "a1b68b1a9b88c1480545e77240e7af4b01d3ca23afc33eb89c7f8c853249e305",
+          "ref": "docs/evidence/WO-343/decisions.md#wo-343-d008--two-texts-outside-this-orders-fence-still-give-the-node-spelled-worktree-publish-to-the-target-alone",
+          "title": "WO-343-D008: Bring two texts in line with WO-343, which has the reviewer publish an order's reviewed branch in the node spelling. The source comment on PUBLISH_HELPER_ALLOW_RULES…",
+          "summary": "{ \"id\": \"WO-343-D008\", \"date\": \"2026-12-09\", \"dispatch\": \"resume: next; round 1 of the paired review ladder, findings R1-07 and R1-10\", \"decision\": \"After this order the reviewer publishes an order's reviewed branch in the node spelling, which until now the kit's own text gave to a target's publish alone. Two texts still say the narrower thing and are left as they are. The source comment on PUBLISH_HELPER_ALLOW_RULES names the worktree rule as the target publish's. The hook's advisory for a helper hidden by shell syntax speaks of a registered-target admission, and it answers any node-spelled worktree publish behind a prefix, a pipe or a redirect, so a session that wraps a launchpad order's p",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Both texts stand as WO-343-D008 found them at the reviewed tree: the source comment over PUBLISH_HELPER_ALLOW_RULES gives the worktree rule to the target publish alone, and the hook's advisory for a helper hidden by shell syntax speaks of a registered-target admission. The action is owed and no order holds it. [WO-343's final review (docs/final-reviews/WO-343/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-09T15:23:37.898Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-d83505913af20ad8",
+      "key": "decision:docs/evidence/WO-343/decisions.md#wo-343-d009",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "2ff5fa98ae8a0037a7b3d9800e8e51b5c13a4df2f441f5000e371c1dbba2c331",
+          "ref": "docs/evidence/WO-343/decisions.md#wo-343-d009--one-builder-and-one-spelling-for-the-publish-command-are-left-to-planning",
+          "title": "WO-343-D009: Weigh one builder for the reviewed branch's publish command. publishStep (scripts/lib/drive-route.mjs) and the launchpad pass line (scripts/resume.mjs) each write the node spelling by…",
+          "summary": "{ \"id\": \"WO-343-D009\", \"date\": \"2026-12-09\", \"dispatch\": \"resume: next; round 1 of the paired review ladder, findings R1-03 and R1-09\", \"decision\": \"The reviewed branch's publish is now written by hand in two places in the node spelling, the route's stop and the launchpad pass line, and a target order's two lines keep the npm form because the function that gives a target session the launchpad's path reads that form and one other. The design reviewer observed that the reason for two spellings is that function's reach and no property of the spelling, and the combined worker that the printed commands are pinned as literal strings where the role roots are checked against the emitted allow list. ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "The route's stop and the launchpad pass line each write the node-spelled publish by hand, and a target order's two lines keep the npm form that briefingCommands rewrites. Planning weighs one builder and one spelling (WO-343-D009). [WO-343's final review (docs/final-reviews/WO-343/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-09T15:23:37.914Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-c9f0abd84470425d",
+      "key": "decision:docs/evidence/WO-343/decisions.md#wo-343-d015",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "0e22c8321fe32591049cc1f3435a2da088fb7791afccc620ff90833883147e5a",
+          "ref": "docs/evidence/WO-343/decisions.md#wo-343-d015--the-planning-judgments-cost-condition-for-this-order-occurred-575-ms-of-elapsed-time-for-each-code-byte-against-483",
+          "title": "WO-343-D015: Next planning pass: reopen receipt 076's known issue on criterion 4 for WO-343 (docs/planning/cost-table.json, trap seeking-the-wrong-goal). Its second condition occurred: the order's…",
+          "summary": "{ \"id\": \"WO-343-D015\", \"date\": \"2026-12-09\", \"dispatch\": \"resume: final review\", \"decision\": \"Record that one of the three conditions occurred which the planning judgments of 2026-12-03 and 2026-12-06 gave for reopening their known issue on this order's criterion 4, and send it to the next planning pass. The judgments said that a full lifecycle for a respelling is the pattern the machinery-share and elapsed-per-code-byte series flag, and named three conditions. The meter's elapsed time per code byte for WO-343 reads 575.272 ms against the 483 named, before the final review's own time is counted, so the closed figure will be larger. Machinery share reads 0.088 against 0.42, and the third cond",
+          "missing": false
+        },
+        {
+          "hash": "0dfed087708cd475828ebef6bb88b456b633cf80d6aa6027d664e2d372ecb311",
+          "ref": "docs/evidence/WO-343/decisions.md#wo-343-d015--the-planning-judgments-cost-condition-for-this-order-occurred-575-ms-of-elapsed-time-for-each-code-byte-against-483",
+          "title": "WO-343-D015: Next planning pass: reopen receipt 076's known issue on criterion 4 for WO-343 (docs/planning/cost-table.json, trap seeking-the-wrong-goal). Its second condition occurred: the order's…",
+          "summary": "{ \"id\": \"WO-343-D015\", \"date\": \"2026-12-09\", \"dispatch\": \"resume: final review\", \"decision\": \"Record that one of the three conditions occurred which the planning judgments of 2026-12-03 and 2026-12-06 gave for reopening their known issue on this order's criterion 4, and send it to the next planning pass. The judgments said that a full lifecycle for a respelling is the pattern the machinery-share and elapsed-per-code-byte series flag, and named three conditions. The meter's elapsed time per code byte for WO-343 reads 575.272 ms against the 483 named, before the final review's own time is counted, so the closed figure will be larger. Machinery share reads 0.088 against 0.42, and the third cond",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Opened by WO-343's final review: the order's elapsed time per code byte read 575.272 ms against the 483 the planning judgments named, before the review's own time was counted (WO-343-D015). The next planning pass reads it. [WO-343's final review (docs/final-reviews/WO-343/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-09T15:23:37.930Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Opened by WO-343's final review: the order's elapsed time per code byte read 575.272 ms against the 483 the planning judgments named, before the review's own time was counted (WO-343-D015). The record's second revision corrects which earlier orders changed the role loadout and leaves the follow-up as it was. The next planning pass reads it. [WO-343's final review (docs/final-reviews/WO-343/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-09T15:37:25.508Z"
         }
       ]
     }
