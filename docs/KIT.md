@@ -2120,13 +2120,15 @@ Which publish commands a session may run:
 - The emitted `.claude/settings.json` allows three publish helpers by their
   node spelling and nothing else: the one above,
   `node scripts/launchpad.mjs update --publish` and
-  `node scripts/worktree.mjs publish` (a target order's publication).
+  `node scripts/worktree.mjs publish` (an order's reviewed branch, and a
+  target order's publication).
 - Claude Code resolves a narrow allow rule before its auto-mode classifier,
   unless `autoMode.classifyAllShell` is set.
 - No rule admits raw `git push` or `gh`, and `npm run` has none.
 
 Decisions:
-[where each screen lists a context-mode match](evidence/WO-276/decisions.md#wo-276-d010--where-each-screen-lists-a-context-mode-match-steps-a2-to-a4).
+[where each screen lists a context-mode match](evidence/WO-276/decisions.md#wo-276-d010--where-each-screen-lists-a-context-mode-match-steps-a2-to-a4),
+[the reviewed branch's publish in the node spelling](evidence/WO-343/decisions.md#wo-343-d002--the-publish-run-in-the-launchpad-checkout-is-written-in-the-node-spelling "Core evidence").
 
 ### The seeds a pass reads
 

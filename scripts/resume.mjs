@@ -1547,11 +1547,16 @@ const gateClaimSentence =
   "A met criterion naming npm test or npm run test:docs stands on that gate's passing row at the subject; completion consumes rows and runs no gate.";
 const verifySentence = `A finding names its class and the rule a repair must hold. ${defectBoundarySentence} ${offRampSentence} ${operatorMessageSentence} ${gateClaimSentence}`;
 // A target session works in the target worktree, where `npm run` reads the
-// target's own package.json. Texts are written in npm form, and each printed
-// text passes once through briefingCommands, which gives a target order every
-// `npm run <script> --` form in the launchpad form the start handoff prints.
-// The claim text `npm run test:docs` takes no `--` and stays as written.
-// This map mirrors package.json's scripts entries for the forms printed.
+// target's own package.json. A text a target order can be printed is written
+// in npm form, and each printed text passes once through briefingCommands,
+// which gives a target order every `npm run <script> --` form in the launchpad
+// form the start handoff prints. Apart from `node scripts/plan-first.mjs`, a
+// node spelling is left as written, and a target session would read its
+// relative path against the target worktree, so only a text no target order is
+// printed uses one: a launchpad order's publish does, because the emitted
+// allow rule admits that spelling. The claim text `npm run test:docs` takes no
+// `--` and stays as written. This map mirrors package.json's scripts entries
+// for the forms printed.
 const launchpadScripts = {
   resume: "resume",
   worktree: "worktree",
@@ -2795,12 +2800,17 @@ const run = async (argv) => {
         verdict,
         actor,
       });
+      // A passing order that names a repository has a subject here, because
+      // reviewedTargetSubject returns one or throws. The second passing text
+      // is therefore printed to a launchpad order alone and gives its publish
+      // in the node spelling the emitted allow rule admits; the target's text
+      // keeps the npm form, which briefingCommands gives the launchpad's path.
       message = briefingCommands(
         state,
         verdict === "pass"
           ? targetSubject
             ? `Recorded final review pass for target change committed before this result at ${targetSubject.commit}. ${recordsInInstance(state) ? `Commit the instance records (the order's records and evidence): repositories.${state.repositoryId}.records keeps them in this instance, so no records step is owed and the target is published at the reviewed commit.` : "Commit the instance records (the order's records and evidence) first, then run npm run resume -- target-records <actor flags>, whose footer names that commit, then commit the moved records' removal."} Publish the target with npm run worktree -- publish ${state.workOrderId} --target-worktree --branch <type>/<slug> --title "<title>" --body-file <contained-reviewed-body-path>, and publish the records with npm run worktree -- publish ${state.workOrderId} --title "<title>" --body-file <contained-reviewed-body-path>.`
-            : `Recorded final review pass; commit the reviewed state, then run npm run worktree -- publish ${state.workOrderId} --title "<title>" --body-file <contained-reviewed-body-path>.`
+            : `Recorded final review pass; commit the reviewed state, then run node scripts/worktree.mjs publish ${state.workOrderId} --title "<title>" --body-file <contained-reviewed-body-path>.`
           : `Recorded ${state.finalReviewId}: fail. ${heldMessage(state, fields) || "Return to bounded repair."}`,
       );
       break;

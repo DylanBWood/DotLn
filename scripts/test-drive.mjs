@@ -2020,9 +2020,9 @@ const publicationPass = {
   recordedAt: "2026-11-25T00:00:00.000Z",
 };
 const launchpadPublish =
-  'npm run worktree -- publish WO-999 --title "<title>" --body-file <contained-reviewed-body-path>';
+  'node scripts/worktree.mjs publish WO-999 --title "<title>" --body-file <contained-reviewed-body-path>';
 const targetPublish =
-  'npm run worktree -- publish WO-999 --target-worktree --branch <type>/<slug> --title "<title>" --body-file <contained-reviewed-body-path>';
+  'node scripts/worktree.mjs publish WO-999 --target-worktree --branch <type>/<slug> --title "<title>" --body-file <contained-reviewed-body-path>';
 
 function assertPublicationStop(label, stop, command) {
   process.stdout.write(`${label}: ${stop.reason}\n${stop.next}\n`);

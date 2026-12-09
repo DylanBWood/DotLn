@@ -693,10 +693,16 @@ Release publication.
 
 After recording a passing final review and committing the reviewed state, the
 reviewer uses the durable publication mechanism below with a committed,
-contained PR body file:
+contained PR body file. The kit writes this command one way wherever it is
+run in the launchpad checkout, in the reviewer's root, in the line a passing
+final review prints and in the route's `awaiting-publish` stop: the node
+spelling, which the emitted allow rule admits. A target order's reviewer works
+in the target worktree and is printed the launchpad's script under its
+absolute path instead
+([decision](../evidence/WO-343/decisions.md#wo-343-d002--the-publish-run-in-the-launchpad-checkout-is-written-in-the-node-spelling "Core evidence")):
 
 ```bash
-npm run worktree -- publish WO-NNN --title '<reviewed title>' --body-file <contained-reviewed-body-path>
+node scripts/worktree.mjs publish WO-NNN --title '<reviewed title>' --body-file <contained-reviewed-body-path>
 ```
 
 The helper first runs the release-surface preflight and validates the committed
@@ -2286,7 +2292,10 @@ three publish helpers by their node spelling, that one,
 resolves them before its auto-mode classifier
 ([decision](../evidence/WO-246/decisions.md#wo-246-d010--the-operator-authorizes-the-two-allow-rules);
 the third rule is WO-257's, authorized as the first two were,
-[D022](../evidence/WO-257/decisions.md#wo-257-d022--step-17-the-target-publish-helpers-allow-rule-and-the-new-session-line)).
+[D022](../evidence/WO-257/decisions.md#wo-257-d022--step-17-the-target-publish-helpers-allow-rule-and-the-new-session-line),
+and it also admits the publish of an order's reviewed branch, which the
+reviewer's root names in that spelling,
+[decision](../evidence/WO-343/decisions.md#wo-343-d002--the-publish-run-in-the-launchpad-checkout-is-written-in-the-node-spelling "Core evidence")).
 The helper admits a `planning/<date>-<slug>` branch
 with a clean tree and its planning document committed. As the target publish does,
 it lints the title and body, refuses AI attribution, proves gh and its login for

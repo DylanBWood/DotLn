@@ -244,7 +244,7 @@ git -C "$subject" add docs/control
 git -C "$subject" -c maintenance.auto=false commit -m complete >/dev/null
 publish_status="$("$node_bin" "$subject/scripts/resume.mjs" status)"
 grep -Fq 'Route for WO-099: awaiting-publish' <<<"$publish_status"
-grep -Fq 'npm run worktree -- publish WO-099 --title "<title>" --body-file <contained-reviewed-body-path>' <<<"$publish_status"
+grep -Fq 'node scripts/worktree.mjs publish WO-099 --title "<title>" --body-file <contained-reviewed-body-path>' <<<"$publish_status"
 
 if bad_title="$(node "$subject/scripts/worktree.mjs" publish WO-099 --title unquoted multiple words --body-file pr-body.md 2>&1)"; then
   printf 'error: surplus publish positionals accepted\n' >&2; exit 1

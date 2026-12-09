@@ -1,4 +1,4 @@
-# WO-343 — A reviewer is told to publish in the spelling the host admits (version assigned at activation)
+# WO-343 — A reviewer is told to publish in the spelling the host admits (v1.13.1)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

@@ -8,7 +8,7 @@
 - [x] [WO-300] — A worker's result is one whole validated record · **final-reviewed**
 - [x] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **final-reviewed**
 - [x] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **final-reviewed**
-- [ ] [WO-343] — A reviewer is told to publish in the spelling the host admits · **queued**
+- [x] [WO-343] — A reviewer is told to publish in the spelling the host admits · **final-reviewed**
 - [ ] [WO-299] — The status command reads a long gate record a tree at a time · **queued**
 - [ ] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **queued**
 - [ ] [WO-318] — A planning dispatch keeps an accepted worker cap · **queued**
@@ -46,23 +46,6 @@ None.
 None.
 
 ## Open
-
-### WO-343
-
-[WO-343 — A reviewer is told to publish in the spelling the host admits (version assigned at activation)](WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor high; verifier high; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md](WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md)
 
 ### WO-299
 

@@ -75,7 +75,7 @@ const localReadTimeout = 10000;
 const publishStep = (order, { branch, target }) => {
   const targetFlags = target ? " --target-worktree --branch <type>/<slug>" : "";
   return `${target ? "Target" : "Launchpad"} branch ${branch} has no record in this clone. In the launchpad checkout, supply the reviewed values and run:
-  npm run worktree -- publish ${order}${targetFlags} --title "<title>" --body-file <contained-reviewed-body-path>`;
+  node scripts/worktree.mjs publish ${order}${targetFlags} --title "<title>" --body-file <contained-reviewed-body-path>`;
 };
 
 // A close the host declined is not retried. The stop names the attended
