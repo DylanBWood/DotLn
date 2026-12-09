@@ -1128,3 +1128,52 @@ test("WO-287 criterion B3: an overlay that names single ids removes or restores 
   ])
     assert.throws(read, /names unknown support, unit or rule typo/u);
 });
+
+test("the features list shows continue-unfinished-turn, off until a root's own line elects it (WO-290 criterion 4)", async (t) => {
+  const id = "continue-unfinished-turn";
+  // The feature's row in the page's first table, as its cells.
+  const listed = (root) => {
+    const page = printed(root, ["list"]);
+    return page
+      .slice(0, page.indexOf("\n## Rules\n"))
+      .split("\n")
+      .find((line) => line.startsWith(`| ${id} | `))
+      ?.slice(2, -2)
+      .split(" | ");
+  };
+  for (const [row, kind, instance, elected] of [
+    [1, "a fixture root of core's kind with no election", false, false],
+    [2, "an exported instance's root with no election", true, false],
+    [
+      3,
+      "a fixture root of core's kind with the line that elects it",
+      false,
+      true,
+    ],
+    [4, "an exported instance's root with the line that elects it", true, true],
+  ]) {
+    await t.test(
+      `row ${row}: the features list in ${kind} holds the feature's row, ${elected ? "on" : "off"}`,
+      (t) => {
+        const root = fixture(t);
+        if (instance) write(root, "KIT-MANIFEST.json", "{}\n");
+        if (elected) config(root, { features: { [id]: true } });
+        const cells = listed(root);
+        assert.ok(cells, "the list holds a row for the feature");
+        // Its scope, its default, its value in this root, where that value
+        // comes from, and the key that elects it.
+        assert.deepEqual(
+          [cells[0], cells[1], cells[2], cells[3], cells[4], cells[6]],
+          [
+            id,
+            "instance",
+            "false",
+            String(elected),
+            elected ? "dotln.config.json" : "default",
+            `features.${id}`,
+          ],
+        );
+      },
+    );
+  }
+});

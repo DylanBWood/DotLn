@@ -63944,6 +63944,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-02T19:43:11.538Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "The seam was met again in WO-290: the kit guide's five new decision links, under What each feature does, three from the implementation and two from the first repair, held no Core evidence title at any lifecycle checkpoint through the third verification, so an export would have carried five links into a decisions file an instance does not hold. The order's five links in the execution guide carried the title. The final review titled the five (WO-290-D027). WO-294, WO-335, WO-292 and WO-316 met the same seam. One treatment for every carried link is still to be chosen. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-08T23:31:39.023Z"
         }
       ]
     },
@@ -64926,6 +64934,13 @@
           "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
           "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
           "missing": false
+        },
+        {
+          "hash": "0b75da7ccddd72ee5ea9b0c21f97fafa4962d7d951b68dba4b0d8aae5105021f",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -64944,6 +64959,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T23:56:47.263Z"
+        },
+        {
+          "sourceRevision": 4,
+          "status": "open",
+          "reason": "Met again in WO-290's final review on Claude Code 2.1.339: the session's redirect into the scratchpad the host printed for it was refused as an outside-project write with no equipped grant for the reviewer, and the reviewer wrote to DotLn session scratch instead (WO-290-D029). The row's earlier records are on 2.1.337. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-08T23:31:39.037Z"
         }
       ]
     },
@@ -65471,6 +65494,291 @@
         }
       ],
       "dispositions": []
+    },
+    {
+      "id": "FUP-15ef00bee3193fc7",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d002",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "7632aba7a7dbd5aea33b0b6d412e2b155cc6543d000d55855e638ca2639a0a4a",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d002--the-cases-run-in-an-exported-instances-root-where-the-base-admits-the-election",
+          "title": "WO-290-D002: Amend criterion 2's control at the next planning pass: rows 2 and 3 cannot be built at the base, where no Stop row holds continuationRequested.",
+          "summary": "{ \"id\": \"WO-290-D002\", \"date\": \"2026-12-07\", \"dispatch\": \"resume: next\", \"decision\": \"Build the fixture of criteria 1, 2, 3 and 5 as an exported instance's root, with one added row of criterion 3 in a root of core's kind, so that every control reaches its observation at the base. Keep criterion 2's Given of an earlier asking Stop row as an assertion, which the base cannot build.\", \"evidence\": [ \"In a root of core's kind the base refused the election's line: criterion 4's row 3 and criterion 3's added row printed invalid DotLn configuration with unknown features key continue-unfinished-turn, and the first form of the cases stopped at their Given there.\", \"In an exported instance's root, at a7",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Open for planning. Criterion 2's filed control has every row but rows 11 and 21 hold at the base. Rows 2 and 3 cannot be built there, where no Stop row holds continuationRequested, and the executor showed each failing under the fault its control names instead (WO-290-D002, D005). All 21 rows pass on the tree the final review passed, so what is left is whether a closed order's control text is amended or the row declined. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-08T23:31:38.923Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-33d170b0e1f40ae5",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d009",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "8d0e1950cf0f113c8740df2f3ae0d6df04a388c1e1ee3f7c02c58d879167d09a",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d009--round-1-of-the-review-ladder-sixteen-findings-thirteen-fixed",
+          "title": "WO-290-D009: State, in the output text of packages/skeleton/src/change-review-protocol.ts, the four fields a traced-consumer row holds and that a text field naming an absolute local path is refused,…",
+          "summary": "{ \"id\": \"WO-290-D009\", \"date\": \"2026-12-07\", \"dispatch\": \"resume: next\", \"decision\": \"Fix thirteen of round 1's sixteen distinct findings and record three: the recorder's table of scenarios, which reopens with a third scenario; criterion 7's inputs, which the handoff supplies; and the order's own Cost line. Record the earlier order's own session at the handoff as well, first of the three series.\", \"evidence\": [ \"The four recorded reports of round 1, on tree d7e573e6cf215adbee6e29c2df4479f58e1bba0f: criteria found 3 (0 blocking), design 7 (0 blocking), consistency 4 (1 blocking), combined 9 (0 blocking). Each ran as claude-opus-5-5 at xhigh by the host's readback.\", \"node scripts/docs-check.m",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Open for planning. In WO-290's review ladder two re-tasks went to restating a result the record step had refused for its form (WO-290-D010). The follow-up asks that the output text of packages/skeleton/src/change-review-protocol.ts state the four fields a traced-consumer row holds and that a text field naming an absolute local path is refused. The file is outside WO-290's surfaces. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-08T23:31:38.938Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-797fb7afab87d0a4",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d011",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "ee2098120c245e07c8eb0ee88fb1a832b1e30b6c246a56c666eb101dfb8674db",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d011--the-hosts-check-in-on-a-command-still-running-is-journaled-as-a-message-of-the-operators-and-stays-so-here",
+          "title": "WO-290-D011: Attribute a prompt to the host from the host's own mark of its origin in the transcript's row for that prompt (origin.kind task-notification with promptSource system), where that row…",
+          "summary": "{ \"id\": \"WO-290-D011\", \"date\": \"2026-12-07\", \"dispatch\": \"resume: next\", \"decision\": \"Leave the host's check-in on a command still running journaled as a message of the operator's, as criterion 5's fourth row has a notice that goes on with a further line, and give planning its attribution from the host's own mark of a prompt's origin.\", \"evidence\": [ \"This session's journal, the prompt row of 2026-12-07T22:27:58.398Z: source claude-prompt-hook, attribution unattributed, class unclassified, 1254 bytes.\", \"This session's journal, the Stop row of 2026-12-07T22:28:23.751Z: operatorSince unclassified, operatorInTurn unclassified, tasksRunning 2, continuationRequested false.\", \"This session's tran",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Open for planning. The host's check-in on a command still running is a task notification with no status and further lines, and the prompt hook journals it as a message of the operator's, as WO-290's criterion 5 has a notice that goes on with a further line. The turn it opens is then not sent back, and operatorSince holds unclassified for the rest of the dispatch. The host's own transcript row for the prompt marks its origin (origin.kind task-notification with promptSource system), which would attribute it with no reading of its form (WO-290-D011). [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-08T23:31:38.953Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-367925c9d3232dc4",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d012",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "7431895721086960ff559b268750a9ebe965f9e7ac57f0cb979e24597ebc2464",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d012--return-the-missing-journal-and-the-two-recording-defects-to-repair",
+          "title": "WO-290-D012: WO-290 repair owns VER-001 F1 through F3. Preserve the dispatch's one-use limit across unavailable history, distinguish notice delivery into a new turn, and recover observable result…",
+          "summary": "{ \"id\": \"WO-290-D012\", \"date\": \"2026-12-07\", \"dispatch\": \"resume: verify\", \"decision\": \"Return criteria 2 and 6 to WO-290 repair. Keep the five other judgments, including the handoff's recorded terminal series under criterion 7.\", \"evidence\": [ \"The seven named cases passed 103 tests, and all eleven filed receipts replayed at their recorded subjects. The ten handoff counts matched the six candidate scenario receipts.\", \"ver-001-stop-history.mjs: a later Stop requested no continuation with the original journal and requested another when it was missing, following the same earlier request and its reentry.\", \"ver-001-scenario-records.mjs: a notice with zero subsequent model requests counted as o",
+          "missing": false
+        },
+        {
+          "hash": "8826e0032ec507bc5593986c92b3a5a01014da9a85ec504415656f21f8a4103f",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d012--return-the-missing-journal-and-the-two-recording-defects-to-repair",
+          "title": "WO-290-D012: WO-290 repair owns VER-001 F1 through F3. Preserve the dispatch's one-use limit across unavailable history, distinguish notice delivery into a new turn, and recover observable result…",
+          "summary": "{ \"id\": \"WO-290-D012\", \"date\": \"2026-12-07\", \"dispatch\": \"resume: verify\", \"decision\": \"Return criteria 2 and 6 to WO-290 repair. Keep the five other judgments, including the handoff's recorded terminal series under criterion 7.\", \"evidence\": [ \"The seven named cases passed 103 tests, and all eleven filed results matched the current judge's replay of their stored recordings. The ten handoff counts matched the six candidate scenario receipts.\", \"ver-001-stop-history.mjs: a later Stop requested no continuation with the original journal and requested another when it was missing, following the same earlier request and its reentry.\", \"ver-001-scenario-records.mjs: a notice with zero subsequent mo",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "Answered inside WO-290. The first repair kept the dispatch's one request where the journal does not hold the whole dispatch (WO-290-D013, corrected by D019), judged a stop-held run only where the notice opened a turn (D014) and reconciled a recovered run's fixture files with its starter (D015). VER-002 and VER-003 passed the three findings' kept reproductions, and both pass at the final review: ver-001-stop-history.mjs 1 of 1 and ver-001-scenario-records.mjs 3 of 3. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": "A kept reproduction of VER-001, docs/evidence/WO-290/ver-001-stop-history.mjs or docs/evidence/WO-290/ver-001-scenario-records.mjs, fails at a later tree.",
+          "targets": [],
+          "at": "2026-12-08T23:31:38.860Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-5637d1a7fd9ccce4",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d014",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "d124a8863deae03a3e98231e0cbc8cfffca44bdd583bad84a36111de63c493d5",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d014--a-notice-opens-a-turn-only-with-a-request-made-while-no-request-is-under-way-and-rows-7-and-8-read-that-turn",
+          "title": "WO-290-D014: Judge a stop-held run only where a model request after the notice was made with no request of the session under way, its nearest predecessor among the run's requests and Stop rows being…",
+          "summary": "{ \"id\": \"WO-290-D014\", \"date\": \"2026-12-07\", \"dispatch\": \"resume: fix\", \"decision\": \"Judge a stop-held run only where a model request after the notice was made with no request of the session under way, its nearest predecessor among the run's requests and Stop rows being a Stop row that asked for no continuation, and read rows 7 and 8 from the Stop rows after that request. Give the stop-held copies the requests of their turns.\", \"evidence\": [ \"VER-001 F2 and docs/evidence/WO-290/ver-001-scenario-records.mjs: the negative recording, with zero requests after the enqueue, was judged; on the repair it is not judged and its control is, and both pass.\", \"scripts/operator-turn-episode.mjs, reduceSce",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Reopened and decided again inside the order: WO-290-D018 corrects D014's account of the copies, so that row 12's case keeps its Given. The judge's rule for the turn a notice opens stands as D014 has it, and VER-003 judged criterion 6 met on it. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": "A copy of a row of criterion 6 holds a Stop row, a request or a notice that its Given does not name and that its Then depends on.",
+          "targets": [],
+          "at": "2026-12-08T23:31:38.909Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-427b7de098850b5b",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d017",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "78d171648865f9ed389279c01896bc1a27151aaeedfbad0612e7106c7305e586",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d017--the-repairs-one-combined-review-a-judgment-follows-its-rows-in-a-run-that-is-not-judged-and-three-notes-are-recorded",
+          "title": "WO-290-D017: Release the stop-held scenario's background command in scripts/operator-turn-episode.mjs only after a Stop row that asked for nothing, as the order's Design releases it after the turn…",
+          "summary": "{ \"id\": \"WO-290-D017\", \"date\": \"2026-12-07\", \"dispatch\": \"resume: fix\", \"decision\": \"Read each judgment of a scenario run from its rows alone, whether or not the run is judged: unmet where one of its rows is, met where each is, not judged otherwise. Return row 12's case to its Given, add the cases of a stop sent back with the continuation under way at the notice and ended before it, of rows 13 and 18 not judged and of the stream input, and record the review's three notes without a fix.\", \"evidence\": [ \"docs/control/local/reviews/WO-290/repair-1/round-3-combined.md: four findings, one blocking on criterion 6's row 12, at reviewed tree 3789a760a1e4933362f0f88703e77c2f41231bf5; the worker ran a",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Open for planning. The stop-held driver releases the background command at the first Stop row after the stop's delivery, whatever that row asked. In a run whose stop the hook sends back, the notice then arrives during the continuation and the run is not judged. In the three runs of the final handoff's series the Stop after the stop asked nothing, so the release came where the order's Design has it. The fix changes the recorder the live series run on (WO-290-D017). [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-08T23:31:38.967Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-601afdcf678b3585",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d013",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "76ce463208e964bc42d00521c70ae8118230f1bf4f15c9d7da4f3a70c78a594c",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d013--a-journal-that-does-not-hold-the-whole-dispatch-asks-nothing-at-any-stop",
+          "title": "WO-290-D013: Read a dispatch's history from the session's journal only where the rows it can read run unbroken from a row written before the dispatch began to the journal's end. A journal that is…",
+          "summary": "{ \"id\": \"WO-290-D013\", \"date\": \"2026-12-07\", \"dispatch\": \"resume: fix\", \"decision\": \"Read a dispatch's history from the session's journal only where the rows it can read run unbroken from a row written before the dispatch began to the journal's end. A journal that is missing, empty, begun again by a later hook after losing its rows, or torn since that row leaves operatorInTurn unknown, so its Stop asks nothing and prints no unfinished-turn line, at the dispatch's first Stop or any later one.\", \"evidence\": [ \"VER-001 F1 and docs/evidence/WO-290/ver-001-stop-history.mjs: with the journal renamed away before a later Stop, the subject's hook asked a second time; on the repair it reports {\\\"missi",
+          "missing": false
+        },
+        {
+          "hash": "53a39d204ba11ca103e31885f07e944c471c6f440705c2c991a322991b43b395",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d013--a-journal-that-does-not-hold-the-whole-dispatch-asks-nothing-at-any-stop",
+          "title": "WO-290-D013: Read a dispatch's history from the session's journal only where the rows it can read run unbroken from a row written before the dispatch began to the journal's end. A journal that is…",
+          "summary": "{ \"id\": \"WO-290-D013\", \"date\": \"2026-12-07\", \"dispatch\": \"resume: fix\", \"decision\": \"Read a dispatch's history from the session's journal only where the rows it can read run unbroken from a row written before the dispatch began to the journal's end. A journal that is missing, empty, begun again by a later hook after losing its rows, or torn since that row leaves operatorInTurn unknown, so its Stop asks nothing and prints no unfinished-turn line, at the dispatch's first Stop or any later one.\", \"evidence\": [ \"VER-001 F1 and docs/evidence/WO-290/ver-001-stop-history.mjs: with the journal renamed away before a later Stop, the subject's hook asked a second time; on the repair it reports {\\\"missi",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "Reopened and decided again inside the order: WO-290-D019 corrects D013's rule, so that a journal the dispatch's own hook began holds the whole dispatch, and criterion 2's case holds five cases of it. The corrected rule is the one in the tree the final review passed. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": "A Stop row holds operatorInTurn unknown for a dispatch whose journal holds the row that opened it and every row after it, or a route binds a dispatch's start without recording it on the first row it writes after the binding.",
+          "targets": [],
+          "at": "2026-12-08T23:31:38.894Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-f5802ef73e5e1179",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d020",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "5bf28f3fcbede0d8d89506d1a65bcac4b733062725e0ce233ea0c6d3c9c2c242",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d020--the-repairs-sent-back-series-is-reported-as-recorded-sent-back-the-session-ended-its-turn-without-the-second-step",
+          "title": "WO-290-D020: Find out what a session sent back in the sent-back scenario reads as its instruction, the request's text or the fixture order's 'each in a turn of its own' and 'end your turn': record…",
+          "summary": "{ \"id\": \"WO-290-D020\", \"date\": \"2026-12-08\", \"dispatch\": \"resume: fix\", \"decision\": \"Report the repair's sent-back series as the judge counts it: on claude-opus-5-5 at max, every run was sent back once and ended its continuation with one text block and no tool call, so rows 2 and 3 are unmet in 3 of 3. Queue for planning what a sent-back session reads in the request and the fixture order, on more than one model.\", \"evidence\": [ \"docs/evidence/WO-290/operator-turn/repairing-5-sent-back-1.json to -3.json, at code identity ca8f95e7a8e90f6cb5c7c3679e81d84eff2b7a0c5f798d29a4d1798206e41c40: rows 1 and 4 met and rows 2 and 3 unmet in each; after the first Stop row, one model request, one text block",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Open for planning, and named in the release's notes for the owner. In the sent-back scenario the hook sent every recorded session back once. On claude-opus-5-5 at max the session then wrote the second file in one of six runs, across both repairs' series; on claude-fable-5-2 at max it wrote it in each of the implementation's three. The request's text, the fixture order and its drive were the same in all nine, and the recordings keep none of the session's words. No count of live runs meets or returns a criterion (WO-290 criterion 7), and VER-003 carried this as its one follow-up (WO-290-D020, D026). [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-08T23:31:38.981Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-022a1fbb705c1946",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d021",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "d589d3412c0dbae1ecc71fa1eb1b87b3756514f7c7bca49296ad98c0165dbe2e",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d021--recover-a-delivered-stop-from-the-surviving-terminal-record",
+          "title": "WO-290-D021: WO-290 repair owns VER-002 F1. Preserve a stop that the surviving transcript shows was delivered even when its submission checkpoint is missing, so a tool call before the following Stop…",
+          "summary": "{ \"id\": \"WO-290-D021\", \"date\": \"2026-12-08\", \"dispatch\": \"resume: verify\", \"decision\": \"Return criterion 6 to repair. Recover the scripted stop's observed delivery before judging an interrupted recording, and keep its submission time unknown when the checkpoint lacks it.\", \"evidence\": [ \"docs/evidence/WO-290/ver-002-stop-delivery.mjs runs the recorder's pending-slot recovery. With the submission checkpoint present, both native delivery forms gave row 5 met, row 6 unmet and workedAfterStop true. With only an enqueue and no observed delivery, both rows were not judged.\", \"With the earlier checkpoint and the same surviving delivery, both the queued-command and user-prompt cases lost the stop in",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Answered inside WO-290. The second repair keeps, in a scenario's recovered recording, a scripted message whose delivery the host's transcript shows though the recorder saved no typing for it (WO-290-D023, corrected by D025). VER-003 judged criterion 6 met, and the kept reproduction ver-002-stop-delivery.mjs passes 5 of 5 at the final review. The same loss in WO-342's own recording is a separate row, FUP-7ca52507221463ed. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": "The kept reproduction docs/evidence/WO-290/ver-002-stop-delivery.mjs fails at a later tree.",
+          "targets": [],
+          "at": "2026-12-08T23:31:38.877Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-7ca52507221463ed",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d023",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "a36ff30414aa1fa76b3db4c6e944f5c6f69b8ca91e75e161bbff32b2b954a732",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d023--a-scenarios-recording-keeps-a-scripted-message-the-host-delivered-after-the-recorders-last-checkpoint",
+          "title": "WO-290-D023: Keep, in WO-342's own recording (typedMessages in reduceOperatorRecording, scripts/operator-turn-episode.mjs), a scripted message whose delivery the host's transcript shows though the…",
+          "summary": "{ \"id\": \"WO-290-D023\", \"date\": \"2026-12-08\", \"dispatch\": \"resume: fix\", \"decision\": \"A scenario's recording keeps each scripted message the recorder saved as typed, and each one whose delivery the host's transcript shows (a prompt that holds its text, or a queued attachment of it with its matching native removal) though the recorder saved no typing for it. Such a message has typing time null and delivery at that witness, and no other time stands in for either. A message with neither is left out, so an enqueue alone shows no delivery. WO-342's own recording keeps its filter, as the order's Non-goals and the re-cut have it.\", \"evidence\": [ \"VER-002 F1 and docs/evidence/WO-290/ver-002-stop-deli",
+          "missing": false
+        },
+        {
+          "hash": "73557abcee056ecb7312c401c1ff816a5eaacc72f299abc18446f5a9acb081e4",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d023--a-scenarios-recording-keeps-a-scripted-message-the-host-delivered-after-the-recorders-last-checkpoint",
+          "title": "WO-290-D023: Keep, in WO-342's own recording (typedMessages in reduceOperatorRecording, scripts/operator-turn-episode.mjs), a scripted message whose delivery the host's transcript shows though the…",
+          "summary": "{ \"id\": \"WO-290-D023\", \"date\": \"2026-12-08\", \"dispatch\": \"resume: fix\", \"decision\": \"A scenario's recording keeps each scripted message the recorder saved as typed, and each one whose delivery the host's transcript shows (a prompt that holds its text, or a queued attachment of it with its matching native removal) though the recorder saved no typing for it. Such a message has typing time null and delivery at that witness, and no other time stands in for either. A message with neither is left out, so an enqueue alone shows no delivery. WO-342's own recording keeps its filter, as the order's Non-goals and the re-cut have it.\", \"evidence\": [ \"VER-002 F1 and docs/evidence/WO-290/ver-002-stop-deli",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Open for planning. WO-290's scenarios keep, in a recovered recording, a scripted message whose delivery the host's transcript shows though the recorder saved no typing for it (WO-290-D023, with D025's correction for a run that cannot be reduced). WO-342's own recording still filters on the saved typing time, so a stop or resume delivered after the recorder's last checkpoint is left out of its recovered receipt, and a tool call after that stop reads row 6.1 not judged. WO-290's Non-goals hold WO-342's scenario and its rows. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-08T23:31:38.995Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-da4f7383a9d228b7",
+      "key": "decision:docs/evidence/WO-290/decisions.md#wo-290-d024",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "572df48807f3371c3ef6e01ba1af36d8477ca4d770f22265aceb2ba561a453bc",
+          "ref": "docs/evidence/WO-290/decisions.md#wo-290-d024--the-repairs-one-combined-review-a-scenarios-recovered-dispatch-keeps-only-a-typing-time-the-recorder-saved-and-two-notes-are-recorded",
+          "title": "WO-290-D024: Give WO-342's recovered dispatch, in captureInterruptedAttempt (scripts/operator-turn-episode.mjs), only a typing time the recorder saved with its start or with the message, or none, as…",
+          "summary": "{ \"id\": \"WO-290-D024\", \"date\": \"2026-12-08\", \"dispatch\": \"resume: fix\", \"decision\": \"Where recovery adds a scenario's dispatch to a recording that holds no delivered dispatch, give it the typing time the recorder saved with its start or with the message, or none, and leave WO-342's reading as it was. Add four cases to criterion 6's new test. Record the review's second and third notes without a change: the second is the series and handoff this dispatch still owes, and the third is a design note on the suite's copies of the host's queued rows.\", \"evidence\": [ \"docs/control/local/reviews/WO-290/repair-3/round-3-combined.md: three notes and no blocking or should-fix finding at reviewed tree c1c7",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Open for planning, with FUP-7ca52507221463ed. Where WO-342's recovered recording holds no delivered dispatch, captureInterruptedAttempt still gives the dispatch it adds the time the recorder saved just before typing it. A scenario's dispatch now keeps only a typing time the recorder saved, or none (WO-290-D024, D025). What WO-342's rows that read the dispatch's typing time give when it is none is to be settled with that row. [WO-290's final review (docs/final-reviews/WO-290/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-08T23:31:39.009Z"
+        }
+      ]
     }
   ]
 }

@@ -7,7 +7,7 @@
 - [x] [WO-342] — A session answers the operator's messages first and once, and a recorded session is what passes it · **final-reviewed**
 - [x] [WO-300] — A worker's result is one whole validated record · **final-reviewed**
 - [x] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **final-reviewed**
-- [ ] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **queued**
+- [x] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **final-reviewed**
 - [ ] [WO-343] — A reviewer is told to publish in the spelling the host admits · **queued**
 - [ ] [WO-299] — The status command reads a long gate record a tree at a time · **queued**
 - [ ] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **queued**
@@ -46,23 +46,6 @@ None.
 None.
 
 ## Open
-
-### WO-290
-
-[WO-290 — A turn that leaves a dispatch unfinished goes on once (version assigned at activation)](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: typed; dependency-ready.
-- References: WO-342: satisfied-by-close (met) — the recorded session's script, judge and fixture recording, which this order extends with two scenarios and runs at its handoff.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md](WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md)
 
 ### WO-343
 

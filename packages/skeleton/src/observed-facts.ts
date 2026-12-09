@@ -89,6 +89,46 @@ export const backgroundTaskKey = (id: string) => digest(id);
 /** Whether a state the host or the journal gives a task is a finished one. */
 export const terminalTaskState = (state: unknown) =>
   terminalStates.has(state as string);
+/** The task a host's notification names ahead of its summary, and its
+ * status. The key is the one its tool-use id's dispatch was journaled under,
+ * where `invoked` holds it, and its task id's own otherwise. The transcript's
+ * fold and the prompt hook's attribution both read a notice here. */
+export function taskNotice(
+  notice: string,
+  invoked: (invocationKey: string) => string | undefined,
+): { key: string | undefined; status: string | undefined } {
+  const metadata = notice.split("<summary>", 1)[0]!;
+  const named = (tag: string) =>
+    new RegExp(`<${tag}>([^<>]+)</${tag}>`).exec(metadata)?.[1];
+  const id = named("task-id");
+  const invocation = named("tool-use-id");
+  return {
+    key:
+      (invocation ? invoked(digest(invocation)) : undefined) ??
+      (id ? backgroundTaskKey(id) : undefined),
+    status: named("status"),
+  };
+}
+/** Whether a journal's rows hold the dispatch of the task under `key` and no
+ * end of it observed before `before`, a time in milliseconds. An end whose
+ * time cannot be read counts as an earlier one. */
+export function taskOpenBefore(
+  rows: readonly Row[],
+  key: string,
+  before: number,
+): boolean {
+  const task = rows.flatMap((row) =>
+    row.backgroundTask?.key === key ? [row.backgroundTask] : [],
+  );
+  return (
+    task.some((observation) => observation.dispatchedAt) &&
+    !task.some(
+      (observation) =>
+        terminalTaskState(observation.state) &&
+        !(Date.parse(observation.observedAt) >= before),
+    )
+  );
+}
 
 // Positive tool metadata projection: no prompts, results or native task IDs.
 // `agentId` is the worker whose call started the task, kept as a digest so a
@@ -681,14 +721,10 @@ function transcriptTasks(
       !notice.endsWith("</task-notification>")
     )
       return;
-    const metadata = notice.split("<summary>", 1)[0]!;
-    const id = /<task-id>([^<>]+)<\/task-id>/.exec(metadata)?.[1];
-    const invocation = /<tool-use-id>([^<>]+)<\/tool-use-id>/.exec(
-      metadata,
-    )?.[1];
-    const status = /<status>([^<>]+)<\/status>/.exec(metadata)?.[1];
-    const known = invocation ? invocations.get(digest(invocation)) : undefined;
-    const key = known?.key ?? (id ? digest(id) : undefined);
+    const { key, status } = taskNotice(
+      notice,
+      (invocation) => invocations.get(invocation)?.key,
+    );
     if (!key || !status || !terminalStates.has(status)) return;
     const eventId = `task-notice:${digest(`${key}:${status}`)}`;
     const previousAt = noticeTimes.get(eventId);
@@ -910,7 +946,10 @@ export function observeTypedCorrection(
     });
 }
 
-/** All failures are informational. Stop never returns a blocking decision. */
+/** All failures are informational: this returns the text of a hook's message
+ * and decides nothing. Where a Stop asks the host to continue an unfinished
+ * turn, the Stop path decides it from recorded state, and no failure here
+ * asks for one. */
 export function observationBoundary(
   root: string,
   scope: ObservationScope,
