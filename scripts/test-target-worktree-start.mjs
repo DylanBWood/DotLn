@@ -34,6 +34,7 @@ import {
 import { contributorConfiguredProgram } from "../packages/skeleton/dist/src/loadouts/contributor.js";
 import {
   cloneMapPath,
+  launchpadInvocation,
   orderHostRules,
   readTargetStart,
   registeredTargetWorktrees,
@@ -1440,6 +1441,49 @@ test("WO-210 a failed target final review records no target subject", () =>
       .at(-1);
     assert.equal(Object.hasOwn(event, "targetSubject"), false);
   }));
+
+// What a target order's reviewer is printed for its publishes: the
+// final-review briefing, printed in the target worktree, and the line its
+// passing final review prints. One fixture serves the four cases below. A
+// target session cannot run the launchpad checkout's relative spelling, which
+// would name a script under the target worktree, so both texts carry the
+// launchpad's script under its absolute path.
+let targetReviewTexts;
+const targetReviewPrinted = () =>
+  (targetReviewTexts ??= withFixture((f) => {
+    f.mapClone();
+    f.start();
+    write(f.target, "reviewed.txt", "Reviewed target change.\n");
+    git(f.target, "add", "reviewed.txt");
+    git(
+      f.target,
+      "-c",
+      "maintenance.auto=false",
+      "commit",
+      "-qm",
+      "fix: preserve reviewed source",
+    );
+    prepareFinalReview(f);
+    return {
+      briefing: f.ok(f.resume(["briefing"])),
+      pass: f.ok(f.resume(["final-review-result", "pass", ...actorArgs])),
+      targetPublish: `${launchpadInvocation(f.orderRoot, "worktree")} publish WO-999 --target-worktree`,
+    };
+  }));
+const relativePublish = "node scripts/worktree.mjs publish";
+for (const [rows, label, text] of [
+  [[5, 6], "a target order's final-review briefing", "briefing"],
+  [[7, 8], "the line a target order's passing final review prints", "pass"],
+]) {
+  test(`WO-343 criterion 2 row ${rows[0]}: ${label} gives the target's publish as the launchpad's script under its absolute path`, () => {
+    const printed = targetReviewPrinted();
+    assert.ok(printed[text].includes(printed.targetPublish), printed[text]);
+  });
+  test(`WO-343 criterion 2 row ${rows[1]}: ${label} holds no publish in the launchpad checkout's relative spelling`, () => {
+    const printed = targetReviewPrinted();
+    assert.ok(!printed[text].includes(relativePublish), printed[text]);
+  });
+}
 
 const launchpadSpellings = (f, t) => {
   const alias = join(f.base, "launchpad-alias");

@@ -3139,6 +3139,126 @@ for (const [role, phrase] of [
   });
 }
 
+// The publish commands the role roots name, read from the roots emit writes,
+// against the allow list emit writes beside them. Claude Code matches a Bash
+// rule against the start of a command, so a rule's shell pattern is the text
+// between its `Bash(` and the `*)` that ends it.
+const emittedFile = (path) => {
+  const file = harnessInstallation().files.find((entry) => entry.path === path);
+  assert.ok(file, `emit writes ${path}`);
+  return file.contents;
+};
+const emittedRoleRoot = (host, role) =>
+  emittedFile(`${host}/skills/dotln-${role}/SKILL.md`);
+const emittedShellPatterns = () =>
+  JSON.parse(emittedFile(".claude/settings.json")).permissions.allow.map(
+    (rule) => {
+      const pattern = /^Bash\((.*)\*\)$/su.exec(rule)?.[1];
+      assert.ok(pattern, `${rule} is a Bash rule that ends with a wildcard`);
+      return pattern;
+    },
+  );
+// The command a root names is the code span that ends with the publish's
+// flags, whatever program the root spells before them.
+const namedPublish = (root, flags) => {
+  const spans = root
+    .split(flags)
+    .slice(0, -1)
+    .map((before) => {
+      const start = before.lastIndexOf("`");
+      assert.ok(start >= 0, `${flags} stands in a code span`);
+      return `${before.slice(start + 1)}${flags}`;
+    });
+  assert.equal(spans.length, 1, `the root names one command with ${flags}`);
+  return spans[0];
+};
+// The command as a session types it: each placeholder once, each filled.
+const typedPublish = (command, values) => {
+  let typed = command;
+  for (const [placeholder, value] of Object.entries(values)) {
+    assert.equal(
+      command.split(placeholder).length,
+      2,
+      `${command} holds ${placeholder} once`,
+    );
+    typed = typed.replace(placeholder, value);
+  }
+  assert.doesNotMatch(typed, /[<>]/u, typed);
+  return typed;
+};
+const assertAdmitted = (typed) => {
+  const patterns = emittedShellPatterns();
+  assert.equal(
+    patterns.filter((pattern) => typed.startsWith(pattern)).length,
+    1,
+    `${JSON.stringify(typed)} begins with the shell pattern of one emitted rule of ${JSON.stringify(patterns)}`,
+  );
+};
+const reviewerPublishFlags =
+  " publish <id> --title <reviewed-title> --body-file <contained-committed-PR.md>";
+const reviewerPublish = `node scripts/worktree.mjs${reviewerPublishFlags}`;
+const declinedPublishOpening =
+  "A publish that a stop or the host declines is not tried again";
+
+for (const [row, host, label] of [
+  [1, ".claude", "Claude"],
+  [2, ".agents", "Codex"],
+])
+  test(`WO-343 criterion 1 row ${row}: the reviewer's root for ${label} names the reviewed branch's publish in the node spelling`, () => {
+    const root = emittedRoleRoot(host, "reviewer");
+    assert.ok(root.includes(`\`${reviewerPublish}\``), reviewerPublish);
+  });
+
+test("WO-343 criterion 1 row 3: none of the fourteen role roots names the reviewed branch's publish in the npm spelling", () => {
+  const roots = harnessInstallation().files.filter((file) =>
+    file.path.endsWith("/SKILL.md"),
+  );
+  assert.equal(roots.length, 14);
+  assert.deepEqual(
+    roots
+      .filter((file) => file.contents.includes("npm run worktree -- publish"))
+      .map((file) => file.path),
+    [],
+  );
+});
+
+test("WO-343 criterion 1 row 4: the publish the reviewer's root names, typed for an order, begins with the shell pattern of one emitted allow rule", () => {
+  for (const host of [".claude", ".agents"])
+    assertAdmitted(
+      typedPublish(
+        namedPublish(emittedRoleRoot(host, "reviewer"), reviewerPublishFlags),
+        {
+          "<id>": "WO-999",
+          "<reviewed-title>": "'A reviewed title'",
+          "<contained-committed-PR.md>": "docs/final-reviews/WO-999/PR.md",
+        },
+      ),
+    );
+});
+
+test("WO-343 criterion 1 row 5: the publish the planner's root names, typed for a pass, begins with the shell pattern of one emitted allow rule", () => {
+  for (const host of [".claude", ".agents"])
+    assertAdmitted(
+      typedPublish(
+        namedPublish(
+          emittedRoleRoot(host, "planner"),
+          " publish --title <title> --body-file <path>",
+        ),
+        {
+          "<title>": "'A planning pass'",
+          "<path>": "docs/planning/passes/PR.md",
+        },
+      ),
+    );
+});
+
+test("WO-343 criterion 1 row 6: the reviewer's root for Claude holds the sentence on a declined publish once", () => {
+  assert.equal(
+    emittedRoleRoot(".claude", "reviewer").split(declinedPublishOpening).length,
+    2,
+  );
+});
+
 test("WO-281 criterion 3: the final reviewer's root, as emit installs it on each host, says once and in the rule record's words that a changed standing passage its reader cannot follow returns to repair, and product 07 states the same clause", () => {
   const rule = sharedRuleText("document-kinds");
   // The clause is named here, so that a write-back which drops it from the

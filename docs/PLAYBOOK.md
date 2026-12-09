@@ -474,10 +474,12 @@ Choose the title's gitmoji from the full catalog to suit the actual change;
 give specific, expressive choices consideration beyond the usual defaults.
 
 After the reviewed commit exists, the final reviewer invokes the bounded PR
-publisher with a committed body file inside the worktree:
+publisher with a committed body file inside the worktree. The command is
+written in the node spelling, which the emitted allow rule admits
+([decision](evidence/WO-343/decisions.md#wo-343-d002--the-publish-run-in-the-launchpad-checkout-is-written-in-the-node-spelling "Core evidence")):
 
 ```bash
-npm run worktree -- publish WO-NNN --title '<reviewed title>' --body-file <contained-reviewed-body-path>
+node scripts/worktree.mjs publish WO-NNN --title '<reviewed title>' --body-file <contained-reviewed-body-path>
 ```
 
 The publisher runs the release-surface preflight, validates the subject's
@@ -722,7 +724,7 @@ npm run resume -- fix                    # emits original WO + failing VER paths
 npm run resume -- repair-complete --harness <harness> --harness-version <version> --model <model> --effort <effort> --source <source>
 npm run resume -- final-review
 npm run resume -- final-review-result pass|fail --harness <harness> --harness-version <version> --model <model> --effort <effort> --source <source>
-npm run worktree -- publish WO-00N --title '<title>' --body-file <contained-reviewed-body-path>
+node scripts/worktree.mjs publish WO-00N --title '<title>' --body-file <contained-reviewed-body-path> # the spelling the emitted allow rule admits
 cd <main>
 npm run release -- close WO-00N --publish # run once; explicit tag + Release authority; also retry
 ```
