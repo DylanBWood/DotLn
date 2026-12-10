@@ -9,7 +9,7 @@
 - [x] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **final-reviewed**
 - [x] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **final-reviewed**
 - [x] [WO-343] — A reviewer is told to publish in the spelling the host admits · **final-reviewed**
-- [ ] [WO-299] — The status command reads a long gate record a tree at a time · **queued**
+- [x] [WO-299] — The status command reads a long gate record a tree at a time · **final-reviewed**
 - [ ] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **queued**
 - [ ] [WO-318] — A planning dispatch keeps an accepted worker cap · **queued**
 - [ ] [WO-307] — A read of gate evidence starts nothing · **queued**
@@ -46,23 +46,6 @@ None.
 None.
 
 ## Open
-
-### WO-299
-
-[WO-299 — The status command reads a long gate record a tree at a time (version assigned at activation)](WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md](WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md)
 
 ### WO-301
 

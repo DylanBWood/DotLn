@@ -64695,6 +64695,14 @@
           "reopenWhen": "WO-299's trigger occurs, or a command of the kit other than the Stop hook is reported slow and its profile shows this read.",
           "targets": [],
           "at": "2026-12-03T16:23:39.560Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The row's first condition occurred: WO-299's trigger fired on 2026-12-03 (WO-299-D001), and WO-299 took the whole-record read out of the plain status command, whose meter now scans the record one archive at a time (v1.13.2). A search at WO-299's reviewed tree lists seventeen other calls of readGateChecks in fourteen files that pass no tree and still parse every archive, among them scripts/measure-gates.mjs, the correct action of scripts/resume.mjs and the dispatched Stop's two readers, which FUP-04959ccf4eefeac9 holds (WO-299-D029). Deferred again on the condition that remains. [WO-299's final review (docs/final-reviews/WO-299/FINAL-001.md)]",
+          "reopenWhen": "A command of the kit other than the Stop hook is reported slow or is stopped for memory, and its profile shows this read.",
+          "targets": [],
+          "at": "2026-12-10T15:53:54.738Z"
         }
       ]
     },
@@ -64948,6 +64956,13 @@
           "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
           "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
           "missing": false
+        },
+        {
+          "hash": "7212aef5a0b513d58d58c8fc99edf8c079ef706fc26c394ed55611081f5d8abe",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -64982,6 +64997,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-09T15:23:37.945Z"
+        },
+        {
+          "sourceRevision": 6,
+          "status": "open",
+          "reason": "Met again in WO-299's final review on Claude Code 2.1.341: the session's redirect into the scratchpad the host printed for it was refused as an outside-project write with no equipped grant for the reviewer, and the reviewer wrote to DotLn session scratch instead (WO-299-D028). The row's earlier records are on 2.1.337, 2.1.339 and 2.1.340. [WO-299's final review (docs/final-reviews/WO-299/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-10T15:53:54.773Z"
         }
       ]
     },
@@ -65879,6 +65902,37 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-09T15:37:25.508Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-ef0a1cb0ac1d3090",
+      "key": "decision:docs/evidence/WO-299/decisions.md#wo-299-d022",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "16d2063a1a262178d4ea50f33be1dc6a7fc9b7a9b25d011c34b73106c146383c",
+          "ref": "docs/evidence/WO-299/decisions.md#wo-299-d022--the-wait-for-the-operators-restart-counted-as-worked-time-and-passed-the-dispatch-bound-the-operators-reply-authorizes-the-remaining-work-up-to-12-h-0-min-worked",
+          "title": "WO-299-D022: The dispatch bound's idle meter, idleTime in scripts/lib/dispatch-bound.mjs, counts as worked the wait after a SubagentStop row written after a turn's end with no call open, so an…",
+          "summary": "{ \"id\": \"WO-299-D022\", \"date\": \"2026-12-09\", \"dispatch\": \"resume: next on WO-299, after the operator restarted the file-events daemon\", \"decision\": \"The operator restarted the file-events daemon and said so at 04:00 UTC: at 04:01 UTC ps showed a new fseventsd, pid 79457, running for 1 min 59 s at 8,672 KiB. The dispatch standing then read 10 h 33 min worked and 11 h 28 min elapsed of the 8 h 0 min bound, exceeded on worked time; at 22:34 UTC it had read 5 h 7 min worked. The meter counts a gap as idle only when it begins at a turn's end row. The session's journal holds the turn's end rows at 22:39:54 UTC, a SubagentStop row at 22:43:00 UTC, and next the operator's prompt at 04:00:19 UTC. The",
+          "missing": false
+        },
+        {
+          "hash": "dc0e1d600eaa00cda87d3eca8511da576e90b6832108a35f64d8351bd329fa23",
+          "ref": "docs/evidence/WO-299/decisions.md#wo-299-d022--the-wait-for-the-operators-restart-counted-as-worked-time-and-passed-the-dispatch-bound-the-operators-reply-authorizes-the-remaining-work-up-to-12-h-0-min-worked",
+          "title": "WO-299-D022: The dispatch bound's idle meter, idleTime in scripts/lib/dispatch-bound.mjs, counts as worked the wait after a SubagentStop row written after a turn's end with no call open, so an…",
+          "summary": "{ \"id\": \"WO-299-D022\", \"date\": \"2026-12-09\", \"dispatch\": \"resume: next on WO-299, after the operator restarted the file-events daemon\", \"decision\": \"The operator restarted the file-events daemon and said so at 04:00 UTC: at 04:01 UTC ps showed a new fseventsd, pid 79457, running for 1 min 59 s at 8,672 KiB. The dispatch standing then read 10 h 33 min worked and 11 h 28 min elapsed of the 8 h 0 min bound, exceeded on worked time; at 22:34 UTC it had read 5 h 7 min worked. The meter counts a gap as idle only when it begins at a turn's end row. The session's journal holds the turn's end rows at 22:39:54 UTC, a SubagentStop row at 22:43:00 UTC, and next the operator's prompt at 04:00:19 UTC. The",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "open",
+          "reason": "Boarded by WO-299's executor when an operator's wait of 5 h 17 min counted as worked time and carried the dispatch past its bound (WO-299-D022). WO-299's final review read idleTime in scripts/lib/dispatch-bound.mjs: a gap is idle only where it begins at a turn's end, so the wait after a later SubagentStop row counts as worked. The review ran no case on it. No order allocates it. [WO-299's final review (docs/final-reviews/WO-299/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-10T15:53:54.756Z"
         }
       ]
     }
