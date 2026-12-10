@@ -1,0 +1,791 @@
+{
+  "revision": "75d5eecc4111d1abd4f80f667b7ed9f623d2cf54",
+  "sources": {
+    "scripts/lib/meta.mjs": "aadcddf8a692d45f0aac1a031369cef0714f4a98",
+    "packages/skeleton/src/gate-evidence.mjs": "f71338c1abc5c85949297663efd316f56e73a4f4"
+  },
+  "input": "3826a69ff0b17c41975b52f64883b2d609c46e3d34ca1f5759b47b618092d966",
+  "now": "2026-09-22T00:00:00.000Z",
+  "record": {
+    "figures": {
+      "orders": [
+        {
+          "workOrder": "WO-801",
+          "gateMs": 120000,
+          "fastGateMs": 120000,
+          "gateStepCount": 4,
+          "boundStops": {
+            "count": 0,
+            "stops": []
+          },
+          "afterStop": [],
+          "dispatches": []
+        },
+        {
+          "workOrder": "WO-802",
+          "gateMs": 550000,
+          "fastGateMs": 90000,
+          "gateStepCount": 6,
+          "boundStops": {
+            "count": 0,
+            "stops": []
+          },
+          "afterStop": [],
+          "dispatches": []
+        },
+        {
+          "workOrder": "WO-803",
+          "gateMs": 200000,
+          "fastGateMs": 200000,
+          "gateStepCount": 5,
+          "boundStops": {
+            "count": 0,
+            "stops": []
+          },
+          "afterStop": [],
+          "dispatches": []
+        },
+        {
+          "workOrder": "WO-804",
+          "gateMs": 1000000,
+          "fastGateMs": 300000,
+          "gateStepCount": 3,
+          "boundStops": {
+            "count": 0,
+            "stops": []
+          },
+          "afterStop": [],
+          "dispatches": []
+        },
+        {
+          "workOrder": "WO-805",
+          "gateMs": 11800,
+          "fastGateMs": 5000,
+          "gateStepCount": 3,
+          "boundStops": {
+            "count": 2,
+            "stops": [
+              {
+                "metric": "wallClockMs",
+                "value": 30000000,
+                "bound": 28800000,
+                "exceeded": [
+                  {
+                    "metric": "wallClockMs",
+                    "value": 30000000,
+                    "bound": 28800000
+                  }
+                ],
+                "at": "2026-09-20T11:30:00.000Z",
+                "workOrder": "WO-805",
+                "role": "executor",
+                "source": "gate"
+              },
+              {
+                "metric": "completeRuns",
+                "value": 4,
+                "bound": 3,
+                "exceeded": [
+                  {
+                    "metric": "completeRuns",
+                    "value": 4,
+                    "bound": 3
+                  }
+                ],
+                "at": "2026-09-20T11:45:00.000Z",
+                "workOrder": "WO-805",
+                "role": "verifier",
+                "source": "gate"
+              }
+            ]
+          },
+          "afterStop": [
+            {
+              "at": "2026-09-20T11:30:00.000Z",
+              "metric": "wallClockMs",
+              "exceeded": [
+                {
+                  "metric": "wallClockMs",
+                  "value": 30000000,
+                  "bound": 28800000
+                }
+              ],
+              "nextEvent": "ImplementationReady",
+              "delayMs": 3600000
+            },
+            {
+              "at": "2026-09-20T11:45:00.000Z",
+              "metric": "completeRuns",
+              "exceeded": [
+                {
+                  "metric": "completeRuns",
+                  "value": 4,
+                  "bound": 3
+                }
+              ],
+              "nextEvent": "ImplementationReady",
+              "delayMs": 2700000
+            }
+          ],
+          "dispatches": [
+            {
+              "role": "executor",
+              "boundStops": {
+                "count": 1,
+                "stops": [
+                  {
+                    "metric": "wallClockMs",
+                    "value": 30000000,
+                    "bound": 28800000,
+                    "exceeded": [
+                      {
+                        "metric": "wallClockMs",
+                        "value": 30000000,
+                        "bound": 28800000
+                      }
+                    ],
+                    "at": "2026-09-20T11:30:00.000Z",
+                    "workOrder": "WO-805",
+                    "role": "executor",
+                    "source": "gate"
+                  }
+                ]
+              },
+              "afterStop": [
+                {
+                  "at": "2026-09-20T11:30:00.000Z",
+                  "metric": "wallClockMs",
+                  "exceeded": [
+                    {
+                      "metric": "wallClockMs",
+                      "value": 30000000,
+                      "bound": 28800000
+                    }
+                  ],
+                  "nextEvent": "ImplementationReady",
+                  "delayMs": 3600000
+                }
+              ]
+            },
+            {
+              "role": "verifier",
+              "boundStops": {
+                "count": 1,
+                "stops": [
+                  {
+                    "metric": "completeRuns",
+                    "value": 4,
+                    "bound": 3,
+                    "exceeded": [
+                      {
+                        "metric": "completeRuns",
+                        "value": 4,
+                        "bound": 3
+                      }
+                    ],
+                    "at": "2026-09-20T11:45:00.000Z",
+                    "workOrder": "WO-805",
+                    "role": "verifier",
+                    "source": "gate"
+                  }
+                ]
+              },
+              "afterStop": [
+                {
+                  "at": "2026-09-20T11:45:00.000Z",
+                  "metric": "completeRuns",
+                  "exceeded": [
+                    {
+                      "metric": "completeRuns",
+                      "value": 4,
+                      "bound": 3
+                    }
+                  ],
+                  "nextEvent": "ImplementationReady",
+                  "delayMs": 2700000
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "costReconciliation": [
+        {
+          "workOrder": "WO-801",
+          "observedRows": [
+            {
+              "checkId": "npm test",
+              "recordedAt": "2026-09-20T01:00:00.000Z",
+              "durationMs": 120000,
+              "exitCode": 0,
+              "evidenceRef": "host-gate:801a",
+              "executionMode": "fresh"
+            }
+          ],
+          "ceilingMs": 300000,
+          "outcome": "met",
+          "planningInput": null
+        },
+        {
+          "workOrder": "WO-802",
+          "observedRows": [
+            {
+              "checkId": "npm test",
+              "recordedAt": "2026-09-20T02:00:00.000Z",
+              "durationMs": 60000,
+              "exitCode": 1,
+              "evidenceRef": "host-gate:802a",
+              "executionMode": "fresh"
+            },
+            {
+              "checkId": "npm test",
+              "recordedAt": "2026-09-20T02:30:00.000Z",
+              "durationMs": 90000,
+              "exitCode": 0,
+              "evidenceRef": "host-gate:802b",
+              "executionMode": "fresh"
+            },
+            {
+              "checkId": "npm run test:full",
+              "recordedAt": "2026-09-20T03:00:00.000Z",
+              "durationMs": 400000,
+              "exitCode": 0,
+              "evidenceRef": "host-gate:802c",
+              "executionMode": "fresh"
+            }
+          ],
+          "ceilingMs": 300000,
+          "outcome": "shortfall",
+          "planningInput": "Measured fresh gate exceeds the promised limit; reconsider at planning."
+        },
+        {
+          "workOrder": "WO-803",
+          "observedRows": [
+            {
+              "checkId": "npm test",
+              "recordedAt": "2026-09-20T04:00:00.000Z",
+              "durationMs": 200000,
+              "exitCode": 0,
+              "evidenceRef": "host-gate:803a",
+              "executionMode": "composed"
+            }
+          ],
+          "ceilingMs": 300000,
+          "outcome": "unknown",
+          "planningInput": null
+        },
+        {
+          "workOrder": "WO-804",
+          "observedRows": [
+            {
+              "checkId": "npm test",
+              "recordedAt": "2026-09-20T06:00:00.000Z",
+              "durationMs": 700000,
+              "exitCode": 0,
+              "evidenceRef": "host-gate:804x",
+              "executionMode": "fresh"
+            },
+            {
+              "checkId": "npm test",
+              "recordedAt": "2026-09-20T06:30:00.000Z",
+              "durationMs": 300000,
+              "exitCode": 0,
+              "evidenceRef": "host-gate:804y"
+            }
+          ],
+          "ceilingMs": 600000,
+          "outcome": "shortfall",
+          "planningInput": "Measured fresh gate exceeds the promised limit; reconsider at planning."
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "fastGateMs",
+          "scope": "WO-805",
+          "value": 5000,
+          "ceiling": 4500,
+          "verdict": "breach"
+        }
+      ],
+      "decisionConditions": [
+        {
+          "decision": "WO-805-D001",
+          "values": [
+            5000
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D002",
+          "values": [
+            5000
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D003",
+          "values": [
+            11800
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D004",
+          "values": [
+            11800
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D005",
+          "values": [
+            3,
+            3
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D006",
+          "values": [
+            3,
+            3
+          ],
+          "holds": true
+        }
+      ],
+      "reopenCandidates": [
+        {
+          "decision": "WO-805-D001",
+          "condition": {
+            "metric": "fastGateMs",
+            "operator": ">=",
+            "value": 5000
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D002",
+          "condition": {
+            "metric": "fastGateMs",
+            "operator": "<",
+            "value": 5001
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D003",
+          "condition": {
+            "metric": "gateMs",
+            "operator": ">=",
+            "value": 11800
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D004",
+          "condition": {
+            "metric": "gateMs",
+            "operator": "<",
+            "value": 11801
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D005",
+          "condition": {
+            "metric": "gateStepCount",
+            "operator": ">=",
+            "value": 3,
+            "consecutive": 2
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D006",
+          "condition": {
+            "metric": "gateStepCount",
+            "operator": "<",
+            "value": 4,
+            "consecutive": 2
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        }
+      ]
+    },
+    "health": "Process health: 1 budget breaches; WO-805 tokens unavailable; first verification failed in 0 of the 4 closed orders counted (fewer than eight); 6 reopen candidates; unset limits remain unset."
+  },
+  "hotIndexOnly": {
+    "figures": {
+      "orders": [
+        {
+          "workOrder": "WO-801",
+          "gateMs": null,
+          "fastGateMs": null,
+          "gateStepCount": null,
+          "boundStops": {
+            "count": 0,
+            "stops": []
+          },
+          "afterStop": [],
+          "dispatches": []
+        },
+        {
+          "workOrder": "WO-802",
+          "gateMs": 90000,
+          "fastGateMs": 90000,
+          "gateStepCount": 5,
+          "boundStops": {
+            "count": 0,
+            "stops": []
+          },
+          "afterStop": [],
+          "dispatches": []
+        },
+        {
+          "workOrder": "WO-803",
+          "gateMs": null,
+          "fastGateMs": null,
+          "gateStepCount": null,
+          "boundStops": {
+            "count": 0,
+            "stops": []
+          },
+          "afterStop": [],
+          "dispatches": []
+        },
+        {
+          "workOrder": "WO-804",
+          "gateMs": 1000000,
+          "fastGateMs": 300000,
+          "gateStepCount": 3,
+          "boundStops": {
+            "count": 0,
+            "stops": []
+          },
+          "afterStop": [],
+          "dispatches": []
+        },
+        {
+          "workOrder": "WO-805",
+          "gateMs": 11800,
+          "fastGateMs": 5000,
+          "gateStepCount": 3,
+          "boundStops": {
+            "count": 2,
+            "stops": [
+              {
+                "metric": "wallClockMs",
+                "value": 30000000,
+                "bound": 28800000,
+                "exceeded": [
+                  {
+                    "metric": "wallClockMs",
+                    "value": 30000000,
+                    "bound": 28800000
+                  }
+                ],
+                "at": "2026-09-20T11:30:00.000Z",
+                "workOrder": "WO-805",
+                "role": "executor",
+                "source": "gate"
+              },
+              {
+                "metric": "completeRuns",
+                "value": 4,
+                "bound": 3,
+                "exceeded": [
+                  {
+                    "metric": "completeRuns",
+                    "value": 4,
+                    "bound": 3
+                  }
+                ],
+                "at": "2026-09-20T11:45:00.000Z",
+                "workOrder": "WO-805",
+                "role": "verifier",
+                "source": "gate"
+              }
+            ]
+          },
+          "afterStop": [
+            {
+              "at": "2026-09-20T11:30:00.000Z",
+              "metric": "wallClockMs",
+              "exceeded": [
+                {
+                  "metric": "wallClockMs",
+                  "value": 30000000,
+                  "bound": 28800000
+                }
+              ],
+              "nextEvent": "ImplementationReady",
+              "delayMs": 3600000
+            },
+            {
+              "at": "2026-09-20T11:45:00.000Z",
+              "metric": "completeRuns",
+              "exceeded": [
+                {
+                  "metric": "completeRuns",
+                  "value": 4,
+                  "bound": 3
+                }
+              ],
+              "nextEvent": "ImplementationReady",
+              "delayMs": 2700000
+            }
+          ],
+          "dispatches": [
+            {
+              "role": "executor",
+              "boundStops": {
+                "count": 1,
+                "stops": [
+                  {
+                    "metric": "wallClockMs",
+                    "value": 30000000,
+                    "bound": 28800000,
+                    "exceeded": [
+                      {
+                        "metric": "wallClockMs",
+                        "value": 30000000,
+                        "bound": 28800000
+                      }
+                    ],
+                    "at": "2026-09-20T11:30:00.000Z",
+                    "workOrder": "WO-805",
+                    "role": "executor",
+                    "source": "gate"
+                  }
+                ]
+              },
+              "afterStop": [
+                {
+                  "at": "2026-09-20T11:30:00.000Z",
+                  "metric": "wallClockMs",
+                  "exceeded": [
+                    {
+                      "metric": "wallClockMs",
+                      "value": 30000000,
+                      "bound": 28800000
+                    }
+                  ],
+                  "nextEvent": "ImplementationReady",
+                  "delayMs": 3600000
+                }
+              ]
+            },
+            {
+              "role": "verifier",
+              "boundStops": {
+                "count": 1,
+                "stops": [
+                  {
+                    "metric": "completeRuns",
+                    "value": 4,
+                    "bound": 3,
+                    "exceeded": [
+                      {
+                        "metric": "completeRuns",
+                        "value": 4,
+                        "bound": 3
+                      }
+                    ],
+                    "at": "2026-09-20T11:45:00.000Z",
+                    "workOrder": "WO-805",
+                    "role": "verifier",
+                    "source": "gate"
+                  }
+                ]
+              },
+              "afterStop": [
+                {
+                  "at": "2026-09-20T11:45:00.000Z",
+                  "metric": "completeRuns",
+                  "exceeded": [
+                    {
+                      "metric": "completeRuns",
+                      "value": 4,
+                      "bound": 3
+                    }
+                  ],
+                  "nextEvent": "ImplementationReady",
+                  "delayMs": 2700000
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "costReconciliation": [
+        {
+          "workOrder": "WO-801",
+          "observedRows": [],
+          "ceilingMs": 300000,
+          "outcome": "unknown",
+          "planningInput": null
+        },
+        {
+          "workOrder": "WO-802",
+          "observedRows": [
+            {
+              "checkId": "npm test",
+              "recordedAt": "2026-09-20T02:30:00.000Z",
+              "durationMs": 90000,
+              "exitCode": 0,
+              "evidenceRef": "host-gate:802b",
+              "executionMode": "fresh"
+            }
+          ],
+          "ceilingMs": 300000,
+          "outcome": "met",
+          "planningInput": null
+        },
+        {
+          "workOrder": "WO-803",
+          "observedRows": [],
+          "ceilingMs": 300000,
+          "outcome": "unknown",
+          "planningInput": null
+        },
+        {
+          "workOrder": "WO-804",
+          "observedRows": [
+            {
+              "checkId": "npm test",
+              "recordedAt": "2026-09-20T06:00:00.000Z",
+              "durationMs": 700000,
+              "exitCode": 0,
+              "evidenceRef": "host-gate:804x",
+              "executionMode": "fresh"
+            },
+            {
+              "checkId": "npm test",
+              "recordedAt": "2026-09-20T06:30:00.000Z",
+              "durationMs": 300000,
+              "exitCode": 0,
+              "evidenceRef": "host-gate:804y"
+            }
+          ],
+          "ceilingMs": 600000,
+          "outcome": "shortfall",
+          "planningInput": "Measured fresh gate exceeds the promised limit; reconsider at planning."
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "fastGateMs",
+          "scope": "WO-805",
+          "value": 5000,
+          "ceiling": 4500,
+          "verdict": "breach"
+        }
+      ],
+      "decisionConditions": [
+        {
+          "decision": "WO-805-D001",
+          "values": [
+            5000
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D002",
+          "values": [
+            5000
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D003",
+          "values": [
+            11800
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D004",
+          "values": [
+            11800
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D005",
+          "values": [
+            3,
+            3
+          ],
+          "holds": true
+        },
+        {
+          "decision": "WO-805-D006",
+          "values": [
+            3,
+            3
+          ],
+          "holds": true
+        }
+      ],
+      "reopenCandidates": [
+        {
+          "decision": "WO-805-D001",
+          "condition": {
+            "metric": "fastGateMs",
+            "operator": ">=",
+            "value": 5000
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D002",
+          "condition": {
+            "metric": "fastGateMs",
+            "operator": "<",
+            "value": 5001
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D003",
+          "condition": {
+            "metric": "gateMs",
+            "operator": ">=",
+            "value": 11800
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D004",
+          "condition": {
+            "metric": "gateMs",
+            "operator": "<",
+            "value": 11801
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D005",
+          "condition": {
+            "metric": "gateStepCount",
+            "operator": ">=",
+            "value": 3,
+            "consecutive": 2
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        },
+        {
+          "decision": "WO-805-D006",
+          "condition": {
+            "metric": "gateStepCount",
+            "operator": "<",
+            "value": 4,
+            "consecutive": 2
+          },
+          "path": "docs/evidence/WO-805/decisions.md"
+        }
+      ]
+    },
+    "health": "Process health: 1 budget breaches; WO-805 tokens unavailable; first verification failed in 0 of the 4 closed orders counted (fewer than eight); 6 reopen candidates; unset limits remain unset."
+  }
+}

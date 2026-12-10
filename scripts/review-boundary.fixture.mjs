@@ -1,6 +1,6 @@
 // Loaded only by disposable public-command fixtures through NODE_OPTIONS.
 // Each mutation selects one alternate observation at the named boundary.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
 
@@ -9,7 +9,12 @@ const recorder = "/scripts/lib/review-worker.mjs";
 const transport = "/dist/src/worker-transport.js";
 
 export async function park(observed) {
-  writeFileSync(control.ready, JSON.stringify(observed));
+  // The case parses the file as soon as it exists, so it is written whole
+  // under another name and moved into place: a file opened and then written
+  // can be read empty in between.
+  const partial = control.ready + ".partial";
+  writeFileSync(partial, JSON.stringify(observed));
+  renameSync(partial, control.ready);
   const deadline = Date.now() + 20_000;
   while (!existsSync(control.go) && Date.now() < deadline) await delay(10);
   if (!existsSync(control.go)) throw new Error("fixture rendezvous expired");

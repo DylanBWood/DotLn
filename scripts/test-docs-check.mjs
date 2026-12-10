@@ -61,7 +61,7 @@ import {
   privatePathRule,
   withoutHomeDirectories,
 } from "./lib/private-paths.mjs";
-import { readDecisions } from "./lib/meta.mjs";
+import { markdownHeadings, readDecisions } from "./lib/meta.mjs";
 import {
   documentKinds,
   documentReport,
@@ -3155,6 +3155,18 @@ test("handwritten and generated full decision anchors pass; short-form anchors a
   const failures = f.check().failures.join("\n");
   assert.match(failures, /missing anchor/);
   assert.match(failures, /missing file/);
+});
+
+test("a heading that ends in punctuation after a space keeps the hyphen GitHub gives its anchor, the one the decisions index writes", (t) => {
+  const f = fixture(t);
+  const target = '# Decisions\n\n## WO-999-D002 — a message after "error: "\n';
+  f.write("docs/target.md", target);
+  const anchor = "wo-999-d002--a-message-after-error-";
+  assert.equal(markdownHeadings(target).at(-1).anchor, anchor);
+  f.write("docs/index.md", `[decision](target.md#${anchor})\n`);
+  assert.deepEqual(f.check().failures, []);
+  f.write("docs/index.md", `[decision](target.md#${anchor.slice(0, -1)})\n`);
+  assert.match(f.check().failures.join("\n"), /missing anchor/);
 });
 
 test("references, balanced destinations, duplicate headings, HTML anchors and line URLs", (t) => {

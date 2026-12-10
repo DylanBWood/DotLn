@@ -41,7 +41,7 @@ import {
 } from "./target-record-reader.mjs";
 import { completedPhaseAttempts, orderJudgments } from "./control-time.mjs";
 import { projectActor } from "./control-actor.mjs";
-import { readGateChecks } from "./gate-evidence.mjs";
+import { byRecordedAt, scanGateChecks } from "./gate-evidence.mjs";
 import {
   markdownHeadings as documentHeadings,
   markdownJsonBlocks,
@@ -1764,6 +1764,39 @@ export function planCostText(table) {
   return prettyJson(table);
 }
 
+/** A gate row as the meter reads it: the fields `collectMeta` and
+ * `reconcileCost` read, with of a timeline each task's `executed` alone and
+ * of a dispatch bound its role alone. The rest of a row is a gate's detail,
+ * most of the record's bytes, which no figure here reads. A row or a task
+ * that is not an object, which no writer records, is kept as it is, so a
+ * read of it fails, or does not, as on the whole row.
+ * @param {any} row */
+export function meterGateRow(row) {
+  if (row === null || typeof row !== "object") return row;
+  return {
+    workOrder: row.workOrder,
+    checkId: row.checkId,
+    recordedAt: row.recordedAt,
+    executed: row.executed,
+    exitCode: row.exitCode,
+    durationMs: row.durationMs,
+    freshSuites: row.freshSuites,
+    reusedSuites: row.reusedSuites,
+    taskTimeline: Array.isArray(row.taskTimeline)
+      ? row.taskTimeline.map((task) =>
+          task !== null && typeof task === "object"
+            ? { executed: task.executed }
+            : task,
+        )
+      : undefined,
+    boundStop: row.boundStop,
+    dispatchBound: row.dispatchBound && { role: row.dispatchBound.role },
+    role: row.role,
+    executionMode: row.executionMode,
+    evidenceRef: row.evidenceRef,
+  };
+}
+
 /** Reconcile an explicit cost promise against recorded outcomes. Ambiguous prose
  * and absent measurements stay unknown; this projection never grants or refuses. */
 export function reconcileCost(workOrder, cost, gateRows, observedAt) {
@@ -1822,9 +1855,16 @@ export function reconcileCost(workOrder, cost, gateRows, observedAt) {
   };
 }
 
+/** The meter's observation of a root. `reduceGateRow` stands in for the
+ * meter's own reduction of each gate row, for a case that observes when the
+ * rows are reduced; the figures read what it returns. */
 export async function collectMeta(
   root,
-  { now = new Date().toISOString(), previousEdition } = {},
+  {
+    now = new Date().toISOString(),
+    previousEdition,
+    reduceGateRow = meterGateRow,
+  } = {},
 ) {
   const control = readControl(root),
     budgets = readBudgets(root),
@@ -1890,7 +1930,12 @@ export async function collectMeta(
   } catch {
     /* Missing compilation is explicit, never inferred from prose bytes. */
   }
-  const checks = readGateChecks(root);
+  // Each gate row is reduced to what the meter reads as the scan hands it
+  // on, so a long record's detail is never held whole; the rows are then
+  // put in the whole reader's own order.
+  const checks = [];
+  scanGateChecks(root, (row) => checks.push(reduceGateRow(row)));
+  checks.sort(byRecordedAt);
   const titles = mergedSubjects(root, 100);
   // How an order's judgments ended, read from the control fold and the
   // decisions, so an order whose journals are gone still has them (WO-172).

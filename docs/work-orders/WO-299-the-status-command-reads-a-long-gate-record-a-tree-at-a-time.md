@@ -1,4 +1,4 @@
-# WO-299 — The status command reads a long gate record a tree at a time (version assigned at activation)
+# WO-299 — The status command reads a long gate record a tree at a time (v1.13.2)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).
