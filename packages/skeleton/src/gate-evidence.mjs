@@ -1105,9 +1105,19 @@ export function gateCodeIdentity(root, revision) {
  * by tree for reuse and meter history. Suite stdout is not an evidence field.
  */
 export const gateCacheRows = 256;
+/** A gate row's identity: its own JSON text. The writer's merge, the whole
+ * reader and the scan each hold one row for each identity.
+ * @param {GateCheck} row */
+export const gateRowIdentity = (row) => JSON.stringify(row);
+/** The whole reader's order: by the time each row was recorded, a row with
+ * no time first. The sort is stable, so rows recorded at the same time keep
+ * the order they were read in.
+ * @param {GateCheck} a @param {GateCheck} b */
+export const byRecordedAt = (a, b) =>
+  (a.recordedAt ?? "").localeCompare(b.recordedAt ?? "");
 /** @param {GateCheck[]} rows */
 const uniqueChecks = (rows) => [
-  ...new Map(rows.map((row) => [JSON.stringify(row), row])).values(),
+  ...new Map(rows.map((row) => [gateRowIdentity(row), row])).values(),
 ];
 /** @param {string} root */
 const archiveDirectory = (root) =>
@@ -1119,15 +1129,14 @@ function readChecksFile(path) {
   if (!Array.isArray(rows)) throw new Error("Malformed host gate evidence");
   return rows;
 }
-/** @param {string} root @param {(path: string) => GateCheck[]} readFile
- * @param {string} [treeHash] @returns {GateCheck[]} */
-function readGateRecord(root, readFile, treeHash) {
-  const path = checksPath(root);
-  // Writers archive evictions before replacing the hot index. Reading the
-  // hot rows first therefore cannot miss a row moved during this observation.
-  const hot = readFile(path);
+/** The archive files of the record, in the directory's order: one tree's
+ * archive where a tree is named, otherwise every file named as a tree's
+ * archive or the legacy one. The writer's temporary files and any other
+ * file in the directory are none of them.
+ * @param {string} root @param {string} [treeHash] @returns {string[]} */
+function archiveNames(root, treeHash) {
   const directory = archiveDirectory(root);
-  const archives = treeHash
+  return treeHash
     ? /^[a-f0-9]{40,64}$/.test(treeHash)
       ? [`${treeHash}.json`]
       : []
@@ -1136,17 +1145,62 @@ function readGateRecord(root, readFile, treeHash) {
           /^(?:[a-f0-9]{40,64}|legacy)\.json$/.test(name),
         )
       : [];
+}
+/** @param {string} root @param {(path: string) => GateCheck[]} readFile
+ * @param {string} [treeHash] @returns {GateCheck[]} */
+function readGateRecord(root, readFile, treeHash) {
+  const path = checksPath(root);
+  // Writers archive evictions before replacing the hot index. Reading the
+  // hot rows first therefore cannot miss a row moved during this observation.
+  const hot = readFile(path);
+  const directory = archiveDirectory(root);
   const rows = uniqueChecks([
-    ...archives.flatMap((name) => readFile(join(directory, name))),
+    ...archiveNames(root, treeHash).flatMap((name) =>
+      readFile(join(directory, name)),
+    ),
     ...hot,
   ]);
   return (
     treeHash ? rows.filter((row) => row.treeHash === treeHash) : rows
-  ).sort((a, b) => (a.recordedAt ?? "").localeCompare(b.recordedAt ?? ""));
+  ).sort(byRecordedAt);
 }
 /** @param {string} root @param {string} [treeHash] @returns {GateCheck[]} */
 export function readGateChecks(root, treeHash) {
   return readGateRecord(root, readChecksFile, treeHash);
+}
+
+/** The whole record's rows handed to `visit` one at a time, for a caller
+ * that keeps a few fields of each and so never holds the record: a
+ * checkout that has run many gates keeps an archive for every tree it
+ * judged, and the rows whole take several times their bytes on disk in
+ * memory. The hot index is read first and kept; each archive is then read,
+ * its rows handed on and the archive let go before the next is read; the
+ * kept hot rows come last. A row both an archive and the hot index hold is
+ * handed on once, where `readGateChecks` places it before sorting. The rows
+ * come in the files' order, not by the time each was recorded. A file that
+ * cannot be read throws as it does for `readGateChecks`, after the rows of
+ * the files read before it were handed on.
+ * @param {string} root @param {(row: GateCheck) => void} visit */
+export function scanGateChecks(root, visit) {
+  // Writers archive evictions before replacing the hot index. Reading the
+  // hot rows first therefore cannot miss a row moved during the scan.
+  const hot = readChecksFile(checksPath(root));
+  const directory = archiveDirectory(root);
+  // A row's identity is the one the writer's merge and the whole reader
+  // hold; the scan keeps a digest of each, not the bytes.
+  const seen = new Set();
+  /** @param {GateCheck} row */
+  const once = (row) => {
+    const identity = createHash("sha256")
+      .update(gateRowIdentity(row))
+      .digest("base64");
+    if (seen.has(identity)) return;
+    seen.add(identity);
+    visit(row);
+  };
+  for (const name of archiveNames(root))
+    for (const row of readChecksFile(join(directory, name))) once(row);
+  for (const row of hot) once(row);
 }
 
 /** Read files that could contain a row recorded since the bound. The writer

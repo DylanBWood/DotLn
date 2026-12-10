@@ -38,6 +38,8 @@ import {
   symlinkSync,
   utimesSync,
 } from "node:fs";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import {
   basename,
@@ -100,7 +102,15 @@ import {
   readGateChecks,
   readSharedRefs,
   requestGateStop,
+  scanGateChecks,
 } from "./lib/gate-evidence.mjs";
+import {
+  archiveDirectory,
+  meterTrees,
+  writeLeftTemporary,
+  writeMeterRecord,
+  writeThreeTreeRecord,
+} from "./test-gate-record-fixture.mjs";
 import {
   CONFINED_PARTIAL_CHECK,
   OUTSIDE_CONFINEMENT,
@@ -6122,6 +6132,180 @@ test("WO-198 a failed row names movement since its own check's previous row exac
     unchanged.lines.every((line) => !line.startsWith("shared refs moved:")),
   );
 });
+
+// The gate record's scan, as the reader under test gives it: it holds one
+// archive at a time, and hands on every row of the record once, whatever
+// the directory's order of the archives (WO-299). Each record is the kit's
+// own writer's.
+async function scanHoldsOneArchive(t, scan) {
+  const roots = [];
+  const fixture = () => {
+    const root = realpathSync(createFixtureRoot(join(tmpdir(), "dotln-scan-")));
+    roots.push(root);
+    return root;
+  };
+  t.after(() => {
+    for (const root of roots) rmSync(root, { recursive: true, force: true });
+  });
+  // The rows the scan hands on, each with the archive files read before it.
+  // `afterArchiveRead` runs once each read of an archive file has returned;
+  // the writer it calls reads archives too, and those reads are not the
+  // scan's.
+  const observe = (root, afterArchiveRead = () => {}) => {
+    const directory = archiveDirectory(root);
+    const reads = [];
+    const visits = [];
+    let writing = false;
+    const read = fs.readFileSync;
+    fs.readFileSync = function (path, ...rest) {
+      const bytes = read.call(this, path, ...rest);
+      if (
+        !writing &&
+        dirname(String(path)) === directory &&
+        /^(?:[a-f0-9]{40,64}|legacy)\.json$/.test(basename(String(path)))
+      ) {
+        reads.push(String(path));
+        writing = true;
+        try {
+          afterArchiveRead(String(path), reads.length);
+        } finally {
+          writing = false;
+        }
+      }
+      return bytes;
+    };
+    syncBuiltinESMExports();
+    try {
+      scan(root, (row) =>
+        visits.push({ row, archivesRead: [...new Set(reads)] }),
+      );
+    } finally {
+      fs.readFileSync = read;
+      syncBuiltinESMExports();
+    }
+    return visits;
+  };
+  const handed = (visits, evidenceRef) =>
+    visits.filter(({ row }) => row.evidenceRef === evidenceRef).length;
+  await t.test(
+    "at the first row handed on from an archive, one archive file has been read and the two others have not",
+    () => {
+      const root = fixture();
+      writeThreeTreeRecord(root);
+      const directory = archiveDirectory(root);
+      const archives = readdirSync(directory).map((name) =>
+        join(directory, name),
+      );
+      assert.equal(archives.length, 3);
+      const first = observe(root).find(({ row }) =>
+        row.evidenceRef.startsWith("host-gate:archived-"),
+      );
+      assert.deepEqual(
+        {
+          read: first.archivesRead.length,
+          unread: archives.filter((path) => !first.archivesRead.includes(path))
+            .length,
+        },
+        { read: 1, unread: 2 },
+      );
+    },
+  );
+  await t.test(
+    "a row held in an archive and in the hot index is handed on once",
+    () => {
+      const root = fixture();
+      writeMeterRecord(root);
+      const directory = archiveDirectory(root);
+      const held = (rows) =>
+        rows.some((row) => row.evidenceRef === "host-gate:802b");
+      assert.ok(
+        readdirSync(directory).some((name) =>
+          held(JSON.parse(readFileSync(join(directory, name), "utf8"))),
+        ) &&
+          held(
+            JSON.parse(
+              readFileSync(
+                join(root, "docs/control/local/harness/checks.json"),
+                "utf8",
+              ),
+            ),
+          ),
+        "the row is in an archive and in the hot index",
+      );
+      assert.equal(handed(observe(root), "host-gate:802b"), 1);
+    },
+  );
+  await t.test(
+    "a hot row the writer moves into the archive read first, after the scan has read it, is handed on once",
+    () => {
+      const root = fixture();
+      writeThreeTreeRecord(root);
+      const hot = JSON.parse(
+        readFileSync(
+          join(root, "docs/control/local/harness/checks.json"),
+          "utf8",
+        ),
+      );
+      let first;
+      const visits = observe(root, (path, count) => {
+        if (count !== 1) return;
+        first = path;
+        // Three rows recorded push the hot index's first three rows, one of
+        // each tree, into their trees' archives.
+        recordGateChecks(
+          root,
+          [0, 1, 2].map((index) => ({
+            checkId: "npm run test:docs",
+            subject: "fixture",
+            treeHash: meterTrees.a,
+            executed: true,
+            exitCode: 0,
+            durationMs: 1,
+            evidenceRef: `host-gate:pushed-${index}`,
+            recordedAt: `2026-09-19T12:00:0${index}.000Z`,
+          })),
+        );
+      });
+      const moved = hot
+        .slice(0, 3)
+        .find((row) => `${row.treeHash}.json` === basename(first));
+      assert.ok(
+        JSON.parse(readFileSync(first, "utf8")).some(
+          (row) => row.evidenceRef === moved.evidenceRef,
+        ),
+        "the writer moved the row into the archive the scan read first",
+      );
+      assert.equal(handed(visits, moved.evidenceRef), 1);
+    },
+  );
+  await t.test(
+    "the rows handed on for the meter's record, sorted by recorded time, are what readGateChecks returns",
+    () => {
+      const root = fixture();
+      writeMeterRecord(root);
+      assert.deepEqual(
+        observe(root)
+          .map(({ row }) => row)
+          .sort((a, b) =>
+            (a.recordedAt ?? "").localeCompare(b.recordedAt ?? ""),
+          ),
+        readGateChecks(root),
+      );
+    },
+  );
+  await t.test(
+    "a file in the archive directory whose name is no archive's hands on no row",
+    () => {
+      const root = fixture();
+      writeThreeTreeRecord(root);
+      writeLeftTemporary(root);
+      assert.equal(handed(observe(root), "host-gate:left-temporary"), 0);
+    },
+  );
+}
+
+test("WO-299 the gate record's scan holds one archive at a time and hands on every row once", (t) =>
+  scanHoldsOneArchive(t, scanGateChecks));
 
 test("WO-198 damaged archive JSON cannot prevent recording a failed gate", async (t) => {
   const { repo, table } = taskReuseFixture(t);

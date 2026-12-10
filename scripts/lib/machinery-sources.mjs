@@ -481,6 +481,9 @@ export const machinerySources = {
     "packages/skeleton/src/usage-reading.mjs",
   ],
   "runner-fixtures": [
+    // The gate records the scan's case reads, the kit's own writer's
+    // (WO-299).
+    "scripts/test-gate-record-fixture.mjs",
     // The document check, which a case runs against a fixture root to read
     // each failure's own stop.
     "scripts/docs-check.mjs",
@@ -638,6 +641,13 @@ export const machinerySources = {
     // The driven-start figure beside the cold-start meter (WO-247).
     "scripts/lib/drive-prompts.mjs",
     "scripts/test-gate-followups.mjs",
+    // The meter's gate records and root, and the figures the base gave over
+    // them, frozen before the meter read the record an archive at a time
+    // (WO-299); the source reader finds the meter's calls.
+    "scripts/test-gate-record-fixture.mjs",
+    "scripts/test-meter-fixture.mjs",
+    "scripts/fixtures/meter-base.json",
+    "packages/skeleton/src/source-reading.mjs",
     defaultDocRelative("control", "budgets.json"),
     "CLAUDE.md",
     "scripts/lib/fixture-inputs.mjs",

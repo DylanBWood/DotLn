@@ -47,8 +47,26 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import {
+  sourceNodes,
+  sourceSyntax,
+  sourceTrees,
+} from "../packages/skeleton/src/source-reading.mjs";
+import {
+  archiveDirectory,
+  writeThreeTreeRecord,
+} from "./test-gate-record-fixture.mjs";
+import {
+  meterInputDigest,
+  meterNow,
+  meterReadings,
+  writeMeterBudgets,
+  writeMeterRoot,
+} from "./test-meter-fixture.mjs";
 import {
   activeGateRuns,
   beginGateRun,
@@ -93,6 +111,7 @@ import {
   operatorStep,
   OPERATOR_STEPS,
   metaHealth,
+  meterGateRow,
   planCostTable,
   planCostText,
   writeOrderSnapshot,
@@ -2011,6 +2030,336 @@ test("WO-172 every closed order carries its failed judgments, repairs and record
     meta.traps.every((row) =>
       row.indicators.every((indicator) => !fields.includes(indicator.metric)),
     ),
+  );
+});
+
+// The meter prints what it printed when it read the whole gate record at
+// once: its figures and its health line over a record the writer moved into
+// archives, frozen at the base before the meter or the reader changed
+// (WO-299).
+test("WO-299 the meter gives the gate figures and health line the base gave for an archived record and for its hot index alone", async (t) => {
+  const root = realpathSync(createFixtureRoot(join(tmpdir(), "dotln-meter-")));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeMeterRoot(root);
+  const frozen = JSON.parse(
+    readFileSync(join(source, "scripts/fixtures/meter-base.json"), "utf8"),
+  );
+  // The frozen figures are the base's output for one input: a fixture that
+  // writes other bytes needs its own freeze from the base revision.
+  assert.equal(
+    meterInputDigest(root),
+    frozen.input,
+    "the meter root is the input the base's figures were frozen over",
+  );
+  const readings = await meterReadings(root, { collectMeta, metaHealth });
+  await t.test(
+    "collectMeta over the record: each gate figure is the frozen one",
+    () => assert.deepEqual(readings.record.figures, frozen.record.figures),
+  );
+  await t.test("metaHealth over that result: the line is the frozen one", () =>
+    assert.equal(readings.record.health, frozen.record.health),
+  );
+  await t.test(
+    "collectMeta over the same root without its archive directory: each gate figure is the one frozen for it",
+    () =>
+      assert.deepEqual(
+        readings.hotIndexOnly.figures,
+        frozen.hotIndexOnly.figures,
+      ),
+  );
+});
+
+// While `collectMeta` reads a record of three trees' archives, each read of
+// an archive file and each row the meter reduces, in the order they happen:
+// the meter keeps of one archive only what it reads before it opens the next.
+test("WO-299 the meter reduces one archive's rows before it reads the next", async (t) => {
+  const root = realpathSync(createFixtureRoot(join(tmpdir(), "dotln-meter-")));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeMeterRoot(root, writeThreeTreeRecord);
+  const directory = archiveDirectory(root);
+  // Each archive's rows as the writer left them, by the path a reader opens.
+  const archives = new Map(
+    readdirSync(directory).map((name) => [
+      join(directory, name),
+      JSON.parse(readFileSync(join(directory, name), "utf8")).map(
+        (row) => row.evidenceRef,
+      ),
+    ]),
+  );
+  assert.equal(archives.size, 3);
+  const events = [];
+  const read = fs.readFileSync;
+  fs.readFileSync = function (path, ...rest) {
+    const bytes = read.call(this, path, ...rest);
+    if (archives.has(String(path))) events.push({ read: String(path) });
+    return bytes;
+  };
+  syncBuiltinESMExports();
+  try {
+    await collectMeta(root, {
+      now: meterNow,
+      reduceGateRow: (row) => {
+        events.push({ reduced: row.evidenceRef });
+        return row;
+      },
+    });
+  } finally {
+    fs.readFileSync = read;
+    syncBuiltinESMExports();
+  }
+  const opened = [...new Set(events.flatMap((event) => event.read ?? []))];
+  assert.equal(opened.length, 3, "the meter reads each archive");
+  // The rows of one archive not yet reduced when the next archive is read.
+  const unreduced = (archive, next) => {
+    const reduced = new Set(
+      events
+        .slice(
+          0,
+          events.findIndex((event) => event.read === next),
+        )
+        .flatMap((event) => event.reduced ?? []),
+    );
+    return archives.get(archive).filter((row) => !reduced.has(row));
+  };
+  await t.test(
+    "every detailed row of the first archive is reduced before the second archive is read",
+    () => assert.deepEqual(unreduced(opened[0], opened[1]), []),
+  );
+  await t.test(
+    "every detailed row of the second archive is reduced before the third is read",
+    () => assert.deepEqual(unreduced(opened[1], opened[2]), []),
+  );
+  await t.test("the meter's source holds no call of readGateChecks", () => {
+    const path = "scripts/lib/meta.mjs";
+    const [{ file, line }] = sourceTrees([
+      { path, source: readFileSync(join(source, path), "utf8") },
+    ]);
+    const { SyntaxKind: K } = sourceSyntax();
+    const callee = (node) =>
+      node.kind === K.Identifier
+        ? node.text
+        : node.kind === K.PropertyAccessExpression
+          ? node.name.text
+          : undefined;
+    assert.deepEqual(
+      [...sourceNodes(file)]
+        .filter(
+          (node) =>
+            node.kind === K.CallExpression &&
+            callee(node.expression) === "readGateChecks",
+        )
+        .map((node) => `${path}:${line(node.expression.end)}`),
+      [],
+    );
+  });
+});
+
+// The meter keeps of each gate row the fields it reads. Over criterion 1's
+// root it reads every field the reduced rows keep and none they leave out,
+// at a row's top and within a task or a dispatch bound the reduction cut
+// down; a value kept as the whole row holds it counts as one field. It
+// returns what it returns with whole rows, and on a record holding a null
+// row or a null task, which no writer records, it ends as it does with
+// whole rows (WO-299).
+test("WO-299 the meter keeps of each gate row the fields it reads and no other", async (t) => {
+  const root = realpathSync(createFixtureRoot(join(tmpdir(), "dotln-meter-")));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeMeterRoot(root);
+  const kept = new Set();
+  const read = new Set();
+  const at = (path, key) => (path ? `${path}.${key}` : key);
+  // Each field a reduced value holds, by path. A value the reduction kept
+  // as the whole row holds it is one field and is not looked into.
+  const keep = (value, whole, path) => {
+    if (value === null || typeof value !== "object") return;
+    if (path && value === whole) return;
+    if (Array.isArray(value))
+      value.forEach((item, index) => keep(item, whole?.[index], `${path}[]`));
+    else
+      for (const key of Object.keys(value)) {
+        kept.add(at(path, key));
+        keep(value[key], whole?.[key], at(path, key));
+      }
+  };
+  // The reduced value as the meter reads it: each read of a field is
+  // recorded, and a read of a field the reduction left out, or a listing of
+  // the fields, throws.
+  const observe = (value, whole, path) => {
+    if (value === null || typeof value !== "object") return value;
+    if (path && value === whole) return value;
+    if (Array.isArray(value))
+      return new Proxy(value, {
+        get: (target, key, receiver) =>
+          typeof key === "string" && /^\d+$/.test(key)
+            ? observe(target[key], whole?.[key], `${path}[]`)
+            : Reflect.get(target, key, receiver),
+      });
+    const inherited = (target, key) =>
+      typeof key === "symbol" ||
+      (!Object.hasOwn(target, key) && key in Object.prototype);
+    // A field neither row holds is recorded as read, and so differs from
+    // what the rows keep.
+    const field = (target, key) => {
+      if (
+        !Object.hasOwn(target, key) &&
+        whole != null &&
+        Object.hasOwn(whole, key)
+      )
+        throw new Error(
+          `the meter reads ${at(path, key)}, which the reduced row leaves out`,
+        );
+      read.add(at(path, key));
+    };
+    return new Proxy(value, {
+      get(target, key, receiver) {
+        if (inherited(target, key)) return Reflect.get(target, key, receiver);
+        field(target, key);
+        return observe(target[key], whole?.[key], at(path, key));
+      },
+      has(target, key) {
+        if (!inherited(target, key)) field(target, key);
+        return Reflect.has(target, key);
+      },
+      ownKeys() {
+        throw new Error(
+          `the meter lists the fields of ${path || "a gate row"}, which the reduction changed`,
+        );
+      },
+    });
+  };
+  await collectMeta(root, {
+    now: meterNow,
+    reduceGateRow: (row) => {
+      const reduced = meterGateRow(row);
+      keep(reduced, row, "");
+      return observe(reduced, row, "");
+    },
+  });
+  await t.test(
+    "over criterion 1's root the meter reads every field the reduced rows keep and none they leave out",
+    () => assert.deepEqual([...read].sort(), [...kept].sort()),
+  );
+  // What the meter returns, or the error it ends on, with the rows reduced
+  // as it reduces them or with the rows whole.
+  const outcome = async (reduceGateRow) => {
+    try {
+      return {
+        meta: JSON.stringify(
+          await collectMeta(root, { now: meterNow, reduceGateRow }),
+        ),
+      };
+    } catch (error) {
+      return { error: String(error) };
+    }
+  };
+  const whole = (row) => row;
+  await t.test(
+    "over that root the meter returns what it returns with whole rows",
+    async () => {
+      const reduced = await outcome(meterGateRow);
+      assert.ok(reduced.meta);
+      assert.deepEqual(reduced, await outcome(whole));
+    },
+  );
+  // Each damage is planted on the record as the writer left it. The first
+  // and last archives are those the scan reads first and last.
+  const directory = archiveDirectory(root);
+  const hot = join(dirname(directory), "checks.json");
+  const archives = readdirSync(directory).map((name) => join(directory, name));
+  const saved = new Map(
+    [hot, ...archives].map((path) => [path, readFileSync(path)]),
+  );
+  const restore = () => {
+    for (const [path, bytes] of saved) writeFileSync(path, bytes);
+  };
+  const rows = (path, change) =>
+    writeFileSync(
+      path,
+      JSON.stringify(change(JSON.parse(readFileSync(path, "utf8")))),
+    );
+  for (const [record, plant] of [
+    [
+      "a null third task in each timeline",
+      () => {
+        for (const path of [hot, ...archives])
+          rows(path, (held) =>
+            held.map((row) =>
+              Array.isArray(row.taskTimeline)
+                ? {
+                    ...row,
+                    taskTimeline: row.taskTimeline.map((task, index) =>
+                      index === 2 ? null : task,
+                    ),
+                  }
+                : row,
+            ),
+          );
+      },
+    ],
+    ["a null row in the hot index", () => rows(hot, (held) => [...held, null])],
+    [
+      "a null row in the first archive and a last archive that is not JSON",
+      () => {
+        rows(archives[0], (held) => [null, ...held]);
+        writeFileSync(archives.at(-1), "[{");
+      },
+    ],
+  ])
+    await t.test(
+      `on a record with ${record}, the meter ends as it does with whole rows`,
+      async () => {
+        restore();
+        plant();
+        const reduced = await outcome(meterGateRow);
+        assert.ok(reduced.error, "the meter ends on the damaged record");
+        assert.deepEqual(reduced, await outcome(whole));
+      },
+    );
+});
+
+// A gate record holding an archive that is not JSON ends the plain status
+// command with the whole reader's own error, as it did before the meter read
+// the record an archive at a time (WO-299).
+test("WO-299 the status command ends on a gate record it cannot read as the base did", async (t) => {
+  const root = repo(t);
+  const status = (...args) =>
+    spawnSync(
+      process.execPath,
+      [join(source, "scripts/resume.mjs"), "status", ...args],
+      {
+        cwd: root,
+        encoding: "utf8",
+        env: { ...process.env, DOTLN_LAUNCHPAD: root },
+        timeout: 60_000,
+      },
+    );
+  // The root's status projection, written from its fold, so that status
+  // warns of no difference from it.
+  const projected = status("--refresh");
+  assert.equal(projected.status, 0, projected.stderr);
+  writeMeterBudgets(root);
+  writeThreeTreeRecord(root);
+  // One archive cut short, as a damaged disk leaves it: not JSON.
+  const directory = archiveDirectory(root);
+  const damaged = join(directory, readdirSync(directory).sort()[0]);
+  writeFileSync(damaged, readFileSync(damaged, "utf8").slice(0, 40));
+  let message;
+  try {
+    readGateChecks(root);
+  } catch (error) {
+    message = error.message;
+  }
+  assert.ok(message, "the whole reader refuses the record");
+  const ended = status();
+  t.diagnostic(
+    `exit ${ended.status}; error output ${JSON.stringify(ended.stderr)}; the whole reader's message ${JSON.stringify(message)}`,
+  );
+  await t.test("its exit is the one the base gave", () =>
+    assert.equal(ended.status, 1),
+  );
+  await t.test(
+    "its error output is error: and the message the whole reader throws",
+    () => assert.equal(ended.stderr, `error: ${message}\n`),
   );
 });
 
