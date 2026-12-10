@@ -99,11 +99,14 @@ function headingRecords(ast) {
   return [...nodes(ast)]
     .filter((node) => node.type === "heading")
     .map((node) => {
+      // The text is trimmed before its punctuation is removed, as GitHub
+      // does: a character removed beside a space at either end leaves a
+      // hyphen there, as the decisions index writes its fragments too.
       const base = renderedText(node)
         .replace(/\r?\n/g, " ")
+        .trim()
         .toLowerCase()
         .replace(/[^\p{L}\p{N}\p{M}\p{Pc} -]/gu, "")
-        .trim()
         .replace(/ /g, "-");
       let anchor = base,
         suffix = 1;
