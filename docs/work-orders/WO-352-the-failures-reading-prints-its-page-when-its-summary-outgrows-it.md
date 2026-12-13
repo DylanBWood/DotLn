@@ -43,14 +43,24 @@ with its size and the export command, and the rows follow.
   has outgrown the page is therefore reported as one oversized item. The
   blocks that grow with the record are the paired rounds, the bound stops,
   the interventions and the final reviews' counts by order.
+- A window with no failure in it prints its page on this record (run at
+  `cc3c6fe41` with a window that opens after the newest row: exit 0 and
+  no rows), so the blocks that outgrow the page here are ones a window
+  fills. The bound refuses in the same words whenever a page is over its
+  budget with no row left to drop
+  (`scripts/lib/planning-followups.mjs:853-858`), and the paired rounds
+  are read whole whatever the window
+  (`scripts/lib/plan-failures.mjs:1320-1323`), so a record whose summary
+  alone outgrows the page would refuse such a window too.
 
 **Design (scope discipline):**
 
 - **The summary gives way before the rows.** When the summary and one row
   exceed the page, the command replaces the largest summary block with
   its size in bytes and the export command, and repeats that until the
-  summary and one row fit. The counts of the window are never left out.
-  Rows are then bounded as today.
+  summary and one row fit, or the summary alone where the window holds no
+  row. The counts of the window are never left out. Rows are then bounded
+  as today.
 - **A row that is itself too large is still refused**, and the refusal
   names the order and the report of that row.
 - **Alternatives not taken.**
@@ -66,11 +76,11 @@ with its size and the export command, and the rows follow.
 **Execution plan:**
 
 1. Record the activation-base commit in the first decision. Before any
-   source changes, build criterion 1's first fixture, run its row 1 at
-   that base and keep the output, with the size of each summary block. If
-   the control fails to show its named failure, record the output in a
-   decision and in the standing file, end the dispatch without a handoff
-   and return the order for amendment.
+   source changes, build criterion 1's first and fourth fixtures, run its
+   rows 1 and 8 at that base and keep the outputs, with the size of each
+   summary block. If a control fails to show its named failure, record
+   the output in a decision and in the standing file, end the dispatch
+   without a handoff and return the order for amendment.
 2. Change the bound and the refusal's text. Run the clean cases first and
    then the controls that plant a fault, and keep both outputs for the
    handoff.
@@ -81,8 +91,9 @@ with its size and the export command, and the rows follow.
 1. The failures page prints on a record whose summary has outgrown it.
    Supported input: a fixture record with one failed verification, whose
    paired rounds and bound stops make the summary larger than the page;
-   a fixture record whose summary fits; and a fixture record with one
-   failure row larger than the page.
+   a fixture record whose summary fits; a fixture record with one failure
+   row larger than the page; and a fixture record whose summary is larger
+   than the page and whose window holds no failure.
    Command: `npm test -- --only plan-refutation`, cases of
    `scripts/test-plan-refutation.mjs`.
 
@@ -95,13 +106,17 @@ with its size and the export command, and the rows follow.
    | the same page | its window's counts are whole |
    | `plan failures` on the second record | its page equals the page of the base |
    | `plan failures` on the third record | it exits non-zero and names that row's order and report |
+   | `plan failures` on the fourth record | it exits 0 |
+   | the same page | its window's counts are whole |
 
    Control: rows 1 to 5 fail at the base (run at `cc3c6fe41` on this
-   repository's record: exit 1 and the one line); the executor's first
-   step runs row 1 there on the fixture. Rows 6 and 7 hold at the base
-   apart from the names in row 7, and each fails under a planted fault,
-   in order: every block is left out whatever the page's size; a row
-   larger than the page is printed.
+   repository's record: exit 1 and the one line). Rows 8 and 9 fail at
+   the base by the same refusal (read at `cc3c6fe41`: the bound refuses a
+   page over its budget when no row is left to drop). The executor's
+   first step runs rows 1 and 8 there on the fixtures. Rows 6 and 7 hold
+   at the base apart from the names in row 7, and each fails under a
+   planted fault, in order: every block is left out whatever the page's
+   size; a row larger than the page is printed.
 
 2. Write-backs land in the affected product documents and in
    `docs/evidence/WO-352/decisions.md`; the decisions index is refreshed.

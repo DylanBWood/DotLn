@@ -6,10 +6,11 @@
 **Track:** delivery
 **Review ladder:** paired
 **Release classification:** minor. The hook that runs at a tool call's end
-gains one output, and the prompt hook's reminder for a message that
-arrives during a turn changes its wording. No command, record or setting
-changes its form. The classification is assigned at activation under the
-standing opt-out default.
+gains one output. The prompt hook's reminder for a message that arrives
+during a turn changes its wording, and so does one sentence of every
+generated role. No command, record or setting changes its form. The
+classification is assigned at activation under the standing opt-out
+default.
 **Judged base:** `cc3c6fe41`.
 **Cost:** Adds an estimated 90 to 130 production lines in
 `packages/skeleton/src/harness-host.ts` and deletes none: it reuses the
@@ -62,6 +63,13 @@ the message says so.
   reminder is attached in the mid-turn case alone
   (`packages/skeleton/src/harness-host.ts:8106-8118`), so the hook asks
   for the form the role text rules out.
+- The role's first sentence on answering asks for one short paragraph
+  after any message of the operator's
+  (`packages/skeleton/src/loadouts/contributor.ts:117`), and the sentence
+  at `:126` asks for one sentence under 200 characters. For a message
+  that arrives during the work the two disagree, and the
+  [reading of the critics' corrections](../planning/passes/standard-pass-instance-returns-2026-12-13-critic-of-the-critics.md)
+  recommends giving the first the length of the second.
 - WO-342 set the hand-over aside because the hook "cannot tell whether
   the host has delivered" a message it journaled. The prompt hook has
   since gained a reader that can: an enqueue row of the host's transcript
@@ -89,6 +97,11 @@ the message says so.
   says to stop or wait. The second says that the host will deliver the
   same text again later and that the later copy needs no second answer.
   Several held messages go in one block, in the order they were typed.
+  In a root that has unequipped the author's `question-pathways` rule the
+  block holds the time, the text and one sentence, that the host will
+  deliver the same text again later. It asks for no answer there, as the
+  prompt hook attaches no reminder there today
+  (`packages/skeleton/src/harness-host.ts:8116`).
 - **Once.** The hook records a journal row for each hand-over, with the
   message's digest and the time and no text, and hands no message over
   twice.
@@ -97,13 +110,22 @@ the message says so.
   as it does today.
 - **Positive evidence only.** Where the transcript cannot be read, holds
   no enqueue row for the message or shows it delivered, the hook hands
-  nothing over and says nothing. A message the host delivered is therefore
-  not given twice, and a host whose transcript changes form behaves as the
-  kit behaves today.
+  nothing over and says nothing, so a host whose transcript changes form
+  behaves as the kit behaves today. The hook reads the transcript as it
+  stands when the call ends. A message whose delivery the host writes
+  after that, with the same call's result, is handed over and then
+  delivered, and the session reads it twice: the block's last sentence
+  is there for that case.
 - **The reminder.** `OPERATOR_ANSWER_CONTEXT` asks for the form the role
   text gives for a message that arrives during a turn: one sentence under
   200 characters before the next tool call, and anything longer as the
   turn's last message.
+- **The role's rule.** The role's first sentence on answering keeps one
+  short paragraph for a message that opens a turn and gains the form of
+  its neighbor, one sentence under 200 characters, for a message that
+  arrives during the work. Every generated role carries the sentence. A
+  root that has unequipped `question-pathways` carries neither sentence,
+  as today.
 - **The guide.** `docs/KIT.md`'s paragraphs on a message typed during a
   turn name the hand-over and say what this order's recorded sessions
   show.
@@ -112,7 +134,8 @@ the message says so.
   host version it runs, with a scenario that types a message during a
   model request after the turn's first tool call. For each run it reports
   whether the host held the message, at which tool call the hand-over
-  reached the turn, and how many answers the session gave. The handoff,
+  reached the turn, whether the host delivered the same message with
+  that call's result, and how many answers the session gave. The handoff,
   the release notes and the pull request carry those rows. No count of
   them passes or returns this order.
 - **Alternatives not taken.**
@@ -147,8 +170,9 @@ the message says so.
    decision and in the standing file, end the dispatch without a handoff
    and return the order for amendment.
 2. Build the held-message read and the hand-over in the hook, then the
-   reminder's wording. For each, run the clean cases first and then the
-   controls that plant a fault, and keep both outputs for the handoff.
+   reminder's wording and the role's sentence. For each, run the clean
+   cases first and then the controls that plant a fault, and keep both
+   outputs for the handoff.
 3. Record the series of sessions, correct `docs/KIT.md` from what it
    shows, and run the Evidence gate.
 
@@ -191,10 +215,12 @@ the message says so.
    shell diagnostic and the CLI binding the same events already answer
    with, which this order joins and does not replace.
 
-2. What the session is told about such a message asks for the form the
-   role text asks for. Supported input: the same fixtures, and a prompt
-   event that arrives with the preceding prompt still open. Command:
-   `npm test -- --only harness-fixtures`, cases of
+2. What the session is told about such a message asks for one form, and
+   asks for no answer where the root's owner removed the rule. Supported
+   input: the same fixtures; a prompt event that arrives with the
+   preceding prompt still open; a fixture root that has unequipped
+   `question-pathways`; and the roles generated in a fixture root.
+   Command: `npm test -- --only harness-fixtures`, cases of
    `scripts/test-harness.mjs`.
 
    | Given (one input) | Then (one observable) |
@@ -203,12 +229,23 @@ the message says so.
    | a message is handed over | its block holds `needs no second answer` |
    | a prompt arrives with the preceding prompt still open | the reminder holds `one sentence under 200 characters` |
    | the same prompt | the reminder holds no `one short paragraph` |
+   | a message is handed over in the root that unequipped `question-pathways` | its block holds the message's text |
+   | the same block | it holds no `one sentence under 200 characters` |
+   | the same block | it holds no `needs no second answer` |
+   | a generated role's sentence that begins `After any message of theirs` | it holds `one sentence under 200 characters` |
+   | the same sentence | it holds `one short paragraph` |
 
-   Control: rows 3 and 4 fail at the base (checked at `cc3c6fe41`:
+   Control: rows 3, 4 and 8 fail at the base (checked at `cc3c6fe41`:
    `packages/compiler/src/harness.ts:182` reads "answer this first, in
-   one short paragraph before any tool call"). Rows 1 and 2 fail under
-   the fault that writes the base's reminder into the block. The executor
-   plants it and records both rows failing.
+   one short paragraph before any tool call", and the role's sentence at
+   `packages/skeleton/src/loadouts/contributor.ts:117` holds no
+   `under 200 characters`). Rows 1 and 2 fail under the fault that writes
+   the base's reminder into the block. Row 5 fails at the base, where
+   nothing is handed over, and under the fault that hands nothing over in
+   such a root. Rows 6 and 7 fail under the fault that does not read the
+   root's unequipped rules. Row 9 holds at the base and fails under the
+   fault that drops the paragraph from the sentence. The executor plants
+   each and records each row failing.
 
 3. The hand-over keeps none of the operator's words. Supported input: the
    first fixture of criterion 1 after its hand-over. Command:
@@ -254,7 +291,8 @@ complete run, review run and document gate.
 
 **Write-back duty:** `docs/KIT.md`, the section on a message typed during
 a turn. `docs/product/07-execution-guide.md`, where it describes the
-prompt hook's reminder. The release's Read before upgrading says that a
+prompt hook's reminder. The generated roles carry the changed sentence.
+The release's Read before upgrading says that a
 session may now be handed a message before the host delivers it, and that
 the host's later copy is the same message. The order's decisions state
 what reopens its subject for a planning pass: the recorded sessions show
@@ -267,7 +305,7 @@ event of the session's own falls inside it. A message typed during the
 turn's last model request has no later tool call and is delivered by the
 host at the turn's end, as today. Both stay as they are. Reopen: an
 operator's stop is recorded held through one call for longer than ten
-minutes. A check-in the host sends in the operator's name is journaled as his (register row FUP-797fb7afab87d0a4), so one that the host held would be handed over as his message; none is on record as held.
+minutes. A check-in the host sends in the operator's name is journaled as his (register row FUP-797fb7afab87d0a4), so one that the host held would be handed over as his message; none is on record as held. The hook cannot see a delivery the host has yet to write for the call now ending, so a message typed before that call started can be handed over and delivered at the same call. The session then reads it twice, and the recorded sessions report how often.
 
 **Non-goals:** The classes the prompt hook journals, the judgment of a
 finished turn (WO-290), a refusal of any tool call, and Codex and Copilot

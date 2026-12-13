@@ -32,8 +32,9 @@ order.
 open in an export.
 
 **Objective:** In an exported root, every link of a carried guide opens
-something the root holds: the file it names, or the list in `UPSTREAM.md`
-that locates core's copy. No author marks a link for that to happen.
+something the root holds or its own index command writes: the file it
+names, or the list in `UPSTREAM.md` that locates core's copy. No author
+marks a link for that to happen.
 
 **Observed gap (dated 2026-12-13 at `main` `cc3c6fe41`, v1.14.0):**
 
@@ -41,11 +42,20 @@ that locates core's copy. No author marks a link for that to happen.
   only where the link carries the title `Core evidence`
   (`kitDocumentBytes`, `scripts/launchpad.mjs:857-891`). Every other
   relative link is carried as written.
-- By this pass's count of inline links, the seven carried guides hold 566
-  links into core's record folders (`evidence`, `planning`, `work-orders`,
-  `control`), and 88 carry the title. The other 478 are 356 in the
-  execution guide, 100 in the kit guide, 7 in the playbook, 5 each in
-  product documents 08 and 14 and in the operator reference.
+- By this pass's count of inline links, the eight Markdown documents an
+  export carries as guides (`KIT_FILES.documents`,
+  `scripts/launchpad.mjs:320-332`) hold 566 links into core's record
+  folders (`evidence`, `planning`, `work-orders`, `control`), and 88
+  carry the title. The other 478 are 356 in the execution guide, 100 in
+  the kit guide, 7 in the playbook, 5 each in product documents 08 and 14
+  and in the operator reference.
+- Not every link names a file an instance lacks. Read against the
+  starter refreshed to v1.14.0, 5 of the 566 name a file the export seeds
+  as the instance's own (the sequence and the planning folder's page),
+  and 4 name the two index pages an instance's own command writes
+  (`docs/work-orders/README.md` and `HISTORY.md`). Outside the record
+  folders 10 more links name a seed, and 11 name a core document the
+  export does not carry.
 - In an instance such a link names a path the instance does not hold, or
   one it does: an instance numbers its own orders from one, so a link to
   core's record of an order opens the instance's own record of that
@@ -53,19 +63,25 @@ that locates core's copy. No author marks a link for that to happen.
 - The export's own note says that links marked `Core evidence` lead to
   Upstream pointers (`scripts/launchpad.mjs:815`), and the kit guide
   states the title as the rule (`docs/KIT.md:45-48`). Each order that
-  adds such a link in a write-back must add the title. The register
-  row's record names the title missing, added by hand or left as it was
-  in WO-290, WO-292, WO-294, WO-316, WO-335, WO-341, WO-343 and WO-301.
+  adds such a link in a write-back must add the title. The records of
+  WO-290, WO-292, WO-294, WO-316, WO-335, WO-341, WO-343 and WO-301 each
+  name the convention: a title missing, added by hand or left as it was.
 
 **Design (scope discipline):**
 
-- **The target decides.** For each relative link of a carried Markdown
-  document, the export resolves the target from the document's place in
-  core. A target the export carries keeps its link, rebased as today. A
-  target it does not carry is rewritten to the Upstream pointers section
-  of `UPSTREAM.md`, with the link's text unchanged. A link with a scheme,
+- **The target decides.** For each relative link of a carried guide, the
+  export resolves the target from the guide's place in core, after the
+  rebase of harness-security links it makes today. A link with a scheme,
   a link that begins with `/` and a link to a fragment of its own
   document are left as they are, as today. The title is no longer read.
+- **What keeps its link, and what is rewritten.** A link keeps its form,
+  rebased as today, where the target is a file the export writes. That is
+  a kit file or a seed: a seed is the instance's own file of that path,
+  which is what a guide's link to the sequence or the idea ledger means
+  in an instance. A link to one of the two index pages keeps its form
+  too, since the instance's own index command writes them. Every other
+  target is rewritten to the Upstream pointers section of `UPSTREAM.md`,
+  with the link's text unchanged.
 - **The pointers list what was rewritten.** The Upstream pointers section
   lists each rewritten target's path once, beside the paths it lists
   today.
@@ -109,7 +125,7 @@ that locates core's copy. No author marks a link for that to happen.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
-   | each carried Markdown document of the export built from this repository | each relative link in it resolves to a path the export holds |
+   | each carried guide of the export built from this repository | no relative link in it names a path the export does not write, the two index pages apart |
    | a carried guide whose source holds an untitled link to `evidence/WO-001/decisions.md` | the export's copy links `UPSTREAM.md#upstream-pointers` in its place |
    | the same link | its text is unchanged in the export's copy |
    | the same export's `UPSTREAM.md` | its Upstream pointers section lists `docs/evidence/WO-001/decisions.md` once |
@@ -117,15 +133,18 @@ that locates core's copy. No author marks a link for that to happen.
    | a link titled `Core evidence` to a record the export does not carry | the export's copy links `UPSTREAM.md#upstream-pointers` in its place |
    | a link with the scheme `https:` | it is unchanged |
    | a link to a fragment of its own document | it is unchanged |
+   | a carried guide's link to a file the export seeds, `planning/sequence.md` | it is unchanged in the export's copy |
+   | a carried guide's link to `work-orders/README.md` | it is unchanged in the export's copy |
 
    Control: rows 1 and 2 fail at the base (counted at `cc3c6fe41`: 478
    links of the carried guides lead into core's record folders with no
    title, and `kitDocumentBytes` rewrites only titled links); the
    executor's first step runs them there. Rows 3 and 4 fail at the base
-   with row 2. Rows 5 to 8 hold at the base, and each fails under a
+   with row 2. Rows 5 to 10 hold at the base, and each fails under a
    planted fault, in order: every relative link is rewritten; a titled
    link is skipped; a link with a scheme is rewritten; a fragment link is
-   rewritten.
+   rewritten; a seed is not counted as a file the export writes; a link
+   to an index page is rewritten.
 
 2. The guides state the rule the export applies. Supported input:
    `docs/KIT.md` and the note an export writes into `UPSTREAM.md`.
@@ -161,7 +180,11 @@ guides now open the pointers list where they named a core record.
 **Known issues and carry-ins:** Reference-style links were not counted by
 this pass; the rewrite reads them as it reads inline links, and the
 executor records what it finds. The exemption an instance's document
-check gives the carried guides stays as it is.
+check gives the carried guides stays as it is. One seed shares its path
+with a record of core's: the first order,
+`docs/work-orders/WO-001-environment-truth.md`. No carried guide links it
+at the base, and a link to it would open the instance's own first order.
+Reopen: a carried guide gains a link to that path.
 
 **Non-goals:** The titles already written, the pointers list's form, a
 public copy of core's records, and any link in a document the export does

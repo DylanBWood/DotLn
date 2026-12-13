@@ -41,9 +41,10 @@ label on one line.
 **The line.** WO-318 is running. Then WO-344, WO-345, WO-346 and WO-307,
 then the seven that answer instances and planning: WO-348, WO-347,
 WO-349, WO-350, WO-351, WO-352 and WO-317. None of those seven blocks an
-instance's next order, and they are the lines he drops first, by one
-sequence edit, when planning work for several users needs the line.
-WO-244 is second from the bottom on his word.
+instance's next order. The pass proposes them as the lines to drop first,
+by one sequence edit, when planning work for several users needs the
+line; the proposal is the planner's, and he has not ruled on it. WO-244
+is second from the bottom on his word.
 
 **The two instances.** Sixty-four entries were unanswered. Twenty-two are
 filed in five orders, four are answered by a sentence this pass changed
@@ -77,6 +78,8 @@ four reviewers: on 29 rounds each of the four found what no other did.
 | The critic's launch is declined | Asking for it; the reduced form is in the answer |
 | An order filed here | Removing its line from the sequence; a pass moves the file to `docs/retired/` |
 | WO-244's place | One sequence edit |
+| The seven lines proposed to give way first | Naming other lines; the proposal is the planner's |
+| The bare gate-evidence command still starts a run | Asking for the default to change; WO-307 is then amended, and every instruction that names the bare command changes with it |
 | The four reviewers of a first round | Saying so; the reading that would change it is in the sequence's rule |
 | A sentence changed in a guide | Reverting the commit |
 
@@ -296,7 +299,7 @@ WO-319's re-cut and WO-343's publish spelling.
 | A figure or a setting misstated | About 10 | WO-348, row 3, for the one that recurred in role text |
 | The dispatch field's prefix | 3 | WO-348, row 4 |
 | Write-backs not carried | About 22, in 9 of 17 final reviews | WO-350 retires the convention that recurred most; the rest is not filed (candidate 25) |
-| A bare read of gate evidence starts a run | 3, twice in WO-301 | WO-307 is placed fifth, ahead of the instance orders |
+| A bare read of gate evidence starts a run | 3, twice in WO-301 | WO-307, placed fifth, adds a read that starts nothing and gives it one spelling. The bare command still starts a run: changing that default is not filed (candidate 27). Reopen: after WO-307's release a correction records a gate started by the bare command where a read was meant |
 | A claim made before its check | About 27 | Declined as a text: no kit sentence stands at that moment. Reopen: a pass finds the kit output that said the opposite |
 | Coverage claimed past what was run | About 31 | Not filed: the criterion form held in form. Reopen: an order written in that form is returned twice on a row its control passed |
 | Orders that do not end | 8 failed verifications | WO-319 shipped; its re-cut held once |
@@ -314,16 +317,17 @@ Each is at `main` `cc3c6fe41`, and each order states its own.
 
 | Order | Control | Result |
 | --- | --- | --- |
-| WO-345 | Seven journal shapes through `idleTime` | Two long gaps count as worked time; five hold |
+| WO-345 | Eight journal shapes through `idleTime` | Two long gaps count as worked time; six hold |
 | WO-346 | The runner's task list, the release suite left out | 91 tasks, none naming a chained file; `resume` is a preflight row |
-| WO-346 | One case of the imported file under `node --test` | It runs and passes |
+| WO-346 | The review helper's file run whole by itself under `node --test` | 100 cases pass in 8 min 46 s |
 | WO-347 | `harness lanes --set 1` | Prints the usage line; the host's record is unchanged |
 | WO-347 | The fragments its guide criterion requires | Absent from the kit guide |
 | WO-348 | Each forbidden and required fragment in the seven generated roots | Forbidden fragments stand in 1 to 7 roots; every required one is absent |
 | WO-317 | `node scripts/time-limits.mjs` | 39 keys, none opening with the five prefixes it adds |
-| WO-350 | A count of inline links in the seven carried guides | 566 into core's record folders, 88 with the title |
+| WO-350 | A count of inline links in the eight carried guides, and each target read against the starter at v1.14.0 | 566 into core's record folders, 88 with the title; 15 links name a file the instance owns and 4 an index page its own command writes |
 | WO-351 | The fragment its guide criterion requires | Absent from the kit guide |
 | WO-352 | `plan failures`, with and without a window | Exit 1 and one line; the export's largest row is under 1,000 bytes |
+| WO-352 | `plan failures` with a window that opens after the newest row | Exit 0, a page with no rows |
 
 WO-344's and WO-349's controls are stated in the orders as the
 executor's first step, with the lines of source they rest on.
@@ -347,6 +351,18 @@ executor's first step, with the lines of source they rest on.
   sentence now says so.
 - **The pass's messages to him** waited for long tool calls more than
   once, which is WO-344's subject seen from inside.
+- **A rule given to him that he did not state.** The first draft of the
+  Rules recorded block bound the order in which lines give way to his
+  message on planning for several users. That message named the aim and
+  the month and no line. The criteria review found it; the entry is
+  removed, and the text calls the order of giving way the planner's
+  proposal.
+- **A class called answered that was not.** The pass said WO-307 answers
+  the bare read of gate evidence that starts a run. WO-307 keeps the bare
+  command as the producer, as the criteria review found.
+- **A control's result lost to a filter.** The first run of the review
+  helper's file by itself was printed through a filter that kept no
+  summary line. It was run again with its output kept.
 
 ### What was not read
 
@@ -357,6 +373,12 @@ executor's first step, with the lines of source they rest on.
   research reports name.
 - Which block of the failures page passes its size on core's record.
 - Reference-style links in the carried guides.
+- Whether the four lifecycle files pass with the caller's `CLAUDE_EFFORT`
+  set. WO-346 starts them with it unset, as the shell does today.
+- WO-307's review rounds. The pass read its header, design and criteria.
+- What wrote six memory stops to this host's record while the pass ran
+  (at 18:16, 19:02, 19:53 to 19:54 and 20:10 UTC). No command of this
+  session failed at those times, and the pass did not attribute them.
 
 ## WO-288
 
@@ -488,14 +510,16 @@ common end.
 The register held 1,968 rows at entry, 395 of them pending: 30
 untriaged, 23 open, 2 that need review and 340 deferred.
 
-`npm run plan -- followups --sync` minted 27 rows from
+`npm run plan -- followups --sync` minted 28 rows from
 [this pass's candidates](../work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13).
-Three batches were then applied, of 109 dispositions, of one and of two:
+Four batches were then applied, of 109 dispositions, of one, of two and
+of one:
 
-- **The 27:** one candidate was reworded before it was committed, so it
+- **The 28:** one candidate was reworded before it was committed, so it
   has two rows, the first settled in favor of the second. Of the other
-  26, nine are allocated to the orders this pass files, two declined and
-  fifteen deferred, each with what files it.
+  27, nine are allocated to the orders this pass files, two declined and
+  sixteen deferred, each with what files it. The last of them was added
+  after the criteria review.
 - **Fifteen earlier rows allocated** to WO-344, WO-345, WO-348, WO-350,
   WO-351, WO-352 and WO-317. Two of them had been allocated to WO-288.
 - **WO-288's other 21 rows:** four settled, five declined and twelve
@@ -503,7 +527,7 @@ Three batches were then applied, of 109 dispositions, of one and of two:
 - **The comparison due at the fifth release** (`FUP-4e3aa871a4594994`):
   settled by the reading above.
 - **The sequence's size** (`FUP-9ada0dd67e9fd3e4`): settled. The sequence
-  is 18,011 bytes against the acceptance of 18,028.
+  is 18,025 bytes against the acceptance of 18,028.
 - **The gate's time** (`FUP-e96221b106cd136a`): deferred again, with
   WO-346's release as the event that measures it.
 - **Every other untriaged, open or needs-review row,** 43 of them:
@@ -511,9 +535,9 @@ Three batches were then applied, of 109 dispositions, of one and of two:
   `cc3c6fe41`, each with its own reopening observation. Six of those were
   written by hand where the report gave none.
 
-The register now holds 1,995 rows at revision
-`b7d3aadfe920faf6651ff8b98c4124659d643fe09f50ca1c9f5c84a526e4b628`. 403
-are pending and all 403 are deferred: no row is untriaged, open or in
+The register now holds 1,996 rows at revision
+`668af3a94906c442cdff6ec99879e3812273cc36c34f3c5f1257cba7d8b8cdef`. 404
+are pending and all 404 are deferred: no row is untriaged, open or in
 need of review. The batches are kept in the ignored planning lane.
 
 One row is the operator's to answer when he chooses
@@ -560,7 +584,12 @@ hold the text the register reads.
   it runs. Reopen: an instance records the diagnostic missing a class.
 - **The planning of work for several users.** Not planned here, on the
   operator's word. It is recorded on the page of his intent, and the
-  sequence names the seven lines that give way to it.
+  sequence names the seven lines the planner proposes give way to it.
+- **The bare gate-evidence command as a read.** Not filed: WO-307 adds
+  the read and keeps the bare command as the producer, so that every
+  instruction already written still runs a gate. Reopen: after WO-307's
+  release a correction records a gate started by the bare command where
+  a read was meant.
 - **Thirty-two entries of the two instances**, in ten candidates. Each is
   small, has the route its entry used and stops no order. Reopen: an
   instance records one a second time, or one stops an order.
@@ -583,21 +612,51 @@ The marked list is revised:
   WO-319 and WO-342 are released, and the serial rule's history was
   folded into one sentence.
 
-The document is 18,011 bytes, 17 under its acceptance.
+The document is 18,025 bytes, 3 under its acceptance.
 
 ## Write-backs
 
 | Document | What changed |
 | --- | --- |
 | [The sequence](../sequence.md) | As above |
-| [The map](../work-order-map.md) | Nine catalog rows, the notes on WO-288 and WO-317, and this pass's 26 candidates |
+| [The map](../work-order-map.md) | Nine catalog rows, the notes on WO-288 and WO-317, and this pass's 27 candidates |
 | [The operator's intent](../operator-intent.md) | Planning real work for several users, under Achieve |
 | [How work runs](../../product/14-how-work-runs.md) | Its status, since it is in force; the two sentences the instances asked for; and three sentences that still waited on WO-288 |
 | [The execution guide](../../product/07-execution-guide.md) | A final review's findings are its own; a pass reads the operator record at entry; the critic of the critics is launched by the pass; and the role text on an order in parts goes with WO-315 |
 | [The order template](../../work-orders/TEMPLATE.md) | The lifecycle binds a criterion's first paragraph |
 | [The roadmap](../../product/06-roadmap.md) | Its release table, by its command, from 236 tags |
-| [The register](../followups.json) | 27 rows minted and 112 dispositions |
+| [The register](../followups.json) | 28 rows minted and 113 dispositions |
 | The index pages and the release history | By `npm run meta` and `npm run work-orders -- index` |
+
+## The criteria review
+
+The kit's criteria review read this pass's subject as it stood after its
+first commit (`379d1507e`): one worker, launched with
+`npm run worker -- review --kind criteria --host claude --subject planning`.
+The host reports it as `claude-opus-5-5` at `xhigh`. It ran 11 min and
+returned 12 findings, none blocking: six to fix and six notes. A worker's
+report is model output and has no authority, so the planner checked each
+finding against the source before changing any text. All twelve held.
+
+| Finding | What it found | What the pass did |
+| --- | --- | --- |
+| F1 | The pass said WO-307 answers the bare read of gate evidence that starts a run. WO-307 keeps the bare command as the producer | The table of the critics' classes says what WO-307 does and does not do. Changing the default is decided and not filed (candidate 27), with what files it |
+| F2 | WO-344's hand-over always asked for an answer, where the prompt hook asks for none in a root that unequipped the author's rule | The block asks for no answer in such a root; three rows |
+| F3 | WO-345's meter was written for one session's rows, where the kit reads every session's together | The design says so. A row holds another session working through one session's quiet span; run at the base it reads 0 min idle |
+| F4 | WO-345's row on the drive's line named no literal observable | Both texts are judged on a phrase and on what stands before it |
+| F5 | The Rules recorded block gave the operator a rule he did not state: which lines are dropped first | The entry is removed. The sequence and the first page call it the planner's proposal |
+| F6 | WO-352 had no input with no failure in its window | A fourth fixture and two rows. Run at the base, such a window prints its page on this record |
+| F7 | Two placement fields disagreed with the sequence | WO-347 and WO-349 name the order before them in the line |
+| F8 | WO-350's rule did not tell a kit file from a file the instance owns | The design names the classes of target and counts them against the starter; two rows; the one seed that shares a path with a record of core's is a known issue |
+| F9 | WO-346 moves four files out of a shell that unsets four variables, and the review helper's file had been run for one case alone | The four tasks start with two of the variables unset, as today; one row. The file was run whole by itself and passed |
+| F10 | WO-344 left the role's own sentence asking for a paragraph where the hook asks for a sentence | The role's sentence is in the order; two rows |
+| F11 | WO-351 judged only the tag on a second refresh, where a Release's body is compared | Three rows: a second refresh, and a Release published with the base's body |
+| F12 | WO-344 said a message is never given twice | The design says when it is, and the recorded sessions report it |
+
+The review's one assigned item (`If6d6c03b8107bc1d05abbe63`) is the
+dispatch's four requests. Its disposition is reviewed: the worker found
+all four met in the pass document, the sequence and the page of his
+intent, with F5 as its note on the fourth.
 
 ## Rules recorded
 
@@ -616,16 +675,6 @@ The document is 18,011 bytes, 17 under its acceptance.
     "captureDigest": "sha256:b98379e14aed301d7f70fdfcc48755bd7d9e6a45c1378e13e0b643dbe9a90dc8"
   },
   {
-    "rule": "The lines that block no instance's next order are dropped first, by one sequence edit, when planning work for several users needs the line; the operator set that work for before January.",
-    "document": "docs/planning/sequence.md",
-    "section": "The orders, one at a time",
-    "message": {
-      "sessionKey": "1fb332ea021d86b1dfd64d2d2948d94ef90a924c6f3cf0e47d21cc5ad0773622",
-      "recordedAt": "2026-12-13T17:58:55.447Z"
-    },
-    "captureDigest": "sha256:140ca251f8022a361ece62cb3cf270840eb5e226ebcc73f2d264f42d1760fa23"
-  },
-  {
     "rule": "Planning real work for several users or tenants is the gap of the moment, to be closed before January 2027, and its design starts from what those users experience and works back to the technology.",
     "document": "docs/planning/operator-intent.md",
     "section": "Achieve",
@@ -642,7 +691,11 @@ The document is 18,011 bytes, 17 under its acceptance.
 
 The decision on WO-288 is the planner's, made on his request for one, and
 is no rule of his: it stands in the sequence's Held section under this
-pass's name, and his withdrawal is what makes it his.
+pass's name, and his withdrawal is what makes it his. The order in which
+lines give way to the planning for several users is the planner's
+proposal too. His message named the aim and the month and no line, so
+the sequence states the proposal as the planner's and this block holds no
+entry for it.
 
 ## Answers for the instances
 

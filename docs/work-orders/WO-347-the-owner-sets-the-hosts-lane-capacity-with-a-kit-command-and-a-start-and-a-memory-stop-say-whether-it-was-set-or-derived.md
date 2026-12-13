@@ -22,7 +22,7 @@ run on its owner's word.
 planning pass of 2026-12-13
 ([the pass document](../planning/passes/standard-pass-instance-returns-2026-12-13.md#orders-filed-and-amended)).
 **Depends on:** none.
-**Recommended placement:** after WO-346. It blocks no instance's next
+**Recommended placement:** after WO-348. It blocks no instance's next
 order: the instance's own route stands until this is released.
 **Architecture:** [How work runs](../product/14-how-work-runs.md#4-how-the-queue-runs),
 section 4: a setting is the owner's alone, and the kit gives him one

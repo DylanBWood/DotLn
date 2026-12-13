@@ -183,10 +183,10 @@ what two instances reported, WO-352 lets a pass read its failures, and
 WO-317 gives an instance the time limits of a hook, a worker launch, a
 drive and a discovery check
 ([the pass of 2026-12-13](passes/standard-pass-instance-returns-2026-12-13.md#first-page)).
-None of the last seven blocks an instance's next order. They are the
-lines the operator drops first, by one sequence edit, when planning work
-for several users needs the line; he set that work for before January
-(operator direction, 2026-12-13, ignored capture SHA-256
+None of the last seven blocks an instance's next order. The planner
+proposes them as the first to drop, by one sequence edit, when planning
+work for several users needs the line; that aim is the operator's, for
+before January (operator direction, 2026-12-13, ignored capture SHA-256
 `28ebacc85af1b4354da67170c96a6a2a30cf316f9524fbe55eb083ec5751ed73`).
 
 ## On a trigger

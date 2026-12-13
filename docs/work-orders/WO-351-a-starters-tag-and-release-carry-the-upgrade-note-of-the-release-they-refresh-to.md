@@ -57,6 +57,15 @@ command, before taking the release.
   with `Starter <tag>` and holds the `Core commit:` line, which is how a
   starter tag is told from a release tag (`isStarterTag`,
   `scripts/lib/release-tags.mjs:107-117`).
+- **What is already published stays.** The kit never edits a published
+  Release, and a refresh compares an existing one with the body it
+  expects (`ensureRelease`,
+  `scripts/lib/github-repository.mjs:483-534`). A second refresh of the
+  same release expects the body with the section. A refresh that finds a
+  starter Release published with the base's one sentence admits that
+  body too and reports it current. An existing tag is compared by the
+  commit it names, as today (`checkSiblingTag`,
+  `scripts/lib/starter-refresh.mjs:130-141`), and is not rewritten.
 - **The guide names the command.** Where the kit guide tells an owner to
   read the section, it gives the Git command that prints a tag's message.
 - **Alternatives not taken.**
@@ -88,7 +97,8 @@ command, before taking the release.
 1. A starter's tag and Release carry the note of the release they refresh
    to. Supported input: a starter refresh of the suite's fixture, for a
    release whose Read before upgrading holds one reviewer's item and one
-   derived notice, and for one whose section is `None.`.
+   derived notice, and for one whose section is `None.`; and a fixture
+   starter whose Release for the tag was published with the base's body.
    Command: `npm test -- --only launchpad`, cases of
    `scripts/test-launchpad-update.mjs`.
 
@@ -100,14 +110,19 @@ command, before taking the release.
    | the starter's Release for that tag | its body holds the reviewer's item |
    | the starter's tag after a refresh for the release whose section is `None.` | its message holds `Read before upgrading` and `None.` |
    | a second refresh of the same release | the starter's tag is reported current and is unchanged |
+   | the same second refresh | the starter's Release is reported current |
+   | a refresh for the release whose starter Release holds the base's one-sentence body | the Release is reported current |
+   | the same Release | its body is unchanged |
 
    Control: rows 1, 2, 4 and 5 fail at the base (read at `cc3c6fe41`: the
    message is `Starter <tag>` and the `Core commit:` line alone, and the
    body is one sentence); the executor's first step runs row 1 there.
-   Rows 3 and 6 hold at the base, and each fails under a planted fault,
-   in order: the section is written before the `Core commit:` line's
-   paragraph and replaces the opening; an existing tag is compared with
-   the message of the base.
+   Rows 3 and 6 to 9 hold at the base, and each fails under a planted
+   fault, in order: the section is written before the `Core commit:`
+   line's paragraph and replaces the opening; an existing tag is compared
+   with the message of the base; an existing Release is compared with the
+   base's body alone; it is compared with the new body alone; its body is
+   rewritten to the new one.
 
 2. The kit guide gives the command that prints the note. Supported input:
    `docs/KIT.md` at the candidate. Command: `npm run test:docs`.
@@ -136,8 +151,8 @@ taking a release and the operator's command line beside it. The
 release's Read before upgrading says that a starter's tags carry the
 section from this release on.
 
-**Known issues and carry-ins:** Tags already published keep their
-messages, so the note of an earlier release is read on core's Release.
+**Known issues and carry-ins:** Tags and Releases already published keep
+their text, so the note of an earlier release is read on core's Release.
 The first release of a new starter takes the same route as a refresh
 (`scripts/lib/starter-refresh.mjs:681`), and the executor records what it
 writes there.

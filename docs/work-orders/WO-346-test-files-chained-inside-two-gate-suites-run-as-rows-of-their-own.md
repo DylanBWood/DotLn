@@ -78,6 +78,15 @@ suites, with its cases timed in the gate record.
   product suites start.
 - The four files the shell runs with its own temporary root
   (`scripts/test-resume.sh:26` and `:31-33`) stay in the shell.
+- The shell unsets `DOTLN_ACCOUNT_LABEL`, `CLAUDE_EFFORT`,
+  `CODEX_THREAD_ID` and `COPILOT_AGENT_SESSION_ID` before it runs
+  anything (`scripts/test-resume.sh:3-5`). A task of the table is started
+  with the caller's `CLAUDE_EFFORT` and every `DOTLN_` variable, and with
+  neither of the other two (`suiteEnvironment`,
+  `scripts/lib/suite-evidence.mjs:25`). The four lifecycle tasks are
+  therefore started with `CLAUDE_EFFORT` and `DOTLN_ACCOUNT_LABEL` unset,
+  as the shell starts those files today. The review helper's task keeps
+  the environment the planning suite's task has today.
 - The handoff reports, from the record of its own complete run, the
   `resume` task's time, the minute the first product suite started and
   the run's time, beside the three runs named above. The figures are
@@ -123,8 +132,9 @@ suites, with its cases timed in the gate record.
    `cc3c6fe41` from the two places that chain a file run with the test
    runner: `scripts/test-resume.sh:27-30` and
    `scripts/test-plan-refutation.mjs:10053-10054`. Supported input: the
-   tasks the runner builds from its own table (`expandSuiteTasks`), and
-   the text of the two chaining files. Command:
+   tasks the runner builds from its own table (`expandSuiteTasks`), the
+   environment it starts a task with, and the text of the two chaining
+   files. Command:
    `npm test -- --only runner-fixtures`, cases of
    `scripts/test-runner.test.mjs`.
 
@@ -142,6 +152,7 @@ suites, with its cases timed in the gate record.
    | the tasks of a selection of `plan-refutation` alone | they include the task for `scripts/test-review-worker.mjs` |
    | the text of `scripts/test-resume.sh` | it names none of the four lifecycle files |
    | the text of `scripts/test-plan-refutation.mjs` | it names no `test-review-worker.mjs` |
+   | the four lifecycle tasks, with `CLAUDE_EFFORT` and `DOTLN_ACCOUNT_LABEL` set in the caller | the environment each is started with holds neither |
 
    Control: rows 1 to 5 fail at the base (run by the pass at
    `cc3c6fe41` on the table's expansion with the `release` suite left
@@ -150,9 +161,10 @@ suites, with its cases timed in the gate record.
    base with them. Rows 11 and 12 fail at the base, where the lines
    cited above stand. Row 7 fails under the planted fault that marks one
    of the five a preflight. Row 8 holds at the base and fails under the
-   fault that drops the preflight from the `resume` row. The executor's
-   first step runs rows 1 to 5 at the base, and it plants the two faults
-   when the tasks exist and records each row failing.
+   fault that drops the preflight from the `resume` row. Row 13 fails
+   under the fault that starts the four with the caller's environment.
+   The executor's first step runs rows 1 to 5 at the base, and it plants
+   the three faults when the tasks exist and records each row failing.
 
 2. Write-backs land in the affected product documents and in
    `docs/evidence/WO-346/decisions.md`; the decisions index is refreshed.
@@ -176,6 +188,9 @@ stands.
 minutes in which the product suites run, so the run does not shorten by
 the whole of what leaves the preflight. The planning suite's task and the
 review helper's task run at once and each launches processes of its own.
+The review helper's file runs today after the planning suite's own
+fixtures. Run whole by itself at `cc3c6fe41` under the kit's bounded
+probe, it passed: 100 cases in 8 min 46 s.
 
 **Non-goals:** The cases themselves, the four files the shell runs with
 its own root, the rows that hold the whole host, the time limits, and any

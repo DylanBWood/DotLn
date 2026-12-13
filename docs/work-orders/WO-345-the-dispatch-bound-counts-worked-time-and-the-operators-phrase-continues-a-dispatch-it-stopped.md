@@ -69,11 +69,17 @@ session is refused, asked to diagnose or left to choose a ceiling.
 
 **Design (scope discipline):**
 
-- **The meter.** In a session whose journal shows a tool call, a gap
-  between two of its rows that is longer than the interval, with no tool
-  call open across it in any session of the phase, is idle, whatever row
-  begins it. A session whose journal shows no tool call still reads
-  elapsed time, and the interval stays ten minutes.
+- **The meter.** The rows of every session of the phase are read
+  together, as today (`idleTime`,
+  `scripts/lib/dispatch-bound.mjs:251-268`). A gap between two
+  consecutive rows of them that is longer than the interval, with no
+  tool call open across it in any session of the phase, is idle whatever
+  row begins it, where that row belongs to a session whose journal shows
+  a tool call. Another session's rows inside one session's quiet span
+  therefore still break it into gaps, each measured by itself. A gap
+  that begins at a row of a session whose journal shows no tool call is
+  never idle, so such a session still reads elapsed time. The interval
+  stays ten minutes.
 - **The continuation.** `resume next` and `resume fix` find the phase's
   first dispatch past its bound, as today. They go on, and refuse nothing,
   when three things are on record: a stop at the bound for this attempt,
@@ -165,16 +171,18 @@ session is refused, asked to diagnose or left to choose a ceiling.
    | a session whose journal shows no tool call, with 5 h between a turn's end row and a prompt | the idle time is 0 |
    | a 5 h gap in one session while another session of the phase holds a call open across it | the idle time is 0 |
    | a tool call, a turn's end row and the next prompt 5 h later | the idle time is the gap from the turn's end row to the prompt |
+   | two rows of one session 5 h apart while another session of the phase makes a 1 s tool call every 5 min between them | the idle time is 0 |
 
    Control: rows 1 and 2 fail at the base (run by the pass at
-   `cc3c6fe41`: `idleTime` read 0 min idle for each). Rows 3 to 7 hold at
-   the base (the same run: 0, 0, 0, 0 and 300 min) and each fails under a
-   planted fault, in order: open calls are not read; the interval is not
-   applied; a session with no tool call is read as one that shows work;
-   another session's calls are not read; a gap that begins at a turn's end
-   row is skipped. The executor's first step runs rows 1 and 2 at the
-   base and, when the meter is changed, plants each fault and records
-   each row failing.
+   `cc3c6fe41`: `idleTime` read 0 min idle for each). Rows 3 to 8 hold at
+   the base (the same run: 0, 0, 0, 0, 300 and 0 min) and each fails under
+   a planted fault, in order: open calls are not read; the interval is
+   not applied; a session with no tool call is read as one that shows
+   work; another session's calls are not read; a gap that begins at a
+   turn's end row is skipped; each session's gaps are measured apart from
+   the other sessions' rows. The executor's first step runs rows 1 and 2
+   at the base and, when the meter is changed, plants each fault and
+   records each row failing.
 
 2. A lifecycle phrase the operator sends after a recorded stop at the
    bound continues the dispatch, and nothing else does. Supported input: a
@@ -221,14 +229,17 @@ session is refused, asked to diagnose or left to choose a ceiling.
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | the refusal of a probe past the bound | it holds `sending its lifecycle phrase again` |
-   | the same refusal | its routes do not open with `Use analysis: to diagnose` |
+   | the same refusal | the text before that phrase holds no `analysis:` |
    | the same refusal | it holds `accept-overrun` |
-   | a drive's line for a phase stopped at the bound | it does not open its route with `Use analysis: to diagnose` |
+   | a drive's line for a phase stopped at the bound | it holds `sending its lifecycle phrase again` |
+   | the same line | the text before that phrase holds no `analysis:` |
 
-   Control: rows 1, 2 and 4 fail at the base (checked at `cc3c6fe41`:
-   `scripts/lib/dispatch-bound.mjs:344` and
-   `scripts/lib/drive-diagnostics.mjs:464`). Row 3 holds at the base and
-   fails under the fault that drops the command from the routes.
+   Control: rows 1, 2, 4 and 5 fail at the base, where neither text
+   holds the phrase (checked at `cc3c6fe41`: it occurs in neither
+   `scripts/lib/dispatch-bound.mjs` nor
+   `scripts/lib/drive-diagnostics.mjs`, and each names `analysis:` first,
+   at `:344` and `:464`). Row 3 holds at the base and fails under the
+   fault that drops the command from the routes.
 
 4. Write-backs land in the affected product documents and in
    `docs/evidence/WO-345/decisions.md`; the decisions index is refreshed.
