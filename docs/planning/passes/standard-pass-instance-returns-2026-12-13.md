@@ -773,6 +773,81 @@ cost more than planned is the criteria review: one round was planned and
 two ran, and they found eighteen points, one of which would have recorded
 an acceptance the operator did not give.
 
+## Validation
+
+Run on 2026-12-13 at commit `06fda1da6`, which holds everything but this
+section:
+
+- `npm run plan -- check` passes. The receipt binds the judged subject,
+  and the committed subject and the working tree's equal it.
+- `npm run test:docs`: 29 of 29 tasks pass in 0 h 3 min, from 20:47 to
+  20:50 UTC, the plan's and the receipt's among them. No task was stopped
+  at a memory limit, and the record of memory stops gained no row during
+  the run.
+- `node scripts/docs-check.mjs` passes with no failure. Its screen for
+  the operator's words compared 24 changed files with 837 captures and
+  found no shared run of twelve words.
+- `node scripts/terms.mjs branch`: 28 changed files screened and no line
+  found in either mode, so there was none to read.
+- `npx prettier --check` passes on the 28 files the branch changes, and
+  `git diff --check` is clean.
+- `npm run publication:check` passes, and
+  `npm run work-orders -- index --check` reports both pages current.
+- Every path the eleven orders cite exists at that commit, but for eleven
+  that do not exist yet: the nine new orders' decisions, WO-317's list of
+  keys and the limits file, which an instance writes. The check read 195
+  cited paths.
+- The controls are under
+  [Controls the planner ran](#controls-the-planner-ran), and the reading
+  of the refuter's known issues is under
+  [The refutation](#the-refutation).
+
+**The document check's advisories** on the files this pass changed were
+read. Three name paragraphs of the map that the pass did not change.
+Twenty-one name a paragraph of more than 120 words:
+
+| Where | What it is | What the pass did |
+| --- | --- | --- |
+| Line 3 of ten orders | The order's header fields, which the check counts as one paragraph | Nothing: it is the form |
+| Seven paragraphs of WO-344, WO-345 and WO-346 | Four controls that name a fault for each row, two bullets of a design and one field of known issues | Nothing after the judgment: the receipt binds the orders' bytes |
+| Three paragraphs of the sequence | Two standing rules, each of which lost an expired clause here, and the account of the line, which this pass wrote | Kept |
+| One item of the execution guide's list for a pass | 736 words, two sentences of them added here | Kept in its list |
+
+**One line stays long.** After the receipt the planner wrapped one line
+of WO-344's field of known issues, which an earlier edit had left at 458
+characters. The planning check refused the changed bytes. The line was
+restored from the commit and stays as it was judged; it renders as the
+paragraph it belongs to.
+
+**The work instance's file.** The branch's added lines were compared with
+the file that instance wrote, by three scripts kept in the session's
+scratch:
+
+- **Words.** Of the 1,093 words of four letters or more that both hold,
+  core's tree at `cc3c6fe41` already holds all but one, an ordinary verb.
+  Of the 121 shorter tokens both hold, it holds every one.
+- **Figures.** Those of four digits or more that both hold are the year
+  and three of core's release numbers.
+- **Order numbers.** The file names 22. The branch's added lines hold
+  eight of them, and each is core's own there: six in the receipt, one in
+  a link to a decision of core's, and the seed order of a starter in
+  WO-350.
+- **Runs of words.** At the document check's own window of twelve words,
+  three runs are shared. One is the text of a stop in
+  `packages/skeleton/src/stops.mjs`. Two say, in the kit's words, what
+  WO-347 and WO-351 answer, and they stand.
+
+The first form of the word screen searched the tree once for each word
+and was stopped after ten minutes; the second read the tree once.
+
+Not run: `npm test` and `npm test -- --review`, since the pass changes
+documents alone. No session of the host was started to try the orders'
+rules, and no journal of an instance was read.
+
+These lines were written after those runs. The document gate was run
+once more on the commit that holds them, and the pull request's
+description gives that run's result.
+
 ## Rules recorded
 
 <!-- dotln-rules-recorded:start -->
