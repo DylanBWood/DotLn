@@ -1,0 +1,22 @@
+Lines the change adds and removes against the start commit, by zsh docs/evidence/WO-301/source-lines.sh ef8665384 on 2026-12-10 before the review ladder's fixes. Columns: added, removed, file.
+    15      9  packages/skeleton/src/gate-evidence.mjs
+    11     12  packages/skeleton/src/loadouts/contributor.ts
+    10      3  packages/skeleton/src/stops.mjs
+     1      1  scripts/launchpad.mjs
+    29      0  scripts/lib/control-actor.mjs
+     8      3  scripts/lib/control.mjs
+    10      8  scripts/lib/copilot-qualification.mjs
+    18     21  scripts/lib/drive-route.mjs
+    31    176  scripts/lib/handoff-ledger.mjs
+    16      0  scripts/lib/machinery-sources.mjs
+     0     19  scripts/lib/markdown-screen.mjs
+    42    286  scripts/lib/off-ramps.mjs
+     3    118  scripts/lib/receipt-cost.mjs
+     6    233  scripts/lib/review-findings.mjs
+    11      3  scripts/lib/target-records.mjs
+    33     17  scripts/lib/target-worktrees.mjs
+     0      2  scripts/meta.mjs
+   256    159  scripts/resume.mjs
+   599      0  scripts/lib/phase-result.mjs
+source: 1099 added, 1070 removed, net +29
+tests and fixtures: 3173 added, 1817 removed, net +1356

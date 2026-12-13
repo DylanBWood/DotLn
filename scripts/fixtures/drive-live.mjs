@@ -20,7 +20,6 @@ import { createScratchRoot } from "../lib/temporary-roots.mjs";
 import {
   fixture,
   git,
-  actor,
   actorArgs,
   restoreFixturePolicies,
 } from "../lib/target-worktree-fixture.mjs";
@@ -434,13 +433,13 @@ try {
     write(f.target, targetReadme, "# Synthetic target\n\ndriven fixture\n");
     git(f.target, "add", "source.txt", targetReadme);
     git(f.target, "commit", "-qm", "test: seed the close qualification");
-    const report = `# Coordinator-seeded fixture\n\nEarlier phases are synthetic coordinator setup, not native qualification evidence.\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n\nself-review: found 0; fixed 0; recorded 0\n`;
+    const report = `# Coordinator-seeded fixture\n\nEarlier phases are synthetic coordinator setup, not native qualification evidence.\n`;
     const putReport = (root, relative) => {
       const file = docPath(f.orderRoot, root, relative);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, report);
     };
-    putReport("evidence", "WO-999/handoff.md");
+    // Each seeded completion reads the record the fixture writes before it.
     f.ok(f.call(f.target, f.orderRoot, "target-gate", ["WO-999", "--review"]));
     f.ok(f.resume(["implementation-ready", ...actorArgs]));
     f.ok(f.resume(["verify"]));

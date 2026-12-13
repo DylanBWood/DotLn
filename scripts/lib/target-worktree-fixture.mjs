@@ -34,6 +34,8 @@ import {
   selectedPlanState,
 } from "./plan-first.mjs";
 import { runtimeModuleDirectory } from "./harness.mjs";
+import { PHASE_RESULT_KINDS } from "./phase-result.mjs";
+import { phaseRecordFixture } from "./phase-result-fixture.mjs";
 import { installBeaconFixture } from "../test-beacon-fixture.mjs";
 import {
   installTargetPublicationFixture,
@@ -367,8 +369,37 @@ for (const name of ${JSON.stringify(runtimePackages)}) {
   const worktree = (...args) => call(main, main, "worktree", args);
   const start = () => ok(worktree("start", "WO-999", order));
   const mapClone = () => ok(worktree("clone", "target", clone));
-  const resume = (args, override = {}, cwd = target, scriptRoot = orderRoot) =>
-    call(cwd, scriptRoot, "resume", args, override);
+  // The record a role ends its phase with, valid for the dispatch pending
+  // for the completion `args` names, with a case's own choices laid over
+  // it. A failed judgment names the fixture's blocking finding unless the
+  // case chooses its findings.
+  const record = (
+    args,
+    choices = {},
+    override = {},
+    cwd = target,
+    scriptRoot = orderRoot,
+  ) =>
+    phaseRecordFixture(args, {
+      resume: join(scriptRoot, "scripts/resume.mjs"),
+      cwd,
+      env: { ...env, ...override },
+      choices: { regression: args[1] === "fail", ...choices },
+    });
+  // A completion runs as the fixture's role makes it: the phase's record is
+  // written first. `choices` are the case's own for that record, and false
+  // leaves the record to the case.
+  const resume = (
+    args,
+    override = {},
+    cwd = target,
+    scriptRoot = orderRoot,
+    choices = {},
+  ) => {
+    if (choices !== false && Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+      record(args, choices, override, cwd, scriptRoot);
+    return call(cwd, scriptRoot, "resume", args, override);
+  };
   const close = (...args) =>
     call(main, main, "release", ["close", "WO-999", ...args]);
   return {
@@ -387,6 +418,7 @@ for (const name of ${JSON.stringify(runtimePackages)}) {
     worktree,
     start,
     mapClone,
+    record,
     resume,
     close,
   };
@@ -423,7 +455,7 @@ const prepareFinalReview = (f, override = {}, verificationSuffix = "") => {
   write(
     f.orderRoot,
     "records/verifications/WO-999/VER-001.md",
-    `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n${verificationSuffix}`,
+    `# Verification fixture\n\nA person reads this report.\n${verificationSuffix}`,
   );
   f.ok(f.resume(["verification-result", "pass", ...actorArgs], override));
   f.ok(f.resume(["final-review"], override));
@@ -435,7 +467,7 @@ const prepareFinalReview = (f, override = {}, verificationSuffix = "") => {
   write(
     f.orderRoot,
     "records/final-reviews/WO-999/FINAL-001.md",
-    `# Final fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+    "# Final fixture\n\nA person reads this report.\n",
   );
   return { verification, finalReview };
 };
@@ -795,14 +827,14 @@ const plannedRecordsOrder = (f, { before, after }) => {
   write(
     f.orderRoot,
     docRelative(f.orderRoot, "verifications", "WO-999/VER-001.md"),
-    `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+    "# Verification fixture\n\nA person reads this report.\n",
   );
   f.ok(f.resume(["verification-result", "pass", ...actorArgs]));
   f.ok(f.resume(["final-review"]));
   write(
     f.orderRoot,
     docRelative(f.orderRoot, "finalReviews", "WO-999/FINAL-001.md"),
-    `# Final fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+    "# Final fixture\n\nA person reads this report.\n",
   );
   const passed = f.ok(f.resume(["final-review-result", "pass", ...actorArgs]));
   write(

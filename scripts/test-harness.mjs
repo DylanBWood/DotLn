@@ -39,6 +39,11 @@ import { PHASE_LEGAL_ACTIONS } from "./lib/lifecycle-actions.mjs";
 import * as gitCommands from "./lib/git.mjs";
 import { docPath } from "./lib/config.mjs";
 import { copyFixtureFiles } from "./lib/fixture-inputs.mjs";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import {
+  fixtureRegression,
+  phaseRecordFixture,
+} from "./lib/phase-result-fixture.mjs";
 import {
   releaseCloseHandoff,
   releaseCloseKind,
@@ -517,14 +522,19 @@ test("foreground CLI dispatch binds the actual roleless hook session and preserv
       "self-reported",
     ];
     const resume = (...args) => {
+      const env = { ...process.env, ...environment };
+      // A role ends its phase with its record, then completes.
+      if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+        phaseRecordFixture(args, {
+          resume: join(root, "scripts/resume.mjs"),
+          cwd: root,
+          env,
+          choices: args[1] === "fail" ? fixtureRegression(root, "WO-999") : {},
+        });
       const result = spawnSync(
         process.execPath,
         ["scripts/resume.mjs", ...args],
-        {
-          cwd: root,
-          encoding: "utf8",
-          env: { ...process.env, ...environment },
-        },
+        { cwd: root, encoding: "utf8", env },
       );
       assert.equal(result.status, 0, `${args.join(" ")}: ${result.stderr}`);
       return result;
@@ -915,14 +925,10 @@ export function readControl(...args) {
     observe("stale-verify", "PreToolUse", "npm run resume -- verify");
     observe("stale-verify", "PostToolUse", "npm run resume -- verify");
     assert.equal(state("stale-verify").role, undefined);
-    const report =
-      '# Fixture report\n\n**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture","model":"fixture","effort":"high","source":"self-reported"}\n\n**Process cost:** unknown; cause no-session\n';
-    // A fail names its basis in its findings block (WO-249).
-    write(
-      root,
-      "docs/verifications/WO-999/VER-001.md",
-      `${report}\n<!-- dotln-findings:start -->\n[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/WO-999/regression.md"}]\n<!-- dotln-findings:end -->\n`,
-    );
+    // A judgment's report is a page for a person; its record, which a fail
+    // names its blocking finding in, is what the completion reads.
+    const report = "# Fixture report\n\nA person reads this report.\n";
+    write(root, "docs/verifications/WO-999/VER-001.md", report);
     resume("verification-result", "fail", ...actor);
     bind("fix", "executor", "RepairCompleted");
     resume("repair-complete", ...actor);
@@ -1006,12 +1012,27 @@ test("WO-139 Codex executor and fix completion automatically release after the f
       "--source",
       "self-reported",
     ];
-    const resume = (...args) =>
-      spawnSync(process.execPath, ["scripts/resume.mjs", ...args], {
+    const resume = (...args) => {
+      const env = { ...process.env, CODEX_THREAD_ID: sessionId };
+      // A role ends its phase with its record, then completes: a completion
+      // that carries its actor flags has the record written first, for the
+      // tree as it then stands.
+      if (
+        Object.hasOwn(PHASE_RESULT_KINDS, args[0]) &&
+        args.includes("--harness")
+      )
+        phaseRecordFixture(args, {
+          resume: join(root, "scripts/resume.mjs"),
+          cwd: root,
+          env,
+          choices: args[1] === "fail" ? fixtureRegression(root, "WO-999") : {},
+        });
+      return spawnSync(process.execPath, ["scripts/resume.mjs", ...args], {
         cwd: root,
         encoding: "utf8",
-        env: { ...process.env, CODEX_THREAD_ID: sessionId },
+        env,
       });
+    };
     const pass = (...args) => {
       const result = resume(...args);
       assert.equal(result.status, 0, result.stderr);
@@ -1121,8 +1142,7 @@ test("WO-139 Codex executor and fix completion automatically release after the f
     write(
       root,
       "docs/verifications/WO-999/VER-001.md",
-      // A fail names its basis in its findings block (WO-249).
-      '# Fixture finding\n\n**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture","model":"fixture","effort":"high","source":"self-reported"}\n\n**Process cost:** unknown; cause no-session\n\n<!-- dotln-findings:start -->\n[{\"id\": \"F1\", \"route\": \"blocking\", \"class\": \"escape\", \"summary\": \"A fixture regression.\", \"basis\": {\"regression\": \"the fixture behavior main had\"}, \"reproduction\": \"docs/evidence/WO-999/regression.md\"}]\n<!-- dotln-findings:end -->\n',
+      "# Fixture finding\n\nA person reads this report.\n",
     );
     pass("verification-result", "fail", ...actor);
     assert.equal(harnessWriterView(root).reserved, false);
@@ -1208,7 +1228,7 @@ syncBuiltinESMExports();
     write(
       root,
       "docs/verifications/WO-999/VER-002.md",
-      '# Fixture pass\n\n**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture","model":"fixture","effort":"high","source":"self-reported"}\n\n**Process cost:** unknown; cause no-session\n',
+      "# Fixture pass\n\nA person reads this report.\n",
     );
     pass("verification-result", "pass", ...actor);
     assert.equal(harnessWriterView(root).reserved, false);
@@ -1217,7 +1237,7 @@ syncBuiltinESMExports();
     write(
       root,
       "docs/final-reviews/WO-999/FINAL-001.md",
-      '# Fixture final review\n\n**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture","model":"fixture","effort":"high","source":"self-reported"}\n\n**Process cost:** unknown; cause no-session\n',
+      "# Fixture final review\n\nA person reads this report.\n",
     );
     pass("final-review-result", "pass", ...actor);
     assert.equal(harnessWriterView(root).reserved, false);

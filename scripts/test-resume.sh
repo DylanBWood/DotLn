@@ -26,6 +26,7 @@ fi
 node "$script_dir/test-dependency-resume.mjs" "$test_root"
 node --test "$script_dir/test-retained-records.mjs"
 node --test "$script_dir/test-judgments.mjs"
+node --test "$script_dir/test-phase-result.mjs"
 node --test "$script_dir/test-codex-background.mjs"
 node "$script_dir/test-off-ramps.mjs" "$test_root"
 node "$script_dir/test-verifier-gate-claims.mjs" "$test_root"
@@ -142,15 +143,28 @@ run() {
   node "$fixture_repo/scripts/resume.mjs" "$@" >/dev/null 2>/dev/null || return
   assert_status_read_only
 }
+# The record a role ends its phase with, written as the role writes it before
+# its completion: valid for the dispatch pending in the repository named
+# first, with the case's own choices (JSON) laid over it. The rest is the
+# completion's own arguments. A case that reads a refusal of the record
+# writes the record it means to be refused.
+phase_record() {
+  local repo="$1" choices="$2"
+  shift 2
+  node "$script_dir/lib/phase-result-fixture.mjs" --resume "$repo/scripts/resume.mjs" --with "$choices" -- "$@" >/dev/null
+}
+# What a failing judgment of this fixture returns the order on: one blocking
+# finding with its ground and its reproduction.
+fixture_regression='{"findings":[{"id":"F1","route":"blocking","class":"escape","summary":"A fixture regression.","ground":{"regression":"the fixture behavior main had"},"reproduction":"docs/evidence/WO-099/regression.md"}]}'
+mkdir -p -- "$fixture_repo/docs/evidence/WO-099"
+printf 'The probe main passes and the change fails.\n' >"$fixture_repo/docs/evidence/WO-099/regression.md"
+phase_choices='{}'
 run_with_actor() {
   local action="$1" effort="$2"
   shift 2
-  node "$fixture_repo/scripts/resume.mjs" "$action" "$@" \
-    --harness codex-cli \
-    --harness-version fixture-2 \
-    --model fixture.model/beta \
-    --effort "$effort" \
-    --source self-reported >/dev/null 2>/dev/null || return
+  local flags=(--harness codex-cli --harness-version fixture-2 --model fixture.model/beta --effort "$effort" --source self-reported)
+  phase_record "$fixture_repo" "$phase_choices" "$action" "$@" "${flags[@]}"
+  node "$fixture_repo/scripts/resume.mjs" "$action" "$@" "${flags[@]}" >/dev/null 2>/dev/null || return
   assert_status_read_only
 }
 event_count() { if [[ -f "$active_log" ]]; then wc -l <"$active_log" | tr -d ' '; else printf '0\n'; fi; }
@@ -378,13 +392,18 @@ if grep -Fq 'has no matching discovery observation' <<<"$broken_attestation"; th
 cp -- "$test_root/environment.saved" "$fixture_repo/docs/discovery/environment.json"
 if node "$fixture_repo/scripts/resume.mjs" status | grep -Fq 'Discovery record:'; then printf 'error: a parsed discovery record was reported\n' >&2; exit 1; fi
 printf 'a broken discovery record is named with its parse error\n'
-CLAUDE_EFFORT=xhigh node "$fixture_repo/scripts/resume.mjs" implementation-ready \
-  --harness claude-code \
-  --harness-version fixture-0 \
-  --model fixture.model/alpha \
-  --effort xhigh \
-  --source claude-session-readback >/dev/null 2>/dev/null
+# No record yet: the completion names the path and the fields it reads.
+if absent_record="$(CLAUDE_EFFORT=xhigh node "$fixture_repo/scripts/resume.mjs" implementation-ready \
+  --harness claude-code --harness-version fixture-0 --model fixture.model/alpha --effort xhigh --source claude-session-readback 2>&1)"; then
+  printf 'error: a handoff without its record was recorded\n' >&2; exit 1
+fi
+grep -Fq "docs/evidence/WO-099/handoff-1.json: the phase's record is absent. This dispatch ends with its PhaseResult record at that path, one JSON object with these fields:" <<<"$absent_record"
+grep -Fq 'The Markdown report is for people and no program reads it.' <<<"$absent_record"
+readback_flags=(--harness claude-code --harness-version fixture-0 --model fixture.model/alpha --effort xhigh --source claude-session-readback)
+CLAUDE_EFFORT=xhigh phase_record "$fixture_repo" '{}' implementation-ready "${readback_flags[@]}"
+CLAUDE_EFFORT=xhigh node "$fixture_repo/scripts/resume.mjs" implementation-ready "${readback_flags[@]}" >/dev/null 2>/dev/null
 assert_status_read_only
+tail -n 1 "$active_log" | grep -Fq '"resultPath":"docs/evidence/WO-099/handoff-1.json","resultHash":"sha256:'
 node - "$active_log" <<'NODE'
 const fs = require("node:fs");
 const events = fs.readFileSync(process.argv[2], "utf8").trim().split("\n").map(JSON.parse);
@@ -408,43 +427,24 @@ assert_refusal 'verification report is not a contained regular file' verificatio
   --harness codex-cli --harness-version fixture-2 --model fixture.model/beta --effort custom-selector --source self-reported
 printf '# fail\n' >"$fixture_repo/docs/verifications/WO-099/VER-002.md"
 assert_refusal 'usage: resume verification-result pass|fail' verification-result fail
-assert_refusal 'verification report must contain exactly one machine-readable actor header' verification-result fail \
+# The report is a person's page: the completion reads the record beside it,
+# and refuses one that is absent, unreadable or another actor's.
+assert_refusal "docs/verifications/WO-099/VER-002.json: the phase's record is absent" verification-result fail \
   --harness codex-cli --harness-version fixture-2 --model fixture.model/beta --effort custom-selector --source self-reported
-printf '%s\n' \
-  '# fail' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"custom-selector","source":"self-reported"}' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"custom-selector","source":"self-reported"}' >"$fixture_repo/docs/verifications/WO-099/VER-002.md"
-assert_refusal 'verification report must contain exactly one machine-readable actor header' verification-result fail \
+printf '{not-json}\n' >"$fixture_repo/docs/verifications/WO-099/VER-002.json"
+assert_refusal "docs/verifications/WO-099/VER-002.json: the phase's record is not readable JSON" verification-result fail \
   --harness codex-cli --harness-version fixture-2 --model fixture.model/beta --effort custom-selector --source self-reported
-printf '%s\n' \
-  '# fail' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {not-json}' >"$fixture_repo/docs/verifications/WO-099/VER-002.md"
-assert_refusal 'verification report has malformed actor header' verification-result fail \
+phase_record "$fixture_repo" "$fixture_regression" verification-result fail \
+  --harness spoof --harness-version fixture-2 --model fixture.model/beta --effort custom-selector --source self-reported
+assert_refusal 'actor differs from the completion flags; expected: {"harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"custom-selector","source":"self-reported"}' verification-result fail \
   --harness codex-cli --harness-version fixture-2 --model fixture.model/beta --effort custom-selector --source self-reported
-printf '%s\n' \
-  '# fail' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"spoof","harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"custom-selector","source":"self-reported"}' >"$fixture_repo/docs/verifications/WO-099/VER-002.md"
-assert_refusal 'verification report actor header does not match the completion actor' verification-result fail \
+phase_record "$fixture_repo" "$fixture_regression" verification-result fail \
   --harness codex-cli --harness-version fixture-2 --model fixture.model/beta --effort custom-selector --source self-reported
-printf '%s\n' \
-  '# fail' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"custom-selector","source":"self-reported"}' \
-  '' \
-  '<!-- dotln-findings:start -->' \
-  '[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/WO-099/regression.md"}]' \
-  '<!-- dotln-findings:end -->' >"$fixture_repo/docs/verifications/WO-099/VER-002.md"
-assert_refusal 'verification report actor header does not match the completion actor' verification-result fail \
+assert_refusal 'actor differs from the completion flags; expected: {"harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"xhigh","source":"self-reported"}' verification-result fail \
   --harness codex-cli --harness-version fixture-2 --model fixture.model/beta --effort xhigh --source self-reported
+phase_choices="$fixture_regression"
 run_with_actor verification-result custom-selector fail
+phase_choices='{}'
 node - "$active_log" <<'NODE'
 const fs = require("node:fs");
 const events = fs.readFileSync(process.argv[2], "utf8").trim().split("\n").map(JSON.parse);
@@ -458,13 +458,11 @@ refuse_next
 run fix
 refuse_next
 assert_refusal 'usage: resume repair-complete' repair-complete
-node "$fixture_repo/scripts/resume.mjs" repair-complete \
-  --harness claude-code \
-  --harness-version fixture-1 \
-  --model fixture.model/alpha \
-  --effort high \
-  --source self-reported >/dev/null 2>/dev/null
+repair_flags=(--harness claude-code --harness-version fixture-1 --model fixture.model/alpha --effort high --source self-reported)
+phase_record "$fixture_repo" '{}' repair-complete "${repair_flags[@]}"
+node "$fixture_repo/scripts/resume.mjs" repair-complete "${repair_flags[@]}" >/dev/null 2>/dev/null
 assert_status_read_only
+tail -n 1 "$active_log" | grep -Fq '"resultPath":"docs/evidence/WO-099/handoff-2.json"'
 grep -q 'Legal next actions: verify, fix' "$fixture_repo/docs/control/current.md"
 reopened_fix="$(node "$fixture_repo/scripts/resume.mjs" fix 2>/dev/null)"
 assert_status_read_only
@@ -479,11 +477,7 @@ tail -n 1 "$active_log" | grep -Fq '"sourceReportPath":"docs/verifications/WO-09
 run_with_actor repair-complete xhigh
 run verify
 grep -q 'VER-003.md' "$fixture_repo/docs/control/current.md"
-printf '%s\n' \
-  '# pass' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"custom-selector","source":"self-reported"}' >"$fixture_repo/docs/verifications/WO-099/VER-003.md"
+printf '# pass\n' >"$fixture_repo/docs/verifications/WO-099/VER-003.md"
 run_with_actor verification-result custom-selector pass
 test "$(grep -F 'Effort drift:' "$fixture_repo/docs/control/current.md")" = '- Effort drift: xhigh -> custom-selector -> high'
 refuse_next
@@ -491,19 +485,12 @@ run final-review
 refuse_next
 grep -q 'FINAL-002.md' "$fixture_repo/docs/control/current.md"
 printf '# failed final\n' >"$fixture_repo/docs/final-reviews/WO-099/FINAL-002.md"
-assert_refusal 'final-review report must contain exactly one machine-readable actor header' final-review-result fail \
+assert_refusal "docs/final-reviews/WO-099/FINAL-002.json: the phase's record is absent" final-review-result fail \
   --harness codex-cli --harness-version fixture-2 --model fixture.model/beta --effort xhigh --source self-reported
-printf '%s\n' \
-  '# failed final' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"xhigh","source":"self-reported"}' \
-  '' \
-  '<!-- dotln-findings:start -->' \
-  '[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/WO-099/regression.md"}]' \
-  '<!-- dotln-findings:end -->' >"$fixture_repo/docs/final-reviews/WO-099/FINAL-002.md"
 assert_refusal 'usage: resume final-review-result pass|fail' final-review-result fail
+phase_choices="$fixture_regression"
 run_with_actor final-review-result xhigh fail
+phase_choices='{}'
 node "$fixture_repo/scripts/resume.mjs" fix 2>/dev/null | grep -q 'FINAL-002.md'
 assert_status_read_only
 # These two handoffs test actor and final-review source carryover. The
@@ -525,12 +512,14 @@ fs.writeFileSync(file, JSON.stringify(config));
 NODE
   "$@"
 )
-with_recut_off node "$fixture_repo/scripts/resume.mjs" repair-complete \
-  --harness claude-code \
-  --harness-version fixture-1 \
-  --model fixture.model/alpha \
-  --effort xhigh \
-  --source operator-selected-model-effective-effort-unavailable >/dev/null 2>/dev/null
+unavailable_flags=(--harness claude-code --harness-version fixture-1 --model fixture.model/alpha --effort xhigh --source operator-selected-model-effective-effort-unavailable)
+# The record names the tree it was written on, so it is written after the
+# level's own write to the configuration.
+unavailable_repair() {
+  phase_record "$fixture_repo" '{}' repair-complete "${unavailable_flags[@]}"
+  node "$fixture_repo/scripts/resume.mjs" repair-complete "${unavailable_flags[@]}" >/dev/null 2>/dev/null
+}
+with_recut_off unavailable_repair
 node --input-type=module - "$active_log" <<'NODE'
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -556,28 +545,17 @@ NODE
 with_recut_off run_with_actor repair-complete xhigh
 run verify
 grep -q 'VER-004.md' "$fixture_repo/docs/control/current.md"
-printf '%s\n' \
-  '# repaired pass' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"custom-selector-2","source":"self-reported"}' >"$fixture_repo/docs/verifications/WO-099/VER-004.md"
+printf '# repaired pass\n' >"$fixture_repo/docs/verifications/WO-099/VER-004.md"
 run_with_actor verification-result custom-selector-2 pass
 grep -Fq 'Effort drift: xhigh -> custom-selector -> high -> custom-selector-2' "$fixture_repo/docs/control/current.md"
 run final-review
 grep -q 'FINAL-003.md' "$fixture_repo/docs/control/current.md"
-printf '%s\n' \
-  '# pass' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"human","harnessVersion":"not-applicable","model":"human","effort":"unknown","source":"operator-attested"}' >"$fixture_repo/docs/final-reviews/WO-099/FINAL-003.md"
-assert_refusal 'final-review report actor header does not match the completion actor' final-review-result pass \
+printf '# pass\n' >"$fixture_repo/docs/final-reviews/WO-099/FINAL-003.md"
+human_flags=(--harness human --harness-version not-applicable --model human --effort unknown --source operator-attested)
+phase_record "$fixture_repo" '{}' final-review-result pass "${human_flags[@]}"
+assert_refusal 'actor differs from the completion flags; expected: {"harness":"codex-cli","harnessVersion":"fixture-2","model":"fixture.model/beta","effort":"xhigh","source":"self-reported"}' final-review-result pass \
   --harness codex-cli --harness-version fixture-2 --model fixture.model/beta --effort xhigh --source self-reported
-final_pass_output="$(node "$fixture_repo/scripts/resume.mjs" final-review-result pass \
-  --harness human \
-  --harness-version not-applicable \
-  --model human \
-  --effort unknown \
-  --source operator-attested 2>/dev/null)"
+final_pass_output="$(node "$fixture_repo/scripts/resume.mjs" final-review-result pass "${human_flags[@]}" 2>/dev/null)"
 assert_status_read_only
 assert_status_json '{"workOrder":"WO-099","workOrderPath":"docs/work-orders/WO-099-fixture.md","phase":"closed","judgments":{"failed":2,"ceiling":3,"level":"refuse","held":false},"route":{"action":null,"role":null,"phrase":null,"stop":{"reason":"awaiting-merge","next":"The operator merges the reviewed pull request(s), then types the same drive phrase again."},"eventCount":20},"latestVerification":"VER-004","verificationPath":"docs/verifications/WO-099/VER-004.md","latestVerdict":"pass","finalReview":"FINAL-003","finalReviewPath":"docs/final-reviews/WO-099/FINAL-003.md","latestAttestation":{"harness":"human","harnessVersion":"not-applicable","model":"human","effort":"unknown","source":"operator-attested"},"effortDrift":[{"effort":"xhigh"},{"effort":"custom-selector"},{"effort":"high"},{"effort":"custom-selector-2"},{"effort":"unknown"}],"latestCheckpoint":{"unavailable":true},"legalNextActions":["release-close","next","activate"],"legalOffRamps":["correct","override-record","retract"],"boundAcceptances":[],"waivedCriteria":[],"unmetCriteria":[],"withdrawal":null,"corrections":[],"overrideRecords":[],"defectiveCriteria":[],"retractedOffRamps":[],"reopenedHandoffs":[]}'
 grep -Fq 'node scripts/worktree.mjs publish WO-099 --title "<title>" --body-file <contained-reviewed-body-path>' <<<"$final_pass_output"
@@ -731,12 +709,8 @@ printf '%s\n' \
   '{"schemaVersion":1,"type":"WorkOrderActivated","workOrderId":"WO-089","workOrderPath":"docs/work-orders/WO-089-legacy.md"}' >"$legacy_repo/docs/control/resume.jsonl"
 legacy_next="$(node "$legacy_repo/scripts/resume.mjs" next)"
 grep -Fq '**Effort:** unavailable for this pre-WO-019 activation; executor any; verifier any; reviewer any.' <<<"$legacy_next"
-node "$legacy_repo/scripts/resume.mjs" implementation-ready \
-  --harness human \
-  --harness-version not-applicable \
-  --model human \
-  --effort unknown \
-  --source operator-attested >/dev/null 2>/dev/null
+phase_record "$legacy_repo" '{}' implementation-ready "${human_flags[@]}"
+node "$legacy_repo/scripts/resume.mjs" implementation-ready "${human_flags[@]}" >/dev/null 2>/dev/null
 test "$(wc -l <"$legacy_repo/docs/control/resume.jsonl" | tr -d ' ')" = "2"
 tail -n 1 "$legacy_repo/docs/control/resume.jsonl" | grep -Fq '"effort":"unknown"'
 
@@ -775,6 +749,8 @@ if ! kit_boundary_next="$(node "$kit_boundary_repo/scripts/resume.mjs" next 2>&1
   exit 1
 fi
 grep -Fq '**Effort:** unavailable for this pre-WO-019 activation; executor any; verifier any; reviewer any.' <<<"$kit_boundary_next"
+# This root is no Git repository, so its briefing names no tree.
+grep -Fq 'Subject: unknown (Tree observation failed' <<<"$kit_boundary_next"
 test "$(wc -l <"$kit_boundary_repo/docs/control/resume.jsonl" | tr -d ' ')" = "1"
 
 invalid_events_repo="$test_root/invalid-events"
@@ -842,12 +818,21 @@ const call = async (args) => {
 const report = (kind, number) => {
   const directory = join(root, "docs", kind === "VER" ? "verifications" : "final-reviews", "WO-087");
   mkdirSync(directory, { recursive: true });
-  writeFileSync(join(directory, `${kind}-${number}.md`), `# fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`);
+  writeFileSync(join(directory, `${kind}-${number}.md`), "# fixture\n\nA person reads this report.\n");
 };
+// The record a role ends its phase with, valid for the dispatch pending,
+// with a case's own choices laid over it; then the completion that reads it.
+const { writePhaseRecord } = await import(pathToFileURL(join(root, "scripts/lib/phase-result-fixture.mjs")));
+const record = (args, choices = {}) => writePhaseRecord(args, { resume: join(root, "scripts/resume.mjs"), choices });
+const complete = async (args, choices) => { await record(args, choices); return call(args); };
+const regression = { id: "F1", route: "blocking", class: "escape", summary: "A fixture regression.", ground: { regression: "the fixture behavior main had" }, reproduction: "docs/evidence/WO-087/regression.md" };
+mkdirSync(join(root, "docs/evidence/WO-087"), { recursive: true });
+writeFileSync(join(root, regression.reproduction), "The probe main passes and the change fails.\n");
 
 // Every event kind is appended by the actual command dispatcher in one process.
 const beforeSequence = Date.now();
 await call(["activate", "WO-087", "docs/work-orders/WO-087-time.md"]);
+await record(["implementation-ready", ...actorArgs]);
 const beforeBadClock = [readFileSync(log), readFileSync(current)];
 const RealDate = Date;
 globalThis.Date = class extends RealDate {
@@ -859,29 +844,37 @@ try {
 } finally { globalThis.Date = RealDate; }
 assert.deepEqual([readFileSync(log), readFileSync(current)], beforeBadClock);
 await call(["implementation-ready", ...actorArgs]);
-const costForms = "Put exactly one physical cost line in the report: `**Process cost:** entry <total> tokens; handoff <total> tokens; source <source>` or `**Process cost:** unknown; cause <hooks-fallback|no-session|harness-no-readback>`. The result transition and npm run test:docs refuse a bare unknown.";
-assert.ok((await call(["verify"])).includes(`VER-001.md. ${costForms}\n`), "the verify briefing prints the admitted cost-line forms");
-// The result transition judges the stamped cost line while the author can
-// still edit the report, before it becomes an immutable receipt.
-const bareUnknown = join(root, "docs/verifications/WO-087/VER-001.md");
-mkdirSync(join(bareUnknown, ".."), { recursive: true });
-for (const body of ["", "\n**Process cost:** unknown\n", "\n- **Process cost:** entry unknown as of 2026-09-19; handoff unknown; source none\n"]) {
-  writeFileSync(bareUnknown, `# fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n${body}`);
+// A judgment's briefing prints the record its dispatch ends with: the path,
+// the fields and the cost's two forms.
+const recordForms = (kind, id, directory) => [
+  `${id}.md. End this phase with the PhaseResult record docs/${directory}/WO-087/${id}.json, one JSON object with these fields: schemaVersion "phase-result-v1"; kind "${kind}"; workOrderId "WO-087"; id "${id}"; `,
+  'cost {"entry": <tokens>, "handoff": <tokens>, "source": "<source>"} or {"unknown": true, "cause": "hooks-fallback|no-session|harness-no-readback"}; ',
+  `report "docs/${directory}/WO-087/${id}.md". The Markdown report is for people and no program reads it.\n`,
+];
+const verifyBriefing = await call(["verify"]);
+for (const part of recordForms("verification", "VER-001", "verifications")) assert.ok(verifyBriefing.includes(part), part);
+// The result transition judges the record's cost while its author can still
+// change it: neither form, an unknown without its cause and counters that
+// are not counts each refuse and append nothing.
+report("VER", "001");
+for (const cost of [{}, { unknown: true }, { entry: "unknown", handoff: "unknown", source: "none" }]) {
+  await record(["verification-result", "fail", ...actorArgs], { cost, findings: [regression] });
   const beforeRefusal = readFileSync(log);
-  await assert.rejects(() => call(["verification-result", "fail", ...actorArgs]), /Receipt cost lines refused:\ndocs\/verifications\/WO-087\/VER-001\.md: cost line /);
-  assert.deepEqual(readFileSync(log), beforeRefusal, "a refused cost line appends no event");
+  await assert.rejects(() => call(["verification-result", "fail", ...actorArgs]), /docs\/verifications\/WO-087\/VER-001\.json: cost records /);
+  assert.deepEqual(readFileSync(log), beforeRefusal, "a refused cost appends no event");
 }
-// A fail names its basis in its findings block (WO-249).
-writeFileSync(bareUnknown, `# fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n- **Process cost:** entry 120,412 tokens; handoff 388,019 tokens; source claude-transcript-message-usage\n\n<!-- dotln-findings:start -->\n[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/WO-087/regression.md"}]\n<!-- dotln-findings:end -->\n`);
-await call(["verification-result", "fail", ...actorArgs]);
+// A fail names what it returns the order on: here one blocking finding with
+// its ground and its reproduction (WO-249).
+await complete(["verification-result", "fail", ...actorArgs], { cost: { entry: 120412, handoff: 388019, source: "claude-transcript-message-usage" }, findings: [regression] });
 await call(["fix"]);
-await call(["repair-complete", ...actorArgs]);
+await complete(["repair-complete", ...actorArgs]);
 await call(["verify"]);
 report("VER", "002");
-await call(["verification-result", "pass", ...actorArgs]);
-assert.ok((await call(["final-review"])).includes(`FINAL-001.md. ${costForms}\n`), "the final-review briefing prints the admitted cost-line forms");
+await complete(["verification-result", "pass", ...actorArgs]);
+const finalBriefing = await call(["final-review"]);
+for (const part of recordForms("final-review", "FINAL-001", "final-reviews")) assert.ok(finalBriefing.includes(part), part);
 report("FINAL", "001");
-await call(["final-review-result", "pass", ...actorArgs]);
+await complete(["final-review-result", "pass", ...actorArgs]);
 const afterSequence = Date.now();
 const appended = readEvents();
 assert.deepEqual([...new Set(appended.map((event) => event.type))].sort(), [
@@ -896,11 +889,13 @@ appended.forEach((event, index) => {
   assert.ok(time >= beforeSequence && time <= afterSequence);
   if (index) assert.ok(time >= Date.parse(appended[index - 1].recordedAt));
 });
-// Only the receipts this lifecycle allocates carry the cost-line duty.
+// Each completion binds the record it accepted by path and digest, and no
+// request stamps a report's form.
 assert.deepEqual(
-  appended.filter((event) => event.costLine !== undefined).map((event) => [event.type, event.reportPath.split("/").at(-1), event.costLine]),
-  [["VerificationRequested", "VER-001.md", "required"], ["VerificationRequested", "VER-002.md", "required"], ["FinalReviewRequested", "FINAL-001.md", "required"]],
+  appended.filter((event) => event.resultPath !== undefined).map((event) => [event.type, event.resultPath.split("/").at(-1), /^sha256:[0-9a-f]{64}$/.test(event.resultHash)]),
+  [["ImplementationReady", "handoff-1.json", true], ["VerificationCompleted", "VER-001.json", true], ["RepairCompleted", "handoff-2.json", true], ["VerificationCompleted", "VER-002.json", true], ["FinalReviewCompleted", "FINAL-001.json", true]],
 );
+assert.ok(appended.every((event) => event.costLine === undefined));
 console.log(`time append: ${appended.length} events, all 8 types, valid host times and non-decreasing order in one process; invalid append preserved bytes`);
 
 const seconds = [0, 1, 2, 4, 6, 9, 11, 15, 16, 21];
@@ -1164,47 +1159,59 @@ const beforeEnv = snapshot();
 await assert.rejects(() => selectedCall(["implementation-ready", ...flags]), /invalid account label/);
 assert.deepEqual(snapshot(), beforeEnv);
 process.env.DOTLN_ACCOUNT_LABEL = "a1";
-await selectedCall(["implementation-ready", ...flags]);
+// The record states the actor the completion states, the account label
+// from the flag or the environment included.
+const { writePhaseRecord } = await import(pathToFileURL(join(root, "scripts/lib/phase-result-fixture.mjs")));
+const record = (args, choices = {}) => writePhaseRecord([...args, "--work-order", id], { resume: join(root, "scripts/resume.mjs"), choices });
+const complete = async (args, choices) => { await record(args, choices); return selectedCall(args); };
+const regression = { id: "F1", route: "blocking", class: "escape", summary: "A fixture regression.", ground: { regression: "the fixture behavior main had" }, reproduction: `docs/evidence/${id}/regression.md` };
+fs.mkdirSync(join(root, `docs/evidence/${id}`), { recursive: true });
+fs.writeFileSync(join(root, regression.reproduction), "The probe main passes and the change fails.\n");
+await complete(["implementation-ready", ...flags]);
 assert.equal(last().actor.accountLabel, "a1");
 assert.equal(JSON.parse(await selectedCall(["status", "--json"])).latestAttestation.accountLabel, "a1");
 assert.match(fs.readFileSync(join(root, "docs/control/current.md"), "utf8"), /account a1/);
 await selectedCall(["verify"]);
-const report = async (field, attestation) => {
+const report = async (field) => {
   const status = JSON.parse(await selectedCall(["status", "--json"]));
   const file = join(root, status[field]);
   fs.mkdirSync(join(file, ".."), { recursive: true });
-  // A fail names its basis in its findings block (WO-249).
-  fs.writeFileSync(file, `# Fixture\n\n**Actor attestation:** ${JSON.stringify(attestation)}\n\n**Process cost:** unknown; cause no-session\n\n<!-- dotln-findings:start -->\n[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/${id}/regression.md"}]\n<!-- dotln-findings:end -->\n`);
+  fs.writeFileSync(file, "# Fixture\n\nA person reads this report.\n");
 };
-await report("verificationPath", actor);
+await report("verificationPath");
+// A record whose actor carries no label is not the labelled completion's.
+delete process.env.DOTLN_ACCOUNT_LABEL;
+await record(["verification-result", "fail", ...flags], { findings: [regression] });
+process.env.DOTLN_ACCOUNT_LABEL = "a1";
 const beforeReport = snapshot();
-await assert.rejects(() => selectedCall(["verification-result", "fail", ...flags]), /actor header does not match/);
+await assert.rejects(() => selectedCall(["verification-result", "fail", ...flags]), /actor differs from the completion flags; expected: \{"harness":"human","harnessVersion":"not-applicable","model":"human","effort":"unknown","source":"operator-attested","accountLabel":"a1"\}/);
 assert.deepEqual(snapshot(), beforeReport);
-await report("verificationPath", { ...actor, accountLabel: "claude-2" });
+// The flag's label stands over an environment the completion never reads.
+await record(["verification-result", "fail", ...flags, "--account-label", "claude-2"], { findings: [regression] });
 process.env.DOTLN_ACCOUNT_LABEL = "invalid@fixture";
 await selectedCall(["verification-result", "fail", ...flags, "--account-label", "claude-2"]);
 assert.equal(last().actor.accountLabel, "claude-2");
 await selectedCall(["fix"]);
-await selectedCall(["repair-complete", ...flags, "--account-label", "a1"]);
+await complete(["repair-complete", ...flags, "--account-label", "a1"]);
 assert.equal(last().actor.accountLabel, "a1");
 delete process.env.DOTLN_ACCOUNT_LABEL;
 await selectedCall(["verify"]);
-await report("verificationPath", actor);
-await selectedCall(["verification-result", "pass", ...flags]);
+await report("verificationPath");
+await complete(["verification-result", "pass", ...flags]);
 assert.ok(!Object.hasOwn(last().actor, "accountLabel"));
 assert.equal(JSON.parse(await selectedCall(["status", "--json"])).latestAttestation.accountLabel, "not-applicable");
 assert.match(fs.readFileSync(join(root, "docs/control/current.md"), "utf8"), /account not-applicable/);
 await selectedCall(["final-review"]);
-await report("finalReviewPath", { ...actor, accountLabel: "claude-2" });
+await report("finalReviewPath");
 process.env.DOTLN_ACCOUNT_LABEL = "a1";
-await selectedCall(["final-review-result", "pass", ...flags, "--account-label", "claude-2"]);
+await complete(["final-review-result", "pass", ...flags, "--account-label", "claude-2"]);
 delete process.env.DOTLN_ACCOUNT_LABEL;
 assert.equal(last().actor.accountLabel, "claude-2");
 const state = readControl(root).orders.get(id).state;
 const index = renderHistory({ rows: [{ id, path: authority, title: "Fixture", phase: "closed", section: "Closed", model: "any", effort: "any", dependencies: { source: "conservative-tokens", entries: [], blocking: [] }, state }], sequence: [], releases: [] });
 assert.match(index, /Latest attestation: harness human;.*account claude-2/);
 console.log("account labels: 11 invalid forms, missing/duplicate flags and invalid env refused before append; a1/claude-2 accepted; env default and flag override checked through all four completion commands");
-console.log("account projections: optional field stays absent in stored history; status/current render not-applicable; labelled status/current/index and report-header parity checked");
+console.log("account projections: optional field stays absent in stored history; status/current render not-applicable; labelled status/current/index and the record's actor checked");
 NODE
 for source in resume.jsonl orders/WO-076.jsonl orders/WO-077.jsonl; do
   cmp "$usage_repo/docs/control/$source" "$usage_repo/docs/control/${source#orders/}.before"

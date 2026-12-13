@@ -10,7 +10,7 @@
 - [x] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **final-reviewed**
 - [x] [WO-343] — A reviewer is told to publish in the spelling the host admits · **final-reviewed**
 - [x] [WO-299] — The status command reads a long gate record a tree at a time · **final-reviewed**
-- [ ] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **queued**
+- [x] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **final-reviewed**
 - [ ] [WO-318] — A planning dispatch keeps an accepted worker cap · **queued**
 - [ ] [WO-307] — A read of gate evidence starts nothing · **queued**
 - [ ] [WO-317] — An instance sets the time limits that a hook, a worker launch and a drive apply · **queued**
@@ -46,24 +46,6 @@ None.
 None.
 
 ## Open
-
-### WO-301
-
-[WO-301 — A handoff and a judgment are records the command validates: PhaseResult v1 (version assigned at activation)](WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: typed; dependency-ready.
-- References: WO-293: satisfied-by-close (met) — the judgment field, the retry rule and the returned field of the completion events, whose source this order changes, and the stop its criterion 5 fixture sets; WO-300: satisfied-by-close (met) — the prepared review request that criterion 1 runs; WO-319: satisfied-by-close (met) — the re-cut request that criterion 1 runs, and the re-cut check of repair-complete that criterion 5's fixture sets aside.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: machinery
-- Review ladder: paired
-- Inherited ledger duty: discharge with this order's decisions file when recorded and its row in [the decisions index](../lineage/decisions-index.md); no lifecycle ledger append.
-- Authority: [docs/work-orders/WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md](WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md)
 
 ### WO-318
 

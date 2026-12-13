@@ -470,6 +470,29 @@ test("WO-276 criterion P4: the executor's emitted root, and no other role's, car
   }
 });
 
+// A phase ends with a record its completion command validates, so no root
+// teaches a line form that no command reads: the cost line, the attestation
+// and criterion lines, the findings block, or the handoff ledger and its
+// self-review line.
+for (const [row, directory, role, phrase, held] of [
+  [3, ".claude", "verifier", "PhaseResult record", true],
+  [4, ".claude", "verifier", "Put exactly one physical", false],
+  [5, ".claude", "reviewer", "dotln-findings:start", false],
+  [6, ".agents", "verifier", "Put exactly one physical", false],
+  [7, ".claude", "executor", "handoff.md", false],
+  [8, ".agents", "executor", "self-review: found", false],
+  [9, ".claude", "verifier", "findings block", false],
+  [10, ".claude", "verifier", "report/attestation presence", false],
+] as const) {
+  test(`WO-301 criterion 8 row ${row}: the emitted ${directory} ${role} root ${held ? "holds" : "does not hold"} "${phrase}"`, () => {
+    const path = `${directory}/skills/dotln-${role}/SKILL.md`;
+    const roots = emittedSkillRoots(false).filter((file) => file.path === path);
+    assert.ok(roots.length, path);
+    for (const root of roots)
+      assert.equal(root.contents.includes(phrase), held, path);
+  });
+}
+
 // Every role tells a session that the operator tells to stop, pause or wait
 // to start nothing more. The stopping rule above tells an executor to write
 // a file before it ends the turn, and a recorded executor session did that

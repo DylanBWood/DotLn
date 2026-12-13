@@ -8,7 +8,10 @@ import assert from "node:assert/strict";
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { readHandoffLedger } from "./lib/handoff-ledger.mjs";
+import {
+  PHASE_RESULT_VERSION,
+  validatePhaseResult,
+} from "./lib/phase-result.mjs";
 import { verificationKnownIssues } from "./lib/verification-briefing.mjs";
 import { failureRecord } from "./lib/plan-failures.mjs";
 import { fold } from "./lib/control.mjs";
@@ -91,29 +94,59 @@ test("a declared economy trial discloses its installed support without adding wo
   );
 });
 
-test("self-review counts tolerate presentation wrappers without accepting quotations or incomplete counts", (t) => {
-  const root = fixture(t);
-  for (const [line, valid] of [
-    ["self-review: **found 2**; fixed 1; recorded 1", true],
-    ["self-review: _found_ 2; fixed **1**; recorded 1", true],
-    ["- `self-review:` found 2; fixed 1; recorded 1", true],
-    ["Self-review (dotln-worker): found 2; fixed 1; recorded 1", true],
-    ["> self-review: found 2; fixed 1; recorded 1", false],
-    ["self-review: found 2; fixed 1", false],
-    ["self-review: found two; fixed 1; recorded 1", false],
+test("a handoff record's self-review is its counts with a reason: a worded count, an incomplete set and the old line are refused by name", () => {
+  const subject = { tree: "0".repeat(40), codeIdentity: "0".repeat(64) };
+  const dispatch = {
+    kind: "implementation",
+    workOrderId: "WO-999",
+    id: "handoff-1",
+    verdict: "ready",
+    subject,
+    actor,
+  };
+  const whole = {
+    found: 2,
+    fixed: 1,
+    recorded: 1,
+    rounds: 2,
+    unreviewedLines: 0,
+    reason: "",
+  };
+  for (const [selfReview, valid] of [
+    [whole, true],
+    [
+      {
+        ...whole,
+        unreviewedLines: 12,
+        reason: "The repair the failed run named.",
+      },
+      true,
+    ],
+    [{ ...whole, found: "2" }, false],
+    [{ ...whole, found: "two" }, false],
+    [{ found: 2, fixed: 1 }, false],
+    [{ ...whole, unreviewedLines: 12 }, false],
+    ["self-review: found 2; fixed 1; recorded 1", false],
   ]) {
-    write(
-      root,
-      "docs/evidence/WO-999/handoff.md",
-      `**Criterion 1:** met. Read.\n${line}\n`,
-    );
-    assert.equal(
-      readHandoffLedger(root, state).advisories.some((value) =>
-        value.includes("lacks a self-review"),
-      ),
-      !valid,
-      line,
-    );
+    const judge = () =>
+      validatePhaseResult(
+        {
+          schemaVersion: PHASE_RESULT_VERSION,
+          ...dispatch,
+          cost: { unknown: true, cause: "no-session" },
+          criteria: [],
+          selfReview,
+        },
+        {
+          ...dispatch,
+          path: "docs/evidence/WO-999/handoff-1.json",
+          criteria: null,
+          evidenceRoot: "docs/evidence/WO-999",
+          exists: () => false,
+        },
+      );
+    if (valid) assert.doesNotThrow(judge, JSON.stringify(selfReview));
+    else assert.throws(judge, /selfReview is not/u, JSON.stringify(selfReview));
   }
 });
 

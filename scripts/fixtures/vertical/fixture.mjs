@@ -370,7 +370,7 @@ exec ${adapterCommand} "$@"
         value = {
           kind: "review",
           subjectRevision: request.capsule.subject.revision,
-          findings: options.reviewFindings?.(request, counts.review) ?? [],
+          findings: options.findingsForReview?.(request, counts.review) ?? [],
           envelope,
         };
       else {

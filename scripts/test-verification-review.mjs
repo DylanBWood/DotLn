@@ -3,6 +3,7 @@ import { copyFixtureFiles } from "./lib/fixture-inputs.mjs";
 import assert from "node:assert/strict";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   realpathSync,
@@ -15,9 +16,10 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { spawnGit } from "./lib/git.mjs";
 import { installBeaconFixture } from "./test-beacon-fixture.mjs";
-import { findingsAdvisory, reviewFindings } from "./lib/review-findings.mjs";
 import { verificationKnownIssues } from "./lib/verification-briefing.mjs";
-import { readHandoffLedger } from "./lib/handoff-ledger.mjs";
+import { declaredCriteria } from "./lib/handoff-ledger.mjs";
+import { GROUND_FORMS, validatePhaseResult } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import {
   finalReviewFindings,
   failuresAtStart,
@@ -117,18 +119,53 @@ const call = (args, cwd = root) => {
   assert.equal(result.status, 0, `${args.join(" ")}: ${result.stderr}`);
   return result;
 };
-const ledger = "docs/evidence/WO-187/handoff.md";
-const SELF_REVIEW_ADVISORY = (path) =>
-  `${path} lacks a self-review: line; summarize this run's review ladder as \`self-review: found <n>; fixed <n>; recorded <n>\`, optionally followed by \`; rounds <n>; unreviewed <n> lines (<reason>)\`, and cite every round's reports.`;
-write(ledger, "**Criterion 1:** met. Read.\n");
-call(["activate", "WO-187", "docs/work-orders/WO-187-fixture.md"]);
-const missing = call(["implementation-ready", ...flags]);
-if (!subject)
-  assert.equal(
-    missing.stderr.split(`Advisory: ${SELF_REVIEW_ADVISORY(ledger)}`).length,
-    2,
-    missing.stderr,
+// The record a role ends its phase with, written before its completion as
+// the role writes it: valid for the dispatch pending, with the case's own
+// choices laid over it.
+const record = (args, choices = {}, cwd = root) =>
+  phaseRecordFixture(args, {
+    resume: join(root, "scripts/resume.mjs"),
+    cwd,
+    env,
+    choices,
+  });
+const events = (order = "WO-187") =>
+  readFileSync(join(root, `docs/control/orders/${order}.jsonl`), "utf8")
+    .trim()
+    .split("\n")
+    .map(JSON.parse);
+// A result the lifecycle refuses appends nothing and names its reason.
+const refusedResult = (args, pattern, order = "WO-187") => {
+  const before = events(order).length;
+  const result = spawnSync(
+    process.execPath,
+    [join(root, "scripts/resume.mjs"), ...args],
+    { cwd: root, env, encoding: "utf8" },
   );
+  assert.notEqual(result.status, 0, `refusal expected: ${args.join(" ")}`);
+  assert.match(result.stderr, pattern);
+  assert.equal(events(order).length, before, "a refusal appends nothing");
+};
+const literal = (text) =>
+  new RegExp(text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u");
+const handoff = (n, order = "WO-187") =>
+  `docs/evidence/${order}/handoff-${n}.json`;
+const SELF_REVIEW =
+  'selfReview is not {"found", "fixed", "recorded", "rounds", "unreviewedLines"} as counts with a "reason", which says why any lines went unreviewed';
+call(["activate", "WO-187", "docs/work-orders/WO-187-fixture.md"]);
+// A handoff states its review ladder's counts in its record's selfReview
+// field: a record without the field is refused by the field's name.
+record(["implementation-ready", ...flags]);
+const ready = readFileSync(join(root, handoff(1)), "utf8");
+const unreviewed = JSON.parse(ready);
+delete unreviewed.selfReview;
+write(handoff(1), `${JSON.stringify(unreviewed, null, 2)}\n`);
+refusedResult(
+  ["implementation-ready", ...flags],
+  literal(`${handoff(1)}: missing field selfReview`),
+);
+write(handoff(1), ready);
+call(["implementation-ready", ...flags]);
 // A briefing read failure must not consume the next report identity.
 const refutations = join(root, "docs/planning/refutations");
 const beforeVerify = readFileSync(
@@ -226,35 +263,37 @@ for (let n = 0; n < 4; n++)
       `docs/planning/refutations/2030-01-01-planning-shape-${String(n).padStart(3, "0")}.json`,
     ),
   );
-const report = (file, findings = "", judged = "**Criterion 1:** met. Read.") =>
-  write(
-    file,
-    // The report ends with one newline: the lifecycle whitespace check reads
-    // an untracked report too, and a blank line at its end refuses.
-    `# Fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n\n${judged}\n${findings ? `\n${findings}\n` : ""}`,
-  );
-// The findings block: two marker lines around a JSON array. `entry` omits a
-// class given as undefined, and `block` takes entries or the raw text between
-// the markers.
-const START = "<!-- dotln-findings:start -->";
-const END = "<!-- dotln-findings:end -->";
-const block = (entries) =>
-  `${START}\n${typeof entries === "string" ? entries : JSON.stringify(entries, null, 2)}\n${END}`;
+// A judgment's Markdown report is a page for a person; its completion reads
+// the record beside it. The page ends with one newline: the lifecycle
+// whitespace check reads an untracked report too, and a blank line at its
+// end refuses.
+const report = (file, text = "A person reads this report.") =>
+  write(file, `# Fixture\n\n${text}\n`);
+// A finding as a record lists it; `entry` omits a class given as undefined.
 const entry = (id, route, label, summary = "a defect.") => ({
   id,
   route,
   ...(label === undefined ? {} : { class: label }),
   summary,
 });
+// A blocking finding with its ground and its reproduction, a file under the
+// order's evidence directory.
+const grounded = (id, label, order = "WO-187") => {
+  const reproduction = `docs/evidence/${order}/${id.toLowerCase()}-reproduction.md`;
+  write(reproduction, "The probe main passes and the change fails.\n");
+  return {
+    ...entry(id, "blocking", label),
+    ground: { regression: "the behavior main had" },
+    reproduction,
+  };
+};
 const zero = { escape: 0, integration: 0, "new-scope": 0, unclassed: 0 };
-const FORMAT =
-  'a `<!-- dotln-findings:start -->` line, a JSON array of {"id": "F1", "route": "blocking|follow-up|operator", "class": "escape|integration|new-scope", "summary": "<one line>"} entries ([] for none) and a `<!-- dotln-findings:end -->` line';
-const UNMEASURED = (cause) =>
-  `${cause}; its finding counts are recorded as unmeasured. A report lists its findings in one block: ${FORMAT}.`;
 const NO_BLOCKING_FAIL =
-  "the failed review's findings block lists no blocking finding";
-// Finding-shaped prose never counts, with a block or without: the canonical
-// line of the earlier reader and the eight shapes VER-004 recorded.
+  "a fail names an unmet criterion or a blocking finding: every criterion here is met, waived or defective, and findings lists no blocking entry";
+const NEEDS_CLASS = (id) =>
+  `finding ${id} needs a class escape, integration, new-scope`;
+// Finding-shaped prose in a report never counts: the canonical line of the
+// earlier reader and the eight shapes VER-004 recorded.
 const prose = [
   "**Finding F1:** blocking; class: escape; counted control.",
   "**Issue 1:** blocking; class: escape; second defect.",
@@ -266,157 +305,139 @@ const prose = [
   "**R1:** class: escape; blocking; second defect.",
   "**Finding F3:** F1's repair regressed the briefing; blocking; class: escape.",
 ].join("\n\n");
-const events = (order = "WO-187") =>
-  readFileSync(join(root, `docs/control/orders/${order}.jsonl`), "utf8")
-    .trim()
-    .split("\n")
-    .map(JSON.parse);
-// One advisory names what a result's count holds, and the result records.
-const recorded = (
-  result,
-  path,
-  advisory,
-  counts,
-  verdict,
-  order,
-  basis = null,
-) => {
-  const line = `${path}: ${advisory} The final-review result records all the same.`;
-  // A blocking finding without its basis and reproduction advises once more
-  // for the report, beside its count (WO-249).
-  assert.equal(
-    result.stderr.split(`${path}: `).length - 1,
-    (advisory ? 1 : 0) + (basis ? 1 : 0),
-    result.stderr,
-  );
-  if (basis)
-    assert.ok(
-      result.stderr.includes(
-        `Advisory: ${path}: ${basis}; the result records all the same\n`,
-      ),
-      result.stderr,
-    );
-  if (advisory) assert.ok(result.stderr.includes(`Advisory: ${line}\n`));
+// A recorded final review holds its verdict, its record's path and the
+// counts of that record's findings by class, and no advisory names the
+// report or the record.
+const recorded = (result, path, counts, verdict, order = "WO-187") => {
   const event = events(order).at(-1);
   assert.equal(event.type, "FinalReviewCompleted");
   assert.equal(event.verdict, verdict);
   assert.deepEqual(event.findingCounts, counts);
-  assert.deepEqual(
-    event.evidence.advisories.filter((text) => text.startsWith(`${path}: `)),
-    [
-      ...(advisory ? [line] : []),
-      ...(basis ? [`${path}: ${basis}; the result records all the same`] : []),
-    ],
-  );
+  assert.equal(event.resultPath, path.replace(/\.md$/u, ".json"));
+  for (const named of [path, event.resultPath]) {
+    assert.ok(!result.stderr.includes(`${named}: `), result.stderr);
+    assert.deepEqual(
+      event.evidence.advisories.filter((text) => text.startsWith(`${named}: `)),
+      [],
+    );
+  }
 };
-// A result the lifecycle refuses appends nothing and names its reason.
-const refusedResult = (args, pattern, order = "WO-187") => {
-  const before = events(order).length;
-  const result = spawnSync(
-    process.execPath,
-    [join(root, "scripts/resume.mjs"), ...args],
-    { cwd: root, env, encoding: "utf8" },
-  );
-  assert.notEqual(result.status, 0, `refusal expected: ${args.join(" ")}`);
-  assert.match(result.stderr, pattern);
-  assert.equal(events(order).length, before, "a refusal appends nothing");
-};
-// The basis advisory a blocking finding without one prints (WO-249).
-const NO_BASIS = (id, order = "WO-187") =>
-  `blocking finding ${id} has no basis ("basis": {"criterion": "<id>"} or {"regression": "<the behavior main had>"} and a "reproduction" path) and no reproduction path under docs/evidence/${order}/`;
 report("docs/verifications/WO-187/VER-001.md");
+record(["verification-result", "pass", ...flags]);
 call(["verification-result", "pass", ...flags]);
 call(["final-review"]);
-report(
-  "docs/final-reviews/WO-187/FINAL-001.md",
-  `${prose}\n\n${block([
-    entry("F1", "blocking", "escape"),
-    entry("F2", "follow-up", "integration"),
-    entry("F3", "operator", "new-scope"),
+const first = "docs/final-reviews/WO-187/FINAL-001.md";
+report(first, prose);
+// A finding with no class, or one outside the three, is refused by its id,
+// so no count holds an unclassed finding.
+const counted = [
+  grounded("F1", "escape"),
+  entry("F2", "follow-up", "integration"),
+  entry("F3", "operator", "new-scope"),
+];
+record(["final-review-result", "fail", ...flags], {
+  findings: [
+    ...counted,
     entry("F4", "blocking"),
     entry("F5", "blocking", "typo"),
-  ])}`,
+  ],
+});
+refusedResult(
+  ["final-review-result", "fail", ...flags],
+  literal(`${first.replace(/\.md$/u, ".json")}: ${NEEDS_CLASS("F4")}`),
+);
+// The record's findings are counted by class, here from the nested docs
+// directory; the finding-shaped prose of the report beside it adds nothing.
+record(
+  ["final-review-result", "fail", ...flags],
+  { findings: counted },
+  join(root, "docs"),
 );
 recorded(
   call(["final-review-result", "fail", ...flags], join(root, "docs")),
-  "docs/final-reviews/WO-187/FINAL-001.md",
-  "blocking findings F4, F5 have no class or one outside escape, integration, new-scope; counted as unclassed.",
-  { escape: 1, integration: 1, "new-scope": 1, unclassed: 2 },
+  first,
+  { escape: 1, integration: 1, "new-scope": 1, unclassed: 0 },
   "fail",
-  "WO-187",
-  ["F1", "F4", "F5"].map((id) => NO_BASIS(id)).join("; "),
 );
 call(["fix"]);
-write(ledger, "**Criterion 1:** met. Read.\n");
-assert.ok(
-  call(["repair-complete", ...flags]).stderr.includes(
-    SELF_REVIEW_ADVISORY(ledger),
-  ),
+// A repair's handoff states its ladder's counts too, in its own record.
+record(["repair-complete", ...flags], {
+  selfReview: { found: 1, fixed: 1, recorded: 0 },
+});
+refusedResult(
+  ["repair-complete", ...flags],
+  literal(`${handoff(2)}: ${SELF_REVIEW}`),
 );
+record(["repair-complete", ...flags]);
+call(["repair-complete", ...flags]);
 call(["verify"]);
 report("docs/verifications/WO-187/VER-002.md");
+record(["verification-result", "pass", ...flags]);
 call(["verification-result", "pass", ...flags]);
 call(["final-review"]);
-// A failed review that writes its findings only as prose is refused naming
-// the block, so it never leaves its basis out (WO-249). One that fails on its
-// unmet criterion with no blocking entry is unmeasured, never a measured zero
-// or a count of the lines a reader happened to recognise.
-report("docs/final-reviews/WO-187/FINAL-002.md", prose);
+// A failed review whose findings stand only in its report's prose names
+// none: with every criterion met it is refused. One that fails on its unmet
+// criterion records, and its count is its record's: no finding.
+const second = "docs/final-reviews/WO-187/FINAL-002.md";
+report(second, prose);
+record(["final-review-result", "fail", ...flags]);
 refusedResult(
   ["final-review-result", "fail", ...flags],
-  /a fail names its basis in the findings block, and the report has no findings block/,
+  literal(NO_BLOCKING_FAIL),
 );
-report(
-  "docs/final-reviews/WO-187/FINAL-002.md",
-  `${prose}\n\n${block([])}`,
-  "**Criterion 1:** unmet. The review fails on it.",
-);
-recorded(
-  call(["final-review-result", "fail", ...flags]),
-  "docs/final-reviews/WO-187/FINAL-002.md",
-  UNMEASURED(NO_BLOCKING_FAIL),
-  undefined,
-  "fail",
-);
+record(["final-review-result", "fail", ...flags], {
+  criteria: {
+    1: { judgment: "unmet", evidence: ["The review fails on it."] },
+  },
+});
+recorded(call(["final-review-result", "fail", ...flags]), second, zero, "fail");
 call(["fix"]);
-write(
-  ledger,
-  "**Criterion 1:** met. Read.\n- self-review: found 0; fixed 0; recorded 0.\n",
-);
-// This handoff tests the complete self-review line at the second failure.
-// The fixture elects the instance advisory for its open review findings.
+// The fixture elects the instance advisory for its open review findings at
+// this second failure, and the record is written for the tree that holds
+// the election.
 write(
   "dotln.config.json",
   JSON.stringify({ version: 1, stops: { "judgment-bound": "advise" } }),
 );
 try {
-  const handoff = call(["repair-complete", ...flags]);
-  assert.ok(!handoff.stderr.includes("self-review"), handoff.stderr);
-  if (!subject) assert.match(handoff.stderr, /judgment-bound/u);
+  record(["repair-complete", ...flags], {
+    selfReview: {
+      found: 19,
+      fixed: 18,
+      recorded: 1,
+      rounds: 3,
+      unreviewedLines: 12,
+      reason: "comments and a test name",
+    },
+  });
+  const repaired = call(["repair-complete", ...flags]);
+  if (!subject) assert.match(repaired.stderr, /judgment-bound/u);
 } finally {
   rmSync(join(root, "dotln.config.json"));
 }
 call(["verify"]);
 report("docs/verifications/WO-187/VER-003.md");
+record(["verification-result", "pass", ...flags]);
 call(["verification-result", "pass", ...flags]);
 call(["final-review"]);
-report(
-  "docs/final-reviews/WO-187/FINAL-003.md",
-  block([entry("F1", "follow-up", "escape", "on a passing review.")]),
-);
+const third = "docs/final-reviews/WO-187/FINAL-003.md";
+report(third);
+record(["final-review-result", "pass", ...flags], {
+  findings: [entry("F1", "follow-up", "escape", "on a passing review.")],
+});
 recorded(
   call(["final-review-result", "pass", ...flags]),
-  "docs/final-reviews/WO-187/FINAL-003.md",
-  null,
+  third,
   { ...zero, escape: 1 },
   "pass",
 );
 const page = planningFailures(root, { all: true });
 assert.equal(page.finalReviewFindings.byOrder["WO-187"].escapes, 2);
-assert.equal(page.finalReviewFindings.byOrder["WO-187"].unclassed, 2);
-assert.equal(page.finalReviewFindings.byOrder["WO-187"].measured, 2);
-// One unmeasured review makes the rate unknown, not a lower measured rate.
-assert.equal(page.finalReviewFindings.recent.escapesPerFinalReview, null);
+assert.equal(page.finalReviewFindings.byOrder["WO-187"].unclassed, 0);
+// A review whose result is a record is measured, a fail on its unmet
+// criterion with no finding among them, so the rate is the measured one.
+assert.equal(page.finalReviewFindings.byOrder["WO-187"].measured, 3);
+assert.equal(page.finalReviewFindings.recent.escapesPerFinalReview, 2 / 3);
 assert.deepEqual(
   exportFailures(root, { all: true }).finalReviewFindings.byOrder,
   page.finalReviewFindings.byOrder,
@@ -452,6 +473,8 @@ assert.deepEqual(counts.recent, {
   unclassed: 1,
   escapesPerFinalReview: 76 / 11,
 });
+// A review whose event holds no count, as one recorded before a record
+// counted its findings can, makes the rate unknown, not a lower measured one.
 assert.equal(
   finalReviewFindings({
     eventSegments: new Map([
@@ -508,184 +531,96 @@ assert.ok(reviewItems.includes("WO-024"));
 assert.equal(
   reviewItems.filter((order) => order === "WO-187").length,
   2,
-  "the unmeasured failed review adds no review item",
+  "a failed review that lists no finding adds no review item",
 );
-// The findings block, one row per outcome: [case, report text, verdict, the
-// reading, the advisory]. A measured reading is { counts, unclassed }; an
-// unmeasured one is its cause. Every outcome is decided by the block alone.
-const measured = (counts, unclassed = []) => ({
-  measured: true,
-  counts: { ...zero, ...counts },
-  unclassed,
-});
-const NEEDS_ONE = (starts, ends) =>
-  `the report needs one findings block, and has a start marker on ${starts} and an end marker on ${ends}`;
-const ENTRY = (n, problem, value) =>
-  `entry ${n} of the findings block ${problem}: ${JSON.stringify(value)}`;
-const NEEDS_ID = "needs an id F<n>, n from 1 with no leading zero";
-const NO_BLOCKING =
-  "the failed review's findings block lists no blocking finding";
-const real = block([entry("F1", "follow-up", "integration")]);
-const second = JSON.stringify([entry("F2", "blocking", "escape")]);
-const long = entry("F1", "severe", "escape", "x".repeat(200));
-const astral = entry("F1", "severe", "escape", "\u{1F600}".repeat(200));
-for (const [name, text, verdict, reading, advisory] of [
+// A judgment's findings, one row per outcome: [case, the record's findings,
+// verdict, the counts recorded or the refusal]. The record alone decides
+// each: a list that is refused records nothing, and no entry is counted
+// outside its class.
+const order187 = {
+  workOrderId: "WO-187",
+  workOrderPath: "docs/work-orders/WO-187-fixture.md",
+};
+const criteria187 = declaredCriteria(
+  readFileSync(join(root, order187.workOrderPath), "utf8"),
+);
+const reviewed = third.replace(/\.md$/u, ".json");
+const accepted = JSON.parse(readFileSync(join(root, reviewed), "utf8"));
+const judge = (findings, verdict) =>
+  validatePhaseResult(
+    { ...accepted, verdict, findings },
+    {
+      path: reviewed,
+      kind: accepted.kind,
+      workOrderId: accepted.workOrderId,
+      id: accepted.id,
+      verdict,
+      subject: accepted.subject,
+      actor: accepted.actor,
+      report: accepted.report,
+      criteria: criteria187,
+      state: order187,
+      evidenceRoot: "docs/evidence/WO-187",
+      exists: (path) => existsSync(join(root, path)),
+    },
+  );
+const NEEDS_ID = (n) =>
+  `findings[${n}] needs an id F<n>, n from 1 with no leading zero`;
+const BLOCKING_PASS = (ids) =>
+  `a pass holds no blocking finding, and ${ids.map((id) => `finding ${id}`).join(", ")} ${ids.length === 1 ? "is" : "are"} blocking; record fail, or route the finding as a follow-up`;
+const real = [entry("F1", "follow-up", "integration")];
+for (const [name, findings, verdict, outcome] of [
   [
-    "three classes; no class and an unknown class are unclassed",
-    block([
-      entry("F1", "blocking", "escape"),
+    "one finding of each class is counted in its class",
+    [
+      grounded("F1", "escape"),
       entry("F2", "follow-up", "integration"),
       entry("F3", "operator", "new-scope"),
-      entry("F4", "blocking"),
-      entry("F5", "blocking", "typo"),
-    ]),
+    ],
     "fail",
-    measured({ escape: 1, integration: 1, "new-scope": 1, unclassed: 2 }, [
-      { id: "F4", blocking: true },
-      { id: "F5", blocking: true },
-    ]),
-    "blocking findings F4, F5 have no class or one outside escape, integration, new-scope; counted as unclassed.",
+    { escape: 1, integration: 1, "new-scope": 1 },
   ],
-  ["a passing review with none", block([]), "pass", measured({}), null],
-  ["a failed review with none", block([]), "fail", NO_BLOCKING],
-  // A review fails on a blocking finding, so a failed review's block without
-  // one cannot be complete, whatever else it lists.
-  ["a failed review with only a follow-up", real, "fail", NO_BLOCKING],
+  ["a passing review with none", [], "pass", {}],
+  // A review fails on an unmet criterion or a blocking finding, so a failed
+  // review's list without one, every criterion met, is refused whatever
+  // else it lists.
+  ["a failed review with none", [], "fail", NO_BLOCKING_FAIL],
+  ["a failed review with only a follow-up", real, "fail", NO_BLOCKING_FAIL],
   [
     "a failed review with only an operator finding",
-    block([entry("F1", "operator", "new-scope")]),
+    [entry("F1", "operator", "new-scope")],
     "fail",
-    NO_BLOCKING,
+    NO_BLOCKING_FAIL,
   ],
+  ["a passing review with only a follow-up", real, "pass", { integration: 1 }],
+  // A pass holds no blocking finding, and names each it was given.
   [
-    "a passing review with only a follow-up",
-    real,
+    "a passing review with a blocking finding",
+    [grounded("F1", "escape")],
     "pass",
-    measured({ integration: 1 }),
-    null,
+    BLOCKING_PASS(["F1"]),
   ],
-  ["no block, passing", "", "pass", "the report has no findings block"],
-  ["no block, failed", "", "fail", "the report has no findings block"],
-  ["prose only, passing", prose, "pass", "the report has no findings block"],
-  ["prose only, failed", prose, "fail", "the report has no findings block"],
   [
-    "prose beside the block adds nothing",
-    `${prose}\n\n${block([entry("F1", "blocking", "integration")])}\n\n${prose}`,
+    "a passing review with two blocking findings",
+    [
+      grounded("F1", "escape"),
+      entry("F2", "follow-up", "escape"),
+      grounded("F3", "integration"),
+    ],
+    "pass",
+    BLOCKING_PASS(["F1", "F3"]),
+  ],
+  [
+    "one object, not a list",
+    entry("F1", "blocking", "escape"),
     "fail",
-    measured({ integration: 1 }),
-    null,
+    "findings is not a list",
   ],
-  [
-    "two blocks",
-    `${block([entry("F1", "blocking", "escape")])}\n\n${block([])}`,
-    "fail",
-    NEEDS_ONE("lines 1, 12", "lines 10, 14"),
-  ],
-  [
-    "a fenced example of the block is a second block",
-    `\`\`\`md\n${block([])}\n\`\`\`\n\n${block([entry("F1", "blocking", "escape")])}`,
-    "pass",
-    NEEDS_ONE("lines 2, 7", "lines 4, 16"),
-  ],
-  // A second block is one in any layout: quoted, in a list item, in another
-  // case or spacing, or with its markers alone in inline code.
-  [
-    "a quoted second block",
-    `${real}\n\n> ${START}\n> ${second}\n> ${END}`,
-    "pass",
-    NEEDS_ONE("lines 1, 12", "lines 10, 14"),
-  ],
-  [
-    "a second block in a list item",
-    `${real}\n\n- ${START}\n  ${second}\n  ${END}`,
-    "pass",
-    NEEDS_ONE("lines 1, 12", "lines 10, 14"),
-  ],
-  [
-    "a second block with markers in another case and spacing",
-    `${real}\n\n<!-- DOTLN-FINDINGS:START -->\n${second}\n<!--dotln-findings:end-->`,
-    "pass",
-    NEEDS_ONE("lines 1, 12", "lines 10, 14"),
-  ],
-  [
-    "marker lines listed alone in inline code",
-    `${real}\n\n- \`${START}\`\n- \`${END}\``,
-    "pass",
-    NEEDS_ONE("lines 1, 12", "lines 10, 13"),
-  ],
-  [
-    "a start marker with no end",
-    `${START}\n[]`,
-    "pass",
-    NEEDS_ONE("line 1", "no line"),
-  ],
-  [
-    "an end marker with no start",
-    `[]\n${END}`,
-    "pass",
-    NEEDS_ONE("no line", "line 2"),
-  ],
-  [
-    "an end marker before its start",
-    `${END}\n[]\n${START}`,
-    "pass",
-    NEEDS_ONE("line 3", "line 1"),
-  ],
-  [
-    "a repeated start marker",
-    `${START}\n${START}\n[]\n${END}`,
-    "pass",
-    NEEDS_ONE("lines 1, 2", "line 4"),
-  ],
-  [
-    "a sentence that mentions the markers holds none",
-    `The block opens with \`${START}\` and closes with \`${END}\`.`,
-    "pass",
-    "the report has no findings block",
-  ],
-  [
-    "a sentence beside the block adds no marker",
-    `The block opens with \`${START}\` and closes with \`${END}\`.\n\n${real}`,
-    "pass",
-    measured({ integration: 1 }),
-    null,
-  ],
-  [
-    "a quoted block is the block, and its quoted array is not JSON",
-    `> ${START}\n> []\n> ${END}`,
-    "pass",
-    "the findings block is not valid JSON",
-  ],
-  [
-    "the one block with markers in another case",
-    `<!-- Dotln-Findings:Start -->\n${second}\n<!-- Dotln-Findings:End -->`,
-    "fail",
-    measured({ escape: 1 }),
-    null,
-  ],
-  ["an empty block", block(""), "pass", "the findings block is not valid JSON"],
-  [
-    "a trailing comma",
-    block('[{"id": "F1", "route": "blocking", "summary": "x"},]'),
-    "fail",
-    "the findings block is not valid JSON",
-  ],
-  [
-    "prose inside the block",
-    block("None."),
-    "pass",
-    "the findings block is not valid JSON",
-  ],
-  [
-    "one object, not an array",
-    block(JSON.stringify(entry("F1", "blocking", "escape"))),
-    "fail",
-    "the findings block is not a JSON array",
-  ],
-  ["null", block("null"), "pass", "the findings block is not a JSON array"],
-  ["a string entry", block(["F1"]), "fail", ENTRY(1, "is not an object", "F1")],
-  ["a null entry", block([null]), "fail", ENTRY(1, "is not an object", null)],
-  ["an array entry", block([[]]), "fail", ENTRY(1, "is not an object", [])],
+  ["null", null, "pass", "findings is not a list"],
+  ["a list written as text", "[]", "pass", "findings is not a list"],
+  ["a string entry", ["F1"], "fail", NEEDS_ID(0)],
+  ["a null entry", [null], "fail", NEEDS_ID(0)],
+  ["a list entry", [[]], "fail", NEEDS_ID(0)],
   ...[
     "R1",
     "F01",
@@ -698,24 +633,21 @@ for (const [name, text, verdict, reading, advisory] of [
     1,
     null,
     undefined,
-  ].map((id) => {
-    const value = { ...entry("F1", "blocking", "escape"), id };
-    return [
-      `id ${JSON.stringify(id)}`,
-      block([entry("F9", "blocking", "escape"), value]),
-      "fail",
-      ENTRY(2, NEEDS_ID, value),
-    ];
-  }),
+  ].map((id) => [
+    `id ${JSON.stringify(id)}`,
+    [grounded("F9", "escape"), { ...entry("F1", "blocking", "escape"), id }],
+    "fail",
+    NEEDS_ID(1),
+  ]),
   [
     "a repeated id",
-    block([
-      entry("F1", "blocking", "escape"),
-      entry("F2", "blocking", "escape"),
+    [
+      grounded("F1", "escape"),
+      grounded("F2", "escape"),
       entry("F1", "follow-up", "integration"),
-    ]),
+    ],
     "fail",
-    ENTRY(3, "repeats id F1", entry("F1", "follow-up", "integration")),
+    "finding F1 is listed twice",
   ],
   ...[
     "Blocking",
@@ -727,52 +659,12 @@ for (const [name, text, verdict, reading, advisory] of [
     undefined,
   ].map((route) => [
     `route ${JSON.stringify(route)}`,
-    block([entry("F1", route, "escape")]),
+    [entry("F1", route, "escape")],
     "pass",
-    ENTRY(
-      1,
-      "needs a route blocking, follow-up, operator",
-      entry("F1", route, "escape"),
-    ),
+    "finding F1 needs a route blocking, follow-up, operator",
   ]),
-  ...[
-    "",
-    "  ",
-    "two\nlines",
-    "a\u2028b",
-    "a\u0085b",
-    "a\fb",
-    "a\tb",
-    5,
-    null,
-    undefined,
-  ].map((summary) => {
-    const value = { ...entry("F1", "blocking", "escape"), summary };
-    return [
-      `summary ${JSON.stringify(summary)}`,
-      block([value]),
-      "fail",
-      ENTRY(1, "needs a one-line summary", value),
-    ];
-  }),
-  [
-    "a long entry is shown in part",
-    block([long]),
-    "pass",
-    `entry 1 of the findings block needs a route blocking, follow-up, operator: ${JSON.stringify(long).slice(0, 120)}…`,
-  ],
-  [
-    "a long entry is cut between characters, not inside one",
-    block([astral]),
-    "pass",
-    `entry 1 of the findings block needs a route blocking, follow-up, operator: ${[...JSON.stringify(astral)].slice(0, 120).join("")}…`,
-  ],
-  [
-    "the first problem decides: a counted entry before a bad one is not counted",
-    block([entry("F1", "blocking"), entry("R1", "blocking", "escape")]),
-    "fail",
-    ENTRY(2, NEEDS_ID, entry("R1", "blocking", "escape")),
-  ],
+  // No count holds a finding outside the three classes: a class the record
+  // does not define, or none, is refused by the finding's id.
   ...[
     "Escape",
     "escape ",
@@ -782,97 +674,76 @@ for (const [name, text, verdict, reading, advisory] of [
     null,
     7,
     ["escape"],
+    undefined,
   ].map((label) => [
     `class ${JSON.stringify(label)}`,
-    block([entry("F1", "blocking", label)]),
+    [entry("F1", "follow-up", label)],
     "pass",
-    measured({ unclassed: 1 }, [{ id: "F1", blocking: true }]),
-    "blocking finding F1 has no class or one outside escape, integration, new-scope; counted as unclassed.",
+    NEEDS_CLASS("F1"),
   ]),
-  [
-    "one unclassed finding that does not block",
-    block([entry("F1", "follow-up")]),
+  ...[
+    "",
+    "  ",
+    "two\nlines",
+    "a b",
+    "a\u0085b",
+    "a\fb",
+    "a\tb",
+    5,
+    null,
+    undefined,
+  ].map((summary) => [
+    `summary ${JSON.stringify(summary)}`,
+    [{ ...entry("F1", "follow-up", "escape"), summary }],
     "pass",
-    measured({ unclassed: 1 }, [{ id: "F1", blocking: false }]),
-    "finding F1 has no class or one outside escape, integration, new-scope; counted as unclassed.",
-  ],
+    "finding F1 needs a one-line summary",
+  ]),
+  // A key the record does not define is refused by its name, the earlier
+  // form's `basis` among them.
   [
-    "blocking and other unclassed findings",
-    block([
-      entry("F1", "follow-up"),
-      entry("F2", "operator", "typo"),
-      entry("F3", "blocking", "wrong"),
-      entry("F4", "blocking", "escape"),
-    ]),
+    "a key the record does not define",
+    [{ ...entry("F1", "follow-up", "integration"), basis: "arose at merge." }],
     "pass",
-    measured({ escape: 1, unclassed: 3 }, [
-      { id: "F1", blocking: false },
-      { id: "F2", blocking: false },
-      { id: "F3", blocking: true },
-    ]),
-    "blocking finding F3 and findings F1, F2 have no class or one outside escape, integration, new-scope; counted as unclassed.",
+    "finding F1 has the unknown field basis",
   ],
+  // The first faulty entry decides, and no entry before it is counted.
   [
-    "a fenced array between the markers",
-    block(
-      `\n\`\`\`json\n${JSON.stringify([entry("F1", "blocking", "new-scope")])}\n\`\`\`\n`,
-    ),
+    "a counted entry before a faulty one",
+    [grounded("F1", "escape"), entry("R1", "blocking", "escape")],
     "fail",
-    measured({ "new-scope": 1 }),
-    null,
-  ],
-  [
-    "an entry on a fence line is not dropped",
-    block(`[\n\`\`\`${JSON.stringify(entry("F1", "blocking", "escape"))}\n]`),
-    "fail",
-    "the findings block is not valid JSON",
-  ],
-  [
-    "indented markers, CRLF and a byte-order mark",
-    `\uFEFF  ${START}  \r\n[${JSON.stringify(entry("F2", "follow-up", "escape"))}]\r\n\t${END}\r\n`,
-    "pass",
-    measured({ escape: 1 }),
-    null,
-  ],
-  [
-    "lines ended by a bare carriage return",
-    `${START}\r[${JSON.stringify(entry("F2", "follow-up", "escape"))}]\r${END}\r`,
-    "pass",
-    measured({ escape: 1 }),
-    null,
-  ],
-  [
-    "other keys are not read",
-    block([
-      { ...entry("F1", "blocking", "integration"), basis: "arose at merge." },
-    ]),
-    "fail",
-    measured({ integration: 1 }),
-    null,
+    NEEDS_ID(1),
   ],
   [
     "identifiers are compared as written",
-    block([
-      entry("F9007199254740992", "blocking", "escape"),
-      entry("F9007199254740993", "blocking", "integration"),
-    ]),
+    [
+      grounded("F9007199254740992", "escape"),
+      grounded("F9007199254740993", "integration"),
+    ],
     "fail",
-    measured({ escape: 1, integration: 1 }),
-    null,
+    { escape: 1, integration: 1 },
   ],
 ]) {
-  const result = reviewFindings(text, { verdict });
-  assert.deepEqual(
-    result,
-    typeof reading === "string" ? { measured: false, cause: reading } : reading,
-    name,
-  );
-  assert.equal(
-    findingsAdvisory(result),
-    typeof reading === "string" ? UNMEASURED(reading) : advisory,
-    name,
-  );
+  if (typeof outcome === "string")
+    assert.throws(
+      () => judge(findings, verdict),
+      { message: `${reviewed}: ${outcome}` },
+      name,
+    );
+  else
+    assert.deepEqual(
+      judge(findings, verdict).findingCounts,
+      { ...zero, ...outcome },
+      name,
+    );
 }
+// A blocking finding without its ground or its reproduction is returned for
+// the stop that answers it, and the count holds the finding all the same.
+const ungrounded = judge([entry("F1", "blocking", "escape")], "fail");
+assert.deepEqual(ungrounded.groundProblems, [
+  `blocking finding F1 has no ground (${GROUND_FORMS}) and no reproduction (a file under docs/evidence/WO-187/)`,
+]);
+assert.deepEqual(ungrounded.findingCounts, { ...zero, escape: 1 });
+assert.deepEqual(judge([grounded("F1", "escape")], "fail").groundProblems, []);
 // The carry-in sections, one row per input: [order number, the order's text
 // from its line 5, what the briefing prints]. A `section` is printed under
 // its label's line, the last line printed and what ended it, by default the
@@ -1259,156 +1130,130 @@ for (const args of [
   ["-c", "maintenance.auto=false", "commit", "-q", "-m", "layout fixtures"],
 ])
   assert.equal(spawnGit(["-C", root, ...args], { env }).status, 0);
-// The handoff's self-review line, one row per form: [the handoff's text after
-// its criterion line, whether the missing-line advisory prints].
-for (const [text, advised] of [
-  ["self-review: found 0; fixed 0; recorded 0", false],
+// A handoff's selfReview field, one row per form: [the field, whether the
+// record is refused]. It holds the review ladder's five counts and the
+// reason any lines went unreviewed, and no other key.
+const readied = JSON.parse(ready);
+const ladder = {
+  found: 4,
+  fixed: 4,
+  recorded: 0,
+  rounds: 2,
+  unreviewedLines: 0,
+  reason: "",
+};
+for (const [selfReview, refused] of [
+  [ladder, false],
+  // No review ran: every count is zero.
+  [{ ...ladder, found: 0, fixed: 0, rounds: 0 }, false],
   [
-    "self-review: found 12; fixed 10; recorded 2 (dotln-worker; see review.md)",
+    {
+      found: 19,
+      fixed: 18,
+      recorded: 1,
+      rounds: 3,
+      unreviewedLines: 12,
+      reason: "comments and a test name",
+    },
     false,
   ],
-  ["self-review: found 1; fixed 1; recorded 0.", false],
-  ["- self-review: found 1; fixed 1; recorded 0.", false],
-  ["* self-review: found 1; fixed 1; recorded 0", false],
-  ["+ self-review: found 1; fixed 1; recorded 0", false],
-  ["1. self-review: found 1; fixed 1; recorded 0", false],
-  ["2) self-review: found 1; fixed 1; recorded 0", false],
-  ["Notes.\r\nself-review: found 1; fixed 1; recorded 0\r\nMore.", false],
-  ["Notes.\rself-review: found 1; fixed 1; recorded 0\rMore.", false],
-  // The line is read wherever it stands; a copy in a fence is the line too.
-  ["```md\nself-review: found 0; fixed 0; recorded 0\n```", false],
-  ["", true],
-  ["No review ran.", true],
-  ["**self-review:** found 1; fixed 1; recorded 0.", false],
-  ["**self-review**: found 1; fixed 1; recorded 0.", false],
-  ["- **Self-review:** found 1; fixed 1; recorded 0.", false],
-  ["> self-review: found 1; fixed 1; recorded 0.", true],
-  ["- > self-review: found 1; fixed 1; recorded 0.", true],
-  ["  self-review: found 1; fixed 1; recorded 0", true],
-  ["-self-review: found 1; fixed 1; recorded 0", true],
-  ["Self-review: found 1; fixed 1; recorded 0", false],
-  ["`self-review:` found 1; fixed 1; recorded 0", false],
-  ["The self-review: found 1; fixed 1; recorded 0", true],
-  ["self-review (dotln-worker): found 1; fixed 1; recorded 0", false],
-  ["self-review:found 1; fixed 1; recorded 0", true],
-  ["self-review:  found 1; fixed 1; recorded 0", true],
-  ["self-review: found 1, fixed 1, recorded 0", true],
-  ["self-review: found one; fixed one; recorded none", true],
-  ["self-review: found **1**; fixed 1; recorded 0", false],
-  ["self-review: found 1; fixed 1", true],
-  ["self-review: found 1; fixed 1; recorded", true],
-  ["self-review: found 1; fixed 1; recorded 0x", true],
-  ["self-review: fixed 1; found 1; recorded 0", true],
-  ["self-review: found 1;\nfixed 1; recorded 0", true],
-  ["self-review: none ran.", true],
-  // The review ladder's optional trailing fields: the rounds run and the
-  // lines no reviewer read, with the reason. A `;` after the counts must
-  // start one of them; prose after a space stays outside the form.
-  [
-    "self-review: found 19; fixed 18; recorded 1; rounds 3; unreviewed 12 lines (comments and a test name)",
-    false,
-  ],
-  ["self-review: found 4; fixed 4; recorded 0; rounds 2", false],
-  [
-    "self-review: found 4; fixed 4; recorded 0; rounds 2 (round 3 skipped: documentation only)",
-    false,
-  ],
-  ["self-review: found 4; fixed 4; recorded 0; unreviewed 0 lines", false],
-  ["self-review: found 4; fixed 4; recorded 0 — rounds in reviews.md", false],
-  ["self-review: found 19; fixed 18; recorded 1; rounds x; garbage", true],
-  ["self-review: found 4; fixed 4; recorded 0; rounds 3; garbage", true],
-  ["self-review: found 4; fixed 4; recorded 0; unreviewed 3 lines", true],
-  ["self-review: found 4; fixed 4; recorded 0;", true],
+  // A reason may stand where no line went unreviewed, a skipped round's.
+  [{ ...ladder, reason: "round 3 skipped: documentation only" }, false],
+  // Unreviewed lines need their reason, on one line.
+  [{ ...ladder, unreviewedLines: 3 }, true],
+  [{ ...ladder, unreviewedLines: 3, reason: "  " }, true],
+  [{ ...ladder, unreviewedLines: 3, reason: "comments\nand a name" }, true],
+  // Each key is required.
+  ...Object.keys(ladder).map((key) => [
+    Object.fromEntries(Object.entries(ladder).filter(([name]) => name !== key)),
+    true,
+  ]),
+  // A count is a whole number, zero or more.
+  ...["4", -1, 1.5, null, 2 ** 53, true].map((found) => [
+    { ...ladder, found },
+    true,
+  ]),
+  [{ ...ladder, rounds: "two" }, true],
+  [{ ...ladder, reason: 5 }, true],
+  [{ ...ladder, reason: null }, true],
+  [{ ...ladder, reports: ["round-1-criteria.md"] }, true],
+  [null, true],
+  [[], true],
+  // The line an earlier handoff carried is no record of the counts.
+  ["found 4; fixed 4; recorded 0; rounds 2", true],
 ]) {
-  write(ledger, `**Criterion 1:** met. Read.\n${text}\n`);
-  assert.deepEqual(
-    readHandoffLedger(root, {
-      workOrderId: "WO-187",
-      workOrderPath: "docs/work-orders/WO-187-fixture.md",
-    }).advisories,
-    advised ? [SELF_REVIEW_ADVISORY(ledger)] : [],
-    text,
-  );
+  const validate = () =>
+    validatePhaseResult(
+      { ...readied, selfReview },
+      {
+        path: handoff(1),
+        kind: readied.kind,
+        workOrderId: readied.workOrderId,
+        id: readied.id,
+        verdict: readied.verdict,
+        subject: readied.subject,
+        actor: readied.actor,
+        criteria: criteria187,
+        state: order187,
+        evidenceRoot: "docs/evidence/WO-187",
+        exists: () => true,
+      },
+    );
+  if (refused)
+    assert.throws(
+      validate,
+      { message: `${handoff(1)}: ${SELF_REVIEW}` },
+      JSON.stringify(selfReview),
+    );
+  else assert.deepEqual(validate().unmet, [], JSON.stringify(selfReview));
 }
-// The real lifecycle records every passing review's block outcome, from the
-// nested docs directory and from the root; a failed review needs a readable
-// block and an unmet line or a blocking entry, or it is refused (WO-249):
-// [order, verdict, the report's findings, the advisory, the recorded counts,
-// the refusal or the basis advisory].
-for (const [n, verdict, findings, advisory, counts, outcome] of [
-  ["811", "pass", block([]), null, zero],
-  [
-    "812",
-    "fail",
-    block([]),
-    null,
-    undefined,
-    { refused: /a fail names an unmet criterion or a blocking finding/ },
-  ],
+// The real lifecycle counts every review's findings from its record, from
+// the nested docs directory and from the root, and a refused record records
+// nothing: [order, verdict, the record's findings, the counts recorded or
+// the refusal, the report's text where the case writes its own].
+for (const [n, verdict, findings, outcome, text] of [
+  ["811", "pass", [], zero],
+  ["812", "fail", [], literal(NO_BLOCKING_FAIL)],
   [
     "813",
     "pass",
-    `${block([])}\n\n> ${START}\n> ${second}\n> ${END}`,
-    UNMEASURED(NEEDS_ONE("lines 9, 13", "lines 11, 15")),
+    [
+      entry("F1", "follow-up", "integration"),
+      entry("F2", "operator", "new-scope"),
+    ],
+    { ...zero, integration: 1, "new-scope": 1 },
   ],
   [
     "814",
     "fail",
-    block("[{'id': 'F1'}]"),
-    null,
-    undefined,
-    {
-      refused:
-        /a fail names its basis in the findings block, and the findings block is not valid JSON/,
-    },
+    entry("F1", "blocking", "escape"),
+    /FINAL-001\.json: findings is not a list/u,
   ],
   [
     "815",
     "pass",
-    block([
-      entry("F1", "follow-up", "escape"),
-      entry("F1", "follow-up", "escape"),
-    ]),
-    UNMEASURED(ENTRY(2, "repeats id F1", entry("F1", "follow-up", "escape"))),
+    [entry("F1", "follow-up", "escape"), entry("F1", "follow-up", "escape")],
+    /FINAL-001\.json: finding F1 is listed twice/u,
   ],
-  // A partly valid failed block is no basis, never the valid part's.
+  // A partly valid list records nothing, never the valid part's count.
   [
     "816",
     "fail",
-    block([
-      entry("F1", "blocking", "escape"),
-      entry("R1", "blocking", "escape"),
-    ]),
-    null,
-    undefined,
-    {
-      refused:
-        /a fail names its basis in the findings block, and entry 2 of the findings block needs an id F<n>/,
-    },
+    [grounded("F1", "escape", "WO-816"), entry("R1", "blocking", "escape")],
+    /FINAL-001\.json: findings\[1\] needs an id F<n>/u,
   ],
   [
     "817",
     "pass",
-    block([
-      entry("F1", "follow-up"),
-      entry("F2", "operator", "typo"),
-      entry("F3", "blocking", "wrong"),
-    ]),
-    "blocking finding F3 and findings F1, F2 have no class or one outside escape, integration, new-scope; counted as unclassed.",
-    { ...zero, unclassed: 3 },
-    { basis: NO_BASIS("F3", "WO-817") },
+    [entry("F1", "follow-up"), entry("F2", "operator", "typo")],
+    literal(NEEDS_CLASS("F1")),
   ],
-  ["818", "pass", prose, UNMEASURED("the report has no findings block")],
-  // A failed review that declares only a follow-up, its blocking finding in
-  // prose, names no basis.
-  [
-    "819",
-    "fail",
-    `${prose}\n\n${real}`,
-    null,
-    undefined,
-    { refused: /a fail names an unmet criterion or a blocking finding/ },
-  ],
+  // Finding-shaped prose in the report is no finding: a pass beside it
+  // counts none, and a fail that lists only a follow-up names no finding.
+  ["818", "pass", [], zero, prose],
+  ["819", "fail", real, literal(NO_BLOCKING_FAIL), prose],
+  // A grounded blocking finding fails the review and is counted.
+  ["820", "fail", [grounded("F1", "escape", "WO-820")], { ...zero, escape: 1 }],
 ]) {
   const workOrderId = `WO-${n}`;
   const workOrderPath = `docs/work-orders/${workOrderId}-block.md`;
@@ -1417,46 +1262,35 @@ for (const [n, verdict, findings, advisory, counts, outcome] of [
     `# ${workOrderId} — block\n\n**Model:** any.\n**Effort:** executor any; verifier any; reviewer any.\n\n**Acceptance criteria (all required)**\n\n1. Read.\n\n${KI} lifecycle-issue.\n\n**Non-goals:** after.\n`,
   );
   const cwd = Number(n) % 2 ? join(root, "docs") : root;
-  const selectedCall = (args) =>
-    call([...args, "--work-order", workOrderId], cwd);
+  const selected = (args) => [...args, "--work-order", workOrderId];
+  const selectedCall = (args) => call(selected(args), cwd);
+  // The role writes its record, then completes, in the same directory.
+  const completed = (args, choices) => {
+    record(selected(args), choices, cwd);
+    return selectedCall(args);
+  };
   const reportPath = `docs/final-reviews/${workOrderId}/FINAL-001.md`;
-  write(
-    `docs/evidence/${workOrderId}/handoff.md`,
-    "**Criterion 1:** met. Read.\n\nself-review: found 2; fixed 2; recorded 0 (`worker`)\n",
-  );
   selectedCall(["activate", workOrderId, workOrderPath]);
-  assert.ok(
-    !selectedCall(["implementation-ready", ...flags]).stderr.includes(
-      "self-review",
-    ),
-  );
+  completed(["implementation-ready", ...flags], {
+    selfReview: { ...ladder, found: 2, fixed: 2, rounds: 1 },
+  });
   assert.ok(
     selectedCall(["verify"]).stdout.includes(
       `Known issues and carry-ins (${workOrderPath}:10; ends before line 12, **Non-goals:**):\nlifecycle-issue.`,
     ),
   );
   report(`docs/verifications/${workOrderId}/VER-001.md`);
-  selectedCall(["verification-result", "pass", ...flags]);
+  completed(["verification-result", "pass", ...flags]);
   selectedCall(["final-review"]);
-  report(reportPath, findings);
-  if (outcome?.refused) {
-    refusedResult(
-      ["final-review-result", verdict, ...flags, "--work-order", workOrderId],
-      outcome.refused,
-      workOrderId,
-    );
+  report(reportPath, text);
+  const result = ["final-review-result", verdict, ...flags];
+  record(selected(result), { fields: { findings } }, cwd);
+  if (outcome instanceof RegExp) {
+    refusedResult(selected(result), outcome, workOrderId);
     continue;
   }
-  recorded(
-    selectedCall(["final-review-result", verdict, ...flags]),
-    reportPath,
-    advisory,
-    counts,
-    verdict,
-    workOrderId,
-    outcome?.basis ?? null,
-  );
+  recorded(selectedCall(result), reportPath, outcome, verdict, workOrderId);
 }
 console.log(
-  "WO-187 verification briefing, completion advisories, finding classes and planning counts passed",
+  "WO-187 verification briefing, handoff review counts, finding classes and planning counts passed",
 );

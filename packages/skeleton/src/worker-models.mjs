@@ -35,9 +35,9 @@ export const KIT_MODELS = Object.freeze({
   }),
   astra: Object.freeze({
     provider: "codex",
-    id: "gpt-6.2-astra",
+    id: "gpt-6.3-astra",
     effort: "max",
-    description: "GPT-6.2 Astra",
+    description: "GPT-6.3 Astra",
   }),
   // The two models the resident's always-on judge has run since WO-157,
   // listed here so that the bind names none of its own.

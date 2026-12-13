@@ -1,0 +1,18 @@
+The emitted roots' bytes before and after this order's rewrite of their sentences.
+Before: each file as committed at ef8665384 (git show). After: the file node scripts/harness.mjs emit wrote on 2026-12-10 from the candidate's packages/skeleton/src/loadouts/contributor.ts.
+
+root | bytes before | bytes after | change | sha256 after
+.claude/skills/dotln-executor/SKILL.md | 44149 | 44119 | -30 | e0c4e3442db1517f514d0bea2a1265651429de6f9db9bd3a93cdc2b3b8098fe0
+.claude/skills/dotln-verifier/SKILL.md | 34739 | 34028 | -711 | 46d0fc2f9352ded464399949fa3d026117b70ab24f1c5d95a1480cb249feacf6
+.claude/skills/dotln-reviewer/SKILL.md | 39170 | 38004 | -1166 | fa515fa04a19305fcef1be898c85b91bc66b98950c9e0e1a64b537a9a8510150
+.claude/skills/dotln-planner/SKILL.md | 27689 | 27689 | 0 | cb386acb80a8f72cb6fc5d3e141c2b4ec6b2ab8604009c21067b2cd45b18f269
+.claude/skills/dotln-refuter/SKILL.md | 21752 | 21752 | 0 | e94765eb90e1c387a5c73fb74867b728d5efdba1e180f8820e3ec644384e425d
+.claude/skills/dotln-release-close/SKILL.md | 19655 | 19655 | 0 | b13b1281f829ebbcc6551a98906c6c4821618a17d872212a078efe423de5fa6d
+.claude/skills/dotln-router/SKILL.md | 12500 | 12500 | 0 | 1fc8512cba1d80be3558f2de1322d0786303dbfe0203ff2c1f66afa230947bc8
+.agents/skills/dotln-executor/SKILL.md | 44149 | 44119 | -30 | e0c4e3442db1517f514d0bea2a1265651429de6f9db9bd3a93cdc2b3b8098fe0
+.agents/skills/dotln-verifier/SKILL.md | 34739 | 34028 | -711 | 46d0fc2f9352ded464399949fa3d026117b70ab24f1c5d95a1480cb249feacf6
+.agents/skills/dotln-reviewer/SKILL.md | 39170 | 38004 | -1166 | fa515fa04a19305fcef1be898c85b91bc66b98950c9e0e1a64b537a9a8510150
+.agents/skills/dotln-planner/SKILL.md | 27689 | 27689 | 0 | cb386acb80a8f72cb6fc5d3e141c2b4ec6b2ab8604009c21067b2cd45b18f269
+.agents/skills/dotln-refuter/SKILL.md | 21752 | 21752 | 0 | e94765eb90e1c387a5c73fb74867b728d5efdba1e180f8820e3ec644384e425d
+.agents/skills/dotln-release-close/SKILL.md | 19655 | 19655 | 0 | b13b1281f829ebbcc6551a98906c6c4821618a17d872212a078efe423de5fa6d
+.agents/skills/dotln-router/SKILL.md | 12500 | 12500 | 0 | 1fc8512cba1d80be3558f2de1322d0786303dbfe0203ff2c1f66afa230947bc8

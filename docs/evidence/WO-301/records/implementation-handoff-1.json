@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "implementation",
+  "workOrderId": "WO-999",
+  "id": "handoff-1",
+  "verdict": "ready",
+  "subject": {
+    "tree": "2fc82cf5563649d2b17cdd8c9f05e9efc158c29d",
+    "codeIdentity": "101444d7760ac9ba5e3cf67c6152bcfa20102f413e54c0914f0fc2e208979be3"
+  },
+  "actor": {
+    "harness": "human",
+    "harnessVersion": "not-applicable",
+    "model": "human",
+    "effort": "unknown",
+    "source": "operator-attested"
+  },
+  "cost": {
+    "unknown": true,
+    "cause": "no-session"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The fixture observed criterion 1."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The fixture observed criterion 2."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 0,
+    "fixed": 0,
+    "recorded": 0,
+    "rounds": 0,
+    "unreviewedLines": 0,
+    "reason": ""
+  }
+}

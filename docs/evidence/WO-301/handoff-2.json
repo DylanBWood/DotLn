@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-301",
+  "id": "handoff-2",
+  "verdict": "ready",
+  "subject": {
+    "tree": "39e87a4f5b9f8a2f98d3ef2c63fc8a9b91df9831",
+    "codeIdentity": "79a2c3c98dc97f22176e7f272dba1185d082246059d26cc545800f8a39e57262"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.177.3",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 104128,
+    "handoff": 25257719,
+    "source": "codex-transcript-counter, dispatch observations on 2026-12-12 at 18:46:11 UTC and 21:46:37 UTC, before the document check and completion"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "Eight criterion 1 cases passed, including conflicting prose, event binding, returned items, the re-cut request and retries. A separate checkout confirmed that only changing the report left a retry idempotent, while a space in the record caused refusal by the accepted digest. See D034."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "All eleven original criterion 2 cases and the new row 8b in scripts/test-phase-result.mjs passed. The four retained VER-001-cost.zsh cases now pass. A singleton array is refused by name without a completion, while the string records a digest-bound pass.",
+        "The WO-140 test in scripts/test-process-debt.mjs also rejects a nested array and an object with a null toString property. All three allowed strings and sourced counters still pass. See D033 and D038."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Four criterion 3 cases passed. Core refused missing grounds, a path outside the evidence root and missing reproduction. The advisory case named the finding and recorded it."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The original criterion 4 migration case passed. An older allocation without its JSON record prompted for VER-001.json. The additional refusal probes distinguished missing or malformed JSON from an invalid field. See D034."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "Eight criterion 5 cases passed, including three distinct handoffs, digest replay, retry after a byte change and stale receipt refusal. The separate reopened-handoff test passed. The original WO-301 handoff and VER-001 still match their event digests."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "Both criterion 6 cases passed. FinalReviewCompleted counted the record's escape and integration findings even with no Markdown findings block."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "All seven criterion 7 cases passed across scripts/test-drive.mjs and scripts/test-phase-result.mjs, including the operator route, a changed record, the metadata check without a cost line and target filing, digest and replay."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "All eleven criterion 8 cases passed across the briefing fixture and the built executor-supports tests. The added actor probe checked the long source flag against the value the event actually recorded. See D035.",
+        "D038 records the final 122-task review run, the 52 original rows and all seven fault plants. The terms screen listed zero context lines, so I read zero. D037 records the later catalog selection and launch checks for GPT-6.3 Astra at max."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 0,
+    "fixed": 0,
+    "recorded": 0,
+    "rounds": 1,
+    "unreviewedLines": 4,
+    "reason": "One combined review with no findings, recorded at docs/control/local/reviews/WO-301/repair-3/round-3-combined.md (D036). After review, the requested Astra catalog change replaced two lines, two removed and two added. The second complete run covered those lines and regenerated outputs. No further review ran."
+  }
+}

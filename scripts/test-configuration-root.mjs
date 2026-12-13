@@ -30,6 +30,8 @@ import { planningPassScope } from "./lib/plan-receipts.mjs";
 import { syncFollowups } from "./lib/planning-followups.mjs";
 import { recordGateChecks, gateTreeHash } from "./lib/gate-evidence.mjs";
 import { gateCommandsHash } from "./lib/target-gate.mjs";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import {
   CONFIG_FILENAME,
   CONFIG_SCHEMA_VERSION,
@@ -1773,20 +1775,21 @@ await test("configuration root", async (t) => {
           "--source",
           "operator-attested",
         ];
-        const attestation = {
-          harness: "human",
-          harnessVersion: "not-applicable",
-          model: "human",
-          effort: "unknown",
-          source: "operator-attested",
-        };
         const call = (...args) =>
           spawnSync(
             process.execPath,
             [join(root, "scripts/resume.mjs"), ...args],
             { encoding: "utf8", cwd: root, env: fixtureEnvironment },
           );
+        // A completion reads the record its role wrote before it, under the
+        // configured roots.
         const run = (...args) => {
+          if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+            phaseRecordFixture(args, {
+              resume: join(root, "scripts/resume.mjs"),
+              cwd: root,
+              env: fixtureEnvironment,
+            });
           const result = call(...args);
           assert.equal(
             result.status,
@@ -1897,7 +1900,7 @@ await test("configuration root", async (t) => {
         write(
           root,
           verification,
-          `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(attestation)}\n\n**Process cost:** unknown; cause no-session\n`,
+          "# Verification fixture\n\nA person reads this report.\n",
         );
         run("verification-result", "pass", ...actor);
         const review = run("final-review");
@@ -1906,7 +1909,7 @@ await test("configuration root", async (t) => {
         write(
           root,
           finalReview,
-          `# Final fixture\n\n**Actor attestation:** ${JSON.stringify(attestation)}\n\n**Process cost:** unknown; cause no-session\n`,
+          "# Final fixture\n\nA person reads this report.\n",
         );
         run("final-review-result", "pass", ...actor);
 
@@ -2080,14 +2083,14 @@ await test("configuration root", async (t) => {
         "--source",
         "operator-attested",
       ];
-      const attestation = {
-        harness: "human",
-        harnessVersion: "not-applicable",
-        model: "human",
-        effort: "unknown",
-        source: "operator-attested",
-      };
+      // A completion reads the record its role wrote before it.
       const resume = (...args) => {
+        if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+          phaseRecordFixture(args, {
+            resume: join(subject, "scripts/resume.mjs"),
+            cwd: subject,
+            env: fixtureEnvironment,
+          });
         const result = spawnSync(
           process.execPath,
           [join(subject, "scripts/resume.mjs"), ...args],
@@ -2105,14 +2108,14 @@ await test("configuration root", async (t) => {
       write(
         subject,
         `${roots.verifications}/WO-999/VER-001.md`,
-        `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(attestation)}\n\n**Process cost:** unknown; cause no-session\n`,
+        "# Verification fixture\n\nA person reads this report.\n",
       );
       resume("verification-result", "pass", ...actor);
       resume("final-review");
       write(
         subject,
         `${roots.finalReviews}/WO-999/FINAL-001.md`,
-        `# Final fixture\n\n**Actor attestation:** ${JSON.stringify(attestation)}\n\n**Process cost:** unknown; cause no-session\n`,
+        "# Final fixture\n\nA person reads this report.\n",
       );
       resume("final-review-result", "pass", ...actor);
       runGit(subject, ["add", "."], fixtureGitOptions);
@@ -2723,7 +2726,6 @@ test("WO-276 F3: a label that opens a line inside a span the parser's extensions
   const { parseHeader } = await import("./work-orders.mjs");
   const { readWorkOrder, readWorkOrderHeader } =
     await import("./lib/work-order-document.mjs");
-  const { criterionJudgments } = await import("./lib/off-ramps.mjs");
   const path = "docs/work-orders/WO-999-fixture.md";
   const order = (fields) =>
     `# WO-999 — Fixture (v1.0.0)\n\n**Model:** any.\n**Effort:** executor any.\n${fields}\n\n**Objective:** The objective.\n`;
@@ -2771,18 +2773,9 @@ test("WO-276 F3: a label that opens a line inside a span the parser's extensions
       .map((field) => field.lineValue),
     ["machinery, $6 a run."],
   );
-  // A handoff's or a report's judgment lines are read through the same
-  // fields: a criterion judged between two lines that each hold a figure is
-  // still judged.
-  assert.deepEqual(
-    criterionJudgments(
-      "**Criterion 5:** met. The run cost $12.\n**Criterion 6:** met. The case passed.\n**Criterion 7:** met. It saved $3 a day.\n",
-    ).map((judgment) => judgment.criterionId),
-    ["5", "6", "7"],
-  );
   // A strikethrough the parser reads between two tildes holds the lines
   // inside it as its children: a label that opens one of them still opens
-  // its field, in a header and on a judgment line.
+  // its field.
   const tildes = order(
     "**Cost:** about ~2 hours of tokens.\n**Release classification:** minor.\n**Track:** machinery, 5~6 runs.",
   );
@@ -2790,12 +2783,6 @@ test("WO-276 F3: a label that opens a line inside a span the parser's extensions
   assert.equal(
     readWorkOrder(tildes).headerFields("Release classification").length,
     1,
-  );
-  assert.deepEqual(
-    criterionJudgments(
-      "**Criterion 5:** met. The case took ~40 s.\n**Criterion 6:** met. The case passed.\n**Criterion 7:** met, at 5~6 s a run.\n",
-    ).map((judgment) => judgment.criterionId),
-    ["5", "6", "7"],
   );
   // The shared parse hands the parser no opener of a span its extensions
   // read: a link and a code span between two dollar figures are read, as a

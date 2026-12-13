@@ -11,6 +11,8 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { TOOL_ROOT, defaultDocRelative } from "../../lib/config.mjs";
+import { PHASE_RESULT_KINDS } from "../../lib/phase-result.mjs";
+import { phaseRecordFixture } from "../../lib/phase-result-fixture.mjs";
 import {
   KIT_FILES,
   TEST_FIXTURE_TREES,
@@ -70,11 +72,19 @@ export const runner = (env = fixtureEnvironment()) => {
   };
   const git = (cwd, ...args) =>
     ok(run(cwd, "git", args), `git ${args.join(" ")}`).trim();
-  const node = (root, script, ...args) =>
-    ok(
+  const node = (root, script, ...args) => {
+    // A completion reads the record its role wrote before it.
+    if (script === "resume" && Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+      phaseRecordFixture(args, {
+        resume: join(root, "scripts/resume.mjs"),
+        cwd: root,
+        env,
+      });
+    return ok(
       run(root, process.execPath, [`scripts/${script}.mjs`, ...args]),
       `${script} ${args.join(" ")}`,
     );
+  };
   const configure = (root) => {
     for (const [key, value] of [
       ["user.name", "History Fixture"],

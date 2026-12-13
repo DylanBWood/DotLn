@@ -29,6 +29,8 @@ import {
   publicationGrant,
 } from "./test-target-publication-fixture.mjs";
 import { markdownLinks } from "./docs-check.mjs";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const env = {
@@ -182,7 +184,32 @@ const actorArgs = Object.entries(actor).flatMap(([key, value]) => [
   `--${key === "harnessVersion" ? "harness-version" : key}`,
   value,
 ]);
-const report = `# Synthetic fixture report\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`;
+const report = "# Synthetic fixture report\n\nA person reads this report.\n";
+// The record a role ends its phase with, written before the completion
+// `args` names with the root's own lifecycle command; any other command
+// has no record. `choices` are the case's own for that record.
+const phaseRecord = (root, environment, args, choices = {}) => {
+  if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+    phaseRecordFixture(args, {
+      resume: join(root, "scripts/resume.mjs"),
+      cwd: root,
+      env: environment,
+      choices,
+    });
+};
+// What the first order's executor records in these fixtures, where no
+// inspection ran: each of its five criteria unmet.
+const firstOrderUnmet = {
+  criteria: Object.fromEntries(
+    [1, 2, 3, 4, 5].map((id) => [
+      id,
+      { judgment: "unmet", evidence: ["Synthetic fixture."] },
+    ]),
+  ),
+};
+// The report v0.81.0's own scripts completed a verification on: they read
+// its attestation and cost lines, and its executor's ledger of lines.
+const legacyReport = `# Synthetic fixture report\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`;
 const firstOrderPath = "docs/work-orders/WO-001-environment-truth.md";
 // The records a verified WO-001 leaves uncommitted on an instance's main.
 const firstOrderRecords = [
@@ -193,7 +220,8 @@ const firstOrderRecords = [
   "docs/discovery/environment.md",
   "docs/discovery/environment.json",
 ];
-// Activate WO-001 and record it verified with the root's own resume script.
+// Activate WO-001 and record it verified with the root's own resume script,
+// that of v0.81.0, in the forms it read.
 const verifyFirstOrder = (root, resume) => {
   resume(root, "activate", "WO-001", firstOrderPath);
   write(
@@ -224,7 +252,7 @@ const verifyFirstOrder = (root, resume) => {
   write(root, "docs/discovery/environment.json", { fixture: true });
   resume(root, "implementation-ready", ...actorArgs);
   resume(root, "verify");
-  write(root, "docs/verifications/WO-001/VER-001.md", report);
+  write(root, "docs/verifications/WO-001/VER-001.md", legacyReport);
   resume(root, "verification-result", "pass", ...actorArgs);
   return new Map(
     firstOrderRecords.map((path) => [path, readFileSync(join(root, path))]),
@@ -1537,16 +1565,18 @@ test("planning and release-close reads run in a fresh exported instance", async 
     assert.notEqual(ordinaryBaseline.status, 0);
     assert.match(ordinaryBaseline.stdout, /v100\.0\.0/u);
     ok(run(kit, "git", ["tag", "-d", "v100.0.0"]), "remove ordinary test tag");
-    write(
-      kit,
-      "docs/evidence/WO-001/handoff.md",
-      `# Fixture handoff\n\n${[1, 2, 3, 4, 5].map((id) => `**Criterion ${id}:** unmet — synthetic fixture.`).join("\n")}\n\nself-review: found 0; fixed 0; recorded 0\n`,
-    );
-    const resume = (...args) =>
-      ok(
+    const resume = (...args) => {
+      phaseRecord(
+        kit,
+        env,
+        args,
+        args[0] === "implementation-ready" ? firstOrderUnmet : {},
+      );
+      return ok(
         run(kit, process.execPath, ["scripts/resume.mjs", ...args]),
         `resume ${args[0]}`,
       );
+    };
     resume("implementation-ready", ...actorArgs);
     resume("verify");
     write(kit, "docs/verifications/WO-001/VER-001.md", report);
@@ -1847,11 +1877,13 @@ test("planning and release-close reads run in a fresh exported instance", async 
         publicationRun(cwd, "git", args),
         `git ${args.join(" ")}`,
       ).stdout.trim();
-    const publicationResume = (...args) =>
-      ok(
+    const publicationResume = (...args) => {
+      phaseRecord(kit, publicationEnvironment, args);
+      return ok(
         publicationRun(kit, process.execPath, ["scripts/resume.mjs", ...args]),
         `resume ${args[0]}`,
       );
+    };
     const publicationReleaseObserve = (args) =>
       releaseObserve(args, publicationEnvironment);
     publicationGit(kitMain, ["remote", "set-url", "origin", instanceUrl]);
@@ -2767,8 +2799,16 @@ test("an instance exported at v0.81.0 takes this release by the kit guide's proc
       ["scripts/release.mjs", "prepare", "--local"],
       "prepare the recovered order",
     );
+    // The final review is dispatched by this release's scripts, so it ends
+    // with its record; the handoff and the verification before it were
+    // completed by v0.81.0's and hold none.
     resume(recovered, "final-review");
     write(recovered, "docs/final-reviews/WO-001/FINAL-001.md", report);
+    phaseRecord(recovered, local, [
+      "final-review-result",
+      "pass",
+      ...actorArgs,
+    ]);
     resume(recovered, "final-review-result", "pass", ...actorArgs);
     for (const [path, bytes] of savedRecords)
       assert.deepEqual(

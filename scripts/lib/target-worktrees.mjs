@@ -126,7 +126,8 @@ export const forgetTargetOperation = (root, kind, key) => {
 };
 /** The launchpad files a target order's records commit carries: the order,
  * its decisions file and each report its events record, at the path a
- * recorded correction moved it to. It lives here, not in target-records.mjs,
+ * recorded correction moved it to, with the PhaseResult record its
+ * completion bound beside it. It lives here, not in target-records.mjs,
  * so resume can judge an unfinished removal without loading that module and
  * the outward lint it imports. */
 export const targetRecordSources = (
@@ -173,22 +174,37 @@ export const targetRecordSources = (
         "decisions.md",
       ),
     },
-    ...reports.map((event) => ({
-      kind:
-        event.type === "VerificationCompleted"
-          ? "verification"
-          : "final-review",
-      source: event.reportPath,
-      expectedHash: event.reportHash,
-      path: targetDocRelative(
-        repository,
-        event.type === "VerificationCompleted"
-          ? "verifications"
-          : "finalReviews",
-        state.workOrderId,
-        basename(event.reportPath),
-      ),
-    })),
+    ...reports.flatMap((event) => {
+      const verification = event.type === "VerificationCompleted";
+      const kind = verification ? "verification" : "final-review";
+      const filed = (source) =>
+        targetDocRelative(
+          repository,
+          verification ? "verifications" : "finalReviews",
+          state.workOrderId,
+          basename(source),
+        );
+      return [
+        {
+          kind,
+          source: event.reportPath,
+          expectedHash: event.reportHash,
+          path: filed(event.reportPath),
+        },
+        // The record a completion validated is filed beside its report,
+        // byte for byte, under the digest its event holds.
+        ...(event.resultPath
+          ? [
+              {
+                kind: `${kind}-result`,
+                source: event.resultPath,
+                expectedHash: event.resultHash,
+                path: filed(event.resultPath),
+              },
+            ]
+          : []),
+      ];
+    }),
   ];
   const unique = new Map();
   for (const row of rows) {

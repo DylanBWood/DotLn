@@ -16,6 +16,8 @@ import { fold, parseControlEvents } from "./lib/control.mjs";
 import { copyFixtureFiles } from "./lib/fixture-inputs.mjs";
 import { isolatedGitEnvironment, spawnGit } from "./lib/git.mjs";
 import { sha256Bytes } from "./lib/off-ramps.mjs";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import {
   createFixtureRoot,
   removeTemporaryPath,
@@ -101,34 +103,49 @@ const regression = {
   route: "blocking",
   class: "escape",
   summary: "A prior result disappeared.",
-  basis: { regression: "The fixture kept the prior result." },
+  ground: { regression: "The fixture kept the prior result." },
   reproduction: `docs/evidence/${order}/prior-result.txt`,
 };
-function reportText(verdict, findings = [], criterionLines) {
-  const judgment =
-    verdict === "pass" || findings.length
-      ? "**Criterion 1:** met. The fixture recorded its result."
-      : "**Criterion 1:** unmet. The fixture lost its result.";
-  return [
-    "# Fixture judgment",
-    "",
-    `**Actor attestation:** ${JSON.stringify(actor)}`,
-    "",
-    "**Process cost:** unknown; cause no-session",
-    "",
-    ...(criterionLines ?? [judgment]),
-    "",
-    "<!-- dotln-findings:start -->",
-    JSON.stringify(findings),
-    "<!-- dotln-findings:end -->",
-    "",
-  ].join("\n");
-}
+// A judgment's Markdown report: a page for a person, which no program reads.
+const reportText = (verdict) =>
+  `# Fixture judgment\n\nA person reads this ${verdict}.\n`;
+// What a judgment's record holds in this fixture where a case chooses no
+// criteria: a pass, and a fail that carries a finding, judge the criterion
+// met; a bare fail judges it unmet.
+const judged = (verdict, findings = [], criteria) => ({
+  findings,
+  criteria: criteria ?? {
+    1:
+      verdict === "pass" || findings.length
+        ? { evidence: ["The fixture recorded its result."] }
+        : { judgment: "unmet", evidence: ["The fixture lost its result."] },
+  },
+});
 
 function reportPath(id) {
   return `docs/${id.startsWith("VER-") ? "verifications" : "final-reviews"}/${order}/${id}.md`;
 }
 
+// A history's judgment as its completion bound it: the report a person reads
+// and the record the command validated, each by its digest. The drive reads
+// a failure's findings from that record.
+const recordPath = (id) => reportPath(id).replace(/\.md$/u, ".json");
+const recordText = (id, verdict) =>
+  JSON.stringify(
+    {
+      schemaVersion: "phase-result-v1",
+      kind: id.startsWith("VER-") ? "verification" : "final-review",
+      workOrderId: order,
+      id,
+      verdict,
+      criteria: [],
+      findings: [],
+      unread: [],
+      report: reportPath(id),
+    },
+    null,
+    2,
+  ) + "\n";
 // Older completions lack the judgment and returned fields. Both formats
 // carry the digest of the report the result command actually judged.
 function resultEvents(id, verdict, judgment) {
@@ -145,6 +162,8 @@ function resultEvents(id, verdict, judgment) {
       verdict,
       actor,
       reportHash: sha256Bytes(reportText(verdict)),
+      resultPath: recordPath(id),
+      resultHash: sha256Bytes(recordText(id, verdict)),
       ...(judgment
         ? { judgment, returned: { criteria: ["1"], findings: [], report: id } }
         : {}),
@@ -277,15 +296,17 @@ function checkout(
       JSON.stringify({ version: 1, stops: { "judgment-bound": level } }) + "\n",
     );
   write(root, orderPath, orderText);
-  write(
-    root,
-    `docs/evidence/${order}/handoff.md`,
-    "**Criterion 1:** met. Recorded.\n",
-  );
   write(root, regression.reproduction, "Fixture observed the prior result.\n");
   write(root, capture, words);
   for (const item of history) {
-    if (item.verdict) write(root, item.reportPath, reportText(item.verdict));
+    if (!item.verdict) continue;
+    write(root, item.reportPath, reportText(item.verdict));
+    if (item.resultPath)
+      write(
+        root,
+        item.resultPath,
+        recordText(item.verificationId ?? item.finalReviewId, item.verdict),
+      );
   }
   if (history.length) writeEvents(root, history);
   const env = {
@@ -309,16 +330,28 @@ function checkout(
     const git = spawnGit(args, { cwd: root, env, encoding: "utf8" });
     assert.equal(git.status, 0, git.stderr);
   }
-  const run = (args, nodeArgs = []) =>
-    spawnSync(
-      process.execPath,
-      [
-        ...nodeArgs,
-        join(history.length ? root : source, "scripts/resume.mjs"),
-        ...args,
-      ],
-      { cwd: root, env: { ...env, DOTLN_LAUNCHPAD: root }, encoding: "utf8" },
-    );
+  // A completion is run as a role makes it: the phase's record is written
+  // first for the dispatch that is pending, with what the case chose.
+  const script = join(history.length ? root : source, "scripts/resume.mjs");
+  let chosen = null;
+  const record = (args, choices) =>
+    phaseRecordFixture(args, {
+      resume: script,
+      cwd: root,
+      env: { ...env, DOTLN_LAUNCHPAD: root },
+      choices:
+        choices ??
+        chosen ??
+        (args[0].endsWith("-result") ? judged(args[1]) : {}),
+    });
+  const run = (args, nodeArgs = []) => {
+    if (Object.hasOwn(PHASE_RESULT_KINDS, args[0])) record(args);
+    return spawnSync(process.execPath, [...nodeArgs, script, ...args], {
+      cwd: root,
+      env: { ...env, DOTLN_LAUNCHPAD: root },
+      encoding: "utf8",
+    });
+  };
   const call = (...args) => {
     const result = run(args);
     assert.equal(result.status, 0, `${args[0]}: ${result.stderr}`);
@@ -328,12 +361,17 @@ function checkout(
   const result = (id, verdict, findings = [], criteria) => {
     const verify = id.startsWith("VER-");
     call(verify ? "verify" : "final-review");
-    write(root, reportPath(id), reportText(verdict, findings, criteria));
-    return call(
-      verify ? "verification-result" : "final-review-result",
-      verdict,
-      ...actorFlags,
-    );
+    write(root, reportPath(id), reportText(verdict));
+    chosen = judged(verdict, findings, criteria);
+    try {
+      return call(
+        verify ? "verification-result" : "final-review-result",
+        verdict,
+        ...actorFlags,
+      );
+    } finally {
+      chosen = null;
+    }
   };
   const repair = () => {
     call("fix");
@@ -367,6 +405,7 @@ function checkout(
         );
       }),
     call,
+    record,
     status,
     result,
     repair,
@@ -527,7 +566,7 @@ for (const [number, field, expected] of [
       expected,
     );
     assert.deepEqual(returned?.findings, [
-      { id: "F1", basis: regression.basis },
+      { id: "F1", basis: regression.ground },
     ]);
   });
 }
@@ -697,6 +736,7 @@ test("WO-293 simultaneous results record a single hold and only its acceptance r
   f.call("verify");
   write(f.root, reportPath("VER-003"), reportText("fail"));
   const args = ["verification-result", "fail", ...actorFlags];
+  f.record(args);
   const results = await Promise.all([f.runAsync(...args), f.runAsync(...args)]);
   assert.equal(
     results.filter((stdout) => stdout.includes("Already recorded VER-003"))
@@ -736,7 +776,7 @@ test("WO-293 simultaneous results record a single hold and only its acceptance r
   });
 });
 
-test("WO-293 final-review retries require the same report, actor and verdict", (t) => {
+test("WO-293 final-review retries require the same record, actor and verdict", (t) => {
   const f = checkout(t);
   f.result("VER-001", "pass");
   const pass = f.events().at(-1);
@@ -747,7 +787,7 @@ test("WO-293 final-review retries require the same report, actor and verdict", (
   const events = f.events();
   assert.deepEqual(events.at(-1).returned, {
     criteria: [],
-    findings: [{ id: "F1", basis: regression.basis }],
+    findings: [{ id: "F1", basis: regression.ground }],
     report: "FINAL-001",
   });
   const args = ["final-review-result", "fail", ...actorFlags];
@@ -762,10 +802,23 @@ test("WO-293 final-review retries require the same report, actor and verdict", (
     assert.equal(refusal.status, 1);
     assert.match(refusal.stderr, /completion already recorded for FINAL-001/u);
   }
-  write(f.root, reportPath("FINAL-001"), reportText("fail"));
+  // The accepted record is immutable: other bytes at its path are another
+  // result, and the first accepted one stands.
+  const accepted = reportPath("FINAL-001").replace(/\.md$/u, ".json");
+  write(
+    f.root,
+    accepted,
+    readFileSync(join(f.root, accepted), "utf8").replace(
+      "A prior result disappeared.",
+      "Another result.",
+    ),
+  );
   const changed = f.run(args);
   assert.equal(changed.status, 1);
-  assert.match(changed.stderr, /completion already recorded for FINAL-001/u);
+  assert.match(
+    changed.stderr,
+    /completion already recorded for FINAL-001: fail, with its record docs\/final-reviews\/WO-999\/FINAL-001\.json accepted at sha256:[0-9a-f]{64}; that record's bytes now hash to sha256:[0-9a-f]{64}\. An accepted record is immutable/u,
+  );
   assert.deepEqual(f.events(), events);
 });
 
@@ -911,10 +964,17 @@ const recutAuthority = authority.replace(
     "**Non-goals:** Changing the printed value.",
   ].join("\n\n"),
 );
-const linesFor = (unmet) =>
-  ["1", "2", "3"].map(
-    (id) =>
-      `**Criterion ${id}:** ${id === unmet ? "unmet" : "met"}. Observed the fixture result.`,
+// What a judgment's record holds of the three criteria: the one named is
+// judged unmet and the others met.
+const judgedWith = (unmet) =>
+  Object.fromEntries(
+    ["1", "2", "3"].map((id) => [
+      id,
+      {
+        judgment: id === unmet ? "unmet" : "met",
+        evidence: ["Observed the fixture result."],
+      },
+    ]),
   );
 const hex = (value) => sha256Bytes(value).slice("sha256:".length);
 const reviewArgs = [
@@ -961,15 +1021,10 @@ async function recutFixture(
     ])
       success(spawnGit(args, { cwd: f.root, env: f.env, encoding: "utf8" }));
   }
-  write(
-    f.root,
-    `docs/evidence/${order}/handoff.md`,
-    linesFor(null).join("\n") + "\n",
-  );
   f.call("activate", order, orderPath);
   afterActivation?.(f);
   f.call("implementation-ready", ...actorFlags);
-  f.result("VER-001", "fail", [], linesFor("1"));
+  f.result("VER-001", "fail", [], judgedWith("1"));
   if (legacy) {
     const rows = f.events();
     delete rows.at(-1).returned;
@@ -983,7 +1038,7 @@ async function recutFixture(
       "VER-002",
       "fail",
       [{ ...regression, id: "F2" }],
-      linesFor(second),
+      judgedWith(second),
     );
   }
   f.call("fix");
@@ -1854,15 +1909,10 @@ test("WO-319 a reactivation binds the revised authority, including without a rec
           }
           assert.equal(f.events().at(-1).checkpointUnavailable, true);
         } else f.call("activate", order, orderPath);
-        write(
-          f.root,
-          `docs/evidence/${order}/handoff.md`,
-          linesFor(null).join("\n") + "\n",
-        );
         f.call("implementation-ready", ...actorFlags);
-        f.result("VER-001", "fail", [], linesFor("1"));
+        f.result("VER-001", "fail", [], judgedWith("1"));
         f.repair();
-        f.result("VER-002", "fail", [], linesFor("1"));
+        f.result("VER-002", "fail", [], judgedWith("1"));
         f.call("fix");
         const [request] = JSON.parse(
           success(
@@ -1955,15 +2005,10 @@ test("WO-319 branch-only clone replays a reactivation amendment", async (t) => {
     );
   assert.notEqual(first.sha, second.sha);
   pointTo(first);
-  write(
-    f.root,
-    `docs/evidence/${order}/handoff.md`,
-    linesFor(null).join("\n") + "\n",
-  );
   f.call("implementation-ready", ...actorFlags);
-  f.result("VER-001", "fail", [], linesFor("1"));
+  f.result("VER-001", "fail", [], judgedWith("1"));
   f.repair();
-  f.result("VER-002", "fail", [{ ...regression, id: "F2" }], linesFor("1"));
+  f.result("VER-002", "fail", [{ ...regression, id: "F2" }], judgedWith("1"));
   f.call("fix");
   const planner = recordRound(f, ["--recut"], (item) =>
     item.criterion === "1"

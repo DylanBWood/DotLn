@@ -59,7 +59,7 @@ const flags = Object.entries(actor).flatMap(([key, value]) => [
   `--${key === "harnessVersion" ? "harness-version" : key}`,
   value,
 ]);
-const report = `# Synthetic history judgment\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n\n**Criterion 1:** met — synthetic history record retained.\n`;
+const report = "# Synthetic history judgment\n\nA person reads this report.\n";
 const orderPath = (id) => doc("workOrders", `${id}-history.md`);
 const read = (root, path) => readFileSync(join(root, path), "utf8");
 const resume = (root, id, ...args) =>
@@ -71,11 +71,6 @@ const decision = (root, id, reason) =>
     `# Decisions\n\n## ${id}-D001\n\n\`\`\`json\n${JSON.stringify({ id: `${id}-D001`, date: "2026-10-25", dispatch: "resume: next; synthetic fixture authorization", decision: reason, evidence: ["Synthetic instance history; no live judgment or operator record is copied."], rejected: ["Omitting the shape would not exercise the historical reader."], reopenWhen: "A field report adds another shape." }, null, 2)}\n\`\`\`\n`,
   );
 const close = (root, id) => {
-  write(
-    root,
-    doc("evidence", id, "handoff.md"),
-    `${report}\nself-review: found 0; fixed 0; recorded 0\n`,
-  );
   resume(root, id, "implementation-ready", ...flags);
   resume(root, id, "verify");
   write(root, doc("verifications", id, "VER-001.md"), report);

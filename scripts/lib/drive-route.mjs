@@ -15,7 +15,6 @@ import {
   resolve,
 } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createHash } from "node:crypto";
 import { archivedCloseAttempts } from "./close-history.mjs";
 import { checkoutDocPath, docPath, stopLevel } from "./config.mjs";
 import { DEFAULT_JUDGMENT_CEILING, isFailedJudgment } from "./control.mjs";
@@ -31,7 +30,7 @@ import {
 import { parseWorktrees, runGit, shellQuote, spawnGit } from "./git.mjs";
 import { containedRegularFile } from "./paths.mjs";
 import { actorFlagUsage } from "./control-actor.mjs";
-import { readFindingsBlock } from "./review-findings.mjs";
+import { readAcceptedPhaseResult } from "./phase-result.mjs";
 import { mergedChange, partialClone } from "./merged-change.mjs";
 import { LIFECYCLE_ROUTES as lifecycleRoutes } from "./lifecycle-actions.mjs";
 
@@ -153,6 +152,11 @@ export function routeOrder(state, events = [], facts = {}) {
     return stopped(
       "operator-finding",
       "The recorded finding needs the operator's disposition.",
+    );
+  if (facts.unreadFailure)
+    return stopped(
+      "operator-finding",
+      `${facts.unreadFailure.id} was recorded before a judgment ended with a record, so no command has read whether one of its findings is the operator's. Read ${facts.unreadFailure.report}; where no finding is the operator's to dispose, type resume: fix in the order's worktree.`,
     );
   const awaitingPublication =
     state.phase === "closed" &&
@@ -605,11 +609,13 @@ export function routeFacts(root, state, events = [], context = {}) {
           }
         : null,
     };
-    // The canonical projection exposes only a disposition bit from the bound
-    // report; the router never receives report prose or another actor's case.
-    // The bound report is the failure source's own: a retraction that
-    // returned the order to repair is no report, so an earlier cycle's
-    // failing report never speaks for it.
+    // The canonical projection exposes only a disposition bit from the
+    // failure's record, read by the path and the digest its completion
+    // bound; the router never receives a report's prose or another actor's
+    // case. The record is the failure source's own: a retraction that
+    // returned the order to repair is no judgment, so an earlier cycle's
+    // record never speaks for it. A record whose bytes changed since its
+    // completion is evidence nobody validated, and the route says so.
     if (state.phase === "needs-fix") {
       const failure = events.findLast(
         (row) =>
@@ -619,20 +625,25 @@ export function routeFacts(root, state, events = [], context = {}) {
           row.verdict === "fail" &&
           (row.verificationId ?? row.finalReviewId) === state.failureSourceId,
       );
-      if (failure?.reportPath && failure.reportHash) {
-        const bytes = readFileSync(join(root, failure.reportPath));
-        if (
-          createHash("sha256").update(bytes).digest("hex") !==
-          failure.reportHash.replace(/^sha256:/, "")
-        )
-          throw new Error("bound failure report changed");
-        // The report's findings block, read as the result commands read it.
-        const block = readFindingsBlock(bytes.toString());
-        if (block.readable)
-          facts.operatorFinding = block.entries.some(
-            (row) => row.route === "operator",
-          );
-      }
+      if (failure?.resultPath && failure.resultHash)
+        facts.operatorFinding = readAcceptedPhaseResult(
+          root,
+          failure,
+          docPath(
+            root,
+            failure.verificationId ? "verifications" : "finalReviews",
+            state.workOrderId,
+          ),
+        ).findings.some((row) => row.route === "operator");
+      // A failure that bound a report and no record was recorded before a
+      // judgment ended with a record. No command reads a report, so whether
+      // one of its findings is the operator's is unread, and the route stops
+      // for the operator where it would dispatch a repair over that finding.
+      else if (failure?.reportPath && failure.reportHash)
+        facts.unreadFailure = {
+          id: failure.verificationId ?? failure.finalReviewId,
+          report: failure.reportPath,
+        };
     }
     if (state.phase !== "closed") {
       if (!trees.present)

@@ -364,11 +364,11 @@ const SEEDED_ROOTS = Object.freeze({
   control:
     "Control records of this instance: one JSONL segment per order under orders/, the generated current.md projection, and local/ (ignored) for harness observations, usage and the private local-terms list. Written by the lifecycle commands; never edited by hand. Two files here are this instance's own settings, which its owner edits: budgets.json, the bounds of a dispatch and the kit's other budgets, and time-limits.json, the time limits of the gate, which npm run limits lists.",
   evidence:
-    "Per-order directories: decisions.md (structured decisions with evidence, rejected options and reopening conditions), handoff.md (one line per acceptance criterion at implementation-ready) and fixture transcripts. current.json selects evidence editions once this instance records any.",
+    "Per-order directories: decisions.md (structured decisions with evidence, rejected options and reopening conditions), handoff-<n>.json (the executor's record of each handoff, one judgment per acceptance criterion) and fixture transcripts. current.json selects evidence editions once this instance records any.",
   verifications:
-    "Immutable numbered verifier reports, VER-NNN.md, grouped by work order. A re-verification writes the next unused number; nothing here is edited after filing.",
+    "Immutable numbered verifier reports, VER-NNN.md, each with the record its completion validated, VER-NNN.json, grouped by work order. A re-verification writes the next unused number; nothing here is edited after filing.",
   finalReviews:
-    "Immutable numbered final-review reports, FINAL-NNN.md, with the PR and release-notes handoffs beside them, grouped by work order.",
+    "Immutable numbered final-review reports, FINAL-NNN.md, each with the record its completion validated, FINAL-NNN.json, and the PR and release-notes handoffs beside them, grouped by work order.",
   planning:
     "sequence.md (the proposed order), the follow-up register, each planning pass's dated record under passes/, which npm run plan -- start creates, and immutable refutation receipts under refutations/.",
   publication:

@@ -176,12 +176,6 @@ export const EXACT_LINE_READERS = Object.freeze([
       "the probe requires the verdict line of a committed receipt exactly as that receipt's writer wrote it, as an excerpt it then hashes",
   },
   {
-    file: "scripts/resume.mjs",
-    pattern: "**Actor attestation:** \u0000",
-    reason:
-      "a report's first line is the actor header the completion command itself printed for the phase, compared whole before its JSON is parsed",
-  },
-  {
     file: "scripts/lib/harness-instruction.mjs",
     pattern: "<!-- dotln-harness:start -->",
     reason:
@@ -236,19 +230,6 @@ export const EXACT_LINE_READERS = Object.freeze([
     pattern: "<!-- integration \u0000 -->",
     reason:
       "the integration's own stub marker, which carries its checkpoint ref and which this function wrote into the order's decisions: its bytes anywhere in the file mean the stub is there, so a retry adds no second one",
-  },
-  {
-    file: "scripts/resume.mjs",
-    pattern: "**Actor attestation:**",
-    reason:
-      "a report's one machine-readable actor line, which the completing role writes byte for byte: the completion requires exactly one line with this opening and compares the whole line with the actor it attests",
-  },
-  {
-    file: "scripts/lib/handoff-ledger.mjs",
-    pattern:
-      "^(?:(?:[-*+]|\\d{1,9}[.)])[ \\t]+)?self-review(?: \\([^()\\r\\n]{1,100}\\))?: found \\d+; fixed \\d+; recorded \\d+(?:; rounds \\d+(?: \\([^()\\r\\n]{1,200}\\))?)?(?:; unreviewed (?:0 lines?(?: \\([^()\\r\\n]{1,200}\\))?|\\d+ lines? \\([^()\\r\\n]{1,200}\\)))?(?![\\w;])",
-    reason:
-      "the handoff's self-review line is a fixed form the executor writes on one line, with or without a list marker before it; it is read a line of the file at a time by design, so that a copy in a fence is the line and an indented or quoted one is not, as the case table in scripts/test-verification-review.mjs holds for it and retained handoffs were written against",
   },
 ]);
 

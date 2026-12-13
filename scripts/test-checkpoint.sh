@@ -12,6 +12,16 @@ test_root="$test_temp_root_result"
 install_test_temp_root_traps "$tmp_base" "$test_root" "$test_root_prefix"
 fixture_repo="$test_root/repo"
 saved="$test_root/saved"
+# A role ends its phase with its PhaseResult record, then completes: this
+# writes the valid record of the dispatch pending for the completion named,
+# with a case's own choices laid over it.
+#   phase_record <repository> <choices as JSON> <completion arguments>...
+phase_record() {
+  local repo="$1" choices="$2"
+  shift 2
+  node "$script_dir/lib/phase-result-fixture.mjs" \
+    --resume "$repo/scripts/resume.mjs" --with "$choices" -- "$@" >/dev/null
+}
 
 git init "$fixture_repo" >/dev/null
 git -C "$fixture_repo" config user.email test@example.invalid
@@ -44,15 +54,14 @@ cp -- "$fixture_repo/packages/skeleton/src/recovery.ts" "$saved/recovery.ts"
 cp -- "$fixture_repo/docs/verifications/WO-099/VER-001.md" "$saved/VER-001.md"
 cp -- "$fixture_repo/docs/control/orders/WO-099.jsonl" "$saved/resume.jsonl"
 
+# The handoff's record is part of the work the checkpoint holds, so it is
+# written before the status the completion must leave as it found.
+ready_flags=(--harness codex-cli --harness-version fixture --model fixture-model --effort xhigh --source self-reported)
+phase_record "$fixture_repo" '{}' implementation-ready "${ready_flags[@]}"
 git -C "$fixture_repo" rev-parse HEAD >"$saved/head.before"
 git -C "$fixture_repo" status --porcelain >"$saved/status.before"
 head_before="$(tr -d '\n' <"$saved/head.before")"
-node "$fixture_repo/scripts/resume.mjs" implementation-ready \
-  --harness codex-cli \
-  --harness-version fixture \
-  --model fixture-model \
-  --effort xhigh \
-  --source self-reported >/dev/null
+node "$fixture_repo/scripts/resume.mjs" implementation-ready "${ready_flags[@]}" >/dev/null
 git -C "$fixture_repo" rev-parse HEAD >"$saved/head.after"
 git -C "$fixture_repo" status --porcelain >"$saved/status.after"
 cmp "$saved/head.before" "$saved/head.after"
@@ -70,6 +79,7 @@ tree_paths="$(git -C "$fixture_repo" ls-tree -r --name-only "$checkpoint_ref")"
 grep -Fxq 'packages/skeleton/src/recovery.ts' <<<"$tree_paths"
 grep -Fxq 'docs/verifications/WO-099/VER-001.md' <<<"$tree_paths"
 grep -Fxq 'docs/control/orders/WO-099.jsonl' <<<"$tree_paths"
+grep -Fxq 'docs/evidence/WO-099/handoff-1.json' <<<"$tree_paths"
 if grep -Eq '^(docs/intake/|\.env$)' <<<"$tree_paths"; then printf 'error: ignored material entered checkpoint\n' >&2; exit 1; fi
 
 git -C "$fixture_repo" checkout -- .
@@ -115,12 +125,8 @@ printf '%s\n' \
   'exec "$DOTLN_CHECKPOINT_REAL_GIT" "$@"' >"$test_root/failing-git/git"
 chmod +x "$test_root/failing-git/git"
 node_bin="$(command -v node)"
-checkpoint_warning="$(DOTLN_CHECKPOINT_REAL_GIT="$real_git" PATH="$test_root/failing-git" "$node_bin" "$stale_repo/scripts/resume.mjs" implementation-ready \
-  --harness codex-cli \
-  --harness-version fixture \
-  --model fixture-model \
-  --effort xhigh \
-  --source self-reported 2>&1 >/dev/null)"
+phase_record "$stale_repo" '{}' implementation-ready "${ready_flags[@]}"
+checkpoint_warning="$(DOTLN_CHECKPOINT_REAL_GIT="$real_git" PATH="$test_root/failing-git" "$node_bin" "$stale_repo/scripts/resume.mjs" implementation-ready "${ready_flags[@]}" 2>&1 >/dev/null)"
 grep -Fq 'warning: could not create recovery checkpoint for implementation-ready' <<<"$checkpoint_warning"
 grep -Fq 'Do not repeat this transition after it records' <<<"$checkpoint_warning"
 grep -Fq 'one-invocation outside-sandbox approval' <<<"$checkpoint_warning"
@@ -238,19 +244,32 @@ git -C "$lifecycle_repo" add .
 git -C "$lifecycle_repo" -c maintenance.auto=false commit -qm initial
 printf 'uncommitted recovery sentinel\n' >"$lifecycle_repo/recovery-sentinel.txt"
 actor_flags=(--harness human --harness-version not-applicable --model human --effort unknown --source operator-attested)
-lifecycle() { node "$lifecycle_repo/scripts/resume.mjs" "$@" >/dev/null; }
-# A failed report names its basis in its findings block (WO-249).
+# A failed judgment names its blocking finding in its record, with its ground
+# and its reproduction, a file under the order's evidence.
+regression='{"findings":[{"id":"F1","route":"blocking","class":"escape","summary":"A fixture regression.","ground":{"regression":"the fixture behavior main had"},"reproduction":"docs/evidence/WO-097/regression.md"}]}'
+mkdir -p "$lifecycle_repo/docs/evidence/WO-097"
+printf 'The probe main passes and the change fails.\n' >"$lifecycle_repo/docs/evidence/WO-097/regression.md"
+# A completion is made as its role makes it: the record first, a failed
+# judgment's with its finding.
+lifecycle() {
+  case "$1" in
+    implementation-ready | repair-complete | verification-result | final-review-result)
+      local choices='{}'
+      if [[ "${2:-}" == fail ]]; then choices="$regression"; fi
+      phase_record "$lifecycle_repo" "$choices" "$@"
+      ;;
+  esac
+  node "$lifecycle_repo/scripts/resume.mjs" "$@" >/dev/null
+}
+# A judgment's report is a page for a person.
 report() {
   mkdir -p "$(dirname "$lifecycle_repo/$1")"
-  printf '# Fixture report\n\n**Actor attestation:** {"harness":"human","harnessVersion":"not-applicable","model":"human","effort":"unknown","source":"operator-attested"}\n\n**Process cost:** unknown; cause no-session\n' >"$lifecycle_repo/$1"
-  if [[ "${2:-}" == fail ]]; then
-    printf '\n<!-- dotln-findings:start -->\n[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/WO-097/regression.md"}]\n<!-- dotln-findings:end -->\n' >>"$lifecycle_repo/$1"
-  fi
+  printf '# Fixture report\n\nA person reads this report.\n' >"$lifecycle_repo/$1"
 }
 lifecycle activate WO-097 docs/work-orders/WO-097-fixture.md
 lifecycle implementation-ready "${actor_flags[@]}"
 lifecycle verify
-report docs/verifications/WO-097/VER-001.md fail
+report docs/verifications/WO-097/VER-001.md
 lifecycle verification-result fail "${actor_flags[@]}"
 lifecycle fix
 lifecycle repair-complete "${actor_flags[@]}"
@@ -258,7 +277,7 @@ lifecycle verify
 report docs/verifications/WO-097/VER-002.md
 lifecycle verification-result pass "${actor_flags[@]}"
 lifecycle final-review
-report docs/final-reviews/WO-097/FINAL-001.md fail
+report docs/final-reviews/WO-097/FINAL-001.md
 lifecycle final-review-result fail "${actor_flags[@]}"
 lifecycle fix
 # The fixture follows the second repair through to its recovery checkpoint.

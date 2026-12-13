@@ -342,12 +342,7 @@ function exerciseIntegrationClose(instance, scratch, c) {
     `--${key === "harnessVersion" ? "harness-version" : key}`,
     value,
   ]);
-  const report = `# Synthetic judgment\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n\n**Criterion 1:** met — synthetic history preserved.\n`;
-  write(
-    subject,
-    `docs/evidence/${order}/handoff.md`,
-    report + "\nself-review: found 0; fixed 0; recorded 0\n",
-  );
+  const report = "# Synthetic judgment\n\nA person reads this report.\n";
   c.node(subject, "resume", "implementation-ready", ...flags);
   c.node(subject, "resume", "verify");
   write(subject, `docs/verifications/${order}/VER-001.md`, report);

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-301",
+  "id": "VER-001",
+  "verdict": "fail",
+  "subject": {
+    "tree": "988b66fb16fd93caa1044922f3f0a223dd573ac7",
+    "codeIdentity": "9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.177.3",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 168910,
+    "handoff": 12295257,
+    "source": "codex-transcript-counter, dispatch readings on 2026-12-12 at 13:33:45 UTC and 13:45:19 UTC"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "All 8 criterion 1 cases passed in scripts/test-phase-result.mjs, including the second failure's re-cut assignment. A further retry accepted changed prose and refused a space appended to the JSON, preserving the log."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "unmet",
+      "evidence": [
+        "All 11 named cases passed, but the single cost fault in docs/evidence/WO-301/VER-001-cost.zsh produced a hash-bound VerificationCompleted pass with a one-element array in cost.cause. The missing cause and two-code array were refused. See F1 and WO-301-D030."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "All 4 criterion 3 cases passed. I also observed refusal of a missing file, contradictory or undeclared criterion grounds and a two-key ground. A retained ground was recorded."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The pre-update allocation case passed. Supplying the requested JSON after the refusal completed the existing allocation and bound its digest."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "All 8 criterion 5 cases passed. Reopened handoffs and reactivation preserved prior records. A fresh receipt passed after the stale one failed."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "Both count cases passed. A separate final-review retry kept one event with two escapes, one integration finding, one new-scope finding and zero unclassed."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "Three route and four meta and filing cases passed. I repeated routing with actual completion events and verified that both moved JSON blobs matched the original digests after repeat filing. npm test -- --only meta passed."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "Three briefing and eight emitted-root cases passed. All four dispatches agreed with their briefing on the allocated record. The 14 root digests and sizes matched roots-bytes.txt."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "A one-element array in cost.cause is accepted as a string code and bound to a passing event. Require a string before checking membership.",
+      "ground": { "criterion": "2" },
+      "reproduction": "docs/evidence/WO-301/VER-001-cost.zsh"
+    },
+    {
+      "id": "F2",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "Update product 07 and the kit guide to describe the record digest used for retries and when a refusal prints the full field list. See WO-301-D031."
+    }
+  ],
+  "unread": [
+    "Generated artifacts and oversized records were checked by their changed sections, inventories and checks. I did not read every unchanged byte or the review helpers' request payloads."
+  ],
+  "report": "docs/verifications/WO-301/VER-001.md"
+}

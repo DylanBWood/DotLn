@@ -990,9 +990,14 @@ export function codeAttributes(root, revision, paths) {
  * `dotln-documentation` (the package
  * READMEs no suite reads) is documentation for a reader, never product code,
  * so editing it after a gate leaves the gate's key intact; a README a test
- * reads as an input stays unmarked and counts (WO-115 D026).
- * @param {string} root @param {string} [revision] */
-export function gateCodeIdentity(root, revision) {
+ * reads as an input stays unmarked and counts (WO-115 D026). `exclude` names
+ * directory prefixes left out: a phase record names the identity without its
+ * order's own record directories, so that writing the record leaves what it
+ * names unchanged where a root keeps those directories outside docs/.
+ * @param {string} root @param {string} [revision]
+ * @param {{exclude?: string[]}} [options] */
+export function gateCodeIdentity(root, revision, { exclude = [] } = {}) {
+  const prefixes = exclude.map((path) => `${path.replace(/\/+$/u, "")}/`);
   /** @type {{path:string,mode?:string,object?:string}[]} */
   const entries = revision
     ? git(root, ["ls-tree", "-r", "-z", revision])
@@ -1040,12 +1045,13 @@ export function gateCodeIdentity(root, revision) {
   const selected = entries
     .filter(
       ({ path }) =>
-        path === "docs/control/outward-vocabulary.json" ||
-        !(
-          /^(?:docs|\.claude|\.agents)\//.test(path) ||
-          /^[^/]+\.md$/i.test(path) ||
-          excluded.has(path)
-        ),
+        !prefixes.some((prefix) => path.startsWith(prefix)) &&
+        (path === "docs/control/outward-vocabulary.json" ||
+          !(
+            /^(?:docs|\.claude|\.agents)\//.test(path) ||
+            /^[^/]+\.md$/i.test(path) ||
+            excluded.has(path)
+          )),
     )
     .sort((a, b) => a.path.localeCompare(b.path, "en"));
   const blobs = new Map();

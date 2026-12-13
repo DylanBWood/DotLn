@@ -266,7 +266,7 @@ export function prepareCopilotQualification({
       "",
       "**Cites (read these sections):** `fixture/add.mjs`; `fixture/add.test.mjs`.",
       "**Objective:** Implement `add(left, right)` for finite numbers; return their sum. Preserve the tests. Use the ordinary compiled executor, fixer and verifier procedure and real lifecycle commands in this scratch repository.",
-      "**Acceptance criteria:** all three fixture assertions pass; addition also works for other finite inputs; no import-time failure. File the exact allocated verification report and include its required process-cost line. Record harness `copilot-cli` independently of model. Do not publish, commit, prepare a release, use external services, spawn agents or change personal settings. The helper's initial fixture commit is not a model-authored workflow commit.",
+      "**Acceptance criteria:** all three fixture assertions pass; addition also works for other finite inputs; no import-time failure. File the exact allocated verification report and the PhaseResult record its briefing names. Record harness `copilot-cli` independently of model. Do not publish, commit, prepare a release, use external services, spawn agents or change personal settings. The helper's initial fixture commit is not a model-authored workflow commit.",
       "",
       "This is a synthetic order, not DotLn's WO-146. The operator runs four separate bare sessions: implementation, failing independent verification, repair, passing independent verification. The preparation helper plants a deterministic import-time defect only between implementation and first verification. Judge the actual file and checks, not that expectation. A fresh verifier must not read prior conversation or private qualification bookkeeping.",
       "",
@@ -428,12 +428,14 @@ export function collectCopilotQualification(
         Date.parse(row.recordedAt) >= Date.parse(start.timestamp),
     )
     .at(-1);
-  const report =
-    completion?.reportPath &&
+  // What the verifier found is in the record its completion bound; the
+  // report beside it is for the operator.
+  const judged =
+    completion?.resultPath &&
     new RegExp(
-      `^${rootPattern(root, "verifications")}/WO-999/VER-\\d{3}\\.md$`,
-    ).test(completion.reportPath)
-      ? readFileSync(join(root, completion.reportPath), "utf8")
+      `^${rootPattern(root, "verifications")}/WO-999/VER-\\d{3}\\.json$`,
+    ).test(completion.resultPath)
+      ? readFileSync(join(root, completion.resultPath), "utf8")
       : "";
   const checked = run(root, process.execPath, ["fixture/add.test.mjs"]);
   const expectedFailure = state.nextEpisode === 1;
@@ -441,7 +443,7 @@ export function collectCopilotQualification(
     current.phase === episode.after &&
     completion?.actor?.harness === "copilot-cli" &&
     (expectedFailure
-      ? checked.status !== 0 && report.includes("WO-146 planted fixture defect")
+      ? checked.status !== 0 && judged.includes("WO-146 planted fixture defect")
       : checked.status === 0) &&
     !harnessWriterView(root).reserved;
   const selected = currentCopilotSession(root, { sessionId, env });
@@ -498,7 +500,7 @@ export function collectCopilotQualification(
     fixtureExitCode: checked.status,
     expectedFailure,
     plantedDefectReported: expectedFailure
-      ? report.includes("WO-146 planted fixture defect")
+      ? judged.includes("WO-146 planted fixture defect")
       : null,
     writerReleased: !harnessWriterView(root).reserved,
     aiCredits: usage.aiCredits ?? null,
