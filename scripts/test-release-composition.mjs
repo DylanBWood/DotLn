@@ -9,6 +9,8 @@ import {
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 
 const [action, root, workOrder = "WO-099"] = process.argv.slice(2);
 const write = (path, value) => writeFixture(root, path, value);
@@ -110,23 +112,21 @@ console.log(output);
     "--source",
     "self-reported",
   ];
-  const actor = {
-    harness: "fixture",
-    harnessVersion: "unrecorded",
-    model: "fixture",
-    effort: "xhigh",
-    mode: "subagents",
-    raw: "ultra",
-    source: "self-reported",
+  // A completion reads the record its role wrote before it.
+  const resume = (...args) => {
+    if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+      phaseRecordFixture(args, {
+        resume: join(root, "scripts/resume.mjs"),
+        cwd: root,
+      });
+    return run(process.execPath, ["scripts/resume.mjs", ...args]);
   };
-  const resume = (...args) =>
-    run(process.execPath, ["scripts/resume.mjs", ...args]);
   resume("activate", workOrder, `docs/work-orders/${workOrder}-fixture.md`);
   resume("implementation-ready", ...flags);
   resume("verify");
   write(
     `docs/verifications/${workOrder}/VER-001.md`,
-    `# Verification\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n\nThe product fixture is ready for review.\n`,
+    "# Verification\n\nThe product fixture is ready for review.\n",
   );
   resume("verification-result", "pass", ...flags);
   resume("final-review");
@@ -138,7 +138,7 @@ console.log(output);
   );
   write(
     `docs/final-reviews/${workOrder}/FINAL-001.md`,
-    `# Final review\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n\nOne npm test run passed before these report bytes.\n`,
+    "# Final review\n\nOne npm test run passed before these report bytes.\n",
   );
   resume("final-review-result", "pass", ...flags);
   run("git", ["add", "."]);

@@ -468,10 +468,10 @@ includes the shared goal card and the refuter's separate subject boundary.
    | `resume: verify`        | `npm run resume -- verify`                                                                                                                                                                                                 | verify, writing the exact `VER-NNN` path it allocates                                                                                                                                                                                                                    |
    | `resume: final review`  | `npm run resume -- final-review`                                                                                                                                                                                           | review into the allocated `FINAL-NNN`; on pass, record it, commit the reviewed state, push only the WO branch, and open its PR                                                                                                                                           |
    | `resume: release close` | in a main-checkout session, dispatch `npm run resume -- release-close --work-order WO-NNN`, then run its printed `node <main>/scripts/release.mjs close WO-NNN --publish` helper there (`worktree publish` prints it too); a subject dispatch prints this route; use main's copy after subject removal | update main, consume reviewer gate, publish validated tag and Release, attempt cleanup, refresh each declared export sibling through its recorded checkout with one fast-forward commit to that sibling's main carrying core's tag name and the sibling's Release, and write `docs/control/local/retained/WO-NNN/release-close.json`; for a registered target order, fetch and fast-forward the clone's base, delete declared disposable output, remove the order's literal host rules, and tag and release the target only under `release.policy: declared`; rerun from updated main if Release creation fails or a starter refresh refuses. A target order is settled, and status reports it released, when a close of this activation that was no dry run recorded `no-release`, or, for a target that declares a release policy, recorded that target `published` or `current`, in both cases with its cleanup clean and its target removed, read over the attempts the close record keeps, so a later dry run or stopped attempt undoes nothing; a close that deleted the branch and left the target's release `prepared` routes to the release close again, never to a merge ([decision](../evidence/WO-276/decisions.md#wo-276-d087--part-m-as-built-a-target-order-closes-when-its-base-holds-the-reviewed-change-by-ancestry-a-squash-or-a-rebase-or-under-a-commit-named-for-it-the-instance-lists-its-authors-and-the-drive-settles-a-targets-own-release)) |
-   | the operator accepts criterion N unmet (words captured) | `npm run resume -- waive N --reason <text> --capture <intake file> --capture-hash sha256:<digest> <actor-flags>` from the operator's terminal, a verifier or a reviewer session (WO-158) | the report records `**Criterion N:** unmet, waived by <ordinal>`; the order's executor never records a waiver; a waiver is recorded only from the operator's words asking for that criterion's waiver, never from words that call a criterion wrong or authorize a commit or a pull request (the fork's WO-021, where a Codex verifier recorded one from such words and the segment was repaired by hand; the 2026-11-01 pass); `retract` undoes a waiver recorded without them (WO-249) |
-   | a criterion no candidate can meet as written (the verifier or the final reviewer judges it) | `npm run resume -- defect N --class bookkeeping\|later-phase\|absent-input\|host-behavior\|contradiction --evidence <text> <actor-flags>` in `verifying` or `final-review` (WO-249) | the report records `**Criterion N:** unmet, defective (<class>) by <ordinal>` with its own evidence and the order goes on; the final review carries the same line, a fail whose blocking finding names N disputes it and a `met` line stands over it; the order's executor never records one, and a launchpad order's pull-request body names it for the operator |
-   | the operator retracts a waiver or a defect record (words captured) | `npm run resume -- retract <ordinal> --reason <text> --capture <intake file> --capture-hash sha256:<digest> <actor-flags>` in `verifying`, `verified`, `needs-fix`, `final-review` or `closed` (WO-249) | the record no longer stands and a line citing it is refused; in `closed` with the pull request unmerged the order returns to `needs-fix` and release close refuses until a repair, a verification and a final review follow; after the merge it is recorded from main and changes no phase; after release close it is refused |
-   | the operator widened the order after its handoff (words captured) | `npm run resume -- reopen-handoff --reason <text> --capture <intake file> --capture-hash sha256:<digest> <actor-flags>` in `ready-to-verify` (WO-249) | the order returns to `active` or `repairing`, the phase its handoff left, with no unmet criteria; the next `implementation-ready` or `repair-complete` writes a fresh ledger |
+   | the operator accepts criterion N unmet (words captured) | `npm run resume -- waive N --reason <text> --capture <intake file> --capture-hash sha256:<digest> <actor-flags>` from the operator's terminal, a verifier or a reviewer session (WO-158) | a record that judges N gives it `"judgment": "waived"` with the waiver's `ordinal`; the order's executor never records a waiver; a waiver is recorded only from the operator's words asking for that criterion's waiver, never from words that call a criterion wrong or authorize a commit or a pull request (the fork's WO-021, where a Codex verifier recorded one from such words and the segment was repaired by hand; the 2026-11-01 pass); `retract` undoes a waiver recorded without them (WO-249) |
+   | a criterion no candidate can meet as written (the verifier or the final reviewer judges it) | `npm run resume -- defect N --class bookkeeping\|later-phase\|absent-input\|host-behavior\|contradiction --evidence <text> <actor-flags>` in `verifying` or `final-review` (WO-249) | a record that judges N gives it `"judgment": "defective"` with the `class`, the defect record's `ordinal` and its own evidence, and the order goes on; the final review's record judges it the same way, a fail whose blocking finding names N disputes it and a `met` judgment stands over it; the order's executor never records one, and a launchpad order's pull-request body names it for the operator |
+   | the operator retracts a waiver or a defect record (words captured) | `npm run resume -- retract <ordinal> --reason <text> --capture <intake file> --capture-hash sha256:<digest> <actor-flags>` in `verifying`, `verified`, `needs-fix`, `final-review` or `closed` (WO-249) | the record no longer stands and a criterion entry citing it is refused; in `closed` with the pull request unmerged the order returns to `needs-fix` and release close refuses until a repair, a verification and a final review follow; after the merge it is recorded from main and changes no phase; after release close it is refused |
+   | the operator widened the order after its handoff (words captured) | `npm run resume -- reopen-handoff --reason <text> --capture <intake file> --capture-hash sha256:<digest> <actor-flags>` in `ready-to-verify` (WO-249) | the order returns to `active` or `repairing`, the phase its handoff left, with no unmet criteria; the next `implementation-ready` or `repair-complete` ends with a record of its own, the next `handoff-<n>.json` |
    | the operator withdraws the order (words captured) | `npm run resume -- withdraw --disposition failed\|superseded\|abandoned --reason <text> --capture <intake file> --capture-hash sha256:<digest> <actor-flags>` (WO-158) | stop: `withdrawn` is terminal, and only `npm run resume -- activate` of a changed revision with a new dated `**Reactivation (YYYY-MM-DD):**` note leaves it |
    | a recorded attestation, report path or checkpoint is wrong, or a recorded passing final review carries no product gate | `npm run resume -- correct <ordinal\|report-path> --set <field>=<value> --reason <text> <actor-flags>` (WO-158); `--set productGate=<evidenceRef>` binds a complete passing `npm test` row whose code identity is the one the pass recorded in its checkpoint and still the working tree's, once, and is the only correction legal in `closed` (WO-115) | never correct a verdict or edit a filed report; a wrong verdict takes a later report; a changed subject takes a fresh final review; publication and release close read the bound gate from the committed correction |
    | `operator override: off` | nothing in Claude, whose hook appends `OperatorOverrideRecorded`; otherwise the printed `npm run resume -- override-record ...` command (WO-158) | record what the override changed in the order's decisions |
@@ -489,7 +489,8 @@ includes the shared goal card and the refuter's separate subject boundary.
 3. Record your outcome when the deliverable, report and evidence exist.
    Completion runs `git diff --check` inline. Gate rows, session authorship,
    output reads, usage, projections and planning handoffs are advisory;
-   illegal phases and absent/mismatched reports or attestations still refuse:
+   illegal phases, a judgment's absent report and an absent or invalid
+   `PhaseResult` record still refuse:
    `npm run resume -- implementation-ready <actor-flags>` (executor: the
    deliverable is built and its work-order evidence is green, so it is ready to
    verify), `npm run resume -- verification-result pass|fail <actor-flags>`,
@@ -498,13 +499,16 @@ includes the shared goal card and the refuter's separate subject boundary.
    suffix is
    `--harness <harness> --harness-version <version> --model <model> --effort <effort> --source <source>`;
    use the exact usage printed by a refusal and never infer a value the harness
-   did not expose. Before `verification-result` or `final-review-result`, put
-   exactly one `**Actor attestation:** {<normalized actor JSON>}` line in the
-   allocated report beside the human-readable actor prose. The completion
-   command refuses if that header is absent, malformed, or differs from its
-   flags; supplied values remain as given, while `ultra` and `ultra code`
-   become `xhigh` with `mode: subagents` and their `raw` spelling. This pre-append check resolves the report/event ordering without
-   editing immutable evidence afterward. **A repair episode is not
+   did not expose. Each of the four completions reads the `PhaseResult` record
+   its briefing names (§Verification review and attack), whose `actor` is
+   these flags' normalized actor, one object. The command refuses a record
+   whose actor differs from it and prints the object it expects. The source
+   `operator-selected-model-effective-effort-unavailable` becomes
+   `operator-attested`. The effort spellings `ultra`, `ultra code` and
+   `ultracode` become `xhigh` with `mode: subagents` and their original
+   spelling in `raw`. The record is validated before
+   the event is appended, so no filed evidence is edited afterward.
+   **A repair episode is not
    finished until `repair-complete` is recorded** — otherwise the next session
    resumes into the wrong phase. The remaining action,
    `npm run resume -- activate WO-NNN docs/work-orders/<file>.md`, opens a work
@@ -1553,12 +1557,12 @@ fold validates each event's shape; the route judges its legality.
   by one, which the command's environment cannot rename. The event records
   the recording session's role and whether the capture file was created
   during that session. A waiver changes no phase and neither passes nor
-  fails a criterion: a report judges it on a
-  `**Criterion <id>:** unmet, waived by <ordinal>` line, and
-  `verification-result` and `final-review-result` refuse a pass over an
-  `**Criterion <id>:** unmet` line with neither a waiver nor a defect
-  record, a waiver the log lacks or a retraction undid, and an `unmet` line
-  that omits the waiver the log holds. A waiver is recorded only from the
+  fails a criterion: a judgment's record judges it
+  `{"id": "<id>", "judgment": "waived", "ordinal": <ordinal>}`, and
+  `verification-result` and `final-review-result` refuse a pass over a
+  criterion judged `unmet` with neither a waiver nor a defect record, a
+  waiver the log lacks or a retraction undid, and an `unmet` entry that
+  omits the waiver the log holds. A waiver is recorded only from the
   operator's words asking for that criterion's waiver, and a criterion holds
   one record, so a criterion recorded defective takes no waiver until
   `retract` undoes that record (WO-249).
@@ -1587,25 +1591,21 @@ fold validates each event's shape; the route judges its legality.
   the same text is refused, and so is one for text whose record the operator
   retracted, until the criterion is amended. A waived criterion takes no
   defect record. The order's executor is refused by the waiver's
-  rule: it records the criterion unmet with its class named for the verifier
-  and asks the operator nothing. The record neither passes nor fails a
-  criterion: a report judges it on a
-  `**Criterion <id>:** unmet, defective (<class>) by <ordinal>` line whose
-  paragraph states the judge's own evidence; the report's header fields
-  (`**Actor attestation:**`, `**Actor:**`, `**Process cost:**`,
-  `**Verdict:**`, `**Subject:**`, in any case, as a list item or a
-  quotation, with the colon inside or outside the emphasis) are not evidence,
-  and a summary line stands on the evidence of a detailed line that judges the
-  criterion the same way. A pass must judge
-  every standing record of a criterion the order still declares, on that line
-  or a `met` line, which stands over it; a criterion a planning pass struck is
-  judged by no report. The
-  line is refused when the log holds no standing record at that ordinal, its
-  class differs, a retraction undid it, its paragraph is empty, or the
-  criterion's current text no longer hashes to it. A plain `unmet` line over a
-  standing record is refused except in a fail whose blocking finding's basis
-  names the criterion: a judge who finds it judgeable disputes the record in
-  the report, and the repair follows. No operator confirmation precedes the
+  rule: it records the criterion unmet, with its class named for the verifier
+  in the entry's evidence, and asks the operator nothing. The record neither
+  passes nor fails a criterion: a judgment's record judges it
+  `{"id": "<id>", "judgment": "defective", "class": "<class>", "ordinal": <ordinal>}`
+  and states the judge's own evidence for the class in the entry's
+  `evidence`. A pass must judge every standing record of a criterion the
+  order still declares, as `defective` or as `met`, which stands over it; a
+  criterion a planning pass struck is judged by no record. The entry is
+  refused when the log holds no standing record at that ordinal, its class
+  differs, a retraction undid it, its evidence holds no words, or the
+  criterion's current text no longer hashes to it. A plain `unmet` entry
+  over a standing record is refused except in a fail whose blocking
+  finding's ground names the criterion: a judge who finds it judgeable
+  disputes the record in the judgment, and the repair follows. No operator
+  confirmation precedes the
   order going on: for a launchpad order in a repository with a process meter,
   `release prepare` writes one line per defective or waived criterion above
   the stored pull-request body's process table, which the operator, who
@@ -1662,10 +1662,10 @@ fold validates each event's shape; the route judges its legality.
   the handoff has been requested, and returns the order to the phase its
   handoff left: `active` after `implementation-ready`, `repairing` after
   `repair-complete`. It clears the recorded unmet criteria, the next
-  completion writes a fresh ledger, and that phase's timing restarts at the
-  reopening. It is the operator's act through a capture, as a waiver is: the
-  operator widened the order after its handoff, and the stale ledger is not
-  edited in place.
+  completion ends with a record of its own, the next `handoff-<n>.json`, and
+  that phase's timing restarts at the reopening. It is the operator's act
+  through a capture, as a waiver is: the operator widened the order after its
+  handoff, and the accepted record is not edited in place.
 - `withdraw --disposition failed|superseded|abandoned --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>`
   appends `WorkOrderWithdrawn` from any phase but `closed` and `withdrawn`
   (from `none` for an allocated order, and for an order that was filed and
@@ -4108,28 +4108,68 @@ credential boundary blocks whatever criterion it misses, as the floor's own
 refusals do. A criterion no candidate can meet because of how it was
 written is not a failure of the product: the verifier records it with
 `npm run resume -- defect` in one of the five classes of §Operator-opened
-planning pass and judges it `unmet, defective (<class>) by <ordinal>` with
-its evidence; the final reviewer confirms it on the same line with its own
-evidence, or, finding it judgeable, fails with a blocking finding whose basis
-names it; and the operator retracts a wrong record (§Operator recovery
+planning pass and judges it `defective` in its record, with that class, the
+record's ordinal and its evidence; the final reviewer confirms it in the same
+form with its own evidence, or, finding it judgeable, fails with a blocking
+finding whose ground names it; and the operator retracts a wrong record
+(§Operator recovery
 controls). No role records a waiver from words that did not ask for one
 [[the 2026-11-01 pass](../planning/passes/fork-blocks-close-residue-reviews-criteria-desktop-opt-in-2026-11-01.md);
 [WO-249](../work-orders/WO-249-criteria-judge-the-product.md)].
 
-A fail names what it failed on. `verification-result fail` and
-`final-review-result fail` refuse a report whose findings block is absent
-or unreadable, naming the block, and one whose criterion lines are all met,
-waived or defective while its block lists no `blocking` entry ("a fail
-names an unmet criterion or a blocking finding"). A verification report
-lists its findings in the block a final review uses (below). A blocking
-entry also carries `"basis": {"criterion": "<id>"}` or
-`{"regression": "<the behavior main had>"}` and a `"reproduction"` path to
-a file under the order's evidence directory; an entry without them prints
-one advisory for the report and records, and so does a basis naming a
-criterion the order does not declare or the report judges met. A pass keeps the block advisory:
-a passing verification without a readable block prints the advisory and
-records, as a passing final review does. A findings block also ends a
-judgment's paragraph, so it is never read as a defective line's evidence.
+A verification and a final review each end with a `PhaseResult` record, one
+JSON object beside the report it belongs to: `VER-NNN.json` beside
+`VER-NNN.md`, and `FINAL-NNN.json` beside `FINAL-NNN.md`
+[[WO-301](../work-orders/WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md)].
+The dispatch briefing prints the record's path and its fields. The
+completion command validates the record and saves its path and digest in
+the event. It also requires the Markdown report and saves its digest. The
+report explains the judgment to people. The command takes the judgment
+from the record, which must contain exactly the following fields.
+
+- `schemaVersion` is `phase-result-v1`. `kind`, `workOrderId`, `id`,
+  `verdict` and `report` are the dispatch's own: `verification` or
+  `final-review`, the order, the allocated id and report path, and the
+  verdict the command states.
+- `subject` is `{"tree", "codeIdentity"}`: the candidate tree and its code
+  identity, both computed without the order's own evidence, verification and
+  final-review directories, so writing the record or the report changes
+  neither. `npm run resume -- briefing` prints both on its `Subject:` line;
+  read them after the last write outside those directories. A record written
+  for another tree is refused.
+- `actor` is the completion flags' normalized actor, the object a refusal
+  prints (§Operator resume phrases gives the flags and what `ultra` becomes),
+  and `cost` is the phase's process cost (§Discipline).
+- `criteria` judges each declared criterion once:
+  `{"id": "<id>", "judgment": "met|unmet|waived|defective", "evidence": ["<line>"], "receipts": []}`.
+  A waived or a defective entry adds the `ordinal` of its record, and a
+  defective one its `class` (§Operator recovery controls). A criterion judged
+  twice, left out or not declared is refused.
+- `findings` lists every finding once (below), and `unread` lists, one line
+  each, what the judge names as unread.
+
+If the record is missing or the command cannot parse its JSON, the refusal
+gives the path and the full field list. If a field fails validation, the
+refusal identifies the problem. Run `npm run resume -- briefing` to see the
+full list again. Correct the record before retrying. Once the command
+accepts it, preserve the record and report unchanged.
+
+A fail names what it failed on. A finding is
+`{"id": "F1", "route": "blocking|follow-up|operator", "class": "escape|integration|new-scope", "summary": "<one line>"}`,
+and a judgment with none writes `[]`. A pass holds no blocking finding, and a
+fail holds a criterion judged `unmet` or a blocking finding ("a fail names an
+unmet criterion or a blocking finding"). A blocking finding also carries its
+`ground`, one of `{"criterion": "<id>"}`, `{"suite": "<name>"}`,
+`{"retained": "<the earlier finding>"}`,
+`{"openFailure": "<what was wrongly accepted>"}`,
+`{"regression": "<the behavior main had>"}` or
+`{"boundary": "clean-room|authority|credential"}`, and its `reproduction`,
+the path of a file under the order's evidence directory. A blocking finding
+with no such ground or no such file, and one whose ground names a criterion
+the order does not declare or the same record judges met, meets the stop
+`finding-ground`: core refuses the result, and an exported instance prints
+one advisory that names the finding and records
+(`npm run features -- list` prints the stop and the level each root sets).
 
 At the second failed judgment of one activation, the fix briefing names
 both reports. Run `npm run worker -- review --kind criteria --host <host>
@@ -4157,8 +4197,15 @@ A pass preserves the count. The failed completion records the count, the
 absolute ceiling, the current level of `judgment-bound`, and what the judge
 returned. The returned items identify the report, its plainly unmet criteria
 and its blocking findings with their bases. Earlier completions count too.
-Their returned items are unknown. Retrying the same dispatch with the same
-actor, verdict and report bytes adopts its recorded result.
+Their returned items are unknown.
+
+If a judgment command was interrupted after recording its result, retry
+the same dispatch with the same actor and verdict. The command compares
+the JSON record's digest with the event's `resultHash`. A match returns
+the recorded result without appending an event. Even a change to JSON
+whitespace causes a refusal naming the accepted digest. The report's
+digest plays no part in that comparison.
+[Retry and refusal checks](../evidence/WO-301/decisions.md#wo-301-d034--explain-judgment-retries-and-record-refusals "Core evidence")
 
 At the default ceiling of three, core records `held` in the third failed
 completion. Status names the judgment and the command that releases its hold.
@@ -4330,45 +4377,37 @@ lands, what a round's report must hold and how an agent's returned text is
 recorded are in
 [§Review helper and round reports](#review-helper-and-round-reports).
 
-The executor writes a line in `handoff.md` that starts `self-review: found N;
-fixed N; recorded N`, optionally followed by `; rounds R` (with a
-parenthetical note such as a skipped round) and `; unreviewed M lines
-(<reason>)`, and names every round's workers and reports. Reviews belong to
-the execution or repair run; ordinary edits do not expire them or require new
-reviewers. The executor owns the final handoff and write-backs before the
-document check. A list marker, balanced inline emphasis or code wrappers may
-decorate the line; case and a parenthetical worker label are tolerated, and
-prose may follow after a space, but a `;` after the counts must open one of
-the two fields. The three integer counts remain required. The advisory checks
-line shape only; a summary line does not prove a review occurred. Both
-completion commands retain the existing advisory when the summary is absent
-or malformed; the mandatory review is the executor's duty. No additional
+The executor's handoff record (§Discipline) carries the ladder's counts in
+`selfReview`:
+`{"found": N, "fixed": N, "recorded": N, "rounds": R, "unreviewedLines": M, "reason": "<text>"}`.
+All six fields are present and the five counts are whole numbers. `reason`
+says why any lines went unreviewed, such as a skipped round or a repair the
+failed run judged; it is one line of text whenever `unreviewedLines` is
+above zero and may be empty otherwise. Each round's reports stay where the
+helper wrote them, and the round's decision judges its findings. Reviews
+belong to the execution or repair run; ordinary edits do not expire them or
+require new reviewers. The executor owns the final handoff and write-backs
+before the document check. Both completion commands refuse a record whose
+`selfReview` is absent or out of that shape. The counts do not prove a
+review occurred; the mandatory review is the executor's duty. No additional
 receipt or hash check is required.
 
 Final review is acceptance: the criteria, the integration and the release
 surfaces. A finding outside the criteria that breaks no behavior `main` had
 is a follow-up by rule, never blocking; the class counts below still measure
-escapes [2026-10-07 pass](../planning/passes/machinery-reset-2026-10-07.md).  Its report lists every finding once, in
-one block: a `<!-- dotln-findings:start -->` line, a JSON array and a
-`<!-- dotln-findings:end -->` line. Each entry is
-`{"id": "F1", "route": "blocking", "class": "escape", "summary": "<one line>"}`:
-an id `F1`, `F2` and so on that no other entry has, a route (`blocking`,
-`follow-up` or `operator`), a class and a one-line summary. A review with no finding writes
-`[]`. The class is `escape` when the defect was present in the verified
+escapes [2026-10-07 pass](../planning/passes/machinery-reset-2026-10-07.md). Its record lists every finding once in
+`findings`, in the form a verification's record uses (above): an id `F1`,
+`F2` and so on that no other entry has, a route (`blocking`, `follow-up` or
+`operator`), a class and a one-line summary, and `[]` for a review with no
+finding. The class is `escape` when the defect was present in the verified
 subject and inside verification's instructed review scope; `integration` when
 it arose from integrating main or preparing the release; or `new-scope`
 otherwise. Record the basis for that judgment in the report's prose.
-`final-review-result` reads only that block and never counts a prose line. It
-records the three class counts and `unclassed`; an entry whose class is
-missing or outside the three counts as `unclassed` and is named in one
-advisory. Counts that cannot be complete record as unmeasured, with one
-advisory naming the cause: a report without exactly one block (any other line
-whose only letters are a marker's name is a second copy, an example
-included), a block that is not a JSON array, an entry with a bad or repeated
-id, an unlisted route or no one-line summary, or a failed review whose block
-lists no blocking finding. A passing result records in every case; a failed
-one is refused without a readable block, or with neither an unmet line nor a
-blocking entry (above). `plan failures` shows per-order counts (its export includes every
+`final-review-result` counts the record's entries and never a prose line. It
+records the three class counts; an entry with a bad or repeated id, or
+without a listed route, a listed class or a one-line summary, is refused by
+name, so every recorded review's counts are complete and its `unclassed`
+count is zero. `plan failures` shows per-order counts (its export includes every
 order); `plan start` gives escapes per final review across all attempts of
 the ten most recently reviewed orders. Historical events without counts are
 unmeasured, so the rate is unknown until every review in that window is
@@ -5360,28 +5399,28 @@ and generated evidence, including fixtures, manifests and installed guidance.
   refuses missing previously carried copies; mixed or unreadable copies remain
   retained. Pruning still requires the final copy digest in a committed snapshot,
   so a changed late copy cannot be pruned against an earlier proof.
-  A verification or final-review receipt allocated under WO-140 carries
-  exactly one physical `**Process cost:**` line: `entry <total> tokens;
-  handoff <total> tokens; source <source>`, or `unknown; cause <code>` with
-  exactly one code from this closed list: `hooks-fallback` (the session's
-  hooks ran in their fallback, so no session observation exists),
-  `no-session` (no harness session was found for this role and order, so
-  usage had no subject) and `harness-no-readback` (the harness exposes no
-  complete session counter readback; utility-request counters alone are
-  partial). A new cause adds a code here and in
-  `scripts/lib/receipt-cost.mjs`, never a free-text unknown. `verify` and
-  `final-review` stamp the duty on the receipt they allocate, so every earlier
-  receipt, and a sibling worktree's receipt allocated before it integrated
-  this rule, is not judged and no receipt is edited retroactively. The
-  `verification-result` and `final-review-result` transitions judge the
-  stamped report beside its actor header, while its author can still edit it,
-  so an immutable receipt is never the first to meet the rule;
-  `npm run test:docs` refuses the same line afterwards. The line may be
-  indented or a list item, and a fenced example is not the line. The dispatch
-  briefing prints the session id and the exact
-  `node scripts/harness.mjs usage <session>` command. No counter value is
-  ever required: `unknown` with its cause code is always admitted, so the
-  rule never blocks a handoff on an unavailable measurement.
+
+  For both handoffs and judgments, record process cost in the `cost` field
+  of the `PhaseResult` record. The dispatch briefing gives the session id
+  and the exact `node scripts/harness.mjs usage <session>` command. Record
+  the session's token totals and their source as
+  `{"entry": <total>, "handoff": <total>, "source": "<source>"}`.
+  If the totals are unavailable, use `{"unknown": true, "cause": "<code>"}`.
+  No counter value is ever required: that form with one listed cause is
+  always admitted, so an unavailable measurement never blocks a handoff.
+  [Unavailable measurements](../evidence/WO-301/decisions.md#wo-301-d040--product-07-again-says-an-unavailable-measurement-never-blocks-a-handoff "Core evidence")
+  Write `cause` as a single JSON string. An array is invalid even if it
+  holds one allowed code. [Cost validation](../evidence/WO-301/decisions.md#wo-301-d033--require-a-string-before-looking-up-a-cost-code "Core evidence")
+
+  Use `hooks-fallback` when the hooks ran in fallback mode and left no
+  session observation, `no-session` when the harness found no session for
+  this role and order, or `harness-no-readback` when the harness lacks
+  complete session counters. Utility request counters alone are partial.
+  A new cause needs a code here and in `scripts/lib/receipt-cost.mjs`.
+  The completion command refuses mixed forms, incomplete counters, a missing
+  source or an invalid cause while the author can still correct the record.
+  The document gate does not check receipt costs. Leave earlier reports intact.
+
   All eight system traps and Naive Interventionism remain decision lenses,
   with the NoOp comparison in the existing per-order decisions. Historical
   WO-126–WO-131 measurements remain immutable evidence of the retired system.
@@ -5738,10 +5777,16 @@ and generated evidence, including fixtures, manifests and installed guidance.
   inside runtime pins. Review selection uses the existing evidence content
   projection for compiler/package version literals, so version-only bumps select
   no machinery suite; a host behavior edit still selects its declared suites.
-  Lifecycle transitions run the inline whitespace check and record their
-  reports/attestations without read or usage prerequisites. The executor
-  completions also read `docs/evidence/WO-NNN/handoff.md`, one line per
-  declared criterion in the report's forms [WO-173, 2026-09-28](../evidence/WO-173/decisions.md): a criterion
+  Lifecycle transitions run the inline whitespace check and validate the
+  phase's `PhaseResult` record without read or usage prerequisites. The
+  executor completions read the handoff record,
+  `docs/evidence/WO-NNN/handoff-<n>.json`, at the path the briefing prints:
+  `n` counts the order's handoffs, so the implementation's, each repair's
+  and each reopened handoff's record has a path of its own. Its `criteria`
+  judges each declared criterion once in a judgment record's form
+  (§Verification review and attack), its `selfReview` holds the review
+  ladder's counts, and its `report` may name a Markdown handoff written for
+  people [WO-173, 2026-09-28](../evidence/WO-173/decisions.md): a criterion
   recorded met that names `npm run test:docs` consumes the latest passing
   document row for the exact candidate tree; one that names `npm test` or
   `npm test -- --review` consumes the structural and declared Preflight rows
@@ -6449,7 +6494,7 @@ flag it in your result rather than ignoring it.
 
 State the harness, version, model, effort and source actually run in the
 result and in the completion flags; §Operator resume phrases step 3 carries
-that contract, the actor-attestation header rule and the `ultra` spelling
+that contract, the record's `actor` rule and the `ultra` spelling
 normalization. The per-harness observations that lived here moved on
 2026-09-20 (WO-090), each to one home, and this section keeps the pointers:
 

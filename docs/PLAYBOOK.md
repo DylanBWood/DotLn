@@ -729,11 +729,13 @@ cd <main>
 npm run release -- close WO-00N --publish # run once; explicit tag + Release authority; also retry
 ```
 
-Verifiers and final reviewers write the exact allocated report path and include
-one `**Actor attestation:** {<normalized actor JSON>}` line beside their prose,
-then run the completion command with matching flags. The command checks the
-header before append; this makes report/event agreement a postcondition without
-asking an immutable report to inspect its future completion event. Repair and
+Verifiers and final reviewers write the exact allocated report path for people
+and the `PhaseResult` record beside it, whose `actor` is the completion
+flags' normalized actor, then run the completion command with those flags; an
+executor ends a handoff with its own record the same way. The command
+validates the record before append; this makes record/event agreement a
+postcondition without asking an immutable record to inspect its future
+completion event (product 07 §Verification review and attack). Repair and
 final-review completion actions are recorded only after their evidence exists.
 Illegal transitions refuse without appending. The JSONL log is canonical;
 `status --json` is the machine interface, and `docs/control/current.md` is a

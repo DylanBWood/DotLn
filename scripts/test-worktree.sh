@@ -203,38 +203,36 @@ cp "$test_root/committed-active-resume.jsonl" "$subject/docs/control/orders/WO-0
 cp "$test_root/committed-active-current.md" "$subject/docs/control/current.md"
 git -C "$subject" update-index --no-assume-unchanged docs/control/orders/WO-099.jsonl docs/control/current.md
 
-node "$subject/scripts/resume.mjs" implementation-ready \
+# A completion in the subject, made as its role makes it: the phase's record
+# is written first, valid for the dispatch pending there.
+subject_completion() {
+  node "$script_dir/lib/phase-result-fixture.mjs" --resume "$subject/scripts/resume.mjs" -- "$@" >/dev/null
+  node "$subject/scripts/resume.mjs" "$@" >/dev/null
+}
+subject_completion implementation-ready \
   --harness codex-cli \
   --harness-version fixture \
   --model fixture-model \
   --effort xhigh \
-  --source self-reported >/dev/null
+  --source self-reported
 node "$subject/scripts/resume.mjs" verify >/dev/null
 mkdir -p "$subject/docs/verifications/WO-099"
-printf '%s\n' \
-  '# verification pass' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"claude-code","harnessVersion":"fixture","model":"fixture-model","effort":"xhigh","source":"self-reported"}' >"$subject/docs/verifications/WO-099/VER-001.md"
-node "$subject/scripts/resume.mjs" verification-result pass \
+printf '%s\n' '# verification pass' '' 'A person reads this report.' >"$subject/docs/verifications/WO-099/VER-001.md"
+subject_completion verification-result pass \
   --harness claude-code \
   --harness-version fixture \
   --model fixture-model \
   --effort xhigh \
-  --source self-reported >/dev/null
+  --source self-reported
 node "$subject/scripts/resume.mjs" final-review >/dev/null
 mkdir -p "$subject/docs/final-reviews/WO-099"
-printf '%s\n' \
-  '# final pass' \
-  '' \
-  '**Process cost:** unknown; cause no-session' \
-  '**Actor attestation:** {"harness":"human","harnessVersion":"not-applicable","model":"human","effort":"unknown","source":"operator-attested"}' >"$subject/docs/final-reviews/WO-099/FINAL-001.md"
-node "$subject/scripts/resume.mjs" final-review-result pass \
+printf '%s\n' '# final pass' '' 'A person reads this report.' >"$subject/docs/final-reviews/WO-099/FINAL-001.md"
+subject_completion final-review-result pass \
   --harness human \
   --harness-version not-applicable \
   --model human \
   --effort unknown \
-  --source operator-attested >/dev/null
+  --source operator-attested
 printf 'done\n' >"$subject/result.txt"
 printf '%s\n' '# WO-099' '' 'This reviewed PR body stays on one physical source line even though it is longer than eighty characters, leaving visual wrapping to the reader.' >"$subject/pr-body.md"
 printf '%s\n' '- A code example `` [sample](file.md) ` literal `` keeps its bytes and an [empty]() link becomes its text.' >>"$subject/pr-body.md"

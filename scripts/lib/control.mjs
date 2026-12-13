@@ -719,9 +719,14 @@ const scanControl = (events, visit) => {
             (row) =>
               !row ||
               Object.keys(row).sort().join(",") !== "kind,path,sha256" ||
-              !["order", "decisions", "verification", "final-review"].includes(
-                row.kind,
-              ) ||
+              ![
+                "order",
+                "decisions",
+                "verification",
+                "final-review",
+                "verification-result",
+                "final-review-result",
+              ].includes(row.kind) ||
               !contained(row.path) ||
               !row.path.startsWith(`${root}/`) ||
               !HEX_64.test(row.sha256 ?? ""),
@@ -870,7 +875,7 @@ const scanControl = (events, visit) => {
             `invalid HandoffReopened at line ${index + 1}: expected the ${type} at ordinal ${ordinal} to be the handoff ${event.workOrderId} waits on in ready-to-verify`,
           );
         state.phase = REOPENABLE_HANDOFFS[type];
-        // The next completion writes a fresh ledger.
+        // The next handoff record supplies its own judgments.
         state.unmetCriteria = undefined;
         state.reopenedHandoffs = [
           ...(state.reopenedHandoffs ?? []),

@@ -33,6 +33,8 @@ import {
 } from "./lib/control-store.mjs";
 import { statusProjection } from "./resume.mjs";
 import { recoverControlTimes } from "./lib/control-time.mjs";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 const selection = process.argv[3] ?? "--all";
 assert.ok(["--all", "--fixtures-only", "--documents-only"].includes(selection));
 await test("WO-210 target review subjects bind exactly to the activation", () => {
@@ -280,7 +282,6 @@ await test("test-control-segments", async (t) => {
     before,
     extended,
     legacyBeforeReactivation,
-    human,
     closedBytes,
     activeBytes,
     evidence,
@@ -351,7 +352,12 @@ await test("test-control-segments", async (t) => {
           },
         );
 
+      // A completion reads the record its role wrote before it.
       pass = (args) => {
+        if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+          phaseRecordFixture(args, {
+            resume: join(repo, "scripts/resume.mjs"),
+          });
         const result = run(args);
         assert.equal(result.status, 0, result.stderr);
         return result.stdout;
@@ -623,17 +629,9 @@ await test("test-control-segments", async (t) => {
 
       pass(["implementation-ready", "--work-order", "WO-901", ...actorArgs]);
       pass(["verify", "--work-order", "WO-901"]);
-      human = {
-        harness: "human",
-        harnessVersion: "not-applicable",
-        model: "human",
-        effort: "unknown",
-        source: "operator-attested",
-      };
-
       write(
         "docs/verifications/WO-901/VER-001.md",
-        `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(human)}\n\n**Process cost:** unknown; cause no-session\n`,
+        "# Verification fixture\n\nA person reads this report.\n",
       );
       pass([
         "verification-result",
@@ -645,7 +643,7 @@ await test("test-control-segments", async (t) => {
       pass(["final-review", "--work-order", "WO-901"]);
       write(
         "docs/final-reviews/WO-901/FINAL-001.md",
-        `# Final fixture\n\n**Actor attestation:** ${JSON.stringify(human)}\n\n**Process cost:** unknown; cause no-session\n`,
+        "# Final fixture\n\nA person reads this report.\n",
       );
       pass([
         "final-review-result",

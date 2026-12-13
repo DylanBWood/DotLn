@@ -5,29 +5,15 @@ import {
 } from "../../packages/skeleton/src/writer-teardown.mjs";
 import { sha256Hex as digest } from "./helpers.mjs";
 // Off-ramps: the operator capture every operator act names, the recording
-// session's observed role, and the report convention that judges a waived or
-// defective criterion and a fail's basis (WO-158, WO-249). Shared by `resume`
-// routes and their completion checks.
+// session's observed role, and the rule that judges a record's waived and
+// defective criteria against the control log (WO-158, WO-249). Shared by
+// `resume` routes and their completion checks.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 import { docRelative, rootPattern } from "./config.mjs";
 import { runGit } from "./git.mjs";
-import {
-  markdownCodeBlocks,
-  markdownFields,
-  markdownHeadings,
-  parseMarkdown,
-} from "./markdown-links.mjs";
 import { containedRegularFile } from "./paths.mjs";
-import {
-  BASIS_FORMS,
-  blockingBasis,
-  blockingBasisAdvisories,
-  findingsBlockFormat,
-  isFindingsMarker,
-  readFindingsBlock,
-} from "./review-findings.mjs";
 
 export const sha256Bytes = (bytes) =>
   `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
@@ -211,145 +197,35 @@ export function captureTiming(root, capture, session) {
   return born >= started ? "created-during-session" : "created-before-session";
 }
 
-// A report judges a criterion with a bold field label opening a line of a
-// paragraph, so as a paragraph, a bullet or numbered item, or a quotation,
-// and never in code: `**Criterion <id>:** met`, `unmet`, `unmet, waived by
-// <ordinal>` or `unmet, defective (<class>) by <ordinal>`, the judgment
-// following the label on its line.
-const CRITERION_LABEL = /^Criterion (?<id>[A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u;
-const JUDGMENT =
-  /^(?<judged>[Mm]et|[Uu]nmet)\b(?:,\s*(?:waived by (?<waived>\d+)\b|defective \((?<kind>[a-z][a-z-]*)\) by (?<defective>\d+)\b))?/u;
-export const criterionLineForms =
-  "`**Criterion <id>:** met`, `**Criterion <id>:** unmet`, `**Criterion <id>:** unmet, waived by <ordinal>` or `**Criterion <id>:** unmet, defective (<class>) by <ordinal>`";
-// The header fields filed reports carry are never a judgment's evidence, even
-// where one follows a criterion line in its paragraph: in bold, in any case,
-// as a list item or a quotation, with the colon inside or outside the
-// emphasis. A plain "Subject:" line and other prose after the judgment stay
-// its evidence, which only the judge can vouch for.
-const REPORT_FIELD =
-  /^(?:Actor attestation|Actor|Process cost|Verdict|Subject)$/iu;
-
 /** The digest a defect record binds: the criterion's text as the order's
  * numbered list declares it, wrapped lines joined. An amended criterion no
  * longer hashes to the record. */
 export const criterionTextHash = (text) => sha256Bytes(text);
 
-export const criterionJudgments = (report) => {
-  // The parser's offsets and lines count from after a byte-order mark.
-  const source = report.startsWith("﻿") ? report.slice(1) : report;
-  const tree = parseMarkdown(source);
-  const lines = source.split(/\r\n|\r|\n/u);
-  const lineStarts = [0];
-  for (const ending of source.matchAll(/\r\n|\r|\n/gu))
-    lineStarts.push(ending.index + ending[0].length);
-  const fields = markdownFields(source, tree);
-  // Fenced code's lines, its fence lines included, are never read.
-  const fenced = new Set(
-    markdownCodeBlocks(source, tree).flatMap((block) =>
-      Array.from(
-        { length: block.endLine - block.line + 1 },
-        (_, index) => block.line + index,
-      ),
-    ),
-  );
-  const headingLines = new Set(
-    markdownHeadings(source, tree).map((heading) => heading.line),
-  );
-  const reportFieldLines = new Set(
-    fields
-      .filter(
-        (field) =>
-          REPORT_FIELD.test(field.label) &&
-          (field.raw.endsWith(":") || field.value.startsWith(":")),
-      )
-      .map((field) => field.line),
-  );
-  const judgments = fields.flatMap((field) => {
-    const id = CRITERION_LABEL.exec(field.label)?.groups.id;
-    if (!id || !field.raw.endsWith(":")) return [];
-    const line = lines[field.line - 1];
-    const after = line.slice(field.valueStart - lineStarts[field.line - 1]);
-    const lead = after.length - after.trimStart().length;
-    const match = JUDGMENT.exec(after.slice(lead));
-    if (!match) return [];
-    return [
-      {
-        id,
-        number: field.line,
-        line,
-        rest: after.slice(lead + match[0].length),
-        groups: match.groups,
-      },
-    ];
-  });
-  const judged = new Set(judgments.map((judgment) => judgment.number));
-  return judgments.map(({ id, number, line, rest, groups }) => {
-    // The judgment's paragraph: its line and every line after it up to the
-    // next judgment, top-level heading or findings block, fenced lines left
-    // out, so a receipt cited in a wrapped or following paragraph, or after
-    // a fenced example that holds a heading, belongs to the judgment above
-    // it, and the report's findings are never read as a judgment's evidence.
-    const paragraph = [[number, line]];
-    for (let next = number + 1; next <= lines.length; next++) {
-      if (judged.has(next)) break;
-      if (fenced.has(next)) continue;
-      if (headingLines.has(next) || isFindingsMarker(lines[next - 1])) break;
-      paragraph.push([next, lines[next - 1]]);
-    }
-    while (paragraph.length > 1 && !paragraph.at(-1)[1].trim()) paragraph.pop();
-    // What the paragraph says beyond the judgment's own form and the report's
-    // header fields: the evidence a defective line must carry.
-    const evidence = [
-      rest,
-      ...paragraph
-        .slice(1)
-        .filter(([at]) => !reportFieldLines.has(at))
-        .map(([, text]) => text),
-    ].join("\n");
-    const { judged: verdict, waived, kind, defective } = groups;
-    return {
-      criterionId: id,
-      met: verdict.toLowerCase() === "met",
-      waivedBy: waived === undefined ? undefined : Number(waived),
-      defectiveBy: defective === undefined ? undefined : Number(defective),
-      defectClass: kind,
-      evidence: /[\p{L}\p{N}]/u.test(evidence),
-      line,
-      paragraph: paragraph.map(([, text]) => text).join("\n"),
-    };
-  });
-};
-
-const ordinalNamed = (judgment) => judgment.waivedBy ?? judgment.defectiveBy;
-const plainUnmet = (judgment) =>
-  !judgment.met && ordinalNamed(judgment) === undefined;
-
 /**
  * A waiver or a defect record neither fails nor passes a criterion on its
- * own: the judge decides the verdict. What this refuses is a report that
- * disagrees with the control log or with itself:
+ * own: the judge decides the verdict. What this refuses is a judgment whose
+ * criteria disagree with the control log:
  * - a pass over an unmet criterion the log neither waives nor records
  *   defective, or that omits a standing defect record of a criterion the
  *   order still declares;
- * - a waiver or defect line the log lacks, one a retraction undid, one whose
- *   class differs from the record's, one whose criterion text no longer
- *   hashes to the record, or a defect line that, on every line judging that
- *   criterion, names no evidence;
- * - an unmet line that omits the waiver or defect record the log holds,
- *   except a fail's unmet line that a blocking finding's basis names, which
- *   disputes a defect record;
- * - a fail with no readable findings block, or with neither an unmet line nor
- *   a blocking finding: a fail names what it failed on.
- * `criteria` is the order's declared criteria ({id, text}), or null when they
- * cannot be read. `advisories` names blocking findings without a basis or a
- * reproduction, which record all the same; `failRefused` says whether a
- * refusal concerns the fail's basis.
+ * - a waived or defective entry the log lacks, one a retraction undid, one
+ *   whose class differs from the record's, one whose criterion text no
+ *   longer hashes to the record, or a defective entry with no evidence;
+ * - an unmet entry that omits the waiver or defect record the log holds,
+ *   except a fail's unmet entry that a blocking finding's ground names,
+ *   which disputes a defect record.
+ * `entries` are a PhaseResult record's criteria ({id, judgment, ordinal,
+ * class, evidenced}); `criteria` is the order's declared criteria ({id,
+ * text}), or null when they cannot be read; `disputed` holds the criteria a
+ * blocking finding's ground names. Returns the refusals, none when the
+ * entries agree.
  */
-export function judgeReport(
-  report,
+export function judgeCriteria(
+  entries,
   state,
   verdict,
-  { criteria = null, evidenceRoot, exists } = {},
+  { criteria = null, disputed = new Set() } = {},
 ) {
   const waivers = new Map(
     (state.waivedCriteria ?? []).map((waiver) => [waiver.criterionId, waiver]),
@@ -366,72 +242,37 @@ export function judgeReport(
   const texts = criteria
     ? new Map(criteria.map((criterion) => [criterion.id, criterion.text]))
     : null;
-  const block = readFindingsBlock(report);
-  const blocking = block.readable
-    ? block.entries.filter((entry) => entry.route === "blocking")
-    : [];
-  // A blocking finding whose basis names a criterion disputes its record.
-  const disputed = new Set(
-    blocking.map((entry) => blockingBasis(entry)?.criterion).filter(Boolean),
-  );
   const refusals = [];
-  let failRefused = false;
-  const judgments = criterionJudgments(report);
-  const seen = new Map();
-  for (const judgment of judgments) {
-    const key = `${judgment.met}:${judgment.waivedBy ?? ""}:${judgment.defectiveBy ?? ""}:${judgment.defectClass ?? ""}`;
-    const prior = seen.get(judgment.criterionId);
-    if (prior !== undefined && prior !== key)
-      refusals.push(
-        `criterion ${judgment.criterionId} is judged on conflicting lines; one report judges a criterion once`,
-      );
-    seen.set(judgment.criterionId, prior ?? key);
-  }
-  // A summary line and a detailed line may judge one criterion; the evidence
-  // a defective line owes may stand on either.
-  const evidenced = new Set(
-    judgments
-      .filter((judgment) => judgment.evidence)
-      .map((judgment) => judgment.criterionId),
-  );
   const retraction = (ordinal) =>
     retracted.has(ordinal)
       ? `ordinal ${ordinal} was retracted by ordinal ${retracted.get(ordinal).ordinal}`
       : undefined;
-  for (const judgment of judgments) {
-    const id = judgment.criterionId;
+  for (const entry of entries) {
+    const { id, ordinal } = entry;
     const waiver = waivers.get(id);
     const defect = defects.get(id);
-    if (judgment.waivedBy !== undefined) {
-      if (judgment.met)
+    if (entry.judgment === "waived") {
+      if (retraction(ordinal))
         refusals.push(
-          `criterion ${id} is recorded met and waived; a waiver applies only to an unmet criterion`,
+          `criterion ${id} names waiver ordinal ${ordinal}, but ${retraction(ordinal)}`,
         );
-      else if (retraction(judgment.waivedBy))
+      else if (!waiver || waiver.ordinal !== ordinal)
         refusals.push(
-          `criterion ${id} names waiver ordinal ${judgment.waivedBy}, but ${retraction(judgment.waivedBy)}`,
-        );
-      else if (!waiver || waiver.ordinal !== judgment.waivedBy)
-        refusals.push(
-          `criterion ${id} names waiver ordinal ${judgment.waivedBy}, but ${waiver ? `its CriterionWaived event is ordinal ${waiver.ordinal}` : `no CriterionWaived event for it exists in ${state.workOrderId}'s current activation`}`,
+          `criterion ${id} names waiver ordinal ${ordinal}, but ${waiver ? `its CriterionWaived event is ordinal ${waiver.ordinal}` : `no CriterionWaived event for it exists in ${state.workOrderId}'s current activation`}`,
         );
       continue;
     }
-    if (judgment.defectiveBy !== undefined) {
-      const named = `criterion ${id} names defect record ordinal ${judgment.defectiveBy}`;
-      if (judgment.met)
-        refusals.push(
-          `criterion ${id} is recorded met and defective; a defect record applies only to an unmet criterion`,
-        );
-      else if (retraction(judgment.defectiveBy))
-        refusals.push(`${named}, but ${retraction(judgment.defectiveBy)}`);
-      else if (!defect || defect.ordinal !== judgment.defectiveBy)
+    if (entry.judgment === "defective") {
+      const named = `criterion ${id} names defect record ordinal ${ordinal}`;
+      if (retraction(ordinal))
+        refusals.push(`${named}, but ${retraction(ordinal)}`);
+      else if (!defect || defect.ordinal !== ordinal)
         refusals.push(
           `${named}, but ${defect ? `its standing CriterionDefectRecorded event is ordinal ${defect.ordinal}` : `no CriterionDefectRecorded event for it stands in ${state.workOrderId}'s current activation`}`,
         );
-      else if (defect.class !== judgment.defectClass)
+      else if (defect.class !== entry.class)
         refusals.push(
-          `${named} as ${judgment.defectClass}, but that record's class is ${defect.class}`,
+          `${named} as ${entry.class}, but that record's class is ${defect.class}`,
         );
       else if (!texts?.has(id))
         refusals.push(
@@ -441,21 +282,21 @@ export function judgeReport(
         refusals.push(
           `${named}, but criterion ${id}'s text no longer hashes to that record, so the criterion was amended after it; a fresh npm run resume -- defect ${id} records the amended text`,
         );
-      else if (!evidenced.has(id))
+      else if (!entry.evidenced)
         refusals.push(
-          `${named} with an empty paragraph; the line or the paragraph under it states the judge's own evidence for the class`,
+          `${named} with no evidence; its evidence states the judge's own grounds for the class`,
         );
       continue;
     }
-    if (judgment.met) continue;
+    if (entry.judgment === "met") continue;
     if (waiver)
       refusals.push(
-        `criterion ${id} is waived by ordinal ${waiver.ordinal}; record it as \`**Criterion ${id}:** unmet, waived by ${waiver.ordinal}\``,
+        `criterion ${id} is waived by ordinal ${waiver.ordinal}; judge it "waived" with "ordinal": ${waiver.ordinal}`,
       );
     else if (defect) {
       if (!(verdict === "fail" && disputed.has(id)))
         refusals.push(
-          `criterion ${id} is recorded defective (${defect.class}) by ordinal ${defect.ordinal}; record it as \`**Criterion ${id}:** unmet, defective (${defect.class}) by ${defect.ordinal}\` with your evidence, or, finding it judgeable, fail with a blocking finding whose basis names criterion ${id}`,
+          `criterion ${id} is recorded defective (${defect.class}) by ordinal ${defect.ordinal}; judge it "defective" with "class": "${defect.class}", "ordinal": ${defect.ordinal} and your evidence, or, finding it judgeable, fail with a blocking finding whose ground names criterion ${id}`,
         );
     } else if (verdict === "pass")
       refusals.push(
@@ -463,100 +304,15 @@ export function judgeReport(
       );
   }
   // A pass judges every standing record of a criterion the order still
-  // declares; a criterion a planning pass struck is judged by no report.
+  // declares; a criterion a planning pass struck is judged by no record.
   if (verdict === "pass")
     for (const defect of defects.values())
       if (
         (!texts || texts.has(defect.criterionId)) &&
-        !judgments.some(
-          (judgment) => judgment.criterionId === defect.criterionId,
-        )
+        !entries.some((entry) => entry.id === defect.criterionId)
       )
         refusals.push(
-          `criterion ${defect.criterionId} is recorded defective (${defect.class}) by ordinal ${defect.ordinal} and this pass does not judge it; carry \`**Criterion ${defect.criterionId}:** unmet, defective (${defect.class}) by ${defect.ordinal}\` with your own evidence for the class, or judge it met`,
+          `criterion ${defect.criterionId} is recorded defective (${defect.class}) by ordinal ${defect.ordinal} and this pass does not judge it; judge it "defective" with that class and ordinal and your own evidence for the class, or judge it met`,
         );
-  if (verdict === "fail") {
-    if (!block.readable) {
-      failRefused = true;
-      refusals.push(
-        `a fail names its basis in the findings block, and ${block.cause}`,
-      );
-    } else if (!blocking.length && !judgments.some(plainUnmet)) {
-      failRefused = true;
-      refusals.push(
-        "a fail names an unmet criterion or a blocking finding: every criterion line here is met, waived or defective, and the findings block lists no blocking entry",
-      );
-    }
-  }
-  const advisories = block.readable
-    ? blockingBasisAdvisories(block.entries, {
-        declared: criteria?.map((criterion) => criterion.id) ?? null,
-        met: judgments
-          .filter((judgment) => judgment.met)
-          .map((judgment) => judgment.criterionId),
-        evidenceRoot,
-        exists,
-      })
-    : [];
-  return {
-    refusals,
-    advisories,
-    findings: block,
-    failRefused,
-    ...(verdict === "fail"
-      ? {
-          returned: {
-            criteria: [
-              ...new Set(
-                judgments.filter(plainUnmet).map((row) => row.criterionId),
-              ),
-            ],
-            findings: blocking.map((entry) => ({
-              id: entry.id,
-              basis: blockingBasis(entry) ?? null,
-            })),
-          },
-        }
-      : {}),
-  };
-}
-
-/** The refusals alone, for a reader that only asks whether a report agrees. */
-export const judgeCriterionLines = (report, state, verdict, context) =>
-  judgeReport(report, state, verdict, context).refusals;
-
-/**
- * Judge a recorded report against the log and the order's criteria; refuse
- * on disagreement, and return the advisories to print and record. A pass
- * whose findings block cannot be read advises, as before; a fail's cannot,
- * and its refusal states the block's form.
- */
-export function requireCriterionLines(
-  root,
-  reportPath,
-  state,
-  verdict,
-  { criteria = null } = {},
-) {
-  const evidenceRoot = docRelative(root, "evidence", state.workOrderId);
-  const { refusals, advisories, findings, failRefused, returned } = judgeReport(
-    readFileSync(join(root, reportPath), "utf8"),
-    state,
-    verdict,
-    {
-      criteria,
-      evidenceRoot,
-      exists: (path) =>
-        containedRegularFile(join(root, path), join(root, evidenceRoot)),
-    },
-  );
-  if (refusals.length)
-    throw new Error(
-      `${reportPath}: ${refusals.join("; ")} (criterion lines: ${criterionLineForms}${failRefused ? `; a report lists its findings in one block: ${findingsBlockFormat}, a blocking entry also carrying ${BASIS_FORMS}` : ""})`,
-    );
-  return {
-    advisories: advisories.map((line) => `${reportPath}: ${line}`),
-    findings,
-    returned,
-  };
+  return refusals;
 }

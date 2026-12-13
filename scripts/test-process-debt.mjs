@@ -29,6 +29,7 @@ import {
 } from "./lib/harness-runtime.mjs";
 import assert from "node:assert/strict";
 import { declaredCriteria } from "./lib/handoff-ledger.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import { execFileSync, spawn } from "node:child_process";
 import { observedSpawnSync as spawnSync } from "../packages/skeleton/src/gate-deadlines.mjs";
 import { createHash } from "node:crypto";
@@ -3993,8 +3994,7 @@ test("WO-146 two actual completions retain Copilot, their different models and o
       JSON.parse(explicit.stdout).currentSession.source,
       "copilot-session-readback",
     );
-    const completed = run(
-      "implementation-ready",
+    const flags = [
       "--harness",
       "copilot-cli",
       "--harness-version",
@@ -4005,7 +4005,14 @@ test("WO-146 two actual completions retain Copilot, their different models and o
       "xhigh",
       "--source",
       "operator-attested",
-    );
+    ];
+    // The executor ends its phase with its record, then completes.
+    phaseRecordFixture(["implementation-ready", ...flags], {
+      resume: join(root, "scripts/resume.mjs"),
+      cwd: root,
+      env,
+    });
+    const completed = run("implementation-ready", ...flags);
     assert.equal(completed.status, 0, completed.stderr);
     assert.equal(harnessWriterView(root).reserved, false);
     const event = readFileSync(
@@ -11330,12 +11337,14 @@ test("WO-149 a Codex lifecycle dispatch begins one measurable session and preser
   assert.equal(usage.usage.totalTokens, 16);
   assert.equal(usage.source, "codex-transcript-counter");
   assert.equal(usage.observedAt, observedAt);
-  const { COST_LINE_PREFIX, judgeCostLine } =
-    await import("./lib/receipt-cost.mjs");
+  // The readback's counters and source are a record's cost as they stand.
+  const { judgeCost } = await import("./lib/phase-result.mjs");
   assert.equal(
-    judgeCostLine(
-      `# Fixture\n\n${COST_LINE_PREFIX} entry ${usage.usage.totalTokens} tokens; handoff ${usage.usage.totalTokens} tokens; source ${usage.source}\n`,
-    ),
+    judgeCost({
+      entry: usage.usage.totalTokens,
+      handoff: usage.usage.totalTokens,
+      source: usage.source,
+    }),
     null,
   );
 
@@ -11364,12 +11373,7 @@ test("WO-149 a Codex lifecycle dispatch begins one measurable session and preser
     ),
     recordsBefore,
   );
-  assert.equal(
-    judgeCostLine(
-      `# Fixture\n\n${COST_LINE_PREFIX} unknown; cause ${unknown.cause}\n`,
-    ),
-    null,
-  );
+  assert.equal(judgeCost({ unknown: true, cause: unknown.cause }), null);
 });
 
 test("WO-166 an unbuilt Codex dispatch refuses before lifecycle writes and names the missing reservation runtime", (t) => {
@@ -11602,8 +11606,7 @@ test("WO-153 a Codex dispatch whose session entry fails names the cause and stil
       encoding: "utf8",
       env: { ...env, CODEX_THREAD_ID: thread },
     });
-  const { COST_LINE_PREFIX, judgeCostLine } =
-    await import("./lib/receipt-cost.mjs");
+  const { judgeCost } = await import("./lib/phase-result.mjs");
   for (const [kind, failure] of failures.entries()) {
     write(root, "scripts/resume.mjs", failure.script);
     for (const { action, seed, briefing, transition } of cases) {
@@ -11634,12 +11637,7 @@ test("WO-153 a Codex dispatch whose session entry fails names the cause and stil
       const observed = JSON.parse(usage.stdout);
       assert.equal(observed.cause, "no-session");
       assert.equal(observed.usage.totalTokens, null);
-      assert.equal(
-        judgeCostLine(
-          `# Fixture\n\n${COST_LINE_PREFIX} unknown; cause ${observed.cause}\n`,
-        ),
-        null,
-      );
+      assert.equal(judgeCost({ unknown: true, cause: observed.cause }), null);
       if (action === "next") {
         // A repeat finds no session to treat as begun and names the failure again.
         const repeat = run("scripts/resume.mjs", [action], thread);
@@ -13020,7 +13018,7 @@ test("WO-131 prompt submission stays open while dispatches retain the ordinary c
   const repair = prompt("repair-session", "resume: fix");
   assert.match(
     repair.hookSpecificOutput.additionalContext,
-    /Dispatch recorded by the harness: npm run resume -- fix\. Never repeat it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call, then go on in the same turn\.\nRepair docs\/work-orders\/WO-999-fixture\.md using docs\/verifications\/WO-999\/VER-001\.md; read both artifacts\. A repair closes the class the finding names: state the rule the repaired code holds and add a case the report did not quote\. Before repair-complete, judge each acceptance criterion on one line of docs\/evidence\/WO-999\/handoff\.md: `\*\*Criterion <id>:\*\* met` with its evidence or `unmet` with why; a met criterion naming npm test or npm run test:docs stands on that gate's passing row\.\nExecutor entry duties:\n/,
+    /Dispatch recorded by the harness: npm run resume -- fix\. Never repeat it\. Open the reply with one line that begins 'I intend to' and names the concrete initial action, before any tool call, then go on in the same turn\.\nRepair docs\/work-orders\/WO-999-fixture\.md using docs\/verifications\/WO-999\/VER-001\.md; read both artifacts\. A repair closes the class the finding names: state the rule the repaired code holds and add a case the report did not quote\. Before repair-complete: End this phase with the PhaseResult record docs\/evidence\/WO-999\/handoff-2\.json, one JSON object with these fields: [^\n]*; kind "repair"; [^\n]*; id "handoff-2"; [^\n]* A met criterion naming npm test or npm run test:docs stands on that gate's passing row\.\nExecutor entry duties:\n/,
   );
   assert.match(
     supportsOf(repair.systemMessage),
@@ -13416,126 +13414,101 @@ test("WO-142 Beacon staging residue is disposable only at the named staging shap
     assert.equal(classifyIgnoredMaterial(path).disposable, false, path);
 });
 
-test("WO-140 a newly allocated receipt needs counters with their source or one cause code; earlier receipts pass", async (t) => {
-  const {
-    COST_LINE_PREFIX,
-    COST_LINE_REQUIRED,
-    checkReceiptCostLines,
-    costLineBriefing,
-    judgeCostLine,
-    usageCauseCodes,
-  } = await import("./lib/receipt-cost.mjs");
+test("WO-140 a record's cost holds its counters with their source or one cause code", async () => {
+  const { usageCauseCodes } = await import("./lib/receipt-cost.mjs");
+  const { judgeCost, phaseResultFields } =
+    await import("./lib/phase-result.mjs");
   assert.deepEqual(Object.keys(usageCauseCodes), [
     "hooks-fallback",
     "no-session",
     "harness-no-readback",
   ]);
+  // The fields a briefing prints name every cause code.
+  const fields = phaseResultFields({
+    kind: "verification",
+    workOrderId: "WO-999",
+    id: "VER-001",
+    report: "docs/verifications/WO-999/VER-001.md",
+    evidenceRoot: "docs/evidence/WO-999",
+  });
   for (const code of Object.keys(usageCauseCodes))
-    assert.ok(costLineBriefing.includes(code), code);
-  const line = (body) => `# Report\n\n${COST_LINE_PREFIX} ${body}\n`;
+    assert.ok(fields.includes(code), code);
   for (const admitted of [
-    "entry 120,412 tokens; handoff 388,019 tokens; source transcript message usage",
-    "entry 0 tokens; handoff 17 tokens; source: codex-thread",
-    "unknown; cause no-session",
-    "unknown; cause `hooks-fallback`",
-    "entry 120,412 tokens; handoff unknown; cause harness-no-readback",
+    { entry: 120412, handoff: 388019, source: "transcript message usage" },
+    { entry: 0, handoff: 17, source: "codex-thread" },
+    { entry: 1, handoff: 1234567, source: '"harness usage"' },
+    { unknown: true, cause: "no-session" },
+    { unknown: true, cause: "hooks-fallback" },
+    { unknown: true, cause: "harness-no-readback" },
   ])
-    assert.equal(judgeCostLine(line(admitted)), null, admitted);
+    assert.equal(judgeCost(admitted), null, JSON.stringify(admitted));
   for (const [refused, reason] of [
-    ["unknown", /neither the entry and handoff counters/],
-    ["unknown (counter-unavailable)", /neither the entry and handoff counters/],
-    ["entry 120,412 tokens; handoff 388,019 tokens", /neither/],
-    ["entry unknown; handoff unknown; source unavailable", /neither/],
+    [{}, /neither the entry and handoff counters/],
+    [{ unknown: true }, /without one cause code/],
+    [{ cause: "no-session" }, /without one cause code/],
+    [{ unknown: true, cause: "no-session-yet" }, /without one cause code/],
+    [{ unknown: true, cause: "NO-SESSION" }, /without one cause code/],
+    [{ unknown: true, cause: [["hooks-fallback"]] }, /without one cause code/],
+    [{ unknown: true, cause: { toString: null } }, /without one cause code/],
     [
-      "entry unknown as of 2026-09-19; handoff unknown at 02:50; source none",
-      /neither/,
+      { unknown: true, cause: ["no-session", "hooks-fallback"] },
+      /without one cause code/,
     ],
-    ["entry 10 tokens; handoff 20 tokens; source unknown", /neither/],
-    ["unknown; cause no-session-yet", /neither/],
-    ["unknown; cause no-session and hooks-fallback", /names 2 cause codes/],
+    [{ unknown: "true", cause: "no-session" }, /without one cause code/],
+    [{ unknown: false, cause: "no-session" }, /without one cause code/],
     [
-      "entry 1 tokens; handoff 2 tokens; source transcript; cause no-session",
+      { unknown: true, cause: "no-session", note: "not determined" },
+      /without one cause code/,
+    ],
+    [{ entry: 120412, handoff: 388019 }, /incomplete counters/],
+    [
+      { entry: "unknown", handoff: "unknown", source: "unavailable" },
+      /incomplete counters/,
+    ],
+    // A counter is a number of tokens, never its text.
+    [
+      { entry: "120,412", handoff: 388019, source: "transcript" },
+      /incomplete counters/,
+    ],
+    [{ entry: -1, handoff: 2, source: "transcript" }, /incomplete counters/],
+    [{ entry: 1.5, handoff: 2, source: "transcript" }, /incomplete counters/],
+    [
+      { entry: 1, handoff: 2, source: "transcript", observedAt: "02:50" },
+      /incomplete counters/,
+    ],
+    [
+      { entry: 1, handoff: 2, source: "transcript", cause: "no-session" },
       /one or the other/,
     ],
+    [
+      { entry: 120412, unknown: true, cause: "harness-no-readback" },
+      /one or the other/,
+    ],
+    // The line an earlier report carried is no cost.
+    ["unknown; cause no-session", /is not an object/],
+    [null, /is not an object/],
+    [[], /is not an object/],
   ])
-    assert.match(judgeCostLine(line(refused)), reason, refused);
-  assert.match(judgeCostLine("# Report\n\nUsage unknown.\n"), /found 0/);
-  assert.match(
-    judgeCostLine(line("unknown; cause no-session") + line("unknown")),
-    /found 2/,
-  );
-
-  const root = realpathSync(
-    createFixtureRoot(join(tmpdir(), "dotln-receipt-cost-")),
-  );
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  execGit(["init", "-q"], { cwd: root });
-  excludeFixtureOwnership(root);
-  const write = (path, text) => writeFixture(root, path, text);
-  const requested = (id, stamped) => ({
-    schemaVersion: 1,
-    recordedAt: `2026-09-20T00:00:0${id}.000Z`,
-    type: id === 4 ? "FinalReviewRequested" : "VerificationRequested",
-    workOrderId: "WO-999",
-    reportPath:
-      id === 4
-        ? "docs/final-reviews/WO-999/FINAL-001.md"
-        : `docs/verifications/WO-999/VER-00${id}.md`,
-    ...(stamped ? { costLine: COST_LINE_REQUIRED } : {}),
-  });
-  const segment = (events) =>
-    write(
-      "docs/control/orders/WO-999.jsonl",
-      [
-        {
-          schemaVersion: 1,
-          recordedAt: "2026-09-20T00:00:00.000Z",
-          type: "WorkOrderActivated",
-          workOrderId: "WO-999",
-          workOrderPath: "docs/work-orders/WO-999-fixture.md",
-        },
-        ...events,
-      ]
-        .map(JSON.stringify)
-        .join("\n") + "\n",
+    assert.match(judgeCost(refused), reason, JSON.stringify(refused));
+  // A source says where the counters came from, never that there is none.
+  for (const source of [
+    "unknown",
+    "`unknown`",
+    "is unknown",
+    "n/a",
+    "tbd",
+    "not available",
+    "none",
+    "",
+    "  ",
+    "two\nlines",
+    5,
+  ])
+    assert.match(
+      judgeCost({ entry: 1, handoff: 2, source }),
+      /incomplete counters/,
+      JSON.stringify(source),
     );
-  // An earlier receipt: no stamp, a bare unknown, and it still passes.
-  segment([requested(1, false), requested(2, true), requested(3, true)]);
-  write(
-    "docs/verifications/WO-999/VER-001.md",
-    "# VER-001\n\nUsage unknown.\n",
-  );
-  // VER-002 is allocated and not written yet; VER-003 is a bare unknown.
-  write("docs/verifications/WO-999/VER-003.md", line("unknown"));
-  assert.throws(
-    () => checkReceiptCostLines(root),
-    (error) => {
-      assert.match(error.message, /VER-003\.md: cost line records neither/);
-      assert.doesNotMatch(error.message, /VER-001|VER-002/);
-      return true;
-    },
-  );
-  write(
-    "docs/verifications/WO-999/VER-003.md",
-    line("unknown; cause no-session"),
-  );
-  assert.deepEqual(checkReceiptCostLines(root), []);
-  segment([requested(1, false), requested(3, true), requested(4, true)]);
-  write("docs/final-reviews/WO-999/FINAL-001.md", "# FINAL-001\n");
-  assert.throws(
-    () => checkReceiptCostLines(root),
-    /FINAL-001\.md: cost line expected exactly one/,
-  );
-  write(
-    "docs/final-reviews/WO-999/FINAL-001.md",
-    line("entry 10 tokens; handoff 20 tokens; source transcript message usage"),
-  );
-  assert.deepEqual(checkReceiptCostLines(root), []);
-  // Every receipt in this repository predates the stamp or satisfies it.
-  assert.deepEqual(
-    checkReceiptCostLines(resolve(import.meta.dirname, "..")),
-    [],
-  );
 });
 
 test("WO-140 the briefing names the session and the exact usage command the usage guard admits", async (t) => {
@@ -13566,64 +13539,30 @@ test("WO-140 the briefing names the session and the exact usage command the usag
     (await codexSessionReport("/unused")).text,
     /Usage readback/,
   );
-  // The role text and the document check share one closed list.
+  // A role reads the causes of an unknown cost in the record's fields its
+  // briefing prints, for a handoff as for a judgment, and that text and the
+  // validator share one closed list. The roles' roots carry no list.
   const { usageCauseCodes } = await import("./lib/receipt-cost.mjs");
-  const project = resolve(import.meta.dirname, "..");
-  for (const role of ["verifier", "reviewer"])
-    for (const skills of [".claude/skills", ".agents/skills"]) {
-      const skill = readFileSync(
-        join(project, skills, `dotln-${role}/SKILL.md`),
-        "utf8",
-      );
-      for (const code of Object.keys(usageCauseCodes))
-        assert.ok(skill.includes(`\`${code}\``), `${skills} ${role} ${code}`);
-    }
+  const { phaseResultFields } = await import("./lib/phase-result.mjs");
+  for (const kind of [
+    "implementation",
+    "repair",
+    "verification",
+    "final-review",
+  ]) {
+    const fields = phaseResultFields({
+      kind,
+      workOrderId: "WO-999",
+      id: "fixture",
+      report: "docs/fixture.md",
+      evidenceRoot: "docs/evidence/WO-999",
+    });
+    for (const code of Object.keys(usageCauseCodes))
+      assert.ok(fields.includes(code), `${kind} ${code}`);
+  }
 });
 
-test("WO-140 the cost line is a record and not a mention, and meta --check is wired to refuse it", async (t) => {
-  const {
-    COST_LINE_PREFIX,
-    COST_LINE_REQUIRED,
-    judgeCostLine,
-    requiredCostReceipts,
-    requireReceiptCostLine,
-  } = await import("./lib/receipt-cost.mjs");
-  const line = (body, lead = "") =>
-    `# Report\n\n${lead}${COST_LINE_PREFIX} ${body}\n`;
-  const counters = "entry 1 tokens; handoff 2 tokens; source";
-  for (const [admitted, lead] of [
-    ["unknown; cause no-session", "- "],
-    ["unknown; cause no-session", "  * "],
-    ["unknown; cause: `harness-no-readback`", ""],
-    ["entry=10 tokens; handoff=20 tokens; source=codex-thread", ""],
-    ['entry 1 token; handoff 1,234,567 tokens; source "harness usage"', ""],
-    [`${counters} claude-transcript-message-usage\r`, ""],
-  ])
-    assert.equal(judgeCostLine(line(admitted, lead)), null, admitted);
-  for (const refused of [
-    `${counters} \`unknown\``,
-    `${counters} is unknown`,
-    `${counters} n/a`,
-    `${counters} tbd`,
-    `${counters} not available`,
-    "unknown; not hooks-fallback, cause not determined",
-    "unknown (maybe no-session? unsure)",
-    "unknown; cause no-session2",
-    "unknown; cause x.no-session",
-    "unknown; cause notes_no-session_draft",
-    "entry 1,,..__ tokens; handoff 2 tokens; source transcript",
-    "re-entry 5 tokens; handoff 2 tokens; source transcript",
-    "unknown; cause NO-SESSION",
-  ])
-    assert.notEqual(judgeCostLine(line(refused)), null, refused);
-  // A quoted form inside a code fence is an example, never the line.
-  assert.equal(
-    judgeCostLine(
-      `# Report\n\n\`\`\`text\n${COST_LINE_PREFIX} unknown\n\`\`\`\n\n${COST_LINE_PREFIX} unknown; cause hooks-fallback\n`,
-    ),
-    null,
-  );
-
+test("WO-140 a stamp an earlier allocation left requires nothing: meta --check reads no report", async (t) => {
   const root = realpathSync(
     createFixtureRoot(join(tmpdir(), "dotln-receipt-wiring-")),
   );
@@ -13631,14 +13570,6 @@ test("WO-140 the cost line is a record and not a mention, and meta --check is wi
   execGit(["init", "-q"], { cwd: root });
   excludeFixtureOwnership(root);
   const write = (path, text) => writeFixture(root, path, text);
-  const event = (reportPath, index) => ({
-    schemaVersion: 1,
-    recordedAt: `2026-09-20T00:00:0${index}.000Z`,
-    type: "VerificationRequested",
-    workOrderId: "WO-999",
-    reportPath,
-    costLine: COST_LINE_REQUIRED,
-  });
   const receipt = "docs/verifications/WO-999/VER-001.md";
   write(
     "docs/control/orders/WO-999.jsonl",
@@ -13650,36 +13581,31 @@ test("WO-140 the cost line is a record and not a mention, and meta --check is wi
         workOrderId: "WO-999",
         workOrderPath: "docs/work-orders/WO-999-fixture.md",
       },
-      event(receipt, 1),
-      // A stamped path outside the receipt directories is never read.
-      event("../outside.md", 2),
-      event("docs/verifications", 3),
+      {
+        schemaVersion: 1,
+        recordedAt: "2026-09-20T00:00:01.000Z",
+        type: "VerificationRequested",
+        workOrderId: "WO-999",
+        reportPath: receipt,
+        costLine: "required",
+      },
     ]
       .map(JSON.stringify)
       .join("\n") + "\n",
   );
-  assert.deepEqual(requiredCostReceipts(root), [receipt]);
-  write(receipt, line("unknown"));
-  assert.throws(
-    () => requireReceiptCostLine(root, receipt),
-    /VER-001\.md: cost line records neither/,
-  );
-  // An unstamped path is not this rule's subject.
-  requireReceiptCostLine(root, "docs/verifications/WO-998/VER-001.md");
+  // The report the earlier check refused: a bare unknown, with no record
+  // beside it.
+  write(receipt, "# Report\n\n**Process cost:** unknown\n");
   const { metaMain } = await import("./meta.mjs");
   const log = console.log;
   console.log = () => {};
   t.after(() => (console.log = log));
-  await assert.rejects(
-    metaMain(["--check"], root),
-    /Receipt cost lines refused:\ndocs\/verifications\/WO-999\/VER-001\.md/,
-  );
-  write(receipt, line("unknown; cause no-session", "- "));
-  requireReceiptCostLine(root, receipt);
-  // With the receipt repaired, whatever else this bare root lacks is not a cost-line refusal.
-  await metaMain(["--check"], root).catch((error) =>
-    assert.doesNotMatch(error.message, /Receipt cost lines refused/),
-  );
+  // Whatever else this bare root lacks, nothing names the report or its cost.
+  let refusal = "";
+  await metaMain(["--check"], root).catch((error) => {
+    refusal = error.message;
+  });
+  assert.doesNotMatch(refusal, /VER-001\.md|Process cost|cost line/u);
 });
 
 test("WO-160 credits named own writes but not foreign writes in a tool window or explicit observation", async (t) => {
@@ -14479,16 +14405,17 @@ test("an executor completion records lane material and advises once for scratch 
   materialRepository(root, ".runtime/lane");
   materialRepository(root, "private-fixture/unknown");
   materialRepository(root, "docs/intake/keep", "protected intake\n");
+  const env = {
+    ...process.env,
+    CODEX_THREAD_ID: "",
+    COPILOT_AGENT_SESSION_ID: "",
+    CLAUDE_EFFORT: "",
+  };
   const call = (script, ...args) =>
     spawnSync(process.execPath, [join(root, "scripts", script), ...args], {
       cwd: root,
       encoding: "utf8",
-      env: {
-        ...process.env,
-        CODEX_THREAD_ID: "",
-        COPILOT_AGENT_SESSION_ID: "",
-        CLAUDE_EFFORT: "",
-      },
+      env,
       timeout: 30_000,
     });
   const actor = [
@@ -14503,6 +14430,14 @@ test("an executor completion records lane material and advises once for scratch 
     "--source",
     "operator-attested",
   ];
+  // The executor ends each phase with its record, then completes.
+  const record = (action) =>
+    phaseRecordFixture([action, ...actor], {
+      resume: join(root, "scripts/resume.mjs"),
+      cwd: root,
+      env,
+    });
+  record("implementation-ready");
   const ready = call("resume.mjs", "implementation-ready", ...actor);
   assert.equal(ready.status, 0, ready.stderr);
   const advisories =
@@ -14577,6 +14512,7 @@ test("an executor completion records lane material and advises once for scratch 
   writeFileSync(join(root, "docs/control/orders/WO-999.jsonl"), appended, {
     flag: "a",
   });
+  record("repair-complete");
   const repaired = call("resume.mjs", "repair-complete", ...actor);
   assert.equal(repaired.status, 0, repaired.stderr);
   const repair = eventRows().at(-1);

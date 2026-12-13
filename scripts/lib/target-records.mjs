@@ -385,19 +385,27 @@ export function commitTargetRecords(root, state, control) {
       row.expectedHash !== undefined &&
       row.expectedHash !== `sha256:${sha256}`
     )
-      throw refuse(`${row.source}: report hash differs from its recorded hash`);
+      throw refuse(
+        `${row.source}: ${row.kind.endsWith("-result") ? "record" : "report"} hash differs from its recorded hash`,
+      );
     if (
       ["verification", "final-review"].includes(row.kind) &&
       !row.expectedHash
     )
       throw refuse(`${row.source}: report has no recorded hash`);
+    if (row.kind.endsWith("-result") && !row.expectedHash)
+      throw refuse(`${row.source}: record has no recorded hash`);
     const destination = targetRecordDestination(entry.target, row.path);
     const stat = lstatSync(destination, { throwIfNoEntry: false });
     // The filed bytes are the source's with the footer; the recorded hash is
     // the filed bytes', which the target's commit check reads back. The
     // screens below read the source bytes: the footer is the kit's own frame,
-    // naming the record's path and the launchpad's public name.
-    const filed = Buffer.concat([bytes, provenanceFooter(row.source)]);
+    // naming the record's path and the launchpad's public name. A phase's
+    // record is JSON a program reads: it is filed as it is, so the copy
+    // hashes to the digest its completion bound.
+    const filed = row.kind.endsWith("-result")
+      ? bytes
+      : Buffer.concat([bytes, provenanceFooter(row.source)]);
     if (stat && (!readFileSync(destination).equals(filed) || stat.mode & 0o111))
       throw refuse(
         `${row.path}: destination already holds different bytes or mode`,

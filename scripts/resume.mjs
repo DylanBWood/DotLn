@@ -46,10 +46,9 @@ import {
 import { createHash } from "node:crypto";
 import { recordPendingOverride } from "./lib/pending-overrides.mjs";
 import { captureFiledRevision, createCheckpoint } from "./lib/checkpoint.mjs";
-import { findingsAdvisory, reviewFindings } from "./lib/review-findings.mjs";
 import { verificationKnownIssues } from "./lib/verification-briefing.mjs";
 import { recutCommands, recutEpisode } from "./lib/recut.mjs";
-import { dirname, join, posix, resolve } from "node:path";
+import { basename, dirname, join, posix, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import {
@@ -70,6 +69,7 @@ import {
 } from "./lib/git.mjs";
 import {
   actorFlagUsage,
+  attestedActor,
   projectActor,
   renderAttestation,
   renderEffort,
@@ -79,22 +79,28 @@ import {
   controlUsageProjection,
   renderControlUsage,
 } from "./lib/control-usage.mjs";
-import {
-  COST_LINE_REQUIRED,
-  costLineBriefing,
-  requireReceiptCostLine,
-} from "./lib/receipt-cost.mjs";
 import { requireLifecycleEvidence } from "./lib/lifecycle-evidence.mjs";
+import {
+  PHASE_RESULT_KINDS,
+  evidenceFile,
+  handoffRecordId,
+  handoffRecordPath,
+  judgmentRecordPath,
+  orderEvidenceRoot,
+  phaseResultBriefing,
+  phaseResultDigest,
+  phaseSubject,
+  readPhaseResult,
+  validatePhaseResult,
+} from "./lib/phase-result.mjs";
 import { renderCriteriaStatus } from "./lib/criteria-status.mjs";
 import {
+  criterionGateClaims,
   declaredCriteria as declaredCriteriaOf,
   describeHandoff,
-  handoffLedgerPath,
   standingFilePath,
-  readHandoffLedger,
   readPreflightSuites,
   requireFinalReviewGate,
-  readReportGateClaims,
   requireGateClaims,
   gateFields,
   requireDocumentRow,
@@ -200,11 +206,9 @@ import {
   criterionTextHash,
   executorOf,
   recordingSession,
-  requireCriterionLines,
   requireOperatorCapture,
   sha256Bytes,
 } from "./lib/off-ramps.mjs";
-import { findingsBlockFormat } from "./lib/review-findings.mjs";
 import {
   readControl,
   controlFromSources,
@@ -229,7 +233,6 @@ const effortDeclarations = new Set([
   ...effortLevels,
   ...effortLevels.map((level) => `${level}+`),
 ]);
-const actorHeaderPrefix = "**Actor attestation:**";
 const codexDispatchRoles = {
   next: "executor",
   fix: "executor",
@@ -812,13 +815,15 @@ export const parseActor = (
   const model = values.get("--model");
   const suppliedEffort = values.get("--effort");
   const suppliedSource = values.get("--source");
-  const source =
-    suppliedSource === "operator-selected-model-effective-effort-unavailable"
-      ? "operator-attested"
-      : suppliedSource;
-  const subagents = ["ultra", "ultra code", "ultracode"].includes(
-    suppliedEffort.toLowerCase(),
-  );
+  const actor = attestedActor({
+    harness,
+    harnessVersion,
+    model,
+    effort: suppliedEffort,
+    source: suppliedSource,
+  });
+  const { source } = actor;
+  const subagents = actor.mode === "subagents";
   const { parseError } = readDiscoveryRecord();
   if (parseError)
     console.warn(
@@ -834,14 +839,6 @@ export const parseActor = (
     console.warn(
       `Advisory: attestation recorded as supplied; ${harness} ${harnessVersion} effort ${suppliedEffort} has no matching discovery observation.`,
     );
-  const actor = {
-    harness,
-    harnessVersion,
-    model,
-    effort: subagents ? "xhigh" : suppliedEffort,
-    ...(subagents ? { mode: "subagents", raw: suppliedEffort } : {}),
-    source,
-  };
   // The Claude Code host exports the session's selected effort. A readback
   // source must match it, and while it is readable a claude-code attestation
   // records exactly that value and source: nothing records which other
@@ -917,35 +914,6 @@ const renderDrift = (pairs) =>
 // bind to the same report and never to another (WO-158).
 const reportDigest = (reportPath) =>
   sha256Bytes(readFileSync(join(repoRoot, reportPath)));
-
-const requireReportActor = (reportPath, actor, reportKind) => {
-  const lines = readFileSync(reportPath, "utf8")
-    .split(/\r?\n/)
-    .filter((line) => line.startsWith(actorHeaderPrefix));
-  const expectedHeader = `${actorHeaderPrefix} ${JSON.stringify(actor)}`;
-  if (lines.length !== 1)
-    throw new Error(
-      `${reportKind} report must contain exactly one machine-readable actor header; expected: ${expectedHeader}`,
-    );
-
-  let reported;
-  try {
-    reported = JSON.parse(lines[0].slice(actorHeaderPrefix.length).trim());
-  } catch {
-    throw new Error(
-      `${reportKind} report has malformed actor header; expected: ${expectedHeader}`,
-    );
-  }
-  if (
-    !reported ||
-    typeof reported !== "object" ||
-    Array.isArray(reported) ||
-    lines[0] !== expectedHeader
-  )
-    throw new Error(
-      `${reportKind} report actor header does not match the completion actor; expected: ${expectedHeader}`,
-    );
-};
 
 const renderElapsed = (elapsed) =>
   Object.entries(elapsed)
@@ -1529,12 +1497,43 @@ const reportCriteria = (state) => {
  * resumes a recorded repair, verification or final review receives what the
  * recording session received, without a second transition.
  */
-// WO-173: the handoff ledger the executor writes before either completion,
-// the three sentences the failure record of 2026-09-28 asked for, and the
-// disclosure of what the executor recorded unmet, with the routes that spare
-// the cycle (a defect record, a waiver and an amendment since WO-249).
-const ledgerBriefing = (state, before) =>
-  ` Before ${before}, judge each acceptance criterion on one line of ${handoffLedgerPath(repoRoot, state.workOrderId)}: \`**Criterion <id>:** met\` with its evidence or \`unmet\` with why; a met criterion naming npm test or npm run test:docs stands on that gate's passing row.`;
+// The order's log as the running command read it: a handoff's record takes
+// its number from the log.
+let orderLog = [];
+/** What a briefing prints of the record its dispatch ends with: the path
+ * and the fields, with the order's declared criteria where they can be
+ * read. A criteria list the reader refuses is refused at completion, with
+ * its line. */
+const recordBriefing = (state, kind, id, path, report) => {
+  let criteria = null;
+  try {
+    criteria = reportCriteria(state);
+  } catch {
+    // The completion names the unread list; the briefing goes on without it.
+  }
+  return phaseResultBriefing(path, {
+    kind,
+    workOrderId: state.workOrderId,
+    id,
+    report,
+    evidenceRoot: orderEvidenceRoot(repoRoot, state.workOrderId),
+    criteria,
+  });
+};
+// The record the executor writes before either completion, the three
+// sentences the failure record of 2026-09-28 asked for, and the disclosure
+// of what the executor judged unmet, with the routes that spare the cycle (a
+// defect record, a waiver and an amendment). `log` is the order's log as it
+// stands once the dispatch is recorded.
+const ledgerBriefing = (state, before, kind, log = orderLog) =>
+  ` Before ${before}: ${recordBriefing(state, kind, handoffRecordId(log), handoffRecordPath(repoRoot, state.workOrderId, log))} A met criterion naming npm test or npm run test:docs stands on that gate's passing row.`;
+// The record of the handoff a verification or a final review judges, where
+// its completion bound one. A handoff recorded before a handoff ended with a
+// record bound none, and the sentence then names the handoff alone.
+const latestHandoffRecord = () =>
+  orderLog.findLast((event) =>
+    Object.hasOwn(REOPENABLE_HANDOFFS, event?.type ?? ""),
+  )?.resultPath ?? "its handoff";
 const repairSentence =
   "A repair closes the class the finding names: state the rule the repaired code holds and add a case the report did not quote.";
 const offRampSentence =
@@ -1592,7 +1591,7 @@ const unmetBriefing = (state) => {
     .filter((id) => !recorded.has(id));
   if (!ids.length) return "";
   const criterion = ids.length === 1 ? ids[0] : "<criterion>";
-  return `\nThe executor recorded ${ids.length === 1 ? "criterion" : "criteria"} ${ids.join(", ")} unmet in ${handoffLedgerPath(repoRoot, state.workOrderId)}. Three routes spare the cycle. A criterion no candidate can meet as written (${DEFECT_CLASSES.join(", ")}) is recorded defective with its evidence (npm run resume -- defect ${criterion} --class <class> --evidence <text> <actor flags> --work-order ${state.workOrderId}) and judged \`unmet, defective (<class>) by <ordinal>\`. A waiver is recorded only from the operator's words asking for that criterion's waiver (npm run resume -- waive ${criterion} --reason <text> ${captureUsage} <actor flags> --work-order ${state.workOrderId}), and an owner-directed amendment needs the operator's words changing the criterion (npm run plan -- amend-order). Words that call a criterion wrong or authorize a commit or a pull request ask for neither. After the second failed judgment, the planner and refuter can admit a proof-equivalent replacement (npm run plan -- amend-order ${state.workOrderId} --recut <refuter-report>). Without a route the criterion is judged as it stands.`;
+  return `\nThe executor recorded ${ids.length === 1 ? "criterion" : "criteria"} ${ids.join(", ")} unmet in ${latestHandoffRecord()}. Three routes spare the cycle. A criterion no candidate can meet as written (${DEFECT_CLASSES.join(", ")}) is recorded defective with its evidence (npm run resume -- defect ${criterion} --class <class> --evidence <text> <actor flags> --work-order ${state.workOrderId}) and judged \`defective\` with that class and the record's ordinal. A waiver is recorded only from the operator's words asking for that criterion's waiver (npm run resume -- waive ${criterion} --reason <text> ${captureUsage} <actor flags> --work-order ${state.workOrderId}), and an owner-directed amendment needs the operator's words changing the criterion (npm run plan -- amend-order). Words that call a criterion wrong or authorize a commit or a pull request ask for neither. After the second failed judgment, the planner and refuter can admit a proof-equivalent replacement (npm run plan -- amend-order ${state.workOrderId} --recut <refuter-report>). Without a route the criterion is judged as it stands.`;
 };
 /** What a target order's briefing says of the recorded understanding of its
  * repository: each area note beside the registered profile, with the paths it
@@ -1738,7 +1737,7 @@ const executionBriefing = (state) => {
     );
   return briefingCommands(
     state,
-    `Execute ${state.workOrderPath}.${standingBriefing(state, "implementation-ready")}\n${declaration.modelSource}\n${declaration.effortSource}${declaration.experimentSource ? `\n${declaration.experimentSource}` : ""}\nRead that authority and only its cited blueprint sections; when its deliverable and evidence exist, run ${commandFor("implementation-ready", state.workOrderId)}.${ledgerBriefing(state, "that command")}${executorEntryBriefing(repoRoot, state.workOrderId, { experiment: Boolean(declaration.experimentSource) })}${targetBriefing(state)}${closeoutBriefing(
+    `Execute ${state.workOrderPath}.${standingBriefing(state, "implementation-ready")}\n${declaration.modelSource}\n${declaration.effortSource}${declaration.experimentSource ? `\n${declaration.experimentSource}` : ""}\nRead that authority and only its cited blueprint sections; when its deliverable and evidence exist, run ${commandFor("implementation-ready", state.workOrderId)}.${ledgerBriefing(state, "that command", "implementation")}${executorEntryBriefing(repoRoot, state.workOrderId, { experiment: Boolean(declaration.experimentSource) })}${targetBriefing(state)}${closeoutBriefing(
       repoRoot,
       state,
       closeoutRunner,
@@ -1764,10 +1763,10 @@ const recutBriefing = (state) => {
   const commands = recutCommands(state.workOrderId);
   return ` Read both failed judgments at ${episode.failures.map(({ reportPath }) => reportPath).join(" and ")}. Launch the fresh planner with ${commands.planner}, then the fresh refuter with ${commands.refuter}.`;
 };
-const repairBriefing = (state) =>
+const repairBriefing = (state, log = orderLog) =>
   briefingCommands(
     state,
-    `Repair ${state.workOrderPath} using ${repairSource(state)}; read both artifacts.${recutBriefing(state)} ${repairSentence}${ledgerBriefing(state, "repair-complete")}${standingBriefing(state, "repair-complete")}${executorEntryBriefing(repoRoot, state.workOrderId)}${targetBriefing(state)}${closeoutBriefing(
+    `Repair ${state.workOrderPath} using ${repairSource(state)}; read both artifacts.${recutBriefing(state)} ${repairSentence}${ledgerBriefing(state, "repair-complete", "repair", log)}${standingBriefing(state, "repair-complete")}${executorEntryBriefing(repoRoot, state.workOrderId)}${targetBriefing(state)}${closeoutBriefing(
       repoRoot,
       state,
       closeoutRunner,
@@ -1800,11 +1799,11 @@ const verifierCloseout = (state) =>
       )
     : "";
 const verificationBriefing = (state, reportPath) =>
-  `${briefingCommands(state, `Verify ${state.workOrderPath}; write the immutable report to ${reportPath}. ${costLineBriefing}\n${verifySentence}${state.failedJudgments ? ` Attack the change; ${AFTER_REPAIR}. ${JUDGMENT_GROUNDS}` : ""}${unmetBriefing(state)}`)}${preflightBriefing(state)}${verificationKnownIssues(repoRoot, state)}${briefingCommands(state, `${targetBriefing(state)}${verifierCloseout(state)}`)}`;
+  `${briefingCommands(state, `Verify ${state.workOrderPath}; write the immutable report to ${reportPath}. ${recordBriefing(state, "verification", basename(reportPath, ".md"), judgmentRecordPath(reportPath), reportPath)}\n${verifySentence}${state.failedJudgments ? ` Attack the change; ${AFTER_REPAIR}. ${JUDGMENT_GROUNDS}` : ""}${unmetBriefing(state)}`)}${preflightBriefing(state)}${verificationKnownIssues(repoRoot, state)}${briefingCommands(state, `${targetBriefing(state)}${verifierCloseout(state)}`)}`;
 const finalReviewBriefing = (state, reportPath) =>
   briefingCommands(
     state,
-    `Final-review ${state.workOrderPath}, the complete verification sequence, and ideation receipt; write ${reportPath}. ${costLineBriefing}\n${defectBoundarySentence} ${offRampSentence} ${operatorMessageSentence} ${gateClaimSentence}${unmetBriefing(state)}${targetBriefing(state, true)}${closeoutBriefing(
+    `Final-review ${state.workOrderPath}, the complete verification sequence, and ideation receipt; write ${reportPath}. ${recordBriefing(state, "final-review", basename(reportPath, ".md"), judgmentRecordPath(reportPath), reportPath)}\n${defectBoundarySentence} ${offRampSentence} ${operatorMessageSentence} ${gateClaimSentence}${unmetBriefing(state)}${targetBriefing(state, true)}${closeoutBriefing(
       repoRoot,
       state,
       closeoutRunner,
@@ -1837,6 +1836,109 @@ function judgmentFields(state, returned, report, evidence) {
   };
 }
 
+// The record a completion validates, read at the dispatch's own path, with
+// what the event binds of it and what the gate claims read from it. `report`
+// is a judgment's allocated report and `directory` the directory that holds
+// the record.
+async function phaseRecord(
+  action,
+  state,
+  { verdict = "ready", actor, id, path, report, directory },
+) {
+  const kind = PHASE_RESULT_KINDS[action];
+  const criteria = reportCriteria(state);
+  const evidenceRoot = orderEvidenceRoot(repoRoot, state.workOrderId);
+  const { record, digest } = readPhaseResult(repoRoot, path, directory, {
+    kind,
+    workOrderId: state.workOrderId,
+    id,
+    report,
+    evidenceRoot,
+    criteria,
+  });
+  const result = validatePhaseResult(record, {
+    path,
+    kind,
+    workOrderId: state.workOrderId,
+    id,
+    verdict,
+    subject: await phaseSubject(repoRoot, state.workOrderId),
+    actor,
+    report,
+    criteria,
+    state,
+    evidenceRoot,
+    exists: evidenceFile(repoRoot, state.workOrderId),
+  });
+  // A blocking finding without its ground or its reproduction is answered
+  // at the root's level for the stop: refused, advised or passed over.
+  const advisories = [];
+  if (result.groundProblems.length) {
+    const found = `${path}: ${result.groundProblems.join("; ")}`;
+    const level = stopLevel(repoRoot, "finding-ground");
+    if (level === "refuse")
+      throw new Error(stopRefusal("finding-ground", found));
+    if (level === "advise")
+      advisories.push(stopAdvisory("finding-ground", found));
+  }
+  return {
+    ...result,
+    advisories,
+    resultPath: path,
+    resultHash: digest,
+    // What the gate claims and the handoff's own message read.
+    claims: {
+      checked: criteria !== null,
+      path,
+      declared: criteria,
+      met: result.met,
+      unmet: result.unmet,
+      claims: criterionGateClaims(criteria, result.met, state),
+      advisories: criteria
+        ? []
+        : [
+            `${state.workOrderPath} declares no numbered acceptance criteria this completion can read; the criteria of ${path} are not checked against it.`,
+          ],
+      ...(result.receipts ? { receipts: result.receipts } : {}),
+    },
+  };
+}
+// A handoff's record, at the path its number in the order's log gives it.
+const handoffRecord = (action, state, events, actor) =>
+  phaseRecord(action, state, {
+    actor,
+    id: handoffRecordId(events),
+    path: handoffRecordPath(repoRoot, state.workOrderId, events),
+    directory: docPath(repoRoot, "evidence", state.workOrderId),
+  });
+// An accepted handoff's record is immutable. A handoff command run again
+// over changed bytes is refused by the digest its event holds, and the
+// first accepted result stands; over the same bytes the phase answers.
+const requireHandoffPhase = (action, state, events, pending) => {
+  const accepted =
+    state.phase === pending
+      ? undefined
+      : events.findLast(
+          (event) =>
+            event.type ===
+              (action === "implementation-ready"
+                ? "ImplementationReady"
+                : "RepairCompleted") && event.resultHash,
+        );
+  if (accepted) {
+    const digest = phaseResultDigest(
+      repoRoot,
+      accepted.resultPath,
+      docPath(repoRoot, "evidence", state.workOrderId),
+    );
+    if (digest !== accepted.resultHash)
+      throw new Error(
+        `${accepted.resultPath}: this handoff's record was accepted at ${accepted.resultHash}, and ${digest ? `its bytes now hash to ${digest}` : "it is absent"}. An accepted record is immutable and the first accepted result stands; restore the accepted bytes.`,
+      );
+  }
+  requirePhase(state, events, pending);
+};
+
 // The command names its dispatch through the phase. A later dispatch or a
 // new activation cannot adopt the previous judge's result.
 function resultRequest(action, args, state, events) {
@@ -1859,7 +1961,9 @@ function resultRequest(action, args, state, events) {
       recorded = events.findLast(
         (row) => row.type === kind + "Completed" && row[idField] === id,
       );
-    if (!recorded) requirePhase(state, events, pending);
+    // A completion that bound no record has nothing a retry can be
+    // compared with, so the phase answers it.
+    if (!recorded?.resultHash) requirePhase(state, events, pending);
   }
   const [verdict, ...actorArgs] = args;
   if (!["pass", "fail"].includes(verdict))
@@ -1873,25 +1977,24 @@ function resultRequest(action, args, state, events) {
   );
   if (!recorded) return { verdict, actor };
   const id = recorded[idField];
-  const path = verification
-    ? state.latestVerificationPath
-    : state.finalReviewPath;
-  if (
-    recorded.verdict !== verdict ||
-    !isDeepStrictEqual(recorded.actor, actor) ||
-    !path ||
-    !containedRegularFile(
-      join(repoRoot, path),
-      docPath(
-        repoRoot,
-        verification ? "verifications" : "finalReviews",
-        state.workOrderId,
-      ),
-    ) ||
-    recorded.reportHash !== reportDigest(path)
-  )
+  if (recorded.verdict !== verdict || !isDeepStrictEqual(recorded.actor, actor))
     throw new Error(
-      `completion already recorded for ${id}: ${recorded.verdict}; the verdict, report digest or actor differs`,
+      `completion already recorded for ${id}: ${recorded.verdict}; the verdict or actor differs`,
+    );
+  // The same command over the same record is the recorded completion. A
+  // record of other bytes is another result, and the accepted one stands.
+  const digest = phaseResultDigest(
+    repoRoot,
+    recorded.resultPath,
+    docPath(
+      repoRoot,
+      verification ? "verifications" : "finalReviews",
+      state.workOrderId,
+    ),
+  );
+  if (digest !== recorded.resultHash)
+    throw new Error(
+      `completion already recorded for ${id}: ${recorded.verdict}, with its record ${recorded.resultPath} accepted at ${recorded.resultHash}; ${digest ? `that record's bytes now hash to ${digest}` : "that record is absent"}. An accepted record is immutable and the first accepted result stands; restore the accepted bytes.`,
     );
   return { verdict, actor, adopted: `Already recorded ${id}: ${verdict}.` };
 }
@@ -2058,6 +2161,7 @@ const run = async (argv) => {
   if (unactivated)
     state = { ...state, workOrderId: selected, workOrderPath: unactivated };
   const orderEvents = selected ? eventsForOrder(control, selected) : [];
+  orderLog = orderEvents;
   let message;
   let statuses;
   if (
@@ -2413,12 +2517,14 @@ const run = async (argv) => {
       break;
     }
     case "implementation-ready": {
-      requirePhase(state, orderEvents, "active");
+      requireHandoffPhase(action, state, orderEvents, "active");
       requirePlanApproval(repoRoot, state);
       const actor = completionActor(action, args, state, "executor");
-      // The handoff ledger is read first; a claim the record contradicts is
-      // refused before anything else runs, and a handoff never is (WO-173).
-      const handoff = readHandoffLedger(repoRoot, state);
+      // The handoff's record is read first; a claim the log contradicts is
+      // refused before anything else runs, and a criterion judged unmet
+      // never is.
+      const record = await handoffRecord(action, state, orderEvents, actor);
+      const handoff = record.claims;
       releaseExecutorWriter = await executorWriterRelease(repoRoot);
       const { gateIndexError, ...evidence } = await requireLifecycleEvidence(
         repoRoot,
@@ -2443,6 +2549,8 @@ const run = async (argv) => {
         ...(evidence ? { evidence } : {}),
         workOrderId: state.workOrderId,
         ...(handoff.checked ? { unmetCriteria: handoff.unmet } : {}),
+        resultPath: record.resultPath,
+        resultHash: record.resultHash,
         actor,
       });
       message = `${state.workOrderId} is ready for verification.${describeHandoff(handoff)}${removeStandingFile(state)}`;
@@ -2472,7 +2580,6 @@ const run = async (argv) => {
         workOrderId: state.workOrderId,
         verificationId,
         reportPath,
-        costLine: COST_LINE_REQUIRED,
       });
       break;
     }
@@ -2504,24 +2611,15 @@ const run = async (argv) => {
         throw new Error(
           `verification report is not a contained regular file: ${state.latestVerificationPath}`,
         );
-      requireReportActor(
-        join(repoRoot, state.latestVerificationPath),
-        actor,
-        "verification",
-      );
-      requireReceiptCostLine(repoRoot, state.latestVerificationPath);
-      const judged = requireCriterionLines(
-        repoRoot,
-        state.latestVerificationPath,
-        state,
+      const judged = await phaseRecord(action, state, {
         verdict,
-        { criteria: reportCriteria(state) },
-      );
-      const claims = readReportGateClaims(
-        repoRoot,
-        state,
-        state.latestVerificationPath,
-      );
+        actor,
+        id: state.latestVerificationId,
+        path: judgmentRecordPath(state.latestVerificationPath),
+        report: state.latestVerificationPath,
+        directory: verificationRoot,
+      });
+      const { claims } = judged;
       const { gateIndexError, ...evidence } = await requireLifecycleEvidence(
         repoRoot,
         action,
@@ -2534,15 +2632,7 @@ const run = async (argv) => {
         handoffStart: handoffStartedAt(orderEvents),
       });
       completionHandoff(evidence, claims, gates);
-      // A fail's block is required above; a pass's stays advisory.
-      recordAdvisories(evidence, [
-        ...judged.advisories,
-        ...(judged.findings.readable
-          ? []
-          : [
-              `${state.latestVerificationPath}: ${judged.findings.cause}; the verification result records all the same. A report lists its findings in one block: ${findingsBlockFormat}.`,
-            ]),
-      ]);
+      recordAdvisories(evidence, judged.advisories);
       const fields = judgmentFields(
         state,
         judged.returned,
@@ -2557,6 +2647,8 @@ const run = async (argv) => {
         verificationId: state.latestVerificationId,
         reportPath: state.latestVerificationPath,
         reportHash: reportDigest(state.latestVerificationPath),
+        resultPath: judged.resultPath,
+        resultHash: judged.resultHash,
         verdict,
         actor,
       });
@@ -2583,7 +2675,12 @@ const run = async (argv) => {
         intent: "resume: fix",
       });
       await reserveCodexDispatch();
-      message = repairBriefing(state);
+      // The repair's record takes its number from the log with this
+      // dispatch in it.
+      message = repairBriefing(state, [
+        ...orderEvents,
+        { type: "RepairRequested" },
+      ]);
       appendTransition(action, {
         type: "RepairRequested",
         workOrderId: state.workOrderId,
@@ -2593,7 +2690,7 @@ const run = async (argv) => {
       break;
     }
     case "repair-complete": {
-      requirePhase(state, orderEvents, "repairing");
+      requireHandoffPhase(action, state, orderEvents, "repairing");
       const actor = completionActor(action, args, state, "executor");
       let recutAdvisory;
       const level = stopLevel(repoRoot, "judgment-bound");
@@ -2607,7 +2704,8 @@ const run = async (argv) => {
           recutAdvisory = stopAdvisory("judgment-bound", error.message);
         }
       }
-      const handoff = readHandoffLedger(repoRoot, state);
+      const record = await handoffRecord(action, state, orderEvents, actor);
+      const handoff = record.claims;
       releaseExecutorWriter = await executorWriterRelease(repoRoot);
       const { gateIndexError, ...evidence } = await requireLifecycleEvidence(
         repoRoot,
@@ -2631,6 +2729,8 @@ const run = async (argv) => {
         workOrderId: state.workOrderId,
         sourceVerificationId: state.failureSourceId,
         ...(handoff.checked ? { unmetCriteria: handoff.unmet } : {}),
+        resultPath: record.resultPath,
+        resultHash: record.resultHash,
         actor,
       });
       message = `${state.workOrderId} repair is ready for re-verification.${describeHandoff(handoff)}${removeStandingFile(state)}`;
@@ -2651,7 +2751,6 @@ const run = async (argv) => {
         throughVerificationId: state.latestVerificationId,
         finalReviewId,
         reportPath,
-        costLine: COST_LINE_REQUIRED,
       });
       message = finalReviewBriefing(state, reportPath);
       break;
@@ -2703,19 +2802,14 @@ const run = async (argv) => {
         throw new Error(
           `final-review report is not a contained regular file: ${state.finalReviewPath}`,
         );
-      requireReportActor(
-        join(repoRoot, state.finalReviewPath),
-        actor,
-        "final-review",
-      );
-      requireReceiptCostLine(repoRoot, state.finalReviewPath);
-      const judged = requireCriterionLines(
-        repoRoot,
-        state.finalReviewPath,
-        state,
+      const judged = await phaseRecord(action, state, {
         verdict,
-        { criteria: reportCriteria(state) },
-      );
+        actor,
+        id: state.finalReviewId,
+        path: judgmentRecordPath(state.finalReviewPath),
+        report: state.finalReviewPath,
+        directory: finalReviewRoot,
+      });
       // The stored pull-request body names the waived and defective criteria
       // the operator reads before merging. A record made after release
       // preparation would leave it stale, and preparation refuses once the
@@ -2733,15 +2827,7 @@ const run = async (argv) => {
             `final-review-result pass refused: ${storedBodyPath(state)}: ${problem}\n${criterionRecordsApply(repoRoot, state) ? (state.repositoryId ? "Write the record's lines into the stored body by hand; npm run test:docs then runs again" : "While the order is in final-review, npm run release -- prepare --local rewrites the lines; npm run test:docs then runs again") : "Then npm run test:docs runs again"} before the pass is recorded.`,
           );
       }
-      const findings = reviewFindings(
-        readFileSync(join(repoRoot, state.finalReviewPath), "utf8"),
-        { verdict },
-      );
-      const finalLedger = readReportGateClaims(
-        repoRoot,
-        state,
-        state.finalReviewPath,
-      );
+      const finalLedger = judged.claims;
       const reviewGate =
         verdict === "pass"
           ? await requireFinalReviewGate(repoRoot, finalLedger, { state })
@@ -2768,18 +2854,7 @@ const run = async (argv) => {
         { targetGate, reviewGate },
       );
       if (documentRow) evidence.documentGate = gateFields(documentRow);
-      // Only the report's findings block is read. A block that cannot give a
-      // complete count records none, never a lower one; either way one
-      // advisory says so and the result records.
-      const advisory = findingsAdvisory(findings);
-      recordAdvisories(evidence, [
-        ...(advisory
-          ? [
-              `${state.finalReviewPath}: ${advisory} The final-review result records all the same.`,
-            ]
-          : []),
-        ...judged.advisories,
-      ]);
+      recordAdvisories(evidence, judged.advisories);
       const fields = judgmentFields(
         state,
         judged.returned,
@@ -2791,12 +2866,15 @@ const run = async (argv) => {
         ...fields,
         ...(targetSubject ? { targetSubject } : {}),
         ...(targetGate ? { targetGate } : {}),
-        ...(findings.measured ? { findingCounts: findings.counts } : {}),
+        // The counts by class come from the record's findings.
+        findingCounts: judged.findingCounts,
         ...(evidence ? { evidence } : {}),
         workOrderId: state.workOrderId,
         finalReviewId: state.finalReviewId,
         reportPath: state.finalReviewPath,
         reportHash: reportDigest(state.finalReviewPath),
+        resultPath: judged.resultPath,
+        resultHash: judged.resultHash,
         verdict,
         actor,
       });
@@ -3040,7 +3118,7 @@ const run = async (argv) => {
         },
         actor,
       });
-      message = `Recorded CriterionWaived for ${state.workOrderId} criterion ${criterionId} at ordinal ${ordinal}. The waiver neither passes nor fails the criterion: a report judging it records \`**Criterion ${criterionId}:** unmet, waived by ${ordinal}\`.${storedBodyHint(state)}`;
+      message = `Recorded CriterionWaived for ${state.workOrderId} criterion ${criterionId} at ordinal ${ordinal}. The waiver neither passes nor fails the criterion: a PhaseResult record judging it gives it "judgment": "waived" with "ordinal": ${ordinal}.${storedBodyHint(state)}`;
       break;
     }
     case "defect": {
@@ -3109,7 +3187,7 @@ const run = async (argv) => {
         recordingSession: { role: session.role },
         actor,
       });
-      message = `Recorded CriterionDefectRecorded for ${state.workOrderId} criterion ${criterionId} (${defectClass}) at ordinal ${ordinal}${standing ? `, replacing ordinal ${standing.ordinal}, which the criterion's earlier text carried` : ""}. The record neither passes nor fails the criterion: a report judging it records \`**Criterion ${criterionId}:** unmet, defective (${defectClass}) by ${ordinal}\` with its own evidence, the final review carries the same line, and a launchpad order's pull-request body names it for the operator, who retracts a wrong record with npm run resume -- retract ${ordinal}.${storedBodyHint(state)}`;
+      message = `Recorded CriterionDefectRecorded for ${state.workOrderId} criterion ${criterionId} (${defectClass}) at ordinal ${ordinal}${standing ? `, replacing ordinal ${standing.ordinal}, which the criterion's earlier text carried` : ""}. The record neither passes nor fails the criterion: a PhaseResult record judging it gives it "judgment": "defective" with "class": "${defectClass}", "ordinal": ${ordinal} and its own evidence, the final review's record judges it the same way, and a launchpad order's pull-request body names it for the operator, who retracts a wrong record with npm run resume -- retract ${ordinal}.${storedBodyHint(state)}`;
       break;
     }
     case "retract": {
@@ -3217,7 +3295,7 @@ const run = async (argv) => {
       message =
         event.pullRequest === "unmerged"
           ? `Recorded OffRampRetracted for ${state.workOrderId} at ordinal ${recorded}: ${named} is retracted. The pull request is unmerged, so the order returns to needs-fix with the retraction as its failure source: a repair, a fresh verification and a fresh final review precede the merge, and release close refuses while the retraction stands unrepaired. Run resume: fix.`
-          : `Recorded OffRampRetracted for ${state.workOrderId} at ordinal ${recorded}: ${named} is retracted, and no phase changed. A report judging criterion ${subject.criterionId} now judges it without that record.${storedBodyHint(state)}`;
+          : `Recorded OffRampRetracted for ${state.workOrderId} at ordinal ${recorded}: ${named} is retracted, and no phase changed. Judge criterion ${subject.criterionId} in the next PhaseResult without citing the retracted record.${storedBodyHint(state)}`;
       break;
     }
     case "reopen-handoff": {
@@ -3255,7 +3333,7 @@ const run = async (argv) => {
         actor,
       });
       const phase = REOPENABLE_HANDOFFS[handoff.type];
-      message = `Recorded HandoffReopened for ${state.workOrderId} at ordinal ${ordinal}: the ${handoff.type} handoff at ordinal ${index + 1} is reopened, and the order returns to ${phase} with its unmet criteria cleared. The next ${phase === "active" ? "implementation-ready" : "repair-complete"} writes a fresh ledger; ${phase === "active" ? "resume: next" : "resume: fix"} continues the work.`;
+      message = `Recorded HandoffReopened for ${state.workOrderId} at ordinal ${ordinal}: the ${handoff.type} handoff at ordinal ${index + 1} is reopened, and the order returns to ${phase} with its unmet criteria cleared. The next ${phase === "active" ? "implementation-ready" : "repair-complete"} reads a fresh handoff record, at the path the briefing prints; ${phase === "active" ? "resume: next" : "resume: fix"} continues the work.`;
       break;
     }
     case "withdraw": {
@@ -3526,7 +3604,7 @@ const run = async (argv) => {
       if (fields.reportPath !== undefined) {
         // Only where a recorded result's own report lives changes: never which
         // report a verdict rests on, and never a pending allocation, whose
-        // cost line and criterion lines are judged at its result.
+        // record is judged at its result.
         const reportId = subject.verificationId ?? subject.finalReviewId;
         const kind =
           subject.finalReviewId !== undefined
@@ -3831,6 +3909,26 @@ const run = async (argv) => {
           `DotLn advisory: Codex session entry unavailable; harness runtime is not built. Run ${isKitRoot(repoRoot) ? "node scripts/bootstrap.mjs" : "npm run build"} before the next dispatch; process cost remains unknown; cause no-session.\n`,
         );
       }
+    }
+    // A dispatch's briefing ends with the subject its record names, read
+    // after the projection and the index above are written: the tree and
+    // the code identity a completion would read now.
+    if (
+      ["briefing", "fix", "verify", "final-review"].includes(action) ||
+      (action === "next" && state.phase === "active")
+    ) {
+      // Where the tree cannot be observed, as in a root that is no Git
+      // repository, the briefing says so and the dispatch stands.
+      const subject = await phaseSubject(repoRoot, state.workOrderId).catch(
+        (error) =>
+          (error instanceof Error ? error.message : String(error)).split(
+            "\n",
+          )[0],
+      );
+      message +=
+        typeof subject === "string"
+          ? `\nSubject: unknown (${subject})`
+          : `\nSubject: tree ${subject.tree}; codeIdentity ${subject.codeIdentity}`;
     }
     // Informational readback, independent of token-counter availability and phase gates.
     const claudeReport =

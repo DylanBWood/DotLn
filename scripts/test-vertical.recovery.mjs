@@ -762,7 +762,7 @@ test("WO-199 a signal during the observation settle wait ends the wait at once, 
 test("WO-199 a signal during a repair writer stops its group, records the signal and a rerun resumes the repair", async () => {
   const f = await verticalFixture({
     plantReview: true,
-    reviewFindings(request, count) {
+    findingsForReview(request, count) {
       return count === 1
         ? [
             {

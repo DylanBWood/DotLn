@@ -4,7 +4,8 @@ import {
   namesLiveRun,
   requireLiveReceiptIdentity,
 } from "./lib/handoff-ledger.mjs";
-import { criterionJudgments } from "./lib/off-ramps.mjs";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 // Off-ramps: each route appends its typed event with the actor attestation,
 // refuses outside its legal phases with the legal list, and projects in
 // status --json and current.md; withdrawn is terminal (WO-158).
@@ -68,12 +69,30 @@ for (const args of [
   ["checkout", "-q", "-b", "wo-099"],
 ])
   assert.equal(spawnGit(["-C", root, ...args], { env: baseEnv }).status, 0);
-const call = (args, env = {}) =>
-  spawnSync(process.execPath, [join(root, "scripts/resume.mjs"), ...args], {
+// What the cases have chosen for the records their completions read: a
+// judgment's by its report path and a handoff's by its order. A completion
+// is run as a role makes it, the phase's record written first for the
+// dispatch that is pending, valid but for what its case chose.
+const recordChoices = { reports: {}, orders: {} };
+const writeRecord = (args, env = {}) =>
+  phaseRecordFixture(args, {
+    resume: join(root, "scripts/resume.mjs"),
     cwd: root,
-    encoding: "utf8",
     env: { ...baseEnv, ...env },
+    choices: recordChoices,
   });
+const call = (args, env = {}) => {
+  if (Object.hasOwn(PHASE_RESULT_KINDS, args[0])) writeRecord(args, env);
+  return spawnSync(
+    process.execPath,
+    [join(root, "scripts/resume.mjs"), ...args],
+    {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...baseEnv, ...env },
+    },
+  );
+};
 const segmentPath = (id) => join(root, `docs/control/orders/${id}.jsonl`);
 const events = (id = "WO-099") =>
   existsSync(segmentPath(id))
@@ -237,32 +256,68 @@ const waiverCapture = capture(
   "waiver",
   "Operator: accept criterion 2 unmet for this fixture.\n",
 );
-// A report lists its findings once (WO-187), so a fail has a basis to read
-// (WO-249); `findings: null` writes a report without the block.
-const report = (path, lines, { findings = [] } = {}) => {
+// A case states each judgment in one line of shorthand: `**Criterion <id>:**
+// met`, `unmet`, `unmet, waived by <ordinal>` or `unmet, defective (<class>)
+// by <ordinal>`, with its evidence after it and any live receipt it stands
+// on named in that evidence. These are the entries of the record's criteria,
+// in the order the case gives them.
+const SHORTHAND =
+  /^\*\*Criterion (?<id>[^:*]+):\*\* (?<judged>met|unmet)(?:, waived by (?<waived>\d+)|, defective \((?<kind>[a-z-]+)\) by (?<defective>\d+))?\.?\s*(?<evidence>.*)$/su;
+const judgedAs = (lines, id = "WO-099") =>
+  lines.map((line) => {
+    const read = SHORTHAND.exec(line);
+    assert.ok(read, `not a judgment: ${line}`);
+    const { judged, waived, kind, defective, evidence } = read.groups;
+    return {
+      id: read.groups.id,
+      judgment: waived
+        ? "waived"
+        : defective
+          ? "defective"
+          : judged === "met"
+            ? "met"
+            : "unmet",
+      ...(waived ? { ordinal: Number(waived) } : {}),
+      ...(defective ? { ordinal: Number(defective), class: kind } : {}),
+      evidence: evidence.trim() ? [evidence.trim().replace(/\s+/gu, " ")] : [],
+      receipts: [
+        ...new Set(evidence.match(/live-drive-attempt-\d+\.json/gu) ?? []),
+      ].map((name) => `docs/evidence/${id}/${name}`),
+    };
+  });
+// What a judgment's record holds of the lines a case states: each replaces
+// the entry of the criterion it names, and a criterion no line names keeps
+// the fixture's own entry, judged met. A finding is given as the record
+// holds it.
+const judgmentChoices = (lines, id, findings = []) => {
+  const entries = judgedAs(lines, id);
+  assert.equal(
+    new Set(entries.map((entry) => entry.id)).size,
+    entries.length,
+    "one line states a criterion's judgment",
+  );
+  return {
+    criteria: Object.fromEntries(
+      entries.map(({ id: criterion, ...entry }) => [criterion, entry]),
+    ),
+    findings,
+  };
+};
+// A judgment's report is a page for a person; what its completion reads is
+// the record, whose criteria and findings the case chooses here. `whole`
+// makes the lines the record's whole list, so a criterion no line names is
+// left unjudged.
+const report = (path, lines, { findings = [], whole = false } = {}) => {
   mkdirSync(join(root, dirname(path)), { recursive: true });
   writeFileSync(
     join(root, path),
-    [
-      "# Verification",
-      "",
-      `**Actor attestation:** ${JSON.stringify(agent)}`,
-      "**Process cost:** unknown; cause no-session",
-      "",
-      ...lines,
-      ...(findings === null ? [] : findingsBlock(findings)),
-      "",
-    ].join("\n"),
+    "# Verification\n\nA person reads this report.\n",
   );
+  const id = path.split("/")[2];
+  recordChoices.reports[path] = whole
+    ? { fields: { criteria: judgedAs(lines, id) }, findings }
+    : judgmentChoices(lines, id, findings);
 };
-// A report's findings block: the marker lines around a JSON array (WO-187),
-// which a fail reads for its basis (WO-249).
-const findingsBlock = (entries) => [
-  "",
-  "<!-- dotln-findings:start -->",
-  JSON.stringify(entries),
-  "<!-- dotln-findings:end -->",
-];
 const hash = (path) =>
   createHash("sha256")
     .update(readFileSync(join(root, path)))
@@ -335,44 +390,42 @@ assert.match(
 
 assert.equal(matrix(), "active");
 
-// The executor judges every declared criterion on one line of its handoff
-// ledger before either completion (WO-173). An absent ledger, a missing
-// criterion, two lines for one criterion, a line for an undeclared criterion
-// and a line hidden in a code fence refuse and append nothing, naming the
-// identifiers and the accepted forms; a complete ledger records, and the
-// event, the status and the next briefing carry what it recorded unmet.
-const ledgerPath = (id = "WO-099") => `docs/evidence/${id}/handoff.md`;
+// The executor judges every declared criterion once in its handoff's record
+// before either completion (WO-173). A missing criterion, a criterion judged
+// twice and an undeclared criterion refuse and append nothing, naming the
+// criterion; a complete record is accepted, and the event, the status and
+// the next briefing carry what it judged unmet.
+const handoffPath = (number = 1, id = "WO-099") =>
+  `docs/evidence/${id}/handoff-${number}.json`;
+// What the executor judges of each criterion in its handoff's record, in the
+// order's evidence directory.
 const ledger = (lines, id = "WO-099") => {
-  mkdirSync(join(root, dirname(ledgerPath(id))), { recursive: true });
-  writeFileSync(
-    join(root, ledgerPath(id)),
-    `# Handoff\n\n${lines.join("\n")}\n`,
-  );
+  mkdirSync(join(root, dirname(handoffPath(1, id))), { recursive: true });
+  recordChoices.orders[id] = { fields: { criteria: judgedAs(lines, id) } };
 };
 const literal = (value) =>
   new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-const criterionForms =
-  "`**Criterion <id>:** met`, `**Criterion <id>:** unmet`, `**Criterion <id>:** unmet, waived by <ordinal>` or `**Criterion <id>:** unmet, defective (<class>) by <ordinal>`";
 const ledgerRefusal = (detail, id = "WO-099") =>
-  literal(
-    `error: ${ledgerPath(id)}: ${detail}. Before handoff the executor judges each declared criterion (1, 2) on one line, met followed by its evidence or unmet followed by the decision that says why (criterion lines: ${criterionForms}).`,
-  );
+  literal(`error: ${handoffPath(1, id)}: ${detail}`);
 const readbackEnv = { CLAUDE_EFFORT: "xhigh" };
 const completeReadback = ["implementation-ready", ...readbackFlags];
-refuse(ledgerRefusal("absent"), completeReadback, readbackEnv);
 ledger(["**Criterion 1:** met. The fixture holds."]);
 refuse(
-  ledgerRefusal("no line judges criterion 2"),
+  ledgerRefusal(
+    "criterion 2 is not judged; a record judges each declared criterion (1, 2) once",
+  ),
   completeReadback,
   readbackEnv,
 );
 ledger([
   "**Criterion 1:** met. One.",
   "**Criterion 2:** unmet. Two.",
-  "- **Criterion 2:** met. Twice.",
+  "**Criterion 2:** met. Twice.",
 ]);
 refuse(
-  ledgerRefusal("two lines judge criterion 2"),
+  ledgerRefusal(
+    "criterion 2 is judged twice; a record judges a criterion once",
+  ),
   completeReadback,
   readbackEnv,
 );
@@ -388,20 +441,9 @@ refuse(
   completeReadback,
   readbackEnv,
 );
-ledger([
-  "**Criterion 1:** met. One.",
-  "```md",
-  "**Criterion 2:** unmet. Fenced.",
-  "```",
-]);
-refuse(
-  ledgerRefusal("no line judges criterion 2"),
-  completeReadback,
-  readbackEnv,
-);
-// A met criterion that cites a live receipt stands on the code that receipt
+// A met criterion that names a live receipt stands on the code that receipt
 // ran on: its source identity must equal the handoff identity, and a
-// criterion naming a live run must cite one (WO-247).
+// criterion naming a live run must name one (WO-247).
 const receiptPath = "docs/evidence/WO-099/live-drive-attempt-1.json";
 const receipt = (codeIdentity) =>
   writeFileSync(
@@ -416,18 +458,18 @@ const receipt = (codeIdentity) =>
     ),
   );
 const citing = [
-  "**Criterion 1:** met. The fixture holds; receipt [live-drive-attempt-1.json](live-drive-attempt-1.json).",
+  "**Criterion 1:** met. The fixture holds; receipt live-drive-attempt-1.json.",
   "**Criterion 2:** unmet. WO-099-D001: the fixture leaves criterion 2 to the operator.",
 ];
 ledger(citing);
 refuse(
-  /criterion 1 cites live-drive-attempt-1\.json, which is not a contained regular file under docs\/evidence/,
+  /criterion 1 cites docs\/evidence\/WO-099\/live-drive-attempt-1\.json, which is not a contained regular file under docs\/evidence/,
   completeReadback,
   readbackEnv,
 );
 receipt(undefined);
 refuse(
-  /criterion 1 cites live-drive-attempt-1\.json, which records no codeIdentity\.source/,
+  /criterion 1 cites docs\/evidence\/WO-099\/live-drive-attempt-1\.json, which records no codeIdentity\.source/,
   completeReadback,
   readbackEnv,
 );
@@ -443,27 +485,20 @@ writeFileSync(
 receipt("0".repeat(64));
 refuse(
   new RegExp(
-    `criterion 1 cites live-drive-attempt-1\\.json, whose source code identity ${"0".repeat(64)} differs from the handoff identity ${handoffIdentity}`,
+    `criterion 1 cites docs/evidence/WO-099/live-drive-attempt-1\\.json, whose source code identity ${"0".repeat(64)} differs from the handoff identity ${handoffIdentity}`,
   ),
   completeReadback,
   readbackEnv,
 );
 const recorded = await requireLiveReceiptIdentity(root, {
   checked: true,
-  path: ledgerPath(),
+  path: handoffPath(),
   declared: [
     { id: "1", text: "One." },
     { id: "2", text: "Two." },
   ],
   met: ["1"],
-  judgments: [
-    {
-      criterionId: "1",
-      met: true,
-      paragraph:
-        "**Criterion 1:** met. [live-drive-attempt-1.json](live-drive-attempt-1.json)",
-    },
-  ],
+  receipts: new Map([["1", [receiptPath]]]),
 });
 assert.deepEqual(recorded, [
   {
@@ -473,36 +508,29 @@ assert.deepEqual(recorded, [
     matchesHandoff: false,
   },
 ]);
-// A receipt cited in the judgment's following lines counts with it, a blank
-// line between them or not: the first receipt matches, and the second, in the
-// paragraph below, is still read.
+// Every receipt a criterion names is read: the first matches, and the
+// second, which is no file, still refuses.
 receipt(handoffIdentity);
 ledger([
-  "**Criterion 1:** met. Claude [live-drive-attempt-1.json](live-drive-attempt-1.json) and Codex",
-  "",
-  "[live-drive-attempt-2.json](live-drive-attempt-2.json), the second host's run.",
+  "**Criterion 1:** met. Claude live-drive-attempt-1.json and Codex live-drive-attempt-2.json, the second host's run.",
   "**Criterion 2:** unmet. WO-099-D001: the fixture leaves criterion 2 to the operator.",
 ]);
 refuse(
-  /criterion 1 cites live-drive-attempt-2\.json, which is not a contained regular file under docs\/evidence/,
+  /criterion 1 cites docs\/evidence\/WO-099\/live-drive-attempt-2\.json, which is not a contained regular file under docs\/evidence/,
   completeReadback,
   readbackEnv,
 );
-// A receipt inside a fenced example counts for nothing: the criterion that
-// names a live lifecycle still cites none.
+// A criterion that names a live lifecycle and names no receipt is refused.
 writeFileSync(
   join(root, authority),
   authorityText.replace("1. One.", "1. One live lifecycle per host."),
 );
 ledger([
   "**Criterion 1:** met. One.",
-  "```md",
-  "**Criterion 1:** met. [live-drive-attempt-9.json](live-drive-attempt-9.json)",
-  "```",
   "**Criterion 2:** unmet. WO-099-D001: the fixture leaves criterion 2 to the operator.",
 ]);
 refuse(
-  /criterion 1 recorded met names a live lifecycle or drive but cites no live-drive-attempt-N\.json receipt/,
+  /criterion 1 judged met names a live lifecycle or drive but names no receipt/,
   completeReadback,
   readbackEnv,
 );
@@ -542,26 +570,7 @@ assert.equal(
   ),
   true,
 );
-assert.deepEqual(
-  criterionJudgments(
-    "**Criterion 1:** met. A\nwrapped line\n\n**Criterion 2:** unmet. B\n```\n**Criterion 3:** met. fenced\n```",
-  ).map(({ criterionId, paragraph }) => [criterionId, paragraph]),
-  [
-    ["1", "**Criterion 1:** met. A\nwrapped line"],
-    ["2", "**Criterion 2:** unmet. B"],
-  ],
-);
-// A paragraph runs to the next judgment or heading, blank lines included.
-assert.deepEqual(
-  criterionJudgments(
-    "**Criterion 1:** met. A\n\nmore evidence\n\n## Reviews\n\n**Criterion 2:** unmet. B",
-  ).map(({ criterionId, paragraph }) => [criterionId, paragraph]),
-  [
-    ["1", "**Criterion 1:** met. A\n\nmore evidence"],
-    ["2", "**Criterion 2:** unmet. B"],
-  ],
-);
-// A criterion that names a live lifecycle must cite its receipt.
+// A criterion that names a live lifecycle must name its receipt.
 writeFileSync(
   join(root, authority),
   authorityText.replace("2. Two.", "2. Two: one live lifecycle per host."),
@@ -571,7 +580,7 @@ ledger([
   "**Criterion 2:** met. Two, with no receipt.",
 ]);
 refuse(
-  /criterion 2 recorded met names a live lifecycle or drive but cites no live-drive-attempt-N\.json receipt/,
+  /criterion 2 judged met names a live lifecycle or drive but names no receipt/,
   completeReadback,
   readbackEnv,
 );
@@ -584,7 +593,7 @@ const readback = call(completeReadback, readbackEnv);
 assert.equal(readback.status, 0, readback.stderr);
 assert.match(
   readback.stdout,
-  /^WO-099 is ready for verification\. Handoff ledger: 1 met, 1 unmet \(criterion 2\)\.$/m,
+  /^WO-099 is ready for verification\. Handoff record: 1 met, 1 unmet \(criterion 2\)\.$/m,
 );
 const readbackOrdinal = events().length;
 assert.deepEqual(last().unmetCriteria, ["2"]);
@@ -622,17 +631,19 @@ const verifySentence = `A finding names its class and the rule a repair must hol
 const finalReviewSentences = `${defectBoundarySentence} ${offRampSentence} ${operatorMessageSentence} ${gateClaimSentence}`;
 const repairSentence =
   "A repair closes the class the finding names: state the rule the repaired code holds and add a case the report did not quote.";
-const ledgerSentence = (id, before) =>
-  ` Before ${before}, judge each acceptance criterion on one line of docs/evidence/${id}/handoff.md: \`**Criterion <id>:** met\` with its evidence or \`unmet\` with why; a met criterion naming npm test or npm run test:docs stands on that gate's passing row.`;
+// How a briefing opens what it says of the handoff's record: the record of
+// the handoff the dispatch ends with, by its number in the order.
+const ledgerSentence = (id, before, number = 1) =>
+  ` Before ${before}: End this phase with the PhaseResult record ${handoffPath(number, id)}, one JSON object with these fields: `;
 // The three routes and the words rule (WO-249): a defect record is the
 // judging role's own. Waivers and owner-directed amendments need the owner's words.
 function assertUnmetRoutes(briefing, id, ids) {
   const criterion = ids.length === 1 ? ids[0] : "<criterion>";
   for (const part of [
-    `${ids.join(", ")} unmet in docs/evidence/${id}/handoff.md`,
+    `${ids.join(", ")} unmet in docs/evidence/${id}/handoff-`,
     "bookkeeping, later-phase, absent-input, host-behavior, contradiction",
     `npm run resume -- defect ${criterion} --class <class> --evidence <text> <actor flags> --work-order ${id}`,
-    "unmet, defective (<class>) by <ordinal>",
+    "judged `defective` with that class and the record's ordinal",
     "only from the operator's words asking for that criterion's waiver",
     `npm run resume -- waive ${criterion} --reason <text> --capture <path> --capture-hash sha256:<digest> <actor flags> --work-order ${id}`,
     "owner-directed amendment needs the operator's words",
@@ -644,10 +655,7 @@ function assertUnmetRoutes(briefing, id, ids) {
 }
 const bytes = (value) => Buffer.byteLength(value);
 for (const [name, growth] of Object.entries({
-  next: bytes(ledgerSentence("WO-099", "that command")),
-  fix:
-    bytes(` ${repairSentence}`) +
-    bytes(ledgerSentence("WO-099", "repair-complete")),
+  fix: bytes(` ${repairSentence}`),
   // The verify row measures only the bounded addition WO-173 made, apart
   // from the rules WO-179 added.
   verify: bytes(`\n${originalVerifySentence}`),
@@ -656,7 +664,7 @@ for (const [name, growth] of Object.entries({
   assert.ok(growth <= 400, `the ${name} briefing grows ${growth} bytes`);
 const verifyBriefing = pass(["verify"]);
 assert.ok(
-  verifyBriefing.includes(`refuse a bare unknown.\n${verifySentence}\n`),
+  verifyBriefing.includes(`no program reads it.\n${verifySentence}\n`),
   verifyBriefing,
 );
 assertUnmetRoutes(verifyBriefing, "WO-099", ["2"]);
@@ -675,16 +683,8 @@ refuse(
   /a pass cannot record criterion 2 unmet without a waiver or a defect record; record fail, record it defective with npm run resume -- defect 2 when its text puts it in one of the five classes, or record the operator's waiver with npm run resume -- waive 2 only from the operator's words asking for it/,
   ["verification-result", "pass", ...agentFlags],
 );
-// A fail names its basis in a readable findings block (WO-249); the unmet
-// line is that basis here.
-report(first, ["**Criterion 1:** met.", "**Criterion 2:** unmet."], {
-  findings: null,
-});
-refuse(
-  /a fail names its basis in the findings block, and the report has no findings block/,
-  ["verification-result", "fail", ...agentFlags],
-);
-report(first, ["**Criterion 1:** met.", "**Criterion 2:** unmet."]);
+// A fail names what it failed on (WO-249); the unmet criterion is that
+// here.
 pass(["verification-result", "fail", ...agentFlags]);
 assert.equal(matrix(), "needs-fix");
 
@@ -837,7 +837,11 @@ assert.deepEqual(waiver.recordingSession, {
 });
 assert.equal(waiver.actor.harness, "human");
 const waiverOrdinal = events().length;
-assert.match(waived, new RegExp(`unmet, waived by ${waiverOrdinal}`));
+// The confirmation states the entry a record judging the criterion holds.
+assert.ok(
+  waived.includes(`"judgment": "waived" with "ordinal": ${waiverOrdinal}`),
+  waived,
+);
 state = status();
 assert.equal(state.phase, "needs-fix", "a waiver changes no phase");
 assert.deepEqual(
@@ -864,7 +868,7 @@ refuse(/criterion 2 of WO-099 is already waived by ordinal/, [
 const fixBriefing = pass(["fix"]);
 assert.ok(
   fixBriefing.includes(
-    `read both artifacts. ${repairSentence}${ledgerSentence("WO-099", "repair-complete")}`,
+    `read both artifacts. ${repairSentence}${ledgerSentence("WO-099", "repair-complete", 2)}`,
   ),
   fixBriefing,
 );
@@ -878,7 +882,7 @@ ledger([
 const repaired = pass(["repair-complete", ...agentFlags]);
 assert.match(
   repaired,
-  /^WO-099 repair is ready for re-verification\. Handoff ledger: 1 met, 1 unmet \(criterion 2\)\.$/m,
+  /^WO-099 repair is ready for re-verification\. Handoff record: 1 met, 1 unmet \(criterion 2\)\.$/m,
 );
 assert.deepEqual(last().unmetCriteria, ["2"]);
 pass(["verify"]);
@@ -886,7 +890,9 @@ const requestedOrdinal = events().length;
 const second = "docs/verifications/WO-099/VER-002.md";
 report(second, ["**Criterion 1:** met.", "**Criterion 2:** unmet."]);
 refuse(
-  new RegExp(`criterion 2 is waived by ordinal ${waiverOrdinal}; record it as`),
+  new RegExp(
+    `criterion 2 is waived by ordinal ${waiverOrdinal}; judge it "waived" with "ordinal": ${waiverOrdinal}`,
+  ),
   ["verification-result", "pass", ...agentFlags],
 );
 report(second, [
@@ -896,27 +902,6 @@ report(second, [
 pass(["verification-result", "pass", ...agentFlags]);
 assert.equal(matrix(), "verified");
 assert.equal(status().latestVerdict, "pass");
-
-// The judge reads the forms a report writes criteria in, and one line each.
-const { judgeCriterionLines } = await import(
-  pathToFileURL(join(root, "scripts/lib/off-ramps.mjs"))
-);
-const unwaived = { workOrderId: "WO-099", waivedCriteria: [] };
-for (const [text, refused] of [
-  ["1. **Criterion 2:** unmet.", true],
-  ["> **Criterion 2:** unmet.", true],
-  ["- [ ] **Criterion 2:** unmet.", false],
-  ["````md\n```\n````\n**Criterion 2:** unmet.", true],
-  ["~~~\n```\n**Criterion 2:** unmet.\n~~~", false],
-  ["```\n**Criterion 2:** unmet.\n```", false],
-  ["**Criterion 2:** met.\n**Criterion 2:** unmet.", true],
-  ["**Criterion 2:** met.\n**Criterion 2:** met.", false],
-])
-  assert.equal(
-    judgeCriterionLines(text, unwaived, "pass").length > 0,
-    refused,
-    text,
-  );
 
 // RecordCorrected: never a verdict or report bytes; the fold projects it.
 const before = hash(second);
@@ -1020,7 +1005,7 @@ refuse(/is not a contained report under docs\/verifications\/WO-099/, [
 ]);
 // A result records the digest of the report it judged, and a
 // report path moves only to those bytes. A distinct VER-002.md holding other
-// content (no actor or cost line, criterion 1 unmet) is refused; the same
+// content is refused; the same
 // bytes at a contained path are admitted, the correction records the digest
 // it checked, and the chained path corrects back the same way.
 const relocated = "docs/verifications/WO-099/sub/VER-002.md";
@@ -1031,10 +1016,7 @@ const secondResult = events().find(
 );
 assert.equal(secondResult.reportHash, `sha256:${hash(second)}`);
 mkdirSync(join(root, dirname(relocated)), { recursive: true });
-writeFileSync(
-  join(root, relocated),
-  "# Another report\n\n**Criterion 1:** unmet.\n",
-);
+writeFileSync(join(root, relocated), "# Another report\n\nAnother page.\n");
 refuse(
   /holds different bytes from the report ordinal \d+ judged \(sha256:[0-9a-f]{64}, ordinal \d+'s recorded report digest\); a verdict never rests on another report, and a different report takes its own judgment/,
   [
@@ -1580,9 +1562,7 @@ on101(["verification-result", "pass", ...agentFlags]);
 assert.equal(status("WO-101").latestVerdict, "pass");
 const finalBriefing101 = on101(["final-review"]);
 assert.ok(
-  finalBriefing101.includes(
-    `refuse a bare unknown.\n${finalReviewSentences}\n`,
-  ),
+  finalBriefing101.includes(`no program reads it.\n${finalReviewSentences}\n`),
   finalBriefing101,
 );
 assert.doesNotMatch(
@@ -1933,7 +1913,7 @@ const allMet = [
   "**Criterion 4:** met. Read.",
 ];
 const instead =
-  "record the criterion unmet with the reason instead \\(criterion lines: ";
+  "judge the criterion unmet in the phase's record, with the reason, instead";
 // The binding cases above recorded complete passing rows at this code
 // identity without a requiredSuites field; a plain claim stands on such a
 // row, so the gate-claim cases start at an identity that holds none.
@@ -2010,7 +1990,7 @@ const documentRow = (evidenceRef, extra = {}) =>
   });
 refuseOn(
   "WO-102",
-  /^error: Handoff document row missing or failed at the current code identity \S+; run npm run test:docs once after the last document edit, then complete again, or record the criterion unmet with the reason instead/m,
+  /^error: Handoff document row missing or failed at the current code identity \S+; run npm run test:docs once after the last document edit, then complete again, or judge the criterion unmet in the phase's record, with the reason, instead/m,
   completeAgent,
 );
 recordGateChecks(root, [documentRow("host-gate:docs:failed", { exitCode: 1 })]);
@@ -2025,7 +2005,7 @@ assert.equal(recordedGates.status, 0, recordedGates.stderr);
 assert.doesNotMatch(recordedGates.stdout, /Running npm run test:docs/);
 assert.match(
   recordedGates.stdout,
-  /^WO-102 is ready for verification\. Handoff ledger: 4 met, 0 unmet\.$/m,
+  /^WO-102 is ready for verification\. Handoff record: 4 met, 0 unmet\.$/m,
 );
 const gateEvent = events("WO-102").at(-1);
 assert.equal(gateEvent.type, "ImplementationReady");
@@ -2069,7 +2049,7 @@ assert.doesNotMatch(
 assert.deepEqual(events("WO-103").at(-1).unmetCriteria, ["1", "2", "3"]);
 assert.match(
   unmetRun.stdout,
-  /^WO-103 is ready for verification\. Handoff ledger: 1 met, 3 unmet \(criteria 1, 2, 3\)\.$/m,
+  /^WO-103 is ready for verification\. Handoff record: 1 met, 3 unmet \(criteria 1, 2, 3\)\.$/m,
 );
 // A verifier may judge met what the executor recorded unmet; the final
 // review is then told what the executor recorded, with both routes.
@@ -2087,8 +2067,12 @@ recordGateChecks(root, [
     requiredSuites: ["build", "alpha", "stub-machinery"],
   }),
 ]);
+// The verifier writes its record before the document gate, whose row binds
+// the tree that holds it.
+const pass103 = ["verification-result", "pass", ...agentFlags];
+writeRecord([...pass103, "--work-order", "WO-103"]);
 recordGateChecks(root, [documentRow("host-gate:docs-103")]);
-on("WO-103")(["verification-result", "pass", ...agentFlags]);
+on("WO-103")(pass103);
 const finalBriefing103 = on("WO-103")(["final-review"]);
 assert.ok(finalBriefing103.includes(finalReviewSentences));
 assertUnmetRoutes(finalBriefing103, "WO-103", ["1", "2", "3"]);
@@ -2114,7 +2098,7 @@ on("WO-102")(["verification-result", "fail", ...agentFlags]);
 const fixBriefing102 = on("WO-102")(["fix"]);
 assert.ok(
   fixBriefing102.includes(
-    `read both artifacts. ${repairSentence}${ledgerSentence("WO-102", "repair-complete")}`,
+    `read both artifacts. ${repairSentence}${ledgerSentence("WO-102", "repair-complete", 2)}`,
   ),
   fixBriefing102,
 );
@@ -2289,6 +2273,7 @@ const failVerification = (id, kind) => {
   report(`docs/verifications/${id}/VER-001.md`, [
     "**Criterion 1:** unmet.",
     "**Criterion 2:** met.",
+    "**Criterion 3:** unmet.",
   ]);
   if (kind) {
     const { run } = damaged(
@@ -2315,7 +2300,7 @@ failVerification("WO-107");
 sparedCase("WO-107", "repair-complete", allMet, "not json");
 rmSync(stubRunner);
 // An order file whose criteria cannot be read records with one advisory and
-// no ledger field, as before this rule.
+// no unmet list, as before this rule.
 writeFileSync(
   join(root, "docs/work-orders/WO-105-plain.md"),
   "# WO-105 — plain fixture\n\n**Model:** any capable model.\n**Effort:** executor any; verifier any; reviewer any.\n\n**Objective:** fixture without a criteria list.\n",
@@ -2332,7 +2317,7 @@ assert.equal(unreadCriteria.status, 0, unreadCriteria.stderr);
 assert.equal(
   (
     unreadCriteria.stderr.match(
-      /^Advisory: docs\/work-orders\/WO-105-plain\.md declares no numbered acceptance criteria this completion can read; docs\/evidence\/WO-105\/handoff\.md is not checked\.$/gm,
+      /^Advisory: docs\/work-orders\/WO-105-plain\.md declares no numbered acceptance criteria this completion can read; the criteria of docs\/evidence\/WO-105\/handoff-1\.json are not checked against it\.$/gm,
     ) ?? []
   ).length,
   1,
@@ -3731,10 +3716,10 @@ process.stdout.write("off-ramp fixtures passed\n");
 
 // Criteria judge the product (WO-249). A criterion no candidate can meet as
 // written is recorded defective by class by the verifier or the reviewer and
-// never the executor; a report line citing the record is judged against it
-// and against the criterion's current text; a retraction undoes a waiver or a
-// defect record; a reopened handoff returns the order to the phase it left;
-// and a fail names the criterion or the finding it failed on.
+// never the executor. A judgment must agree with the cited record and the
+// criterion's current text. A retraction undoes a waiver or defect record.
+// Reopening a handoff returns the order to the phase it left. A failed
+// judgment names the criterion or finding it failed on.
 const criteriaSession = (name, role, id) => {
   const directory = join(root, "docs/control/local/harness");
   mkdirSync(directory, { recursive: true });
@@ -3791,9 +3776,8 @@ const withAdvisory = (id, args, env) => {
   act(["implementation-ready", ...agentFlags]);
   const handoffOrdinal = events(id).length;
 
-  // Criterion 4: a reopened handoff returns to the phase the handoff left,
-  // clears the recorded unmet criteria, and the next completion records a
-  // fresh ledger timed from the reopening.
+  // Reopening clears the unmet criteria. The next handoff has its own
+  // record and the new attempt is timed from the reopening.
   const reopenCapture = capture(
     "reopen-handoff",
     "Operator: I widened WO-120 after its handoff; reopen it.\n",
@@ -4015,8 +3999,8 @@ const withAdvisory = (id, args, env) => {
   act(defect(), verifierSession);
   const recorded = events(id).length;
 
-  // The report line is judged against the record: its class, its ordinal,
-  // its paragraph and the criterion's current text.
+  // The judgment is compared with the defect record: its class, its
+  // ordinal, its evidence and the criterion's current text.
   const met = ["**Criterion 1:** met.", "**Criterion 2:** met."];
   report(ver, [...met, defective(recorded, ` ${evidence}`, "later-phase")]);
   refuseOn(
@@ -4038,33 +4022,15 @@ const withAdvisory = (id, args, env) => {
   refuseOn(
     id,
     new RegExp(
-      `criterion 3 names defect record ordinal ${recorded} with an empty paragraph`,
+      `criterion 3 names defect record ordinal ${recorded} with no evidence; its evidence states the judge's own grounds for the class`,
     ),
     ["verification-result", "pass", ...agentFlags],
   );
-  // A report's header field in the paragraph is never the judge's evidence,
-  // in any case, as a list item or a quotation, with the colon inside or
-  // outside the emphasis.
-  for (const field of [
-    "**Verdict:** pass",
-    "1. **Verdict:** pass.",
-    "**Verdict**: pass.",
-    "> **Process Cost:** unknown",
-  ]) {
-    report(ver, [...met, defective(recorded, ""), field]);
-    refuseOn(
-      id,
-      new RegExp(
-        `criterion 3 names defect record ordinal ${recorded} with an empty paragraph`,
-      ),
-      ["verification-result", "pass", ...agentFlags],
-    );
-  }
   report(ver, [...met, "**Criterion 3:** unmet."]);
   refuseOn(
     id,
     new RegExp(
-      `criterion 3 is recorded defective \\(bookkeeping\\) by ordinal ${recorded}; record it as \`\\*\\*Criterion 3:\\*\\* unmet, defective \\(bookkeeping\\) by ${recorded}\``,
+      `criterion 3 is recorded defective \\(bookkeeping\\) by ordinal ${recorded}; judge it "defective" with "class": "bookkeeping", "ordinal": ${recorded} and your evidence`,
     ),
     ["verification-result", "pass", ...agentFlags],
   );
@@ -4098,27 +4064,14 @@ const withAdvisory = (id, args, env) => {
     ),
     ["verification-result", "pass", ...agentFlags],
   );
-  // A pass with the defective line records, its summary line standing on the
-  // detailed line's evidence; a pass without a findings block advises as
-  // before and records all the same.
-  report(
-    ver,
-    [...met, defective(amended, ""), "", "## Detail", "", defective(amended)],
-    { findings: null },
-  );
-  const passed = withAdvisory(id, [
-    "verification-result",
-    "pass",
-    ...agentFlags,
-  ]);
-  assert.match(
-    passed.stderr,
-    /Advisory: docs\/verifications\/WO-120\/VER-001\.md: the report has no findings block; the verification result records all the same\./,
-  );
+  // A pass that judges the criterion defective by its standing record, with
+  // the judge's evidence, records.
+  report(ver, [...met, defective(amended)]);
+  act(["verification-result", "pass", ...agentFlags]);
   assert.equal(status(id).latestVerdict, "pass");
 
-  // Criterion 2: the final review confirms the record on the same line with
-  // its own evidence, or disputes it in a fail; a met line stands over it.
+  // Criterion 2: the final review confirms the record with its own
+  // evidence, or disputes it in a fail; a met judgment stands over it.
   const finalBriefing = act(["final-review"]);
   assert.doesNotMatch(
     finalBriefing,
@@ -4126,7 +4079,7 @@ const withAdvisory = (id, args, env) => {
     "a criterion the record holds defective needs no route",
   );
   const final = `docs/final-reviews/${id}/FINAL-001.md`;
-  report(final, met);
+  report(final, met, { whole: true });
   refuseOn(
     id,
     new RegExp(
@@ -4138,7 +4091,7 @@ const withAdvisory = (id, args, env) => {
   refuseOn(
     id,
     new RegExp(
-      `criterion 3 names defect record ordinal ${amended} with an empty paragraph`,
+      `criterion 3 names defect record ordinal ${amended} with no evidence`,
     ),
     ["final-review-result", "pass", ...agentFlags],
   );
@@ -4148,7 +4101,7 @@ const withAdvisory = (id, args, env) => {
   ]);
   refuseOn(
     id,
-    /or, finding it judgeable, fail with a blocking finding whose basis names criterion 3/,
+    /or, finding it judgeable, fail with a blocking finding whose ground names criterion 3/,
     ["final-review-result", "fail", ...agentFlags],
   );
   const reproduction = `docs/evidence/${id}/final-001-criterion-3.md`;
@@ -4164,7 +4117,7 @@ const withAdvisory = (id, args, env) => {
           route: "blocking",
           class: "escape",
           summary: "Criterion 3 names a behavior and is unmet.",
-          basis: { criterion: "3" },
+          ground: { criterion: "3" },
           reproduction,
         },
       ],
@@ -4212,11 +4165,15 @@ const withAdvisory = (id, args, env) => {
     "**Criterion 3:** met. It holds.",
   ]);
   act(["final-review-result", "pass", ...agentFlags]);
-  assert.equal(status(id).phase, "closed", "a met line stands over the record");
+  assert.equal(
+    status(id).phase,
+    "closed",
+    "a met judgment stands over the record",
+  );
 }
 
-// Criterion 5: a fail names an unmet criterion or a blocking finding, in a
-// readable findings block; a blocking entry's basis and reproduction advise.
+// Criterion 5: a fail names an unmet criterion or a blocking finding, and a
+// blocking finding names its ground and its reproduction.
 {
   const id = "WO-121";
   criteriaOrder(id, "Three.");
@@ -4233,22 +4190,7 @@ const withAdvisory = (id, args, env) => {
   report(ver, met);
   refuseOn(
     id,
-    /a fail names an unmet criterion or a blocking finding: every criterion line here is met, waived or defective, and the findings block lists no blocking entry/,
-    ["verification-result", "fail", ...agentFlags],
-  );
-  report(ver, met, { findings: null });
-  refuseOn(
-    id,
-    /a fail names its basis in the findings block, and the report has no findings block/,
-    ["verification-result", "fail", ...agentFlags],
-  );
-  writeFileSync(
-    join(root, ver),
-    `${readFileSync(join(root, ver), "utf8")}\n<!-- dotln-findings:start -->\n[{"id": "F1",\n<!-- dotln-findings:end -->\n`,
-  );
-  refuseOn(
-    id,
-    /a fail names its basis in the findings block, and the findings block is not valid JSON/,
+    /a fail names an unmet criterion or a blocking finding: every criterion here is met, waived or defective, and findings lists no blocking entry/,
     ["verification-result", "fail", ...agentFlags],
   );
   const reproduction = `docs/evidence/${id}/ver-001-regression.md`;
@@ -4264,7 +4206,7 @@ const withAdvisory = (id, args, env) => {
         route: "blocking",
         class: "escape",
         summary: "The change broke the status read main had.",
-        basis: { regression: "status --json read the order on main" },
+        ground: { regression: "status --json read the order on main" },
         reproduction,
       },
     ],
@@ -4284,66 +4226,72 @@ const withAdvisory = (id, args, env) => {
   criteriaHandoff(id, act, "met. Three holds.");
   act(["implementation-ready", ...agentFlags]);
   act(["verify"]);
-  report(
-    `docs/verifications/${id}/VER-001.md`,
-    ["**Criterion 1:** met.", "**Criterion 2:** met.", "**Criterion 3:** met."],
+  const ver = `docs/verifications/${id}/VER-001.md`;
+  const met = [
+    "**Criterion 1:** met.",
+    "**Criterion 2:** met.",
+    "**Criterion 3:** met.",
+  ];
+  const ungrounded = [
     {
-      findings: [
-        {
-          id: "F1",
-          route: "blocking",
-          class: "escape",
-          summary: "A blocking finding with no basis.",
-        },
-        {
-          id: "F2",
-          route: "blocking",
-          class: "escape",
-          summary: "A basis naming an undeclared criterion.",
-          basis: { criterion: "9" },
-          reproduction: "docs/evidence/WO-122/absent.md",
-        },
-        {
-          id: "F3",
-          route: "blocking",
-          class: "escape",
-          summary: "A numeric basis naming a criterion the report judges met.",
-          basis: { criterion: 3 },
-          reproduction: "docs/evidence/WO-122/repro.md",
-        },
-      ],
+      id: "F1",
+      route: "blocking",
+      class: "escape",
+      summary: "A blocking finding with no ground.",
     },
-  );
+    {
+      id: "F2",
+      route: "blocking",
+      class: "escape",
+      summary: "A ground naming an undeclared criterion.",
+      ground: { criterion: "9" },
+      reproduction: "docs/evidence/WO-122/absent.md",
+    },
+    {
+      id: "F3",
+      route: "blocking",
+      class: "escape",
+      summary: "A numeric ground naming a criterion the record judges met.",
+      ground: { criterion: 3 },
+      reproduction: "docs/evidence/WO-122/repro.md",
+    },
+  ];
+  report(ver, met, { findings: ungrounded });
   mkdirSync(join(root, "docs/evidence/WO-122"), { recursive: true });
   writeFileSync(join(root, "docs/evidence/WO-122/repro.md"), "Repro.\n");
-  const advised = withAdvisory(id, [
-    "verification-result",
-    "fail",
-    ...agentFlags,
-  ]);
-  assert.match(
-    advised.stderr,
-    /Advisory: docs\/verifications\/WO-122\/VER-001\.md: blocking finding F1 has no basis \("basis": \{"criterion": "<id>"\} or \{"regression": "<the behavior main had>"\} and a "reproduction" path\) and no reproduction path under docs\/evidence\/WO-122\/; blocking finding F2 has/,
+  // The fixture is no exported instance, so the stop refuses: the result
+  // names each finding's missing ground or reproduction and records nothing.
+  const refused = refuseOn(
+    id,
+    /docs\/verifications\/WO-122\/VER-001\.json: blocking finding F1 has no ground \(\{"criterion": "<id>"\}, [^)]*\) and no reproduction \(a file under docs\/evidence\/WO-122\/\); blocking finding F2 has/,
+    ["verification-result", "fail", ...agentFlags],
   );
   assert.match(
-    advised.stderr,
-    /blocking finding F2 has a basis criterion 9 the order does not declare and a reproduction docs\/evidence\/WO-122\/absent\.md that is not a file; blocking finding F3 has a basis criterion 3 the report judges met; the result records all the same\n/,
+    refused,
+    /blocking finding F2 has a ground criterion 9 the order does not declare and a reproduction docs\/evidence\/WO-122\/absent\.md that is not a file; blocking finding F3 has a ground criterion 3 the record judges met\. This is stop finding-ground, which protects a judgment's basis/,
   );
+  assert.equal(status(id).phase, "verifying");
+  // One grounded blocking finding, with its reproduction, records the fail.
+  report(ver, met, {
+    findings: [
+      {
+        ...ungrounded[0],
+        ground: { openFailure: "a wrong pass was admitted" },
+        reproduction: "docs/evidence/WO-122/repro.md",
+      },
+    ],
+  });
+  act(["verification-result", "fail", ...agentFlags]);
   assert.equal(status(id).phase, "needs-fix");
-  assert.ok(
-    events(id)
-      .at(-1)
-      .evidence.advisories.some((line) =>
-        line.includes("blocking finding F1 has no basis"),
-      ),
-    "the advisory rides on the recorded result",
-  );
+  assert.deepEqual(events(id).at(-1).returned.findings, [
+    { id: "F1", basis: { openFailure: "a wrong pass was admitted" } },
+  ]);
 }
 
 // One record judges a criterion: a waiver refuses a defect record until the
 // operator's retraction undoes it, a record the amended text replaced no
 // longer stands to retract, and a criterion a planning pass struck is judged
-// by no report, so a pass carries no line for its standing record.
+// by no record, so a pass carries no entry for its standing defect record.
 {
   const id = "WO-123";
   const path = `docs/work-orders/${id}-criteria.md`;
@@ -4430,7 +4378,7 @@ const withAdvisory = (id, args, env) => {
   assert.deepEqual(
     status(id).defectiveCriteria.map(({ ordinal }) => ordinal),
     [standing],
-    "the struck criterion's record stands; no report judges it",
+    "the struck criterion's record stands; no judgment's record judges it",
   );
 }
 
@@ -4453,56 +4401,6 @@ const withAdvisory = (id, args, env) => {
       ...waiverCapture,
       ...operator,
     ],
-  );
-}
-
-// Criterion 6: a heading inside a fenced example does not end a judgment's
-// paragraph, so a citation after the fence still belongs to the judgment.
-{
-  const [judgment] = criterionJudgments(
-    [
-      "**Criterion 1:** met. The example below holds.",
-      "",
-      "```md",
-      "## A heading inside the example",
-      "```",
-      "",
-      "Receipt: docs/evidence/WO-247/live-drive-attempt-4.json.",
-      "",
-      "## The next section",
-      "",
-      "Not this judgment's.",
-    ].join("\n"),
-  );
-  assert.match(judgment.paragraph, /live-drive-attempt-4\.json/);
-  // The report's findings block ends a paragraph too: it is never read as
-  // the evidence a defective line carries.
-  const [beforeBlock] = criterionJudgments(
-    [
-      "**Criterion 3:** unmet, defective (bookkeeping) by 4.",
-      "",
-      "<!-- dotln-findings:start -->",
-      "[]",
-      "<!-- dotln-findings:end -->",
-    ].join("\n"),
-  );
-  assert.equal(beforeBlock.evidence, false);
-  // A plain "Subject:" line is the judge's evidence; the bold header field
-  // a report carries is not.
-  const evidenceOf = (line) =>
-    criterionJudgments(
-      `**Criterion 3:** unmet, defective (bookkeeping) by 4.\n${line}`,
-    )[0].evidence;
-  assert.equal(
-    evidenceOf("Subject: a byte count of the briefing, not a behavior."),
-    true,
-  );
-  assert.equal(evidenceOf("**Subject:** WO-249"), false);
-  assert.equal(beforeBlock.defectiveBy, 4);
-  assert.equal(beforeBlock.defectClass, "bookkeeping");
-  assert.doesNotMatch(
-    judgment.paragraph,
-    /A heading inside the example|Not this judgment's/,
   );
 }
 
@@ -4539,12 +4437,23 @@ const withAdvisory = (id, args, env) => {
   git(main, "remote", "add", "origin", origin);
   git(main, "push", "-q", "origin", "main");
   git(main, "worktree", "add", "-q", "-b", "wo-124", order, "main");
-  const run = (checkout, args, env = {}) =>
-    spawnSync(
+  // What this repository's cases have chosen for the records their
+  // completions read, as the suite's own choices are kept above.
+  const closedChoices = { reports: {}, orders: {} };
+  const run = (checkout, args, env = {}) => {
+    if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+      phaseRecordFixture([...args, "--work-order", id], {
+        resume: join(checkout, "scripts/resume.mjs"),
+        cwd: checkout,
+        env: { ...baseEnv, ...env },
+        choices: closedChoices,
+      });
+    return spawnSync(
       process.execPath,
       [join(checkout, "scripts/resume.mjs"), ...args, "--work-order", id],
       { cwd: checkout, encoding: "utf8", env: { ...baseEnv, ...env } },
     );
+  };
   const ok = (checkout, args, env) => {
     const result = run(checkout, args, env);
     assert.equal(result.status, 0, `${args.join(" ")}: ${result.stderr}`);
@@ -4586,30 +4495,26 @@ const withAdvisory = (id, args, env) => {
     );
     return { CLAUDE_CODE_SESSION_ID: name };
   })();
-  const reportIn = (path, lines) =>
-    write(
-      order,
-      path,
-      [
-        "# Report",
-        "",
-        `**Actor attestation:** ${JSON.stringify(agent)}`,
-        "**Process cost:** unknown; cause no-session",
-        "",
-        ...lines,
-        ...findingsBlock([]),
-        "",
-      ].join("\n"),
-    );
+  const reportIn = (path, lines) => {
+    write(order, path, "# Report\n\nA person reads this report.\n");
+    closedChoices.reports[path] = judgmentChoices(lines, id);
+  };
   const met = ["**Criterion 1:** met.", "**Criterion 2:** met."];
   // One pass through the lifecycle to closed, criterion 3 recorded
   // defective (contradiction) by the verifier and confirmed by the review.
   const close = (round) => {
-    write(
-      order,
-      `docs/evidence/${id}/handoff.md`,
-      `# Handoff\n\n**Criterion 1:** met. One.\n**Criterion 2:** met. Two.\n**Criterion 3:** unmet. Contradiction: it cannot hold with criterion 2.\n`,
-    );
+    closedChoices.orders[id] = {
+      fields: {
+        criteria: judgedAs(
+          [
+            "**Criterion 1:** met. One.",
+            "**Criterion 2:** met. Two.",
+            "**Criterion 3:** unmet. Contradiction: it cannot hold with criterion 2.",
+          ],
+          id,
+        ),
+      },
+    };
     ok(order, [
       round === 1 ? "implementation-ready" : "repair-complete",
       ...agentFlags,

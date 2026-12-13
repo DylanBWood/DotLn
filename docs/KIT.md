@@ -2671,8 +2671,8 @@ when it breaks an acceptance criterion or a behavior `main` had.
 **Round 3**, only when round 2's fixes changed code, is one combined worker
 over the remaining delta.
 
-Then no reviewer runs. The executor judges what is left, and the handoff's
-`self-review:` line records the rounds and the unreviewed lines.
+Then no reviewer runs. The executor judges what is left, and the handoff
+record's `selfReview` field records the rounds and the unreviewed lines.
 
 Rules that hold in every round:
 
@@ -2690,7 +2690,7 @@ Three cases run differently:
 - **A repair after a failed complete run takes no round.** The run that
   failed judges its own repair. The next complete run is started with
   `--keep-going`, so that one run names every suite that still fails, and
-  the handoff's review line counts the repair's changed lines as
+  the handoff record's `selfReview` counts the repair's changed lines as
   unreviewed.
 - **An order whose execution plan is divided into parts runs its ladder a
   part at a time.** A part's ladder
@@ -5046,9 +5046,9 @@ can settle it.
 | A retraction, which undoes a waiver or defect record | From the operator's captured words | `npm run resume -- retract <ordinal> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>` |
 | A reopened handoff | The operator widened a handoff, and it returns to its phase | `npm run resume -- reopen-handoff` |
 
-- A defective criterion is judged
-  `**Criterion <id>:** unmet, defective (<class>) by <ordinal>` with the
-  judge's evidence, and the order goes on without a waiver.
+- A defective criterion is judged in the phase's record (below) as
+  `{"id": "<id>", "judgment": "defective", "class": "<class>", "ordinal": <ordinal>}`
+  with the judge's evidence, and the order goes on without a waiver.
 - `release prepare` names each defective or waived criterion above a
   launchpad order's stored pull-request body's process table for the
   operator to read before merging, and the final review's pass refuses lines
@@ -5058,11 +5058,25 @@ can settle it.
 - A retraction returns a closed order whose pull request is unmerged to
   repair.
 
-A failed verification or final review needs a readable findings block (`[]`
-when empty) and names what it failed on: a plain
-`**Criterion <id>:** unmet` line, or a blocking entry in the block with its
-`basis` and `reproduction`. An entry without them prints one advisory and
-records, and a fail with no readable block is refused.
+A verification, a final review and a handoff each end with a `PhaseResult`
+record. The dispatch briefing prints the path and fields for this JSON
+file. `VER-NNN.json` and `FINAL-NNN.json` sit beside their Markdown reports,
+which explain the judgment to people. A handoff's `handoff-<n>.json` is in
+the order's evidence directory.
+
+If the record is missing or the command cannot parse its JSON, the refusal
+shows the path and all fields. For a validation error, correct the named
+problem and retry. Run `npm run resume -- briefing` for the full field list.
+After acceptance, keep the files unchanged. A retry of the same judgment
+with the same actor and verdict checks the JSON record's digest and returns
+the existing result on a match.
+[Retry and refusal checks](evidence/WO-301/decisions.md#wo-301-d034--explain-judgment-retries-and-record-refusals "Core evidence")
+
+A failed verification or final review names what it failed on: a criterion
+judged `unmet`, or a blocking entry in `findings` (`[]` when empty) with its
+`ground` and `reproduction`. A blocking entry without them meets the stop
+`finding-ground` ([Stops](#stops)): here it prints one advisory and records,
+and `"stops": {"finding-ground": "refuse"}` makes it a refusal.
 
 ### Retention windows
 

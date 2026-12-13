@@ -30,6 +30,7 @@ import {
   shape,
 } from "./lib/writing-worker-probe.mjs";
 import { subagentProbe } from "./lib/subagent-probe.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import {
   readSubagentStops,
   subagentStopProbe,
@@ -527,6 +528,16 @@ test("WO-146 operator qualification uses real fixture transitions, fresh identit
     assert.equal(result.status, 0, `${args.join(" ")}: ${result.stderr}`);
     return result.stdout;
   };
+  // A completion reads the record its role wrote before it.
+  const complete = (args, choices = {}) => {
+    phaseRecordFixture(args, {
+      resume: join(directory, "scripts/resume.mjs"),
+      cwd: directory,
+      env,
+      choices,
+    });
+    return run(...args);
+  };
   const actor = {
     harness: "copilot-cli",
     harnessVersion: "1.0.86",
@@ -562,43 +573,43 @@ test("WO-146 operator qualification uses real fixture transitions, fresh identit
         "fixture/add.mjs",
         "export const add = (left, right) => left + right;\n",
       );
-      run(step === 0 ? "implementation-ready" : "repair-complete", ...flags);
+      complete([
+        step === 0 ? "implementation-ready" : "repair-complete",
+        ...flags,
+      ]);
     } else {
       run("verify");
-      const report = `docs/verifications/WO-999/VER-${step === 1 ? "001" : "002"}.md`;
       write(
         directory,
-        report,
-        [
-          "# Synthetic qualification verifier",
-          `**Actor attestation:** ${JSON.stringify(actor)}`,
-          "**Process cost:** unknown; cause harness-no-readback",
-          step === 1
-            ? "WO-146 planted fixture defect: fixture/add.mjs fails at import."
-            : "Fixture assertions pass.",
-          // A failed verification names its basis in its findings block
-          // (WO-249): here the planted defect, a regression main lacked.
-          ...(step === 1
-            ? [
-                "",
-                "<!-- dotln-findings:start -->",
-                JSON.stringify([
-                  {
-                    id: "F1",
-                    route: "blocking",
-                    class: "escape",
-                    summary: "fixture/add.mjs fails at import.",
-                    basis: { regression: "fixture/add.mjs imported on main" },
-                    reproduction: "docs/evidence/WO-999/fixture-add.md",
-                  },
-                ]),
-                "<!-- dotln-findings:end -->",
-              ]
-            : []),
-          "",
-        ].join("\n"),
+        `docs/verifications/WO-999/VER-${step === 1 ? "001" : "002"}.md`,
+        "# Synthetic qualification verifier\n\nA person reads this report.\n",
       );
-      run("verification-result", step === 1 ? "fail" : "pass", ...flags);
+      // A failed verification's record names its finding and that finding's
+      // ground (WO-249): here the planted defect, a regression main lacked.
+      // The qualification reads the defect's name from the record.
+      write(
+        directory,
+        "docs/evidence/WO-999/fixture-add.md",
+        "fixture/add.mjs fails at import.\n",
+      );
+      complete(
+        ["verification-result", step === 1 ? "fail" : "pass", ...flags],
+        step === 1
+          ? {
+              findings: [
+                {
+                  id: "F1",
+                  route: "blocking",
+                  class: "escape",
+                  summary:
+                    "WO-146 planted fixture defect: fixture/add.mjs fails at import.",
+                  ground: { regression: "fixture/add.mjs imported on main" },
+                  reproduction: "docs/evidence/WO-999/fixture-add.md",
+                },
+              ],
+            }
+          : {},
+      );
     }
     const sessionId = `private-fixture-session-${step}`;
     write(

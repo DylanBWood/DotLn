@@ -20,6 +20,8 @@ import {
   recordGateChecks,
 } from "./lib/gate-evidence.mjs";
 import { readIndex } from "./work-orders.mjs";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 const fixtureGitOptions = {
   maxBuffer: 16 * 1024 * 1024,
   onFailure: (result) =>
@@ -34,6 +36,7 @@ await test("test-concurrent-control", async (t) => {
     command,
     write,
     commit,
+    phaseRecord,
     resume,
     status,
     actor,
@@ -123,7 +126,21 @@ await test("test-concurrent-control", async (t) => {
         );
       };
 
-      resume = (root, args) => command(root, "resume", args);
+      // The record a role ends its phase with, for the completion `args`
+      // names in `root`; any other command has none.
+      phaseRecord = (root, args) => {
+        if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+          phaseRecordFixture(args, {
+            resume: join(root, "scripts/resume.mjs"),
+            cwd: root,
+          });
+      };
+
+      // A completion reads the record its role wrote before it.
+      resume = (root, args) => {
+        phaseRecord(root, args);
+        return command(root, "resume", args);
+      };
 
       status = (root, args = []) =>
         JSON.parse(resume(root, ["status", "--json", ...args]));
@@ -151,7 +168,7 @@ await test("test-concurrent-control", async (t) => {
         write(
           root,
           `docs/${kind === "VER" ? "verifications" : "final-reviews"}/${id}/${kind}-001.md`,
-          `# ${kind}-001 fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+          `# ${kind}-001 fixture\n\nA person reads this report.\n`,
         );
 
       closeOrder = (root, id, version) => {
@@ -166,6 +183,8 @@ await test("test-concurrent-control", async (t) => {
           "README.md",
           `# Fixture\n\n<!-- DOTLN-RELEASE-BEGIN -->\nThis source prepares DotLn \`${version}\`.\n<!-- DOTLN-RELEASE-END -->\n`,
         );
+        // The review's record is part of the tree its gate row names.
+        phaseRecord(root, ["final-review-result", "pass", ...actorArgs]);
         runGit(root, ["add", "."], { ...fixtureGitOptions, cwd: root });
         recordGateChecks(root, [
           {

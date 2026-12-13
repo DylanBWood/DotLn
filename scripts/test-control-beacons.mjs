@@ -17,6 +17,8 @@ import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseWorktrees, runGit } from "./lib/git.mjs";
 import { classifyIgnoredMaterial } from "./lib/paths.mjs";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import {
   installBeaconFixture,
   snapshotBeacons,
@@ -70,6 +72,7 @@ await test("test-control-beacons", async (t) => {
     activeWrongScope,
     controlLog,
     record,
+    phaseRecord,
     publicDir;
   await t.test(
     "three-worktree metadata constellation (opaque fixture addresses shortened here):",
@@ -140,7 +143,18 @@ await test("test-control-beacons", async (t) => {
       call = (cwd, tool, args) =>
         run(cwd, process.execPath, [join(cwd, `scripts/${tool}.mjs`), ...args]);
 
-      resume = (cwd, args) => ok(call(cwd, "resume", args));
+      // A completion reads the record its role wrote before it.
+      phaseRecord = (cwd, args) => {
+        if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+          phaseRecordFixture(args, {
+            resume: join(cwd, "scripts/resume.mjs"),
+            cwd,
+          });
+      };
+      resume = (cwd, args) => {
+        phaseRecord(cwd, args);
+        return ok(call(cwd, "resume", args));
+      };
 
       status = (cwd) => JSON.parse(resume(cwd, ["status", "--json"]));
 
@@ -383,6 +397,7 @@ await test("test-control-beacons", async (t) => {
       // Projection failure is loud but cannot reverse an already-appended transition.
       publicDir = controlBeaconDirectory(root);
 
+      phaseRecord(root, ["implementation-ready", ...actor]);
       chmodSync(publicDir, 0o500);
       try {
         const result = call(root, "resume", ["implementation-ready", ...actor]);

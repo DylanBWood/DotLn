@@ -47,6 +47,10 @@ export const machinerySources = {
     defaultDocRelative("docs", "OPERATOR.md"),
   ],
   "launchpad-planning": [
+    // A phase's record, which each completion of the suite's lifecycles
+    // reads, and the fixture that writes one.
+    "scripts/lib/phase-result.mjs",
+    "scripts/lib/phase-result-fixture.mjs",
     "scripts/features.mjs",
     "scripts/lib/rule-inventory.mjs",
     "scripts/lib/feature-registry.mjs",
@@ -125,6 +129,10 @@ export const machinerySources = {
     "scripts/test-fixture-temp-root.sh",
   ],
   "harness-probe": [
+    // A phase's record, which the qualification's completions read, and the
+    // fixture that writes one.
+    "scripts/lib/phase-result.mjs",
+    "scripts/lib/phase-result-fixture.mjs",
     "scripts/meta.mjs",
     "scripts/features.mjs",
     "scripts/lib/rule-inventory.mjs",
@@ -165,6 +173,10 @@ export const machinerySources = {
     "packages/skeleton/src/worker-models.mjs",
   ],
   "harness-fixtures": [
+    // A phase's record, which each completion of the suite's lifecycles
+    // reads, and the fixture that writes one.
+    "scripts/lib/phase-result.mjs",
+    "scripts/lib/phase-result-fixture.mjs",
     // The table of stops, whose levels the emitted hooks carry and whose
     // rows the cases of a hook's answers read.
     "packages/skeleton/src/stops.mjs",
@@ -623,6 +635,10 @@ export const machinerySources = {
     "scripts/lib/target-worktree-fixture.mjs",
   ],
   "process-debt": [
+    // A phase's record, which each completion of the suite's lifecycles
+    // reads, and the fixture that writes one.
+    "scripts/lib/phase-result.mjs",
+    "scripts/lib/phase-result-fixture.mjs",
     // A Codex spawn's preamble is read through the launcher (WO-276).
     "scripts/lib/worker-launch.mjs",
     "packages/skeleton/src/worker-catalog.mjs",

@@ -34,7 +34,6 @@ import { appendEvent } from "../packages/kernel/dist/src/index.js";
 import {
   git,
   recordTreeSnapshot,
-  actor,
   actorArgs,
   profile,
   fixture,
@@ -265,7 +264,16 @@ test("target records preserve reviewed reports, refuse changed inputs and publis
       .at(-1);
     assert.equal(event.parent, reviewed);
     assert.equal(event.root, "docs");
-    assert.equal(event.records.length, 4);
+    // The order, its decisions and its two reports, and each judgment's
+    // record beside its report.
+    const phaseRecords = event.records.filter((row) =>
+      /\/(?:VER|FINAL)-001\.json$/u.test(row.path),
+    );
+    assert.deepEqual(
+      phaseRecords.map((row) => row.path.split("/").at(-1)).sort(),
+      ["FINAL-001.json", "VER-001.json"],
+    );
+    assert.equal(event.records.length, 6);
     assert.match(
       readFileSync(join(f.target, "docs/evidence/WO-999/decisions.md"), "utf8"),
       /<home>\/x/u,
@@ -300,8 +308,18 @@ test("target records preserve reviewed reports, refuse changed inputs and publis
     );
     const footer =
       /\n\nFiled from the launchpad .+ at commit ([0-9a-f]{40,64}), where this record's path was (\S+): its relative links resolve at that commit on the launchpad, whose order branch history the launchpad records publish pushes, and not in this repository\.\n$/u;
+    // A phase's record is filed as it is, so its copy hashes to the digest
+    // its completion bound; every other record takes the footer.
+    const boundDigests = readFileSync(segment, "utf8")
+      .trim()
+      .split("\n")
+      .map(JSON.parse)
+      .filter((row) => row.resultHash)
+      .map((row) => row.resultHash);
     for (const row of event.records)
-      assert.match(readFileSync(join(f.target, row.path), "utf8"), footer);
+      if (phaseRecords.includes(row))
+        assert.ok(boundDigests.includes(`sha256:${row.sha256}`), row.path);
+      else assert.match(readFileSync(join(f.target, row.path), "utf8"), footer);
     assert.ok(existsSync(join(f.orderRoot, f.order)));
     assert.ok(!existsSync(join(f.orderRoot, decisions)));
     assert.ok(!existsSync(reports.verification));
@@ -718,6 +736,8 @@ test("target records preserve reviewed reports, refuse changed inputs and publis
     let resolved = 0;
     const decisionsLinks = [];
     for (const row of event.records) {
+      // A phase's record is JSON with no footer and no link of its own.
+      if (phaseRecords.includes(row)) continue;
       const filed = readFileSync(join(f.target, row.path), "utf8");
       const [, commit, source] = footer.exec(filed);
       assert.equal(commit, recordsCommit, row.path);
@@ -1631,19 +1651,23 @@ test("target records resume interrupted commits and removals with literal docume
       eventsForOrder(control, "WO-999"),
     );
     for (const record of operation.binding.records) {
-      const { source } = sources.find((row) => row.path === record.path);
-      const filed = Buffer.concat([
-        readFileSync(join(f.orderRoot, source)),
-        Buffer.from(
-          provenanceFooterText(
-            "DotLn",
-            operation.binding.launchpadCommit,
-            source,
-            1,
-          ),
-          "utf8",
-        ),
-      ]);
+      const { source, kind } = sources.find((row) => row.path === record.path);
+      // A phase's record is filed as it is; a document takes the footer.
+      const bytes = readFileSync(join(f.orderRoot, source));
+      const filed = kind.endsWith("-result")
+        ? bytes
+        : Buffer.concat([
+            bytes,
+            Buffer.from(
+              provenanceFooterText(
+                "DotLn",
+                operation.binding.launchpadCommit,
+                source,
+                1,
+              ),
+              "utf8",
+            ),
+          ]);
       writeFileSync(targetRecordDestination(f.target, record.path), filed);
       record.sha256 = createHash("sha256").update(filed).digest("hex");
     }
@@ -2227,7 +2251,7 @@ test("WO-221 the draft form at verified pushes the working tree under a draft pu
     write(
       f.orderRoot,
       "records/verifications/WO-999/VER-001.md",
-      `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+      "# Verification fixture\n\nA person reads this report.\n",
     );
     f.ok(f.resume(["verification-result", "pass", ...actorArgs]));
     write(
@@ -2445,7 +2469,7 @@ test("WO-221 the draft form at verified pushes the working tree under a draft pu
     write(
       f.orderRoot,
       "records/final-reviews/WO-999/FINAL-001.md",
-      `# Final fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+      "# Final fixture\n\nA person reads this report.\n",
     );
     f.ok(f.resume(["final-review-result", "pass", ...actorArgs]));
     write(
@@ -2591,7 +2615,7 @@ test("WO-227 criteria 2 to 4: a target publication checks private terms on kit p
     write(
       f.orderRoot,
       "records/verifications/WO-999/VER-001.md",
-      `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+      "# Verification fixture\n\nA person reads this report.\n",
     );
     f.ok(f.resume(["verification-result", "pass", ...actorArgs]));
     const draft = (...extra) =>
@@ -2685,7 +2709,7 @@ test("WO-227 criteria 2 to 4: a target publication checks private terms on kit p
     write(
       f.orderRoot,
       "records/final-reviews/WO-999/FINAL-001.md",
-      `# Final fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+      "# Final fixture\n\nA person reads this report.\n",
     );
     f.ok(f.resume(["final-review-result", "pass", ...actorArgs]));
     write(
@@ -2828,7 +2852,7 @@ test("a private match spanning three Change rows refuses before draft publicatio
     write(
       f.orderRoot,
       "records/verifications/WO-999/VER-001.md",
-      `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+      "# Verification fixture\n\nA person reads this report.\n",
     );
     f.ok(f.resume(["verification-result", "pass", ...actorArgs]));
     const draft = (...extra) =>
@@ -3172,7 +3196,7 @@ const verifyDraftBaseFixture = (f) => {
   write(
     f.orderRoot,
     "records/verifications/WO-999/VER-001.md",
-    `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+    "# Verification fixture\n\nA person reads this report.\n",
   );
   f.ok(f.resume(["verification-result", "pass", ...actorArgs]));
   return () =>
@@ -3401,8 +3425,14 @@ test("target final publish excludes earlier records, exempts fetched-base paths 
       reviewed,
       records,
     ).split("\n");
-    assert.equal(fromMergeBase.length, 6);
-    assert.equal(fromParent.length, 4);
+    // The records commit holds the order, its decisions, its two reports and
+    // each judgment's record beside its report.
+    assert.equal(fromMergeBase.length, 8);
+    assert.equal(fromParent.length, 6);
+    assert.deepEqual(
+      fromParent.filter((path) => path.endsWith(".json")).length,
+      2,
+    );
     assert.ok(
       !fromParent.includes("reviewed.txt"),
       "the parent comparison would lose the reviewed change",

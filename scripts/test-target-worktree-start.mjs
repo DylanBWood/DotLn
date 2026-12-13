@@ -52,7 +52,6 @@ import {
 } from "./lib/gate-evidence.mjs";
 import {
   git,
-  actor,
   actorArgs,
   profile,
   fixture,
@@ -62,10 +61,6 @@ import {
   publicationSetup,
   launchpadCommands,
 } from "./lib/target-worktree-fixture.mjs";
-
-// A failed review names its basis in its findings block (WO-249).
-const failBasis =
-  '\n<!-- dotln-findings:start -->\n[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/WO-999/regression.md"}]\n<!-- dotln-findings:end -->\n';
 
 for (const scenario of [
   "remote advanced",
@@ -777,6 +772,9 @@ const closeoutPrinted = [
   documentGate,
 ];
 const names = (commands) => commands.map(({ command }) => command);
+// The command a briefing names beside the record's fields: it prints the
+// subject the record names, as the tree stands.
+const subjectRead = "scripts/resume.mjs briefing";
 // The checks a reader prints, by kind. A target session's spelling (the
 // launchpad's absolute script path, with DOTLN_LAUNCHPAD for its runner) and
 // the launchpad-relative spelling a completion records name the same check.
@@ -949,27 +947,35 @@ test("target briefings name a missing repository throughout dispatch and print l
       assert.match(result.stderr, /stale queue revision/u);
     };
     // The executor records the order's one criterion unmet.
-    write(
-      f.orderRoot,
-      "records/evidence/WO-999/handoff.md",
-      "**Criterion 1:** unmet. Not run in the fixture.\n\nself-review: found 0; fixed 0; recorded 0\n",
-    );
+    const unmet = {
+      criteria: {
+        1: { judgment: "unmet", evidence: ["Not run in the fixture."] },
+      },
+    };
     const execution = launchpadCommands(f, f.ok(f.resume(["briefing"])));
     assert.deepEqual(names(execution), [
       "scripts/resume.mjs implementation-ready",
+      subjectRead,
       "scripts/adjacent-work.mjs apply",
       documentGate,
       ...closeoutPrinted,
     ]);
+    // The read of the record's subject answers from the target worktree
+    // with the tree and the code identity the record names.
+    assert.match(
+      f.ok(execution[1].run()),
+      /^Subject: tree [0-9a-f]+; codeIdentity [0-9a-f]+$/mu,
+    );
     // The re-read the closeout selection names answers from the target
     // worktree with the same selection.
     assert.match(
-      f.ok(execution[3].run()),
+      f.ok(execution[4].run()),
       /Closeout checks owed as the order stands/u,
     );
-    queueRefuses(execution[1]);
+    queueRefuses(execution[2]);
     // The completion the execution briefing prints records from the target
-    // worktree as printed.
+    // worktree as printed, on the record the executor wrote before it.
+    f.record(["implementation-ready", ...actorArgs], unmet);
     f.ok(execution[0].run());
     missing(["verify"], "verifying");
     // The routes past the unmet criterion run from the target worktree as
@@ -982,34 +988,35 @@ test("target briefings name a missing repository throughout dispatch and print l
     ];
     const verification = launchpadCommands(f, f.ok(f.resume(["briefing"])));
     assert.deepEqual(names(verification), [
+      subjectRead,
       ...unmetRoutes,
       documentGate,
       ...closeoutPrinted,
     ]);
     // The defect route's class placeholder names no class, so it answers
     // from the launchpad's own script and records nothing.
-    const defect = verification[0].run();
+    const defect = verification[1].run();
     assert.notEqual(defect.status, 0);
     assert.match(
       defect.stderr,
       /defect refused: printed is not a defect class/u,
     );
-    const waive = verification[1].run();
+    const waive = verification[2].run();
     assert.notEqual(waive.status, 0);
     assert.match(
       waive.stderr,
       /waive requires --capture <path> naming an ignored capture under records\/intake\//u,
     );
-    const amend = verification[2].run();
+    const amend = verification[3].run();
     assert.notEqual(amend.status, 0);
     assert.match(amend.stderr, /usage: plan amend-order <WO-NNN>/u);
-    const recut = verification[3].run();
+    const recut = verification[4].run();
     assert.notEqual(recut.status, 0);
     assert.match(
       recut.stderr,
       /execution amendment requires a planning receipt/u,
     );
-    const report = `# Fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`;
+    const report = "# Fixture\n\nA person reads this report.\n";
     write(f.orderRoot, "records/verifications/WO-999/VER-001.md", report);
     f.ok(f.resume(["verification-result", "pass", ...actorArgs]));
     missing(["final-review"], "final-review");
@@ -1027,13 +1034,14 @@ test("target briefings name a missing repository throughout dispatch and print l
     );
     const printed = launchpadCommands(f, briefing);
     assert.deepEqual(names(printed), [
+      subjectRead,
       ...unmetRoutes,
       documentGate,
       "scripts/worktree.mjs integrate",
       ...postReviewCommands,
       ...closeoutPrinted,
     ]);
-    const [gate, , records, ...rest] = printed.slice(unmetRoutes.length);
+    const [gate, , records, ...rest] = printed.slice(unmetRoutes.length + 1);
     const publications = rest.slice(0, postReviewCommands.length - 1);
     assert.match(
       briefing,
@@ -1072,23 +1080,28 @@ test("target briefings name a missing repository throughout dispatch and print l
       /cannot perform action in phase final-review; run: DOTLN_LAUNCHPAD='[^']*' node '[^']*\/scripts\/resume\.mjs' final-review-result pass\|fail /u,
     );
     assert.doesNotMatch(hint.stderr, /npm run resume --/u);
-    write(
-      f.orderRoot,
-      "records/final-reviews/WO-999/FINAL-001.md",
-      `${report}${failBasis}`,
-    );
+    write(f.orderRoot, "records/final-reviews/WO-999/FINAL-001.md", report);
     f.ok(f.resume(["final-review-result", "fail", ...actorArgs]));
     missing(["fix"], "repairing");
     const repairText = f.ok(f.resume(["briefing"]));
     const repair = launchpadCommands(f, repairText);
     assert.deepEqual(names(repair), [
+      subjectRead,
       "scripts/adjacent-work.mjs apply",
       documentGate,
       ...closeoutPrinted,
     ]);
-    queueRefuses(repair[0]);
+    queueRefuses(repair[1]);
     // The repair's completion records the selection its briefing names.
-    f.ok(f.resume(["repair-complete", ...actorArgs]));
+    f.ok(
+      f.resume(
+        ["repair-complete", ...actorArgs],
+        {},
+        f.target,
+        f.orderRoot,
+        unmet,
+      ),
+    );
     assert.deepEqual(
       recordedSelection(
         docPath(f.orderRoot, "orders", "WO-999.jsonl"),
@@ -1427,7 +1440,7 @@ test("WO-210 a failed target final review records no target subject", () =>
     write(
       f.orderRoot,
       "records/final-reviews/WO-999/FINAL-001.md",
-      `# Final fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n${failBasis}`,
+      "# Final fixture\n\nA person reads this report.\n",
     );
     f.ok(f.resume(["final-review-result", "fail", ...actorArgs]));
     const event = readFileSync(
@@ -2735,7 +2748,7 @@ test("closeout checks follow the repositories a target order changed, and its br
     f.mapClone();
     f.start();
     const journal = docPath(f.orderRoot, "orders", "WO-999.jsonl");
-    const handoff = join(f.orderRoot, "records/evidence/WO-999/handoff.md");
+    const handoff = join(f.orderRoot, "records/evidence/WO-999/handoff-1.json");
     const integrate = (...args) =>
       f.call(f.target, f.orderRoot, "worktree", [
         "integrate",
@@ -2747,12 +2760,22 @@ test("closeout checks follow the repositories a target order changed, and its br
     // record is then put back, so the next case completes again.
     const completion = (ids) => {
       const recorded = readFileSync(journal);
-      write(
-        f.orderRoot,
-        "records/evidence/WO-999/handoff.md",
-        `${ids.map((id) => `**Criterion ${id}:** unmet. Not run in the fixture.\n`).join("")}\nself-review: found 0; fixed 0; recorded 0\n`,
+      f.ok(
+        f.resume(
+          ["implementation-ready", ...actorArgs],
+          {},
+          f.target,
+          f.orderRoot,
+          {
+            criteria: Object.fromEntries(
+              ids.map((id) => [
+                id,
+                { judgment: "unmet", evidence: ["Not run in the fixture."] },
+              ]),
+            ),
+          },
+        ),
       );
-      f.ok(f.resume(["implementation-ready", ...actorArgs]));
       const selection = recordedSelection(journal, "ImplementationReady");
       writeFileSync(journal, recorded);
       rmSync(handoff);
@@ -3119,7 +3142,7 @@ test("WO-276 criteria L3 and L4: a target order's execution, verification and fi
     write(
       f.orderRoot,
       "records/verifications/WO-999/VER-001.md",
-      `# Verification fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n`,
+      "# Verification fixture\n\nA person reads this report.\n",
     );
     f.ok(f.resume(["verification-result", "pass", ...actorArgs]));
     names(f.ok(f.resume(["final-review"])), fresh);

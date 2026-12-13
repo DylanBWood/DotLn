@@ -14,6 +14,7 @@ import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { spawnGit } from "./lib/git.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import { installBeaconFixture } from "./test-beacon-fixture.mjs";
 
 const [parent, subject] = process.argv.slice(2);
@@ -88,24 +89,64 @@ writeFileSync(
   join(root, "docs/work-orders/WO-179-fixture.md"),
   "# WO-179 — fixture\n\n**Model:** any.\n**Effort:** executor any; verifier any; reviewer any.\n\n**Objective:** fixture.\n\n**Acceptance criteria (all required)**\n\n1. `npm test` green at the final subject.\n2. `npm run test:docs` green.\n3. Prose read.\n",
 );
-mkdirSync(join(root, "docs/evidence/WO-179"), { recursive: true });
-writeFileSync(
-  join(root, "docs/evidence/WO-179/handoff.md"),
-  "**Criterion 1:** unmet. Fixture has no row yet.\n**Criterion 2:** unmet. Fixture has not run it.\n**Criterion 3:** met. Read.\n",
-);
+// The record a role ends its phase with, written as the role writes it,
+// before the gate rows that judge the tree holding it: valid for the
+// dispatch pending, with the case's own choices laid over it.
+const record = (args, choices = {}) =>
+  phaseRecordFixture(args, {
+    resume: join(root, "scripts/resume.mjs"),
+    cwd: root,
+    env,
+    choices,
+  });
+// A fail names what it failed on (WO-249): a failed verdict whose criteria
+// are all met carries a blocking finding, with its ground and its
+// reproduction, beside its met gate claims.
+const blocked = (order) => {
+  const reproduction = `docs/evidence/${order}/regression.md`;
+  mkdirSync(join(root, dirname(reproduction)), { recursive: true });
+  writeFileSync(
+    join(root, reproduction),
+    "The probe main passes and the change fails.\n",
+  );
+  return {
+    findings: [
+      {
+        id: "F1",
+        route: "blocking",
+        class: "escape",
+        summary: "A fixture regression beside met gate claims.",
+        ground: { regression: "the fixture behavior main had" },
+        reproduction,
+      },
+    ],
+  };
+};
+const blocked179 = blocked("WO-179");
 pass(["activate", "WO-179", "docs/work-orders/WO-179-fixture.md"]);
+record(["implementation-ready", ...flags], {
+  criteria: {
+    1: { judgment: "unmet", evidence: ["Fixture has no row yet."] },
+    2: { judgment: "unmet", evidence: ["Fixture has not run it."] },
+  },
+});
 pass(["implementation-ready", ...flags]);
 const verify = pass(["verify"]).stdout;
-const reportPath = join(root, "docs/verifications/WO-179/VER-001.md");
-mkdirSync(dirname(reportPath), { recursive: true });
-writeFileSync(
-  reportPath,
-  // Its blocking finding is the basis a fail over met criteria names (WO-249).
-  `# fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n\n**Criterion 1:** met. npm test passed.\n**Criterion 2:** met. npm run test:docs passed.\n**Criterion 3:** met. Read.\n\n<!-- dotln-findings:start -->\n[{"id": "F1", "route": "blocking", "class": "escape", "summary": "A fixture regression beside met gate claims.", "basis": {"regression": "the fixture behavior main had"}, "reproduction": "docs/evidence/WO-179/regression.md"}]\n<!-- dotln-findings:end -->\n`,
-);
+// A judgment's Markdown report is a page for a person; its completion reads
+// the record beside it.
+const report = (where) => {
+  mkdirSync(dirname(where), { recursive: true });
+  writeFileSync(where, "# Fixture\n\nA person reads this report.\n");
+};
+report(join(root, "docs/verifications/WO-179/VER-001.md"));
 const log = join(root, "docs/control/orders/WO-179.jsonl");
 const before = readFileSync(log);
 const refuse = (pattern, verdict = "pass") => {
+  // The record states the verdict its completion states.
+  record(
+    ["verification-result", verdict, ...flags],
+    verdict === "fail" ? blocked179 : {},
+  );
   const run = call(["verification-result", verdict, ...flags]);
   assert.notEqual(
     run.status,
@@ -250,32 +291,8 @@ const gateRow = (checkId, names, extra = {}) => {
     ...extra,
   };
 };
-const report = (where, judgments, findings = []) => {
-  mkdirSync(dirname(where), { recursive: true });
-  writeFileSync(
-    where,
-    `# Fixture\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n\n${judgments}\n\n<!-- dotln-findings:start -->\n${JSON.stringify(findings)}\n<!-- dotln-findings:end -->\n`,
-  );
-};
-// A fail names what it failed on (WO-249): a failed verdict whose criteria are
-// all met carries a blocking finding as its basis, beside its met gate claims.
-const blocked = (order) => [
-  {
-    id: "F1",
-    route: "blocking",
-    class: "escape",
-    summary: "A fixture regression beside met gate claims.",
-    basis: { regression: "the fixture behavior main had" },
-    reproduction: `docs/evidence/${order}/regression.md`,
-  },
-];
-const judged =
-  "**Criterion 1:** met. Current gate rows.\n**Criterion 2:** met. Current document row.\n**Criterion 3:** met. Read.";
-report(
-  join(root, "docs/final-reviews/WO-179/FINAL-001.md"),
-  judged,
-  blocked("WO-179"),
-);
+report(join(root, "docs/final-reviews/WO-179/FINAL-001.md"));
+record(["final-review-result", "pass", ...flags]);
 const reviewBefore = readFileSync(log);
 const refuseReview = () => {
   const run = call(["final-review-result", "pass", ...flags]);
@@ -360,7 +377,9 @@ composed.taskTimeline = composed.taskTimeline.map((entry) =>
       }
     : entry,
 );
-// The FINAL report is written, so a document row judging this tree exists.
+// The review's record, here a fail on a regression beside met gate claims, is
+// written, so a document row judging this tree exists.
+record(["final-review-result", "fail", ...flags], blocked179);
 recordGateChecks(root, [
   gateRow("npm run test:docs", [...structural, "docs-check"]),
 ]);
@@ -376,22 +395,21 @@ recordGateChecks(root, [
 // request does not invalidate source-identical product evidence.
 pass(["final-review-result", "fail", ...flags]);
 pass(["fix"]);
-writeFileSync(
-  join(root, "docs/evidence/WO-179/handoff.md"),
-  judged + "\nself-review: found 0; fixed 0; recorded 0\n",
-);
+record(["repair-complete", ...flags]);
 recordGateChecks(root, [
   gateRow("npm run test:docs", [...structural, "docs-check"]),
 ]);
 pass(["repair-complete", ...flags]);
 pass(["verify"]);
-report(join(root, "docs/verifications/WO-179/VER-002.md"), judged);
+report(join(root, "docs/verifications/WO-179/VER-002.md"));
+record(["verification-result", "pass", ...flags]);
 recordGateChecks(root, [
   gateRow("npm run test:docs", [...structural, "docs-check"]),
 ]);
 pass(["verification-result", "pass", ...flags]);
 pass(["final-review"]);
-report(join(root, "docs/final-reviews/WO-179/FINAL-002.md"), judged);
+report(join(root, "docs/final-reviews/WO-179/FINAL-002.md"));
+record(["final-review-result", "pass", ...flags]);
 recordGateChecks(root, [
   gateRow("npm run test:docs", [...structural, "docs-check"]),
 ]);
@@ -410,16 +428,13 @@ writeFileSync(
   join(root, "docs/work-orders/WO-216-fixture.md"),
   "# WO-216 — fixture\n\n**Model:** any.\n**Effort:** executor any; verifier any; reviewer any.\n\n**Objective:** fixture.\n\n**Acceptance criteria (all required)**\n\n1. `npm test -- --review` green.\n2. `npm run test:docs` green.\n3. Prose read.\n\n**Preflight:** `npm test -- --only alpha`,\n`npm test -- --only beta`.\n",
 );
-mkdirSync(join(root, "docs/evidence/WO-216"), { recursive: true });
-writeFileSync(
-  join(root, "docs/evidence/WO-216/handoff.md"),
-  judged + "\nself-review: found 0; fixed 0; recorded 0\n",
-);
 pass(["activate", "WO-216", "docs/work-orders/WO-216-fixture.md"]);
 writeFileSync(
   join(root, "scripts/subject.mjs"),
   "export const focused = true;\n",
 );
+const blocked216 = blocked("WO-216");
+record(["implementation-ready", ...flags]);
 const focusedLog = join(root, "docs/control/orders/WO-216.jsonl");
 const focusedRows = new Map();
 const recordFocused = (name, extra = {}) => {
@@ -491,11 +506,8 @@ pass(["implementation-ready", ...flags]);
 assertFocusedEvent("ImplementationReady");
 const focusedBriefing = pass(["verify"]).stdout;
 assert.match(focusedBriefing, /suite:alpha, suite:beta/u);
-report(
-  join(root, "docs/verifications/WO-216/VER-001.md"),
-  judged,
-  blocked("WO-216"),
-);
+report(join(root, "docs/verifications/WO-216/VER-001.md"));
+record(["verification-result", "pass", ...flags]);
 for (const name of ["structural", "alpha", "beta", "document"]) {
   const checks = join(root, "docs/control/local/harness/checks.json");
   const checkId = focusedRows.get(name).checkId;
@@ -514,10 +526,15 @@ for (const name of ["structural", "alpha", "beta", "document"]) {
   refuseFocused("verification-result", name);
   recordFocused(name);
 }
-// A failed verdict may still contain met gate claims; it consumes the same rows.
+// A failed verdict may still contain met gate claims; it consumes the same
+// rows. Its record is another document, so the document gate judges the tree
+// that holds it.
+record(["verification-result", "fail", ...flags], blocked216);
+recordFocused("document");
 pass(["verification-result", "fail", ...flags]);
 assertFocusedEvent("VerificationCompleted");
 pass(["fix"]);
+record(["repair-complete", ...flags]);
 for (const name of ["structural", "alpha", "beta", "document"]) {
   const checks = join(root, "docs/control/local/harness/checks.json");
   const checkId = focusedRows.get(name).checkId;
@@ -542,27 +559,30 @@ console.log(
   "Focused handoffs: implementation, verification and repair consume structural, every declared suite and document refs; missing, stale and failed rows refuse. Final review consumes the newest standing complete review at its identity.",
 );
 
-// A report with no met gate criterion claims no product or document row.
-const { readReportGateClaims, requireGateClaims } =
+// A judgment with no met gate criterion claims no product or document row.
+const { criterionGateClaims, declaredCriteria, requireGateClaims } =
   await import("./lib/handoff-ledger.mjs");
-const prosePath = "docs/verifications/WO-216/no-gate-claims.md";
-report(
-  join(root, prosePath),
-  "**Criterion 1:** unmet. No claim.\n**Criterion 2:** unmet. No claim.\n**Criterion 3:** met. Read.",
+const proseState = {
+  workOrderId: "WO-216",
+  workOrderPath: "docs/work-orders/WO-216-fixture.md",
+};
+const proseCriteria = declaredCriteria(
+  readFileSync(join(root, proseState.workOrderPath), "utf8"),
 );
-const proseLedger = readReportGateClaims(
-  root,
-  {
-    workOrderId: "WO-216",
-    workOrderPath: "docs/work-orders/WO-216-fixture.md",
-  },
-  prosePath,
-);
+const proseLedger = {
+  checked: true,
+  path: "docs/verifications/WO-216/no-gate-claims.json",
+  declared: proseCriteria,
+  met: ["3"],
+  unmet: ["1", "2"],
+  claims: criterionGateClaims(proseCriteria, ["3"], proseState),
+  advisories: [],
+};
 assert.deepEqual(proseLedger.claims, { document: [], review: [], plain: [] });
 assert.equal(
   (await requireGateClaims(root, proseLedger)).productGate,
   undefined,
 );
 console.log(
-  "Row-state witnesses: changed document refuses; failed and stopped review rows refuse; a standing row between two actual review requests is consumed; prose-only report claims no gate.",
+  "Row-state witnesses: changed document refuses; failed and stopped review rows refuse; a standing row between two actual review requests is consumed; a judgment of prose alone claims no gate.",
 );

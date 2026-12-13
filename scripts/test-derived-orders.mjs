@@ -32,10 +32,10 @@ import {
 } from "./lib/derived-orders.mjs";
 import { checkGeneratedSections } from "./lib/derived-contract.mjs";
 import {
+  criterionGateClaims,
   declaredCriteria,
-  readHandoffLedger,
-  readReportGateClaims,
 } from "./lib/handoff-ledger.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import { LIST_UNREAD } from "./lib/work-order-document.mjs";
 import { missionContract } from "./lib/mission-documents.mjs";
 import { parsePlanOrder } from "./lib/plan-subject.mjs";
@@ -250,19 +250,16 @@ test("compiled order materializes, activates and shares index, status and lifecy
       "--work-order",
       result.workOrderId,
     ];
-    // A derived order declares numbered criteria, so each executor completion
-    // reads the handoff ledger, one line per criterion (WO-173).
-    const ledger = () =>
-      write(
-        root,
-        docRelative(root, "evidence", `${result.workOrderId}/handoff.md`),
-        `${declaredCriteria(
-          readFileSync(join(root, result.workOrderPath), "utf8"),
-        )
-          .map(({ id }) => `**Criterion ${id}:** met. Fixture evidence.`)
-          .join("\n")}\n`,
-      );
-    ledger();
+    // A derived order declares numbered criteria, so each completion reads
+    // its phase's record, which judges every one of them (WO-173).
+    const record = (completion, choices = {}) =>
+      phaseRecordFixture(completion, {
+        resume: join(TOOL_ROOT, "scripts/resume.mjs"),
+        cwd: root,
+        env: { ...process.env, DOTLN_LAUNCHPAD: root, CODEX_THREAD_ID: "" },
+        choices,
+      });
+    record(args);
     run(root, "scripts/resume.mjs", args);
     assert.equal(
       readControl(root).orders.get(result.workOrderId).state.phase,
@@ -279,43 +276,24 @@ test("compiled order materializes, activates and shares index, status and lifecy
     );
     assert.deepEqual(runtime.derivedOrders, projectDerivedOrders(root));
     const flags = args.slice(1);
-    const actor = {
-      harness: "fixture",
-      harnessVersion: "1",
-      model: "fixture",
-      effort: "xhigh",
-      source: "fixture",
-    };
-    // A failed receipt names its basis in its findings block (WO-249).
-    const report = (path, verdict = "pass") =>
-      write(
-        root,
-        path,
-        `# Synthetic lifecycle receipt\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n${verdict === "fail" ? `\n<!-- dotln-findings:start -->\n${JSON.stringify([{ id: "F1", route: "blocking", class: "escape", summary: "A fixture regression.", basis: { regression: "the fixture behavior main had" }, reproduction: `docs/evidence/${result.workOrderId}/regression.md` }])}\n<!-- dotln-findings:end -->\n` : ""}`,
-      );
+    // A failed judgment's record names its finding and that finding's
+    // ground (WO-249); the fixture writes each judgment's report beside it.
     for (const verdict of ["fail", "pass"]) {
       run(root, "scripts/resume.mjs", [
         "verify",
         "--work-order",
         result.workOrderId,
       ]);
-      report(
-        readControl(root).orders.get(result.workOrderId).state
-          .latestVerificationPath,
-        verdict,
-      );
-      run(root, "scripts/resume.mjs", [
-        "verification-result",
-        verdict,
-        ...flags,
-      ]);
+      const judged = ["verification-result", verdict, ...flags];
+      record(judged, { regression: verdict === "fail" });
+      run(root, "scripts/resume.mjs", judged);
       if (verdict === "fail") {
         run(root, "scripts/resume.mjs", [
           "fix",
           "--work-order",
           result.workOrderId,
         ]);
-        ledger();
+        record(["repair-complete", ...flags]);
         run(root, "scripts/resume.mjs", ["repair-complete", ...flags]);
       }
     }
@@ -324,9 +302,7 @@ test("compiled order materializes, activates and shares index, status and lifecy
       "--work-order",
       result.workOrderId,
     ]);
-    report(
-      readControl(root).orders.get(result.workOrderId).state.finalReviewPath,
-    );
+    record(["final-review-result", "pass", ...flags]);
     run(root, "scripts/resume.mjs", ["final-review-result", "pass", ...flags]);
     assert.equal(
       readControl(root).orders.get(result.workOrderId).state.phase,
@@ -1360,23 +1336,10 @@ test("WO-276 F52: the handoff, the mission contract and a pass's filed orders me
     ],
   )}`;
   write(repo, workOrderPath, order);
-  write(
-    repo,
-    "docs/evidence/WO-999/handoff.md",
-    "**Criterion 1:** met — fixture.\n**Criterion 2:** met — fixture.\nself-review: found 0; fixed 0; recorded 0\n",
-  );
-  const state = { workOrderId: "WO-999", workOrderPath };
   // An unreadable authority reads as no criteria and is not checked; a list
-  // the reader refuses is not that, and the completion and the claims a
-  // report's met lines make both refuse.
-  assert.throws(
-    () => readHandoffLedger(repo, state),
-    unreadList(13, RAW_BLOCK),
-  );
-  assert.throws(
-    () => readReportGateClaims(repo, state, "docs/evidence/WO-999/handoff.md"),
-    unreadList(13, RAW_BLOCK),
-  );
+  // the reader refuses is not that: the reader a completion judges its
+  // record against, and takes the met criteria's gate claims from, refuses.
+  assert.throws(() => declaredCriteria(order), unreadList(13, RAW_BLOCK));
   assert.throws(() => missionContract(order), unreadList(13, RAW_BLOCK));
   // A pass that files or checks the order refuses it by path; a subject
   // rebuilt from a revision for a receipt filed before reads all five.
@@ -1699,21 +1662,11 @@ test("a criteria list is refused wherever a block holds a line the line reader r
   ]) {
     const order = orderWith(wrapped);
     write(repo, workOrderPath, order);
-    write(
-      repo,
-      "docs/evidence/WO-999/handoff.md",
-      "**Criterion 1:** met — fixture.\nself-review: found 0; fixed 0; recorded 0\n",
-    );
     const swallowed = unreadList(
       12,
       new RegExp(`${block}.*criterion 3 on line 13`, "u"),
     );
-    assert.throws(() => readHandoffLedger(repo, state), swallowed);
-    assert.throws(
-      () =>
-        readReportGateClaims(repo, state, "docs/evidence/WO-999/handoff.md"),
-      swallowed,
-    );
+    assert.throws(() => declaredCriteria(order), swallowed);
     assert.throws(() => missionContract(order), swallowed);
     assert.throws(
       () => criteriaAdvisories("WO-999", order),
@@ -1724,16 +1677,17 @@ test("a criteria list is refused wherever a block holds a line the line reader r
       (error) => error.cause?.code === LIST_UNREAD,
     );
   }
+  // With the angle bracket escaped the list reads whole, and the criteria a
+  // record judges met claim the gates their own words name.
   write(repo, workOrderPath, orderWith("\\<option>"));
-  write(
-    repo,
-    "docs/evidence/WO-999/handoff.md",
-    "**Criterion 1:** met — fixture.\n**Criterion 3:** met — fixture.\n**Criterion 4:** met — fixture.\nself-review: found 0; fixed 0; recorded 0\n",
+  const declared = declaredCriteria(orderWith("\\<option>"));
+  assert.deepEqual(
+    declared.map(({ id }) => id),
+    ["1", "3", "4"],
   );
-  const ledger = readHandoffLedger(repo, state);
-  assert.deepEqual(ledger.met, ["1", "3", "4"]);
-  assert.deepEqual(ledger.claims.document, ["3"]);
-  assert.deepEqual(ledger.claims.review, ["4"]);
+  const claims = criterionGateClaims(declared, ["1", "3", "4"], state);
+  assert.deepEqual(claims.document, ["3"]);
+  assert.deepEqual(claims.review, ["4"]);
   assert.deepEqual(
     missionContract(orderWith("\\<option>")).criteria.map(
       ({ number }) => number,

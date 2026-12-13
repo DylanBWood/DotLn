@@ -425,6 +425,10 @@ function overlayImplementation(root) {
     // which imports by name from the working-tree features library; where a
     // change drops or adds one of those names the two travel together.
     "scripts/features.mjs",
+    // The meta step itself is this entry point, run against the working-tree
+    // libraries and importing from them by name; a change that drops such a
+    // name drops its import here, so the two travel together as well.
+    "scripts/meta.mjs",
   ])
     cpSync(join(source, path), join(root, path));
   // The fixture's front page holds only what the integration reads: the one
@@ -2604,6 +2608,7 @@ test("the fixture overlay carries the console package and its fixture script fro
     "scripts/bootstrap.mjs",
     "scripts/launchpad.mjs",
     "scripts/license-surfaces.mjs",
+    "scripts/meta.mjs",
     "packages/skeleton/src/runtime-inputs.mjs",
   ])
     assert.equal(

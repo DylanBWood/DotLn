@@ -311,7 +311,7 @@ test("WO-123 resident admits an actual filed draft and resumes every completed s
 test("WO-123 one command repairs a blocking independent review, re-verifies and publishes the repaired lineage", async () => {
   const f = await verticalFixture({
     plantReview: true,
-    reviewFindings(request, count) {
+    findingsForReview(request, count) {
       return count === 1
         ? [
             {
@@ -444,7 +444,7 @@ for (const step of ["source-change", "repair"])
       },
       ...(step === "repair"
         ? {
-            reviewFindings(request) {
+            findingsForReview(request) {
               return [
                 {
                   class: "review",

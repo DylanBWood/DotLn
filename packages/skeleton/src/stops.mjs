@@ -281,6 +281,13 @@ export const STOPS = Object.freeze([
     TARGET,
     ["S35"],
   ),
+  row(
+    "finding-ground",
+    "record",
+    "a judgment's basis: a blocking finding names its ground and a reproduction under the order's evidence",
+    "npm run resume, at a verification's or a final review's result",
+    [],
+  ),
   // ---- a property of the host
   row(
     "hook-input",
@@ -649,10 +656,10 @@ export const STOPS = Object.freeze([
   row(
     "command-headers",
     "record",
-    "the form of an order's Model and Effort lines and of a report's actor header",
+    "the form of an order's Model and Effort lines and of a phase record's actor",
     "npm run resume",
     ["S45", "S46"],
-    { forward: "write the line or the header the message prints" },
+    { forward: "write the line or the actor the message prints" },
   ),
   row(
     "command-reactivation",
@@ -692,7 +699,7 @@ export const STOPS = Object.freeze([
     ["S51", "S52", "S53", "S54", "S55", "S56"],
     {
       forward:
-        "judge each criterion in handoff.md and run the gate the message names; it consumes the row and runs none itself",
+        "write the PhaseResult record the message names; its fields are in the message",
     },
   ),
   row(

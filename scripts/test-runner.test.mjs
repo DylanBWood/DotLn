@@ -256,27 +256,20 @@ test("target runner claims do not change self-order handoff or verification clai
   const repo = createFixtureRoot(join(tmpdir(), "dotln-self-claims-"));
   t.after(() => rmSync(repo, { recursive: true, force: true }));
   mkdirSync(join(repo, "docs/work-orders"), { recursive: true });
-  mkdirSync(join(repo, "docs/evidence/WO-999"), { recursive: true });
   const workOrderPath = "docs/work-orders/WO-999-fixture.md";
-  writeFileSync(
-    join(repo, workOrderPath),
-    "# WO-999 — fixture\n\n**Acceptance criteria (all required)**\n\n1. node scripts/target-gate.mjs WO-999 --review passes.\n",
-  );
-  const report = "docs/evidence/WO-999/handoff.md";
-  writeFileSync(
-    join(repo, report),
-    "**Criterion 1:** met — fixture.\nself-review: found 0; fixed 0; recorded 0\n",
-  );
-  const { readHandoffLedger, readReportGateClaims } =
+  const order =
+    "# WO-999 — fixture\n\n**Acceptance criteria (all required)**\n\n1. node scripts/target-gate.mjs WO-999 --review passes.\n";
+  writeFileSync(join(repo, workOrderPath), order);
+  // The claims a handoff's and a judgment's record make are read from the
+  // criteria the record judges met, by one reader.
+  const { criterionGateClaims, declaredCriteria } =
     await import("./lib/handoff-ledger.mjs");
   const state = { workOrderId: "WO-999", workOrderPath };
-  for (const read of [
-    () => readHandoffLedger(repo, state),
-    () => readReportGateClaims(repo, state, report),
-  ])
-    assert.deepEqual(read().claims, { document: [], review: [], plain: [] });
+  const claims = () =>
+    criterionGateClaims(declaredCriteria(order), ["1"], state);
+  assert.deepEqual(claims(), { document: [], review: [], plain: [] });
   state.repositoryId = "target";
-  assert.deepEqual(readHandoffLedger(repo, state).claims, {
+  assert.deepEqual(claims(), {
     document: [],
     review: ["1"],
     plain: ["1"],
@@ -642,7 +635,7 @@ test("WO-238 a document row bound to the tree without the active order's evidenc
   write("source.mjs", "export const result = 1;\n");
   for (const path of [
     "docs/evidence/WO-999/decisions.md",
-    "docs/evidence/WO-999/handoff.md",
+    "docs/evidence/WO-999/handoff-1.json",
     "docs/evidence/WO-998/decisions.md",
     "docs/product/contract.md",
   ])
@@ -673,8 +666,9 @@ test("WO-238 a document row bound to the tree without the active order's evidenc
       ],
     },
   ]);
-  // The order's own decisions and handoff, written after its document gate.
-  write("docs/evidence/WO-999/handoff.md", "**Criterion 1:** met\n");
+  // The order's own decisions and handoff record, written after its document
+  // gate.
+  write("docs/evidence/WO-999/handoff-1.json", '{"verdict": "ready"}\n');
   write("docs/evidence/WO-999/self-review.md", "New record\n");
   const standing = await requireDocumentRow(repo);
   assert.equal(standing.row.evidenceRef, "fixture:document-less-evidence");

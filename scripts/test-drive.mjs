@@ -1,6 +1,7 @@
 import test from "./lib/test-shards.mjs";
 import assert from "node:assert/strict";
 import {
+  appendFileSync,
   chmodSync,
   cpSync,
   lstatSync,
@@ -103,6 +104,7 @@ import {
   requireDrivenResearch,
 } from "./lib/drive-evidence.mjs";
 import {
+  actor,
   actorArgs,
   closeOrder,
   commitInstanceRecords,
@@ -8180,7 +8182,7 @@ for (const [cause, diagnostic] of [
     assert.equal(JSON.stringify(result).includes("private"), false);
   });
 
-test("a repair a retraction opened reads no earlier cycle's failing report", () => {
+test("a repair a retraction opened reads no earlier cycle's failing record", () => {
   const base = realpathSync(
     createFixtureRoot(join(tmpdir(), "dotln-drive-retraction-")),
   );
@@ -8188,17 +8190,36 @@ test("a repair a retraction opened reads no earlier cycle's failing report", () 
     const f = fixture(base);
     f.mapClone();
     f.start();
-    // An earlier cycle's failing report holds an operator-route finding.
+    // An earlier cycle's failing record holds an operator-route finding.
     const reportPath = "records/verifications/WO-999/VER-001.md";
+    const resultPath = "records/verifications/WO-999/VER-001.json";
     const bytes =
-      '# Verification\n\n<!-- dotln-findings:start -->\n[{"id": "F1", "route": "operator", "summary": "A choice only the operator makes."}]\n<!-- dotln-findings:end -->\n';
-    write(f.orderRoot, reportPath, bytes);
+      JSON.stringify({
+        schemaVersion: "phase-result-v1",
+        kind: "verification",
+        workOrderId: "WO-999",
+        id: "VER-001",
+        verdict: "fail",
+        criteria: [],
+        findings: [
+          {
+            id: "F1",
+            route: "operator",
+            class: "new-scope",
+            summary: "A choice only the operator makes.",
+          },
+        ],
+        unread: [],
+        report: reportPath,
+      }) + "\n";
+    write(f.orderRoot, resultPath, bytes);
     const failed = {
       type: "VerificationCompleted",
       workOrderId: "WO-999",
       verificationId: "VER-001",
       reportPath,
-      reportHash: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+      resultPath,
+      resultHash: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
       verdict: "fail",
     };
     const facts = (failureSourceId) =>
@@ -8213,8 +8234,8 @@ test("a repair a retraction opened reads no earlier cycle's failing report", () 
         [failed],
       );
     assert.equal(facts("VER-001").operatorFinding, true);
-    // A retraction that returned the order to repair is no report, so the
-    // earlier report's finding does not stop the drive (WO-249).
+    // A retraction that returned the order to repair is no judgment, so the
+    // earlier record's finding does not stop the drive.
     assert.equal(facts("retraction-12").operatorFinding, undefined);
     assert.equal(
       routeOrder(
@@ -8228,3 +8249,152 @@ test("a repair a retraction opened reads no earlier cycle's failing report", () 
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+// A failed verification as its completion event binds it: the report a
+// person reads and the record the command validated, each by its digest.
+// `changed` rewrites the record after the event recorded its digest, and
+// `bound: false` is a failure a kit recorded before a judgment ended with a
+// record: its event binds the report alone.
+function failedVerification(
+  base,
+  { report, findings, changed = false, bound = true },
+) {
+  const f = fixture(base);
+  f.mapClone();
+  f.start();
+  const digest = (bytes) =>
+    `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+  const reportPath = "records/verifications/WO-999/VER-001.md";
+  const resultPath = "records/verifications/WO-999/VER-001.json";
+  const record =
+    JSON.stringify(
+      {
+        schemaVersion: "phase-result-v1",
+        kind: "verification",
+        workOrderId: "WO-999",
+        id: "VER-001",
+        verdict: "fail",
+        criteria: [],
+        findings,
+        unread: [],
+        report: reportPath,
+      },
+      null,
+      2,
+    ) + "\n";
+  write(f.orderRoot, reportPath, report);
+  if (bound) write(f.orderRoot, resultPath, record);
+  const identity = { verificationId: "VER-001", reportPath };
+  const row = (type, fields) =>
+    JSON.stringify({
+      schemaVersion: 1,
+      type,
+      workOrderId: "WO-999",
+      recordedAt: new Date().toISOString(),
+      ...fields,
+    }) + "\n";
+  appendFileSync(
+    join(f.orderRoot, "records/state/orders/WO-999.jsonl"),
+    row("ImplementationReady", { actor, unmetCriteria: [] }) +
+      row("VerificationRequested", identity) +
+      row("VerificationCompleted", {
+        ...identity,
+        reportHash: digest(report),
+        ...(bound ? { resultPath, resultHash: digest(record) } : {}),
+        verdict: "fail",
+        actor,
+      }),
+  );
+  if (changed)
+    write(
+      f.orderRoot,
+      resultPath,
+      record.replace('"unread": []', '"unread": ["a later line"]'),
+    );
+  return {
+    route: driveStatus(f.main, "WO-999").route,
+    reportPath,
+    resultPath,
+  };
+}
+const operatorFinding = {
+  id: "F1",
+  route: "operator",
+  class: "new-scope",
+  summary: "A choice only the operator makes.",
+};
+const findingsReport = (entries) =>
+  `# Verification\n\n<!-- dotln-findings:start -->\n${JSON.stringify(entries)}\n<!-- dotln-findings:end -->\n`;
+const recordRoute = (name, run) =>
+  test(name, () => {
+    const base = realpathSync(
+      createFixtureRoot(join(tmpdir(), "dotln-drive-record-")),
+    );
+    try {
+      run(base);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+const routeCase = (number, title, run) =>
+  recordRoute(`WO-301 criterion 7 row ${number}: ${title}`, run);
+routeCase(
+  1,
+  "the drive stops on an operator finding its failure's record holds",
+  (base) => {
+    const { route } = failedVerification(base, {
+      report: "# Verification\n\nA person reads this report.\n",
+      findings: [operatorFinding],
+    });
+    assert.equal(route.stop?.reason, "operator-finding");
+  },
+);
+routeCase(
+  2,
+  "the drive routes a repair when only the report's block names an operator finding",
+  (base) => {
+    const { route } = failedVerification(base, {
+      report: findingsReport([operatorFinding]),
+      findings: [],
+    });
+    assert.equal(route.action, "fix");
+  },
+);
+routeCase(
+  3,
+  "an accepted record whose bytes changed is unavailable evidence, and nothing is routed",
+  (base) => {
+    const { route, resultPath } = failedVerification(base, {
+      report: "# Verification\n\nA person reads this report.\n",
+      findings: [],
+      changed: true,
+    });
+    assert.equal(route.action, null);
+    assert.ok(
+      route.stop?.next?.includes(resultPath) &&
+        /unavailable/u.test(route.stop.next),
+      JSON.stringify(route),
+    );
+  },
+);
+// Main read such a failure's report and stopped where its block routed a
+// finding to the operator. No command reads a report now, so the route stops
+// for each of them and names the report, whatever its block says.
+for (const [title, entries] of [
+  ["whose report routes a finding to the operator", [operatorFinding]],
+  ["whose report routes none", []],
+])
+  recordRoute(
+    `the drive stops on a failure that bound no record ${title}, naming its report`,
+    (base) => {
+      const { route, reportPath } = failedVerification(base, {
+        report: findingsReport(entries),
+        findings: [],
+        bound: false,
+      });
+      assert.equal(route.action, null, JSON.stringify(route));
+      assert.equal(route.stop?.reason, "operator-finding");
+      assert.ok(route.stop.next.includes(reportPath), route.stop.next);
+      assert.match(route.stop.next, /resume: fix/u);
+    },
+  );

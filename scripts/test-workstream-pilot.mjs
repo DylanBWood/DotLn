@@ -20,6 +20,8 @@ import { dirname, join } from "node:path";
 import { TOOL_ROOT } from "./lib/config.mjs";
 import { runGit } from "./lib/git.mjs";
 import { write } from "./lib/helpers.mjs";
+import { PHASE_RESULT_KINDS } from "./lib/phase-result.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import {
   KIT_FILES,
   TEST_FIXTURE_TREES,
@@ -95,7 +97,7 @@ const flags = Object.entries(actor).flatMap(([key, value]) => [
   `--${key === "harnessVersion" ? "harness-version" : key}`,
   value,
 ]);
-const report = `# Synthetic pilot judgment\n\n**Actor attestation:** ${JSON.stringify(actor)}\n\n**Process cost:** unknown; cause no-session\n\n**Criterion 1:** met — the synthetic target gate asserts the required file.\n`;
+const report = "# Synthetic pilot judgment\n\nA person reads this report.\n";
 const clones = {},
   bases = {},
   orders = {};
@@ -123,8 +125,16 @@ const start = (id, repository) => {
   assert.equal(statusOf(order).workOrder, id);
   return order;
 };
-const resume = (order, ...args) =>
-  ok(node(order.root, "resume", args, order.target));
+// A completion reads the record its role wrote before it.
+const resume = (order, ...args) => {
+  if (Object.hasOwn(PHASE_RESULT_KINDS, args[0]))
+    phaseRecordFixture(args, {
+      resume: join(order.root, "scripts/resume.mjs"),
+      cwd: order.target,
+      env,
+    });
+  return ok(node(order.root, "resume", args, order.target));
+};
 const close = (order) => {
   write(order.target, "delivered.txt", `${order.id} delivered\n`);
   git(order.target, "add", ".");
@@ -138,11 +148,6 @@ const close = (order) => {
     "test: deliver synthetic target",
   );
   ok(node(order.root, "target-gate", [order.id, "--review"], order.target));
-  write(
-    order.root,
-    `docs/evidence/${order.id}/handoff.md`,
-    `${report}\nself-review: found 0; fixed 0; recorded 0\n`,
-  );
   resume(order, "implementation-ready", ...flags);
   resume(order, "verify");
   write(order.root, `docs/verifications/${order.id}/VER-001.md`, report);

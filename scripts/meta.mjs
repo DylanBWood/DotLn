@@ -29,7 +29,6 @@ import {
 } from "../packages/skeleton/src/usage-observation.mjs";
 import { refreshExecutorIndex } from "./lib/executor-handoff.mjs";
 import { syncFollowups } from "./lib/planning-followups.mjs";
-import { checkReceiptCostLines } from "./lib/receipt-cost.mjs";
 import { featureAdvisories, writeFeatures } from "./features.mjs";
 
 const root = findLaunchpad();
@@ -132,7 +131,6 @@ export async function metaMain(args = process.argv.slice(2), repo = root) {
       observation,
     });
   }
-  if (options["--check"]) checkReceiptCostLines(repo);
   for (const message of featureAdvisories(repo))
     console.warn(`Advisory: ${message}`);
   writeFeatures(repo, { check: Boolean(options["--check"]) });

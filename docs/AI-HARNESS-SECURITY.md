@@ -528,8 +528,8 @@ Whether a nested `claude -p` session inherits the parent's
 value is unprobed.
 
 Optional `--account-label` retains its public opaque-label grammar; no private
-account meaning is inferred. Reports carry exactly one normalized actor header
-matching completion flags. The control log preserves all earlier actor values;
+account meaning is inferred. A phase's `PhaseResult` record carries the
+normalized actor, which matches the completion flags. The control log preserves all earlier actor values;
 historical evidence is not rewritten to the new grammar. Values are single-line
 data and missing required fields remain a syntax error.
 

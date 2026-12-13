@@ -1,41 +1,21 @@
-// The executor's handoff ledger (WO-173), handoff.md in the order's directory
-// under the configured evidence root. It holds one line per acceptance
-// criterion the order declares, in the forms a verification report already
-// uses, followed on the same line by the evidence for met or the decision
-// that records why for unmet. The two executor completions read it: a
-// criterion recorded met that names a gate stands on that gate's passing
-// row, and a criterion recorded unmet always records and is shown at the
-// next dispatch. A claim the record contradicts may be refused; a handoff
-// may not.
+// What a completion holds a phase's record to beyond its own fields
+// (WO-173): the order's declared criteria, the gates their words name and
+// the gate rows those claims stand on. A criterion judged met that names a
+// gate stands on that gate's passing row, and a criterion judged unmet
+// always records and is shown at the next dispatch. A claim the gate record
+// contradicts may be refused; a handoff may not.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { join, relative } from "node:path";
 import { docPath, docRelative } from "./config.mjs";
 import { runGitPathList } from "./git.mjs";
 import { containedRegularFile, workOrderAuthorityPath } from "./paths.mjs";
-import { criterionJudgments, criterionLineForms } from "./off-ramps.mjs";
 import { markdownListItems } from "./markdown-links.mjs";
 import {
   LIST_UNREAD,
   readWorkOrder,
   refuseUnreadList,
 } from "./work-order-document.mjs";
-
-// Presentation wrappers and an optional worker name do not change the three
-// counts. Quotes, prose prefixes and incomplete counts remain outside the form.
-// The review ladder's two optional fields follow the counts: the rounds run,
-// with an optional note such as a skipped round, and the lines no reviewer
-// read, with the reason (none needed when there are none). Prose may follow
-// after a space, but a `;` there must start one of those fields.
-// The line is the executor's own fixed form, read a line of the file at a
-// time and not as Markdown: a copy inside a fence is the line, an indented
-// or a quoted one is not, and a list marker may stand before it. The case
-// table in scripts/test-verification-review.mjs holds each of those, and
-// retained handoffs were written against it.
-const SELF_REVIEW =
-  /^(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?self-review(?: \([^()\r\n]{1,100}\))?: found \d+; fixed \d+; recorded \d+(?:; rounds \d+(?: \([^()\r\n]{1,200}\))?)?(?:; unreviewed (?:0 lines?(?: \([^()\r\n]{1,200}\))?|\d+ lines? \([^()\r\n]{1,200}\)))?(?![\w;])/iu;
-const inlinePresentation = (line) =>
-  line.replace(/(\*\*|__|`|\*|_)(?=\S)(.+?\S|\S)\1/gu, "$2");
 
 // The criteria open at a label `**Acceptance criteria …**` or a heading of
 // that title at depth two to four, whichever comes first.
@@ -133,14 +113,10 @@ const changedDocuments = (root) =>
       path.startsWith(docRelative(root, "evidence") + "/"),
   );
 
-/** The launchpad-relative ledger path. */
-export const handoffLedgerPath = (root, workOrderId) =>
-  docRelative(root, "evidence", `${workOrderId}/handoff.md`);
-
 /** The launchpad-relative path of an order's standing file: where its
  * execution stood at the executor's last stop (the steps done, the step in
  * hand, what comes next, what is undecided). It exists only while the order
- * is being executed, beside the ledger and never part of it. */
+ * is being executed, beside the handoff's record and never part of it. */
 export const standingFilePath = (root, workOrderId) =>
   docRelative(root, "evidence", `${workOrderId}/standing.md`);
 
@@ -160,8 +136,8 @@ const named = (ids) =>
 
 // A criterion that names a live lifecycle or a live drive stands on its
 // receipts, and a receipt stands on the code it ran on: the live-drive
-// receipts a met criterion's paragraph cites are read and their source
-// identity compared with the handoff identity (WO-247-D005). Mechanism
+// receipts a met criterion names are read and their source identity
+// compared with the handoff identity (WO-247-D005). Mechanism
 // wording ("the live receipt's identity") and a negation ("no live drive")
 // name no run.
 const LIVE_RUN = /\blive (?:lifecycle|drive)s?\b/giu;
@@ -173,33 +149,23 @@ export const namesLiveRun = (text) =>
     (match) =>
       !NEGATED.test(text.slice(Math.max(0, match.index - 24), match.index)),
   );
-const RECEIPT_REFERENCE = /[\w./-]*live-drive-attempt-\d+\.json/gu;
-const criterionReceipts = (judgments) => {
-  const judged = new Map();
-  for (const judgment of judgments) {
-    if (!judgment.met) continue;
-    const receipts = [
-      ...new Set(judgment.paragraph.match(RECEIPT_REFERENCE) ?? []),
-    ];
-    if (receipts.length) judged.set(judgment.criterionId, receipts);
-  }
-  return judged;
-};
-/** The live receipts the met criteria cite, each read from the ledger's
- * directory or the evidence root and recorded with its source identity. A
- * criterion naming a live lifecycle or drive must cite one, and its receipts
- * must carry the handoff identity; a receipt another criterion cites is
- * evidence of what it recorded and is admitted with whether it matches. */
+/** The live receipts a handoff's met criteria name in their `receipts`,
+ * each a path from the repository root to a file under the evidence root,
+ * recorded with its source identity. A criterion naming a live lifecycle or
+ * drive must name one, and its receipts must carry the handoff identity; a
+ * receipt another criterion names is evidence of what it recorded and is
+ * admitted with whether it matches. `ledger.receipts` maps a met criterion
+ * to the paths its record names. */
 export async function requireLiveReceiptIdentity(root, ledger) {
-  if (!ledger?.checked || !Array.isArray(ledger.judgments)) return [];
-  const cited = criterionReceipts(ledger.judgments);
+  if (!ledger?.checked || !(ledger.receipts instanceof Map)) return [];
+  const cited = ledger.receipts;
   const liveCriteria = ledger.declared
     .filter(({ id, text }) => ledger.met.includes(id) && namesLiveRun(text))
     .map(({ id }) => id);
   const uncited = liveCriteria.filter((id) => !cited.has(id));
   if (uncited.length)
     throw new Error(
-      `${ledger.path}: ${named(uncited)} recorded met names a live lifecycle or drive but cites no live-drive-attempt-N.json receipt; cite the receipt whose codeIdentity.source equals the handoff identity, or record the criterion unmet with the reason.`,
+      `${ledger.path}: ${named(uncited)} judged met names a live lifecycle or drive but names no receipt; name in its receipts the live-drive receipt whose codeIdentity.source equals the handoff identity, or judge the criterion unmet with the reason.`,
     );
   if (!cited.size) return [];
   const { gateCodeIdentity } = await import("./gate-evidence.mjs");
@@ -208,14 +174,8 @@ export async function requireLiveReceiptIdentity(root, ledger) {
   const results = [];
   for (const [criterionId, receipts] of cited)
     for (const reference of receipts) {
-      const candidates = [
-        join(root, dirname(ledger.path), reference),
-        join(evidence, reference),
-      ];
-      const file = candidates.find((candidate) =>
-        containedRegularFile(candidate, evidence),
-      );
-      if (!file)
+      const file = join(root, reference);
+      if (!containedRegularFile(file, evidence))
         throw new Error(
           `${ledger.path}: criterion ${criterionId} cites ${reference}, which is not a contained regular file under ${docRelative(root, "evidence")}.`,
         );
@@ -234,7 +194,7 @@ export async function requireLiveReceiptIdentity(root, ledger) {
         );
       if (source !== identity && liveCriteria.includes(criterionId))
         throw new Error(
-          `${ledger.path}: criterion ${criterionId} cites ${reference}, whose source code identity ${source} differs from the handoff identity ${identity}; the live run did not run on this code. Run it again on the final bytes, or record the criterion unmet with the reason.`,
+          `${ledger.path}: criterion ${criterionId} cites ${reference}, whose source code identity ${source} differs from the handoff identity ${identity}; the live run did not run on this code. Run it again on the final bytes, or judge the criterion unmet with the reason.`,
         );
       results.push({
         criterionId,
@@ -245,23 +205,6 @@ export async function requireLiveReceiptIdentity(root, ledger) {
     }
   return results;
 }
-
-// An authority that cannot be read is read as one with no criteria, which
-// the ledger reports and does not check. A criteria list the reader refuses
-// is not that: it is read and could not be read whole, and stands.
-const readDeclaredCriteria = (root, state) => {
-  try {
-    return declaredCriteria(
-      readFileSync(
-        workOrderAuthorityPath(root, state.workOrderId, state.workOrderPath),
-        "utf8",
-      ),
-    );
-  } catch (error) {
-    if (error?.code === LIST_UNREAD) throw error;
-    return null;
-  }
-};
 
 /** The gates the met criteria's own words name: `document`, `review` and
  * `plain` lists of criterion ids. A target order's state adds the target
@@ -278,96 +221,6 @@ export const criterionGateClaims = (declared, met, state) => {
           claims[gate].push(id);
   return claims;
 };
-
-/** The verifier's met judgments use the executor's existing gate semantics. */
-export function readReportGateClaims(root, state, reportPath) {
-  const declared = readDeclaredCriteria(root, state);
-  const met = criterionJudgments(readFileSync(join(root, reportPath), "utf8"))
-    .filter((judgment) => judgment.met)
-    .map((judgment) => judgment.criterionId);
-  return {
-    checked: declared !== null,
-    claims: criterionGateClaims(declared, met, state),
-    advisories: [],
-  };
-}
-
-/**
- * Read the ledger against the order's declared criteria. Throws a refusal
- * that names the identifiers and the accepted forms for an absent ledger, a
- * missing criterion, two lines for one criterion or a line for a criterion
- * the order does not declare. An order whose criteria cannot be read is not
- * checked and returns one advisory, as before this order.
- */
-export function readHandoffLedger(root, state) {
-  const path = handoffLedgerPath(root, state.workOrderId);
-  const readable = containedRegularFile(
-    join(root, path),
-    docPath(root, "evidence"),
-  );
-  const text = readable ? readFileSync(join(root, path), "utf8") : "";
-  const advisories = text
-    .split(/\r\n?|\n/u)
-    .some((line) => SELF_REVIEW.test(inlinePresentation(line)))
-    ? []
-    : [
-        `${path} lacks a self-review: line; summarize this run's review ladder as \`self-review: found <n>; fixed <n>; recorded <n>\`, optionally followed by \`; rounds <n>; unreviewed <n> lines (<reason>)\`, and cite every round's reports.`,
-      ];
-  const declared = readDeclaredCriteria(root, state);
-  if (!declared)
-    return {
-      checked: false,
-      path,
-      declared: null,
-      met: [],
-      unmet: [],
-      claims: { document: [], review: [], plain: [] },
-      advisories: [
-        ...advisories,
-        `${state.workOrderPath} declares no numbered acceptance criteria this completion can read; ${path} is not checked.`,
-      ],
-    };
-  const ids = declared.map((criterion) => criterion.id);
-  const refuse = (detail) => {
-    throw new Error(
-      `${path}: ${detail}. Before handoff the executor judges each declared criterion (${ids.join(", ")}) on one line, met followed by its evidence or unmet followed by the decision that says why (criterion lines: ${criterionLineForms}).`,
-    );
-  };
-  if (!readable) refuse("absent");
-  const judgments = criterionJudgments(text);
-  const seen = new Map();
-  const duplicates = [];
-  const undeclared = [];
-  for (const judgment of judgments) {
-    const id = judgment.criterionId;
-    if (!ids.includes(id)) {
-      if (!undeclared.includes(id)) undeclared.push(id);
-    } else if (seen.has(id)) {
-      if (!duplicates.includes(id)) duplicates.push(id);
-    } else seen.set(id, judgment);
-  }
-  const missing = ids.filter((id) => !seen.has(id));
-  const problems = [
-    missing.length && `no line judges ${named(missing)}`,
-    duplicates.length && `two lines judge ${named(duplicates)}`,
-    undeclared.length &&
-      `${named(undeclared)} ${undeclared.length === 1 ? "is" : "are"} not declared by ${state.workOrderPath}`,
-  ].filter(Boolean);
-  if (problems.length) refuse(problems.join("; "));
-  const met = ids.filter((id) => seen.get(id).met);
-  const unmet = ids.filter((id) => !seen.get(id).met);
-  const claims = criterionGateClaims(declared, met, state);
-  return {
-    checked: true,
-    path,
-    declared,
-    met,
-    unmet,
-    claims,
-    advisories,
-    judgments: [...seen.values()],
-  };
-}
 
 // Read the execution selection through the checkout's own runner. Its ordinary
 // review listing is an inventory, so --selected keeps completion aligned with
@@ -469,7 +322,8 @@ export async function requireDocumentRow(root, { instead } = {}) {
 }
 
 /**
- * Check the gates the ledger's met criteria name. A criterion that names
+ * Check the gates a phase record's met criteria name (`ledger` is what the
+ * completion read of that record). A criterion that names
  * `npm test` or `npm test -- --review` consumes a passing complete row or
  * the structural and declared Preflight rows at the current code identity;
  * a criterion that names `npm run test:docs`, or a changed document beside
@@ -509,13 +363,14 @@ export async function requireGateClaims(
   const claims = ledger?.checked
     ? ledger.claims
     : { document: [], review: [], plain: [] };
-  // Only the executor's handoff ledger carries judgments; a verifier's report
-  // claims and a hand-built claim set cite no receipts to compare.
-  if (ledger?.checked && Array.isArray(ledger.judgments)) {
+  // Only an executor's handoff names the receipts its met criteria stand
+  // on; a judgment's claims and a hand-built claim set name none to compare.
+  if (ledger?.checked && ledger.receipts instanceof Map) {
     const receipts = await requireLiveReceiptIdentity(root, ledger);
     if (receipts.length) result.liveReceipts = receipts;
   }
-  const instead = `record the criterion unmet with the reason instead (criterion lines: ${criterionLineForms})`;
+  const instead =
+    "judge the criterion unmet in the phase's record, with the reason, instead";
   const productClaims = [...new Set([...claims.plain, ...claims.review])];
   if (state?.repositoryId && productClaims.length) {
     const { targetGateEvidence } = await import("./target-gate.mjs");
@@ -723,5 +578,5 @@ export async function standingReviewRow(
 /** One line for the completion's own message. */
 export const describeHandoff = (ledger) =>
   ledger?.checked
-    ? ` Handoff ledger: ${ledger.met.length} met, ${ledger.unmet.length} unmet${ledger.unmet.length ? ` (${named(ledger.unmet)})` : ""}.`
+    ? ` Handoff record: ${ledger.met.length} met, ${ledger.unmet.length} unmet${ledger.unmet.length ? ` (${named(ledger.unmet)})` : ""}.`
     : "";

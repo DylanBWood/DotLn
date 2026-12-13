@@ -56,6 +56,7 @@ import {
 } from "../packages/skeleton/src/runtime-inputs.mjs";
 import { namedStarterSeed } from "./lib/starter-seeds.mjs";
 import { markdownLinks } from "./docs-check.mjs";
+import { phaseRecordFixture } from "./lib/phase-result-fixture.mjs";
 import {
   markdownNodes,
   markdownSection,
@@ -2274,11 +2275,34 @@ test("WO-074 criteria 1, 2 and 5: without package source the export activates it
   }
   // Criterion 5: the export's discovery record lacks every version.
   assert.ok(!existsSync(join(kit, "docs/discovery/environment.json")));
-  mkdirSync(join(kit, "docs/evidence/WO-001"), { recursive: true });
-  writeFileSync(
-    join(kit, "docs/evidence/WO-001/handoff.md"),
-    "# WO-001 handoff (fixture)\n\n**Criterion 1:** unmet — fixture.\n**Criterion 2:** unmet — fixture.\n**Criterion 3:** unmet — fixture.\n**Criterion 4:** unmet — fixture.\n**Criterion 5:** unmet — fixture.\n\nself-review: found 0; fixed 0; recorded 0\n",
-  );
+  // The executor ran no inspection here, so its record judges each of the
+  // order's five criteria unmet.
+  const readyArgs = [
+    "implementation-ready",
+    "--harness",
+    "claude-code",
+    "--harness-version",
+    "0.0.0-fixture",
+    "--model",
+    "fixture-model",
+    "--effort",
+    "xhigh",
+    "--source",
+    "operator-attested",
+  ];
+  phaseRecordFixture(readyArgs, {
+    resume: join(kit, "scripts/resume.mjs"),
+    cwd: kit,
+    env,
+    choices: {
+      criteria: Object.fromEntries(
+        [1, 2, 3, 4, 5].map((id) => [
+          id,
+          { judgment: "unmet", evidence: ["Fixture."] },
+        ]),
+      ),
+    },
+  });
   git(kit, ["add", "."]);
   git(kit, [
     "-c",
@@ -2287,22 +2311,7 @@ test("WO-074 criteria 1, 2 and 5: without package source the export activates it
     "-qm",
     "fixture handoff",
   ]);
-  const ready = ok(
-    resume([
-      "implementation-ready",
-      "--harness",
-      "claude-code",
-      "--harness-version",
-      "0.0.0-fixture",
-      "--model",
-      "fixture-model",
-      "--effort",
-      "xhigh",
-      "--source",
-      "operator-attested",
-    ]),
-    "implementation-ready",
-  );
+  const ready = ok(resume(readyArgs), "implementation-ready");
   assert.match(
     ready.stderr,
     /Advisory: attestation recorded as supplied; claude-code 0\.0\.0-fixture effort xhigh has no matching discovery observation\./u,

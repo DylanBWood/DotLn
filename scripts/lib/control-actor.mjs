@@ -12,6 +12,35 @@ export const validateAccountLabel = (label) => {
     );
 };
 
+/** The actor a completion records for the values of its flags: `ultra` in
+ * any of its spellings records xhigh with the subagents mode and the raw
+ * spelling, and the long source that says no effective effort was readable
+ * records as operator-attested. A phase's record names the same object. */
+export const attestedActor = ({
+  harness,
+  harnessVersion,
+  model,
+  effort,
+  source,
+  accountLabel,
+}) => {
+  const subagents = ["ultra", "ultra code", "ultracode"].includes(
+    effort.toLowerCase(),
+  );
+  return {
+    harness,
+    harnessVersion,
+    model,
+    effort: subagents ? "xhigh" : effort,
+    ...(subagents ? { mode: "subagents", raw: effort } : {}),
+    source:
+      source === "operator-selected-model-effective-effort-unavailable"
+        ? "operator-attested"
+        : source,
+    ...(accountLabel === undefined ? {} : { accountLabel }),
+  };
+};
+
 // Projection defaults never change the stored historical attestation.
 export const projectActor = (actor) =>
   actor
