@@ -307,6 +307,11 @@ WO-319's re-cut and WO-343's publish spelling.
 | The critic's clock and worker accounting | 5 | WO-318 is running |
 | A loose observable that matches a stop's name anywhere | 2 orders | The pass wrote WO-345's refusal rows against the log, not the name |
 
+Two classes of the reading are given nothing here and are read again when
+they come back, as the guide allows: a round started with work pending (2
+points), and three with one point each (a critic raising a point again,
+an earlier choice taken as the rule, and an adjacent edit).
+
 On the critic itself: 37 points were raised in WO-301 and WO-343, about
 35 were accepted, and none changed standing text or a mechanism on main.
 That reading is the ground of the decision on WO-288's Part A.
@@ -494,6 +499,10 @@ still wanted, under the rules of today.
 | [WO-317](../../work-orders/WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md) | Amended, and placed twelfth: its trigger is on record. It gains the discovery check's limit as a forty-fifth row with two rows of its second criterion, its citations are read again at `cc3c6fe41`, and its plan label is on one line | 3 |
 | [WO-315](../../work-orders/WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md) | Amended in one line: its plan label no longer wraps, so the planning check reads its plan | 2 |
 
+WO-307 is not changed. Its placement field says it follows WO-318, which
+it still does, and the sequence sets the three orders that now stand
+between them.
+
 Three of the nine change what a session is told: WO-344, WO-345 and
 WO-348. Each records sessions of the host at its handoff, reports what
 each showed, counts none of them in a criterion and states what reopens
@@ -527,7 +536,7 @@ of one:
 - **The comparison due at the fifth release** (`FUP-4e3aa871a4594994`):
   settled by the reading above.
 - **The sequence's size** (`FUP-9ada0dd67e9fd3e4`): settled. The sequence
-  is 18,025 bytes against the acceptance of 18,028.
+  is 18,022 bytes against the acceptance of 18,028.
 - **The gate's time** (`FUP-e96221b106cd136a`): deferred again, with
   WO-346's release as the event that measures it.
 - **Every other untriaged, open or needs-review row,** 43 of them:
@@ -612,7 +621,7 @@ The marked list is revised:
   WO-319 and WO-342 are released, and the serial rule's history was
   folded into one sentence.
 
-The document is 18,025 bytes, 3 under its acceptance.
+The document is 18,022 bytes, 6 under its acceptance.
 
 ## Write-backs
 
@@ -658,6 +667,28 @@ dispatch's four requests. Its disposition is reviewed: the worker found
 all four met in the pass document, the sequence and the page of his
 intent, with F5 as its note on the fourth.
 
+### The second round
+
+The same review ran again as a recheck of those twelve, at the pass's
+second commit (`24e228975`): 10 min, the same worker and effort. It found
+all twelve fixes held, and it returned the same disposition for the
+assigned item. It raised six new points, none blocking: one to fix and
+five notes. The planner checked each against the source and all six held.
+
+| Point | What it found | What the pass did |
+| --- | --- | --- |
+| 1 | In WO-345 a drive's relaunch of a phase session would count as the operator's phrase, and record an acceptance he did not give | A session a drive launched continues nothing; one row. The drive's line says where his phrase is sent |
+| 2 | WO-344 said a root without the author's answer rule carries neither sentence; the router's root keeps both | The sentence names the router's root |
+| 3 | WO-307's placement field names WO-318, and the sequence puts three orders between them | Left as written, and said so beside the table of orders. The field still holds, the sequence sets the line, and each line of that order's header ends in a break written as two spaces, which the whitespace check reports on any line a change touches |
+| 4 | The sequence's WO-244 line cited a capture on the line above it, which holds none | It cites that day's capture, which the page holds once |
+| 5 | The Rules recorded entry for WO-244 added a reopening clause the operator did not state | The clause is removed from the entry |
+| 6 | Two classes of the critics' reading had no disposition | A sentence says they are given nothing and read again when they come back |
+
+No third round was run. Each of the six is a clause or a row, each was
+checked against the lines it rests on, and two rounds found twelve and
+then six with none blocking. The orders' own review rounds read these
+criteria again before any of them is built.
+
 ## Rules recorded
 
 <!-- dotln-rules-recorded:start -->
@@ -665,7 +696,7 @@ intent, with F5 as its note on the fourth.
 ```json
 [
   {
-    "rule": "WO-244 is placed near the bottom of the sequence, since many planning passes have run without it; it reopens on the operator's word.",
+    "rule": "WO-244 is placed near the bottom of the sequence, since many planning passes have run without it.",
     "document": "docs/planning/sequence.md",
     "section": "Not now",
     "message": {

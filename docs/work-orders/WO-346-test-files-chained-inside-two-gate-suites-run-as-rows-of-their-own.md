@@ -81,7 +81,7 @@ suites, with its cases timed in the gate record.
 - The shell unsets `DOTLN_ACCOUNT_LABEL`, `CLAUDE_EFFORT`,
   `CODEX_THREAD_ID` and `COPILOT_AGENT_SESSION_ID` before it runs
   anything (`scripts/test-resume.sh:3-5`). A task of the table is started
-  with the caller's `CLAUDE_EFFORT` and every `DOTLN_` variable, and with
+  with the caller's `CLAUDE_EFFORT` and `DOTLN_ACCOUNT_LABEL`, and with
   neither of the other two (`suiteEnvironment`,
   `scripts/lib/suite-evidence.mjs:25`). The four lifecycle tasks are
   therefore started with `CLAUDE_EFFORT` and `DOTLN_ACCOUNT_LABEL` unset,

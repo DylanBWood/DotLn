@@ -124,8 +124,10 @@ the message says so.
   short paragraph for a message that opens a turn and gains the form of
   its neighbor, one sentence under 200 characters, for a message that
   arrives during the work. Every generated role carries the sentence. A
-  root that has unequipped `question-pathways` carries neither sentence,
-  as today.
+  root that has unequipped `question-pathways` carries neither sentence
+  in the roles composed of the shared rules, as today. The router's root
+  is written whole and keeps both there
+  (`packages/skeleton/src/loadouts/contributor.ts:354-355`).
 - **The guide.** `docs/KIT.md`'s paragraphs on a message typed during a
   turn name the hand-over and say what this order's recorded sessions
   show.

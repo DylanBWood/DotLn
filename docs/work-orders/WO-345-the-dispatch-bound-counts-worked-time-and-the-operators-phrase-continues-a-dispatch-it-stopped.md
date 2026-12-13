@@ -95,14 +95,20 @@ session is refused, asked to diagnose or left to choose a ceiling.
   is refused and records its stop as today, so the operator is told once
   and his next phrase continues. A message that is no lifecycle phrase, a
   task notification, a worker's hand-back and a phrase recorded before the
-  stop continue nothing. A session that runs the command again by itself
-  is refused as today.
+  stop continue nothing. Neither does the phrase a drive launches its
+  phase session with: that phrase is the driver's, and the kit knows such
+  a session by the driven context it starts with (`phaseEnvironment`,
+  `scripts/lib/drive-session.mjs:442-459`). A session that runs the
+  command again by itself is refused as today.
 - **What the stop says.** The routes of the refusal name the continuation
   first: the operator continues the dispatch by saying so in the
   conversation, which the session records with `accept-overrun`, or by
   sending its lifecycle phrase again, which the kit records. `analysis:`
   stays named after it, as a pause the operator may ask for. A drive's
-  line for a phase stopped at the bound names the same two acts.
+  line for a phase stopped at the bound names the same two acts and says
+  where the second is done: the phase's lifecycle phrase, sent in a
+  session of the order's worktree, since the drive's own relaunch
+  continues nothing.
 - **Where the stop advises or is off**, nothing is refused today and
   nothing changes.
 - **Sessions told the new text.** The stop's routes are what a session is
@@ -205,19 +211,20 @@ session is refused, asked to diagnose or left to choose a ceiling.
    | the only row after the stop is the host's task notification | the log gains no `DispatchBoundAccepted` event |
    | the only row after the stop is a worker's hand-back | the log gains no `DispatchBoundAccepted` event |
    | the only row after the stop is a message of the operator's that is no lifecycle phrase | the log gains no `DispatchBoundAccepted` event |
-   | each of those five commands | its first error line begins with the bound's refusal code |
+   | a drive launched the session that runs the command, and its journal holds the launch's lifecycle phrase after the stop | the log gains no `DispatchBoundAccepted` event |
+   | each of those six commands | its first error line begins with the bound's refusal code |
    | the stop's level in the root is `advise` | the log gains no `DispatchBoundAccepted` event |
 
    Control: row 1 fails at the base, where the command is refused; the
    executor's first step runs it there and keeps the refusal. Rows 2 to 7
-   fail at the base with it. Rows 8 to 14 hold at the base and each fails
+   fail at the base with it. Rows 8 to 15 hold at the base and each fails
    under a planted fault, in order: any redispatch past the bound is
    accepted; the times of the stop and the phrase are not compared; every
    journal row after the stop counts (rows 10 and 11); any message of the
-   operator's counts; the refusal is printed without its code; the
-   acceptance is recorded at every level. The
-   executor plants each when the continuation is built and records each
-   row failing. The behaviors that must still hold are `accept-overrun`
+   operator's counts; the driven context is not read; the refusal is
+   printed without its code; the acceptance is recorded at every level.
+   The executor plants each when the continuation is built and records
+   each row failing. The behaviors that must still hold are `accept-overrun`
    with a capture file, which this order leaves as it is, and the hold of
    a third failed judgment, which no phrase releases.
 
@@ -231,15 +238,16 @@ session is refused, asked to diagnose or left to choose a ceiling.
    | the refusal of a probe past the bound | it holds `sending its lifecycle phrase again` |
    | the same refusal | the text before that phrase holds no `analysis:` |
    | the same refusal | it holds `accept-overrun` |
-   | a drive's line for a phase stopped at the bound | it holds `sending its lifecycle phrase again` |
+   | a drive's line for a phase stopped at the bound | it holds `the phase's lifecycle phrase` |
    | the same line | the text before that phrase holds no `analysis:` |
+   | the same line | it holds `in a session of the order's worktree` |
 
-   Control: rows 1, 2, 4 and 5 fail at the base, where neither text
-   holds the phrase (checked at `cc3c6fe41`: it occurs in neither
-   `scripts/lib/dispatch-bound.mjs` nor
-   `scripts/lib/drive-diagnostics.mjs`, and each names `analysis:` first,
-   at `:344` and `:464`). Row 3 holds at the base and fails under the
-   fault that drops the command from the routes.
+   Control: rows 1, 2 and 4 to 6 fail at the base, where neither text
+   holds its phrase (checked at `cc3c6fe41`: the refusal's occurs nowhere
+   in `scripts/lib/dispatch-bound.mjs` and the line's two nowhere in
+   `scripts/lib/drive-diagnostics.mjs`, and each text names `analysis:`
+   first, at `:344` and `:464`). Row 3 holds at the base and fails under
+   the fault that drops the command from the routes.
 
 4. Write-backs land in the affected product documents and in
    `docs/evidence/WO-345/decisions.md`; the decisions index is refreshed.

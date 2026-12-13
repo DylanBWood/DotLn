@@ -245,7 +245,7 @@ reopens it, and a pass that reopens one cuts it again before it runs.
   measurement names one.
 - WO-244 (paired planning passes and the synthesis pass): placed near the
   bottom on the operator's word of 2026-12-13, since many passes have run
-  without it (the same capture as the line above). It was activated on
+  without it (that day's capture, cited above). It was activated on
   2026-11-08 and parked the next day; its work is the commit `ca48dff28`,
   held by `refs/dotln/checkpoint/WO-244/5`. Reopen on the operator's word.
 - WO-014 (approval-burden baseline): reopen when a host reports approval

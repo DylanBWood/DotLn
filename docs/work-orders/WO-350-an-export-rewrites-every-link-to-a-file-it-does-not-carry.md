@@ -126,9 +126,9 @@ marks a link for that to happen.
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | each carried guide of the export built from this repository | no relative link in it names a path the export does not write, the two index pages apart |
-   | a carried guide whose source holds an untitled link to `evidence/WO-001/decisions.md` | the export's copy links `UPSTREAM.md#upstream-pointers` in its place |
+   | a carried guide whose source holds an untitled link to `evidence/WO-301/decisions.md` | the export's copy links `UPSTREAM.md#upstream-pointers` in its place |
    | the same link | its text is unchanged in the export's copy |
-   | the same export's `UPSTREAM.md` | its Upstream pointers section lists `docs/evidence/WO-001/decisions.md` once |
+   | the same export's `UPSTREAM.md` | its Upstream pointers section lists `docs/evidence/WO-301/decisions.md` once |
    | a carried guide's link to another carried guide | the export's copy resolves to that guide |
    | a link titled `Core evidence` to a record the export does not carry | the export's copy links `UPSTREAM.md#upstream-pointers` in its place |
    | a link with the scheme `https:` | it is unchanged |
