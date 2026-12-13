@@ -689,6 +689,90 @@ checked against the lines it rests on, and two rounds found twelve and
 then six with none blocking. The orders' own review rounds read these
 criteria again before any of them is built.
 
+## The refutation
+
+One fresh worker judged the pass, with no conversation inherited: the
+worker table's `default` for this session, the `dotln-worker` agent. Its
+brief named one input, the canonical prompt that `npm run plan -- refute`
+printed at commit `8d94d5461`, in its one-line form and in a copy of the
+same object written with line breaks so that it could be read in pages.
+The brief told it to read nothing else and to run nothing, and said where
+to write its result. Its definition asks for Opus 5.5 at `xhigh`; the
+host's notice named neither, and the worker's statement reports neither.
+By that statement it read the prompt in full and no file of the
+repository. The host counted 20 tool uses, 10 min 10 s and 193,778
+tokens.
+
+The receipt is
+[2026-12-13-planning-7c5c314776ce318b-077](../refutations/2026-12-13-planning-7c5c314776ce318b-077.md):
+aligned with findings, and no hold. It judged ten orders, the nine filed
+and WO-317, and carried fourteen verdicts by hash. Nothing needed a
+disposition.
+
+It filed 44 known issues, each with what reopens it: 17 on the ten orders
+it judged and 27 on the orders it carried. The planner read the 17
+against the orders' full text, which the worker was not given: the
+subject holds each order's objective, cost, criteria and non-goals, and
+not its design. What that reading found:
+
+- **Answered in a design the worker did not see:** which summary blocks
+  WO-352 leaves out (the largest first), and what WO-351 does with a tag
+  published in the old form (it compares the commit and rewrites
+  nothing).
+- **A sentence about the host in role text** (WO-348): the order writes
+  that Claude Code no longer prints the path the grant builds. This
+  session is evidence for it at Claude Code 2.1.346: the host printed
+  another scratchpad path, and the guard refused a write to it.
+- **WO-317 has no criterion for its write-backs or its gates.** It was
+  filed in a form where its plan's last step and its Write-back duty
+  field carry them. The pass left it: adding two criteria changes the
+  judged subject for duties the handoff already applies.
+- **The rest are limits the orders state or keep on purpose**, such as
+  the transcript's form in WO-344, a call held open on a permission
+  prompt in WO-345, the fixed range of WO-347's setting and a fragment
+  lost where WO-350 rewrites a link.
+
+The planning check's advisories for this pass's orders were read. Two say
+that WO-344 names `docs/KIT.md`, which the `sync-fixtures` and
+`launchpad-planning` suites hold. Four say that WO-317 names two source
+files held by `sync-fixtures`, `runner-fixtures`, `launchpad-planning`
+and `plan-refutation`. Neither order's Preflight field was changed: each
+order's complete run includes those suites, `sync-fixtures` is one of the
+two that hold the whole host, and each order's own review rounds trace
+its consumers. The two criteria advisories are WO-244's `git log`, which
+stood before this pass, and a figure in WO-317 that is a fixture's input.
+
+## Process cost
+
+`node scripts/harness.mjs usage` for this session, read at 20:45 UTC, 2 h
+58 min after the dispatch:
+
+| What | The reading |
+| --- | --- |
+| Tokens | 120,993,502: 118,170,651 of cached input, 2,056,638 of cache writes, 765,183 of output and 1,030 of other input |
+| Steps and commands | 541 and 484 |
+| Source and scope | the transcript's message usage, for the dispatch |
+| Cost in money | not reported |
+| Worker uses | 14 of the 20 allowed: all launches on Claude, none re-tasked |
+| Dispatch bound | unset |
+
+The fourteen uses are eleven research workers, the critic of the critics
+among them, two rounds of the kit's criteria review and one refuter. The
+workers' own tokens are not in the figure above. The two criteria rounds
+record 11,934,708 and 8,046,558, and the host gave 193,778 for the
+refuter. The pass did not sum the eleven others.
+
+`npm run meta -- --plan-cost` reports no observed budget breach, WO-301's
+tokens unavailable, a first verification failed in 3 of the last 8 closed
+orders and no reopen candidate.
+
+Against the dispatch, the outcome matches. The standard pass's duties are
+done, each instance has its block, WO-288 has its answer and WO-244 its
+place. The planning for several users is recorded and not planned. What
+cost more than planned is the criteria review: one round was planned and
+two ran, and they found eighteen points, one of which would have recorded
+an acceptance the operator did not give.
+
 ## Rules recorded
 
 <!-- dotln-rules-recorded:start -->
