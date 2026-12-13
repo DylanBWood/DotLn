@@ -4506,6 +4506,14 @@
           "reopenWhen": "WO-083 activates or is amended, or product 12's candidate section changes its demonstrations or its first-screen claims.",
           "targets": [],
           "at": "2026-11-15T00:32:37.383Z"
+        },
+        {
+          "sourceRevision": 30,
+          "status": "deferred",
+          "reason": "Revision 30 changed only product 12's paragraph on a registered target's field, to make the base commit optional (WO-291); the candidate's demonstrations and first-screen claims are unchanged, so the earlier deferral stands.",
+          "reopenWhen": "WO-083 activates or is amended, or product 12's candidate section changes its demonstrations or its first-screen claims.",
+          "targets": [],
+          "at": "2026-12-13T19:24:24.777Z"
         }
       ]
     },
@@ -24572,6 +24580,14 @@
             "WO-276"
           ],
           "at": "2026-11-10T14:56:31.258Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The pass of 2026-12-13 read the gate's schedule: WO-346 takes the chained files out of the suite every product row waits on. The three exclusive rows and the cost of the cases stay as they are.",
+          "reopenWhen": "The five complete review runs after WO-346's release have a median above 60 minutes.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.620Z"
         }
       ]
     },
@@ -25760,6 +25776,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-07T00:23:42.644Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "The pass of 2026-12-13 revised the sequence to 17,998 bytes, under the acceptance of 18,028 bytes dated 2026-11-16.",
+          "reopenWhen": "The sequence passes its accepted size again.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.580Z"
         }
       ]
     },
@@ -49562,6 +49586,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:15.348Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Still so at cc3c6fe41, and small. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A gate-record read error names no file.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.633Z"
         }
       ]
     },
@@ -53488,6 +53520,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:15.487Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Still so at cc3c6fe41. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A launch is refused at the cap, or the cap is exceeded on a path that is not counted.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.647Z"
         }
       ]
     },
@@ -55851,6 +55891,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:15.625Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "WO-300 (v1.11.0) deleted the reader this row names. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A read of JSON embedded in prose returns.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.661Z"
         }
       ]
     },
@@ -56353,6 +56401,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:15.761Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "WO-300 (v1.11.0) deleted the reader this row names. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "The admission of a table as a result returns.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.674Z"
         }
       ]
     },
@@ -58532,6 +58588,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:15.898Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "The critic's launch by the kit is declined: the critic was asked for twice and run by hand, and its points changed no standing text or mechanism on main. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "The operator asks for the kit to launch a critic.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.688Z"
         }
       ]
     },
@@ -58568,6 +58632,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:16.033Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its first point is partly done and its second to fourth are still so at cc3c6fe41. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A model id outside the worker table is launched, or a launch is not resolved by the table.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.742Z"
         }
       ]
     },
@@ -59227,6 +59299,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:16.168Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "It belongs to the critic's launch by the kit, which is declined. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "The operator asks for the kit to launch a critic.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.702Z"
         }
       ]
     },
@@ -59263,6 +59343,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:16.304Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The mining of earlier critics' points was done on 2026-11-14; the later points are judged in the pass of 2026-12-13 and are not appended to one record. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A planning pass cannot find an earlier critic's point it needs.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.754Z"
         }
       ]
     },
@@ -59323,6 +59411,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:16.437Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Partly done at cc3c6fe41. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A later critic's points are appended to the record this row names.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.768Z"
         }
       ]
     },
@@ -59359,6 +59455,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:16.570Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Its seventh note is obsolete since WO-300 (v1.11.0) and its others were declined on 2026-11-14. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A declined note shows as a failure.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.781Z"
         }
       ]
     },
@@ -59395,6 +59499,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:16.706Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Still so at cc3c6fe41. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "The operator names a kind of worker to add.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.794Z"
         }
       ]
     },
@@ -59486,6 +59598,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:16.843Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Partly done at cc3c6fe41. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A paired first round is recorded from mixed launches.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.808Z"
         }
       ]
     },
@@ -59909,6 +60029,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:16.977Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its first three points are still so at cc3c6fe41; its fourth belongs to the critic's launch, which is declined. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A leftover server of the other host is found after a review.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.822Z"
         }
       ]
     },
@@ -59969,6 +60097,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:17.113Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "It belongs to the critic's launch by the kit, which is declined. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "The operator asks for the kit to launch a critic.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.715Z"
         }
       ]
     },
@@ -60031,6 +60167,16 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:17.248Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-317 as amended on 2026-12-13 gives the discovery check its row in the table of limits. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "WO-317 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-317"
+          ],
+          "at": "2026-12-13T19:23:47.514Z"
         }
       ]
     },
@@ -60129,6 +60275,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:17.381Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its fourth point is still so by reading and its second is done. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "An instance's advisory names a suite the instance does not carry.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.834Z"
         }
       ]
     },
@@ -60381,6 +60535,16 @@
             "WO-288"
           ],
           "at": "2026-11-16T18:50:17.514Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-348's fourteenth row has a review prompt state the output form the helper admits. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "WO-348 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-348"
+          ],
+          "at": "2026-12-13T19:23:47.434Z"
         }
       ]
     },
@@ -60745,6 +60909,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T17:35:42.583Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "settled",
+          "reason": "WO-342 (v1.10.0) shipped the rule; the handoff check it names was not built. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "The operator says how he is to be told.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.848Z"
         }
       ]
     },
@@ -60994,6 +61166,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T17:35:42.719Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its first point is partly done and its second is still so at cc3c6fe41. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "The operator's command list is changed by an order and prints a line its guide lacks.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.861Z"
         }
       ]
     },
@@ -61609,6 +61789,14 @@
           "reopenWhen": "WO-288 is closed or withdrawn, or the sequence passes its accepted size.",
           "targets": [],
           "at": "2026-11-29T00:57:07.059Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "The pass of 2026-12-13 revised the sequence to 17,998 bytes, under the acceptance of 18,028 bytes dated 2026-11-16. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "The sequence passes its accepted size again.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.593Z"
         }
       ]
     },
@@ -61650,6 +61838,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T21:55:16.481Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "The pass of 2026-12-13 put the wrapped plan label of WO-315 and of WO-317 on one line; the check still reads no plan in a label that wraps. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A planning check reads no plan in an open order and says nothing.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.875Z"
         }
       ]
     },
@@ -61691,6 +61887,14 @@
             "WO-288"
           ],
           "at": "2026-11-16T21:55:16.617Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Its first point shipped as WO-299 (v1.13.2), its second is still so and its third is declined. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "A planning check is stopped at a memory limit.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.888Z"
         }
       ]
     },
@@ -61949,6 +62153,16 @@
           "reopenWhen": "A session records an effort its host did not report because a role told it the value, or a driven helper in core is again refused the probe its role prescribes. Or WO-289 closes without its boy-scout item.",
           "targets": [],
           "at": "2026-11-23T21:26:28.880Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "allocated",
+          "reason": "WO-348 rewrites the sentences this row names: a subagent's shell effort, the dispatch field's form, a worker's probe route and Git forms.",
+          "reopenWhen": "WO-348 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-348"
+          ],
+          "at": "2026-12-13T19:23:47.381Z"
         }
       ]
     },
@@ -62348,6 +62562,14 @@
           "reopenWhen": "The operator asks for a critic of conduct on a cadence, or WO-288's one attempt passes and its Part A lands.",
           "targets": [],
           "at": "2026-11-29T00:57:07.496Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "It belongs to the critic's launch by the kit, which is declined. The row was allocated to WO-288, which is not continued.",
+          "reopenWhen": "The operator asks for the kit to launch a critic.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.728Z"
         }
       ]
     },
@@ -62760,6 +62982,14 @@
           "reopenWhen": "The fifth release after the merge of the pass of 2026-11-25: the planner reads the complete run's median with the trial's measures and files or declines with figures.",
           "targets": [],
           "at": "2026-11-29T00:57:07.642Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "The comparison due at the fifth release is recorded by the pass of 2026-12-13, in its reading of the trial.",
+          "reopenWhen": "A later pass finds the comparison's figures wrong against the control log.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.607Z"
         }
       ]
     },
@@ -63695,6 +63925,16 @@
           "reopenWhen": "An instance takes a release whose note it could read only on the Release page.",
           "targets": [],
           "at": "2026-11-29T00:46:59.866Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-351 writes a release's Read before upgrading into the starter's tag and Release.",
+          "reopenWhen": "WO-351 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-351"
+          ],
+          "at": "2026-12-13T19:23:47.567Z"
         }
       ]
     },
@@ -63742,6 +63982,14 @@
           "reopenWhen": "WO-342 is released, or an instance reports a session that ended its turn at a reached day's figure.",
           "targets": [],
           "at": "2026-12-03T04:09:35.546Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "declined",
+          "reason": "The episode this row asks for belonged to the release of v1.4.1, which has passed; the episode script holds the sent-back and the stop-held scenarios and none for a day's figure.",
+          "reopenWhen": "An instance reports a turn ended at a reached day's figure.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.902Z"
         }
       ]
     },
@@ -63803,6 +64051,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T21:39:09.299Z"
+        },
+        {
+          "sourceRevision": 4,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "The standing-file rule is edited again, or an emitted executor root is found whose sentence naming a day's figure ends a turn in words the guard admits.\" Its first branch already occurred at WO-342.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.995Z"
         }
       ]
     },
@@ -63876,7 +64132,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: partly done.",
+          "reopenWhen": "The reviewer root measures above 50,086 with no acceptance naming the change.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.009Z"
+        }
+      ]
     },
     {
       "id": "FUP-135483d7dfc48aac",
@@ -63898,7 +64163,18 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "WO-350 rewrites every link to a file an export does not carry, by its target.",
+          "reopenWhen": "WO-350 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-350"
+          ],
+          "at": "2026-12-13T19:23:47.541Z"
+        }
+      ]
     },
     {
       "id": "FUP-0063da07d577ee37",
@@ -63913,7 +64189,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "Status or a drive on a released order prints `dispatch-refused`.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.022Z"
+        }
+      ]
     },
     {
       "id": "FUP-006dca0456304cdc",
@@ -63968,6 +64253,16 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:39.023Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-350 rewrites every link to a file an export does not carry, by its target, and retires the title an author had to add.",
+          "reopenWhen": "WO-350 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-350"
+          ],
+          "at": "2026-12-13T19:23:47.527Z"
         }
       ]
     },
@@ -63984,7 +64279,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so by reading.",
+          "reopenWhen": "A drive stops with harness drift after a phase that emitted nothing.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.035Z"
+        }
+      ]
     },
     {
       "id": "FUP-878890af04a710af",
@@ -63999,7 +64303,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "An operator reports being told to merge an order whose reviewed change was never committed.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.048Z"
+        }
+      ]
     },
     {
       "id": "FUP-ce872ac8078183c4",
@@ -64014,7 +64327,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: not determinable by reading.",
+          "reopenWhen": "The normal native entry from such a launched phase refuses solely because no checkout holds main.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.061Z"
+        }
+      ]
     },
     {
       "id": "FUP-58ac9fc664f4e241",
@@ -64029,7 +64351,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A released kit is found to have written an owner record without a registration, or an order that edits driveRecordRoot or recordedCheckout activates.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.075Z"
+        }
+      ]
     },
     {
       "id": "FUP-29ee232acd169e3d",
@@ -64107,7 +64438,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: not determinable by reading.",
+          "reopenWhen": "An instance's board shows a freshly started unpinned order as stale, or the observation gains a relation for a base ahead of the branch.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.087Z"
+        }
+      ]
     },
     {
       "id": "FUP-d8480be6a1a6a1c8",
@@ -64122,7 +64462,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "An instance registers a partial clone of a large repository, or a start on one reaches the fetch limit.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.101Z"
+        }
+      ]
     },
     {
       "id": "FUP-744195553978071a",
@@ -64161,7 +64510,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A session cannot tell from a start's output why its fetch missed, or a defect of the host lane hides behind the advisory again.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.114Z"
+        }
+      ]
     },
     {
       "id": "FUP-0d9d6af0e545707a",
@@ -64176,7 +64534,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A configured instance resuming after a recorded completion, or when the adapter's compiler and feedback identity may be changed together.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.127Z"
+        }
+      ]
     },
     {
       "id": "FUP-7d32ce63d76df952",
@@ -64315,7 +64682,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: not determinable by reading.",
+          "reopenWhen": "An interrupted target refresh leaves a real release close held after the owner has exited\", and the decision's lane or recovery-command change.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.140Z"
+        }
+      ]
     },
     {
       "id": "FUP-24f62db6440cd3c5",
@@ -64330,7 +64706,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "An operator acts on a skip line printed by an emit in a linked launchpad worktree, or a kit command that runs that emit treats the line as a failure.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.153Z"
+        }
+      ]
     },
     {
       "id": "FUP-cc19f5523a7ebfaa",
@@ -64345,7 +64730,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "Planning decides that boundary, or content that a target session read from an ignored launchpad record reaches a target commit or publication.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.166Z"
+        }
+      ]
     },
     {
       "id": "FUP-da18148d261438de",
@@ -64367,7 +64761,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "An instance reports a target session without a released guard behavior after an update whose emit printed no line for its worktree, or a later release changes what a target guard judges.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.179Z"
+        }
+      ]
     },
     {
       "id": "FUP-7a051b4fad417bb5",
@@ -64406,7 +64809,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "An instance reported core's order numbers in the page on how work runs, and the pass of 2026-12-13 added the sentence that says whose they are. The two files the decision names are unchanged.",
+          "reopenWhen": "An instance reports an order number of core's in a file the kit wrote for it, other than these two.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.929Z"
+        }
+      ]
     },
     {
       "id": "FUP-87c6a8075d058b4a",
@@ -64605,6 +65017,16 @@
           "reopenWhen": "A second planning pass meets the refusal, or the export is refused as well.",
           "targets": [],
           "at": "2026-12-03T04:09:35.445Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "The condition occurred: the pass of 2026-12-13 met the refusal, with and without a window. Filed as WO-352.",
+          "reopenWhen": "WO-352 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-352"
+          ],
+          "at": "2026-12-13T19:23:47.554Z"
         }
       ]
     },
@@ -64629,6 +65051,14 @@
           "reopenWhen": "WO-342 is released, or an instance reports that a release which changed none of the texts WO-342 names changed how its sessions answer or stop.",
           "targets": [],
           "at": "2026-12-03T04:09:35.497Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Large, and no instance has reported the observation it names.",
+          "reopenWhen": "An instance reports that a release which changed none of the texts WO-342 names changed how its sessions answer or stop.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.916Z"
         }
       ]
     },
@@ -64813,6 +65243,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-03T16:23:39.544Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "Planning takes up the witnessed dispatched Stop read and can preserve both cross-session completion reuse and phase-wide accounting.\" Observable: a dispatched Stop timed above 1 s on a used checkout.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.192Z"
         }
       ]
     },
@@ -64844,6 +65282,16 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T21:00:14.617Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "WO-344 hands a held message to the session at its next tool call's end.",
+          "reopenWhen": "WO-344 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-344"
+          ],
+          "at": "2026-12-13T19:23:47.447Z"
         }
       ]
     },
@@ -64875,6 +65323,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T21:00:14.603Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: partly done.",
+          "reopenWhen": "Planning can remove an equivalent read, the role assignments change, or the changed wordings no longer earn their installed cost.\" Observable: a root measured above its 2026-12-03 acceptance.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.205Z"
         }
       ]
     },
@@ -65036,6 +65492,16 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-12T23:36:52.752Z"
+        },
+        {
+          "sourceRevision": 7,
+          "status": "allocated",
+          "reason": "WO-348's first row names the kit's scratch path where the role text granted the host's scratchpad, which the guard refuses.",
+          "reopenWhen": "WO-348 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-348"
+          ],
+          "at": "2026-12-13T19:23:47.394Z"
         }
       ]
     },
@@ -65146,6 +65612,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T21:00:14.631Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Still so at cc3c6fe41. Whether a host session's identifier may stand in public evidence is the owner's to say, and the pass of 2026-12-13 put it to him in its closing message.",
+          "reopenWhen": "The owner classifies native session locators for public evidence, or a concrete disclosure is established.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.981Z"
         }
       ]
     },
@@ -65256,6 +65730,16 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T21:00:14.646Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "WO-344 rewords the line a session is given about answering the operator to one sentence the host shows whole.",
+          "reopenWhen": "WO-344 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-344"
+          ],
+          "at": "2026-12-13T19:23:47.462Z"
         }
       ]
     },
@@ -65280,6 +65764,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T21:00:14.659Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A terminal series at the handed-off identity shows a tool call after the stop message, or the operator wants the standing file written at their stop.\" No session at max has run with the sentence.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.218Z"
         }
       ]
     },
@@ -65352,6 +65844,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-06T21:00:14.572Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: moot since its order closed.",
+          "reopenWhen": "A receipt of the handoff's series is found to differ from its recording, a session at max is recorded with the executor's stop sentence, or the owner amends the order's title.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.231Z"
         }
       ]
     },
@@ -65463,6 +65963,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-07T00:10:34.949Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41 and not filed: four small points on the review recorder, none recorded as recurring.",
+          "reopenWhen": "A first request cannot be replaced, a review worker reports harness drift from inside its pinned input as a finding, or an order next edits the recorder.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.942Z"
         }
       ]
     },
@@ -65525,7 +66033,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A judge passes or returns an order on product 07's narrower rule where How work runs §3 decides otherwise, or a later order rewrites those three passages.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.244Z"
+        }
+      ]
     },
     {
       "id": "FUP-a21e36d2a7cb3284",
@@ -65547,7 +66064,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A registered target's order reaches its second failed judgment and its re-cut rounds are recorded without the target, or a later order changes how a target order's re-cut workers are launched.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.257Z"
+        }
+      ]
     },
     {
       "id": "FUP-8a11e83cb76ddb10",
@@ -65562,7 +66088,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so by case name.",
+          "reopenWhen": "A binding accepts a release label that no release writer assigned or refuses one that an integration assigned, or a later order changes how the binding reads a release label.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.270Z"
+        }
+      ]
     },
     {
       "id": "FUP-15ef00bee3193fc7",
@@ -65585,6 +66120,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:38.923Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so in the text, moot as an order amendment.",
+          "reopenWhen": "A root of core's kind and an exported instance's root come to differ in how the Stop path reads the election, the journal or the writer reservation.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.283Z"
         }
       ]
     },
@@ -65609,6 +66152,16 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:38.938Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-348 rewrites the sentence this row names among its eighteen.",
+          "reopenWhen": "WO-348 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-348"
+          ],
+          "at": "2026-12-13T19:23:47.407Z"
         }
       ]
     },
@@ -65633,6 +66186,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:38.953Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A session is found idle after a turn that a check-in opened, with its dispatch unfinished and no task running, or a later host writes its check-in in another form.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.296Z"
         }
       ]
     },
@@ -65712,6 +66273,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:38.967Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A run reports a judgment other than the one its rows give, or a run whose stop was sent back is reported with row 5 met.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.310Z"
         }
       ]
     },
@@ -65767,6 +66336,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:38.981Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: not determinable by reading.",
+          "reopenWhen": "A sent-back series on another model, or with the order's wording changed, writes the second file after the request.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.323Z"
         }
       ]
     },
@@ -65822,6 +66399,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:38.995Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A recovered WO-342 receipt omits a stop whose delivery its transcript shows.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.336Z"
         }
       ]
     },
@@ -65846,6 +66431,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-08T23:31:39.009Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A recovered scenario receipt holds a typing time the recorder did not save.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.349Z"
         }
       ]
     },
@@ -65870,6 +66463,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-09T15:23:37.898Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A session's wrapped launchpad publish is refused or misrouted because of the advisory.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.362Z"
         }
       ]
     },
@@ -65894,6 +66495,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-09T15:23:37.914Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A later order changes the publish command's words in one of the two places and not the other.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.375Z"
         }
       ]
     },
@@ -65933,6 +66542,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-09T15:37:25.508Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "The order's closed meter row reads an elapsed time per code byte at or below 483, which would make this record wrong.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.388Z"
         }
       ]
     },
@@ -65964,6 +66581,16 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-10T15:53:54.756Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "WO-345 stops counting a gap with no tool call open as worked time, whatever journal row begins it.",
+          "reopenWhen": "WO-345 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-345"
+          ],
+          "at": "2026-12-13T19:23:47.487Z"
         }
       ]
     },
@@ -66035,7 +66662,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A third order's control for a new stop row holds at the base on the name alone.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.401Z"
+        }
+      ]
     },
     {
       "id": "FUP-7d31c62d4b908280",
@@ -66050,7 +66686,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so by reading.",
+          "reopenWhen": "A reader needs to join a record to a gate row in an instance with moved document roots; or a role is found writing outside the record directories after its record as a matter of course.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.415Z"
+        }
+      ]
     },
     {
       "id": "FUP-24450c23af604b92",
@@ -66065,7 +66710,18 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-348 takes this row's first point among its eighteen sentences; its other points keep the observation below.",
+          "reopenWhen": "WO-348 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-348"
+          ],
+          "at": "2026-12-13T19:23:47.420Z"
+        }
+      ]
     },
     {
       "id": "FUP-0d4e69e590a04b45",
@@ -66142,7 +66798,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41 and not filed: two points on WO-301's recorded findings, neither recorded as recurring.",
+          "reopenWhen": "A later round shows one of the nine recorded findings admits something wrong.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.956Z"
+        }
+      ]
     },
     {
       "id": "FUP-49a4eb55dde952aa",
@@ -66205,7 +66870,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41 and not filed: the finding classes are held in two lists, which agree.",
+          "reopenWhen": "A finding class is added to one of the two lists and not the other.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.968Z"
+        }
+      ]
     },
     {
       "id": "FUP-abd403f697353797",
@@ -66227,7 +66901,18 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "WO-345 names the continuation first in the bound's refusal and in the drive's line.",
+          "reopenWhen": "WO-345 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-345"
+          ],
+          "at": "2026-12-13T19:23:47.501Z"
+        }
+      ]
     },
     {
       "id": "FUP-edb69459a844571a",
@@ -66249,7 +66934,19 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "WO-344 delivers a held message and WO-345 has the operator's lifecycle phrase continue a dispatch stopped at its bound.",
+          "reopenWhen": "WO-344 or WO-345 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-344",
+            "WO-345"
+          ],
+          "at": "2026-12-13T19:23:47.475Z"
+        }
+      ]
     },
     {
       "id": "FUP-89ef1a7142a9a47d",
@@ -66278,7 +66975,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 3,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A wait ends with `{\"run\":null}` while the gate is live and is read as a failure.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.428Z"
+        }
+      ]
     },
     {
       "id": "FUP-cfa611d2da72d228",
@@ -66293,7 +66999,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A complete run fails these cases on a committed entry point against the working tree's libraries.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.441Z"
+        }
+      ]
     },
     {
       "id": "FUP-8b9e5189c1973ae0",
@@ -66308,7 +67023,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A handoff sums session readings by hand again.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.454Z"
+        }
+      ]
     },
     {
       "id": "FUP-097d289d82a51b04",
@@ -66323,7 +67047,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 at cc3c6fe41: still so.",
+          "reopenWhen": "A document gate fails on words that only a capture's header holds.",
+          "targets": [],
+          "at": "2026-12-13T19:23:48.467Z"
+        }
+      ]
     },
     {
       "id": "FUP-6d11ed80cd8912e4",
@@ -66416,6 +67149,687 @@
           "reopenWhen": "The command refuses the unknown form with a listed cause, or a later rewrite of the passage drops the statement again.",
           "targets": [],
           "at": "2026-12-12T23:58:03.392Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-8824af44486120d1",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::009631964d0ee358369fdd55ed03f5dc05a04ac084e62838794655744da59fd5",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "a148b99cbfff953837fa774e47a0f292aba41b294c381a5e3fd82ddedff0a941",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A planning turn can end with its work unfinished.",
+          "summary": "22. **A planning turn can end with its work unfinished.** Decided and not filed: v1.13.0 sends an executor, a verifier and a reviewer back once where the instance elects it, and a planner is not covered. Reopen: an instance that elected the feature records a planning turn that ended with work owed.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: v1.13.0 sends an executor, a verifier and a reviewer back once where the instance elects it, and a planner is not covered.",
+          "reopenWhen": "an instance that elected the feature records a planning turn that ended with work owed.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.315Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-847f6b5c5f9cb481",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::00c62b037c9d17efb6898dece087ef1e7301cce01a64f51fe73b2145ca62a7eb",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "3732992be2b62fd016307ca4ebd7246349d68be24e3180cc1206a3cf275d91ad",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "The gate's cases cost more than its schedule.",
+          "summary": "23. **The gate's cases cost more than its schedule.** Decided and not filed beyond WO-346: the review helper's cases build a pinned clone each, and thirty-four re-cut fixtures take about eight seconds each. Reopen: the five complete review runs after WO-346's release have a median above 60 minutes.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: beyond WO-346: the review helper's cases build a pinned clone each, and thirty-four re-cut fixtures take about eight seconds each.",
+          "reopenWhen": "the five complete review runs after WO-346's release have a median above 60 minutes.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.328Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b5b5809e8f2bcd86",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::18882289b844e9fb2ae48da4e58830bddea331eccdb03afac5de9b8dd2ebb546",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "6122df1b2ba5bac6c97443159e3da3a20d7606cafa92c3330b5ca640fb4353b7",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A message the host holds while a turn runs reaches the session at the turn's end.",
+          "summary": "1. **A message the host holds while a turn runs reaches the session at the turn's end.** Filed as WO-344.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed by the pass of 2026-12-13 as WO-344, whose base controls the planner ran at cc3c6fe41.",
+          "reopenWhen": "WO-344 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-344"
+          ],
+          "at": "2026-12-13T19:23:47.025Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-9505719e477674cf",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::1de132f37eb9bfc65a67c5934b08a6d10b01ed176ec2abe503ef3eccaa41db0b",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "d4c4dd84873cf0899e8fe3d470985d9501b3a22f5821863341776a2ee76b79bc",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A second registration on one clone cannot use the first's gate, and area notes are read beside one registration's profile.",
+          "summary": "14. **A second registration on one clone cannot use the first's gate, and area notes are read beside one registration's profile.** Decided and not filed: both registrations can name one profile. Reopen: a second instance registers two targets on one clone, or the owner asks.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: both registrations can name one profile.",
+          "reopenWhen": "a second instance registers two targets on one clone, or the owner asks.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.210Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-d187617d0ba46262",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::317692fe1e5fec57ddb1ae00bd7f753419baeb6f153bb809ce8e59a8f78d01fb",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "f2419c7d6c2eaee9ad6d2e4bb9e16f2b2aa49fb1a947e5bdd0328876b021c89c",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "No command sets a host's lane capacity, and a stop does not say whether its capacity was set or derived.",
+          "summary": "4. **No command sets a host's lane capacity, and a stop does not say whether its capacity was set or derived.** Filed as WO-347.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed by the pass of 2026-12-13 as WO-347, whose base controls the planner ran at cc3c6fe41.",
+          "reopenWhen": "WO-347 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-347"
+          ],
+          "at": "2026-12-13T19:23:47.073Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-355c68f618e37151",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::43038c4f36ae24ad9d39fa1263ccfc5ed38e7fda35cc451e8ef4aeb604acf0b9",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "c13430c26ab8315d85a8febadfe45fd0990babdc0271be95f922f41eaa36c956",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "Five test files run chained inside two gate suites",
+          "summary": "3. **Five test files run chained inside two gate suites**, one of them a suite every product row waits on. Filed as WO-346.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed by the pass of 2026-12-13 as WO-346, whose base controls the planner ran at cc3c6fe41.",
+          "reopenWhen": "WO-346 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-346"
+          ],
+          "at": "2026-12-13T19:23:47.058Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-826ef35b508acef9",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::6fffc1c5a4616ac303c431733a9555050e75b1725c52b558be0c9e59ea95ccc2",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "17df9ee76b48d8564e30171025162d2395befd57ae18aa7e731d9b2b3b121832",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A target order's committed text reaches neither the terms check nor the outward lint, and its outputs for the operator land in session scratch.",
+          "summary": "10. **A target order's committed text reaches neither the terms check nor the outward lint, and its outputs for the operator land in session scratch.** Decided and not filed: the two changes are a medium order in the target route, and a target's text goes to its owner's own forge. Reopen: a target order's pull request is found to carry a term its instance lists, or an output for the operator is lost with its scratch.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: the two changes are a medium order in the target route, and a target's text goes to its owner's own forge.",
+          "reopenWhen": "a target order's pull request is found to carry a term its instance lists, or an output for the operator is lost with its scratch.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.158Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-0a592de3ff24303d",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::7fbb2d60f5818f4440790c32656ace68756df631e8110cb486e5aa3f368924d5",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "e4220c1088098156496a2e4d8c84f3c19d5f33b8b4d62de45a6f7acc837da070",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "An export carries 478 links to files it does not hold.",
+          "summary": "7. **An export carries 478 links to files it does not hold.** Filed as WO-350.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed by the pass of 2026-12-13 as WO-350, whose base controls the planner ran at cc3c6fe41.",
+          "reopenWhen": "WO-350 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-350"
+          ],
+          "at": "2026-12-13T19:23:47.118Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-580be17016f6658d",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::88072b57fed516ce701b7a741dfb14b65e3a6a6705d12e01c62b0bda983168aa",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "06690db4d5bff073b9d59717688bf144cdb4ed9b87304bda8839b99c2dbddea8",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "The dispatch bound counts time in which no work ran, and a stopped dispatch is told to diagnose before it is told how it goes on.",
+          "summary": "2. **The dispatch bound counts time in which no work ran, and a stopped dispatch is told to diagnose before it is told how it goes on.** Filed as WO-345.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed by the pass of 2026-12-13 as WO-345, whose base controls the planner ran at cc3c6fe41.",
+          "reopenWhen": "WO-345 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-345"
+          ],
+          "at": "2026-12-13T19:23:47.040Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-c72b0b5d061978d4",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::8a5b7552e889ba17fa225568d7623a1f9f8aa0fe2757ff72f147afebe38c0697",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "cb88bf1b8aab479292a1a157481b067695716c284582b0876aad6c3ab04d334b",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "The failures reading exits 1 on core's record.",
+          "summary": "9. **The failures reading exits 1 on core's record.** Filed as WO-352, on the condition the pass of 2026-12-03 set.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed by the pass of 2026-12-13 as WO-352, whose base controls the planner ran at cc3c6fe41.",
+          "reopenWhen": "WO-352 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-352"
+          ],
+          "at": "2026-12-13T19:23:47.144Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b0b104065e3ed3c3",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::8affcc44ba18530388733877b250a900a01e1f7a2abf91186ef6555f798f1ce6",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "0211c1a9430571c868f66f911f4a2eb8df14c4b3991d99e58318ade09777ca21",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "Two refusals in the lifecycle name no route",
+          "summary": "19. **Two refusals in the lifecycle name no route**: a verdict its verifier withdraws, and the draft form of a target's publish after final review is dispatched. Decided and not filed, on the same grounds. Reopen: the same observation.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "a verdict its verifier withdraws, and the draft form of a target's publish after final review is dispatched. Decided and not filed, on the same grounds.",
+          "reopenWhen": "the same observation.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.275Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-09c8174e907627e9",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::9ed9f48d695fd3a75f2b4117c9cd0c34d5230ae605d316877c9ef4b3f82cbcdc",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "7c95e40f0ae0194b4bd312c39305bb6f9bbdb9ecc91ac71141f5eefdb746b78a",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "The review helper prunes a prepared allocation before its recheck, and its print worker's result is refused where the host returns an event list.",
+          "summary": "15. **The review helper prunes a prepared allocation before its recheck, and its print worker's result is refused where the host returns an event list.** Decided and not filed: the second needs the host's output, which core cannot see, and the answer to the instance asks for it. Reopen: the instance returns that output, or a second recheck loses its allocation.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: the second needs the host's output, which core cannot see, and the answer to the instance asks for it.",
+          "reopenWhen": "the instance returns that output, or a second recheck loses its allocation.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.223Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-5fee29b2bd4b37d6",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::ad2f021ecf7e6b3fa242790f5a76a32f08a1b0c401bc96905397fcd0aa3fa423",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "9ac41f89d647e9a2ce27a45a68e0c169ff7a314f5718955454f1fd9531997a20",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A core-only suite run alone in an instance fails on an assertion.",
+          "summary": "21. **A core-only suite run alone in an instance fails on an assertion.** Decided and not filed: it was a part of WO-288, which is not continued. Reopen: an instance's order is stopped by such a suite's result.",
+          "missing": false
+        },
+        {
+          "hash": null,
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A core-only suite run alone in an instance fails on an assertion.",
+          "summary": "21. **A core-only suite run alone in an instance fails on an assertion.** Decided and not filed: it was a part of WO-288, which is not continued. Reopen: an instance's order is stopped by such a suite's result.",
+          "missing": true
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: it was a part of WO-288, which is not continued.",
+          "reopenWhen": "an instance's order is stopped by such a suite's result.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.301Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "The pass of 2026-12-13 reworded its candidate before committing it, and the row FUP-53b7bc734c87041f carries the item.",
+          "reopenWhen": "The row that carries the item is removed without a disposition.",
+          "targets": [],
+          "at": "2026-12-13T19:35:33.642Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-fab2a4d5854792d6",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::af2b73766c5876c6a7f756c7bc5122b9a3f611493adec2b76f9dd26961ffef2a",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "7ad9637d3659fa60b92e715b774b996ecd6d4078e680070083acdf05c0abe8b4",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A starter's tag and Release carry no Read before upgrading.",
+          "summary": "8. **A starter's tag and Release carry no Read before upgrading.** Filed as WO-351.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed by the pass of 2026-12-13 as WO-351, whose base controls the planner ran at cc3c6fe41.",
+          "reopenWhen": "WO-351 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-351"
+          ],
+          "at": "2026-12-13T19:23:47.130Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-bc5acd6d93bd9f79",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::b1032296441bce4746b38eb744a0f6ee5590b357505feea961a2067db49c8396",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "204ee23bd1294ef7b28f56110a822d65febd2ca9d91e1e842d33aaba8191acd5",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A target close stops on the owner's ignored file in the base checkout.",
+          "summary": "11. **A target close stops on the owner's ignored file in the base checkout.** Decided and not filed: `baseDisposablePolicy: \"judge-only\"` is the route. Reopen: a close stops on such a file under that policy.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: `baseDisposablePolicy: \"judge-only\"` is the route.",
+          "reopenWhen": "a close stops on such a file under that policy.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.171Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-a81a1178cad38ac1",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::b11b2a14b81f6a1fc0717b6118679d2cc9346f930c8225494822f5eb1b00b408",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "2bce542b211705b127dfebf28aeafb2df8e9a1fd0d56deaa3a5f687b7c35554d",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "Eighteen sentences the kit tells a session differ from what its commands and guards do.",
+          "summary": "5. **Eighteen sentences the kit tells a session differ from what its commands and guards do.** Filed as WO-348.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed by the pass of 2026-12-13 as WO-348, whose base controls the planner ran at cc3c6fe41.",
+          "reopenWhen": "WO-348 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-348"
+          ],
+          "at": "2026-12-13T19:23:47.088Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-a922fbe6c4f51196",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::b933cc08cf234815779d6932a405812652bc2b6b0fb4b2fd475b5e518dca08eb",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "038c205a198472deb592dd417e2dd28ff8387a12a5829deb4048f05cdb133872",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "The outside-write stop did not refuse two writes an instance expected it to.",
+          "summary": "16. **The outside-write stop did not refuse two writes an instance expected it to.** Decided and not filed: the instance's command text is not on record, so the cause is unconfirmed. Reopen: a write past the stop is recorded with its command.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: the instance's command text is not on record, so the cause is unconfirmed.",
+          "reopenWhen": "a write past the stop is recorded with its command.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.236Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-126dd000043da1c4",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::c9cb820c0970990c1fc80b81cdff074cf8231f2ee0ddbbe0385d9b1569cef76b",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "af6629c900316d6565cb4df1244c7135f785be17e0e762b62758e640d6421867",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "Eight entries on what planning prints and checks in an instance",
+          "summary": "17. **Eight entries on what planning prints and checks in an instance**: the long-paragraph list counts header fields; the refuter's subject lists a separate track after the sequence; the read census misses shell reads; a refutation never sees an order's body after a body-only amendment; no command lists a session's message references; a predecessor's evidence folder is not named; orders are derived as standing documents; an absent reader profile is called a broken link. Decided and not filed: each is small, each has the route its entry used, and none stops an order. Reopen: an instance records one a second time, or one stops an order.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "the long-paragraph list counts header fields; the refuter's subject lists a separate track after the sequence; the read census misses shell reads; a refutation never sees an order's body after a body-only amendment; no command lists a session's message references; a predecessor's evidence folder is not named; orders are derived as standing documents; an absent reader profile is called a broken link. Decided and not filed: each is small, each has the route its entry used, and none stops an order.",
+          "reopenWhen": "an instance records one a second time, or one stops an order.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.248Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-690c525f0c54d9c9",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::ce299940f90b041163c367596e347697870d76b7ae2423d1829b74f21008f614",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "1407fede88b5008cfde3626475429aad326669525953c6403cfb9d99100e1f74",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "Shell rules in a new instance's root instruction file.",
+          "summary": "26. **Shell rules in a new instance's root instruction file.** Declined: the root file is the owner's, and the kit's shell diagnostic answers a command as it is run. Reopen: an instance records the diagnostic missing a class it names.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Declined by the pass of 2026-12-13: the root file is the owner's, and the kit's shell diagnostic answers a command as it is run.",
+          "reopenWhen": "an instance records the diagnostic missing a class it names.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.367Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-e151c3a07a77d02e",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::d171a81d33704e0f00f4a1249ca0d9666f47a86dc6a1cd9ad9dd6e36b4766fab",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "af00e7cac0d496181becf6d83a40542255977da698048350c843ea6b0eb0f984",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "The kit launches the critic by name.",
+          "summary": "24. **The kit launches the critic by name.** Declined: the critic was asked for twice and run by hand, and none of its points changed standing text or a mechanism on main. Reopen: the operator asks for it.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Declined by the pass of 2026-12-13: the critic was asked for twice and run by hand, and none of its points changed standing text or a mechanism on main.",
+          "reopenWhen": "the operator asks for it.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.341Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-5ecf1beaaa1e8e59",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::d7a0900a7761835f8fb4186d6415ed66820a248f29d7e650bb53b90c22b35be8",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "536a9194fe8cf155010c96fb864c2fc934f220a86ee6c87f7a5d4a9bc3118525",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "Release notes and guide write-backs are completed by hand at final review.",
+          "summary": "25. **Release notes and guide write-backs are completed by hand at final review.** Decided and not filed: WO-350 removes the convention that recurred most. Reopen: after WO-350's release two final reviews in a row repair a write-back the order's own duty named.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: WO-350 removes the convention that recurred most.",
+          "reopenWhen": "after WO-350's release two final reviews in a row repair a write-back the order's own duty named.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.355Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-1a2d481a37565300",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::db970f63ac41b9c484fb6a459e90637b6795acad0ef317a6974e9e23eb3e6f9b",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "29437e322aee843bd2c0b064612b0e8a7f756a8a1080ee5c46dc32b8beb3a30d",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A final review is told a gate run its pass does not bind.",
+          "summary": "6. **A final review is told a gate run its pass does not bind.** Filed as WO-349.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed by the pass of 2026-12-13 as WO-349, whose base controls the planner ran at cc3c6fe41.",
+          "reopenWhen": "WO-349 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-349"
+          ],
+          "at": "2026-12-13T19:23:47.102Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-627f2022ade58f14",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::e2d37493b7a4ffd8e1003a098c1991fc413b4b29280b4a4587f0b2bd55b886f3",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "01d77dfc59dce450ba3b3a000ade11c80a03a557c298dbc4aef4538e2f8ab915",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "Five entries on what a new instance is seeded with and told",
+          "summary": "18. **Five entries on what a new instance is seeded with and told**: the runner list in a kit root; the update preview's refusal of a local fork; the authority-grants suite under a read guard; the release-surfaces sync on an absent roadmap; a generated row's text. Decided and not filed, on the same grounds. Reopen: the same observation.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "the runner list in a kit root; the update preview's refusal of a local fork; the authority-grants suite under a read guard; the release-surfaces sync on an absent roadmap; a generated row's text. Decided and not filed, on the same grounds.",
+          "reopenWhen": "the same observation.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.262Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-8e308f71589b9df5",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::e6c3b72526df8a6a7b24276d5933904bb2fc4c598cddc7bc1224167675962553",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "ad4ccb79fcf0ea739199cbd5fe9d7334b853c35588cbc85a31be820cffdaefd9",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "Integration has no form that only reads.",
+          "summary": "13. **Integration has no form that only reads.** Decided and not filed: a final review integrates once, and the command records a collision. Reopen: a final review integrates only to learn whether main moved and records the cost twice.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: a final review integrates once, and the command records a collision.",
+          "reopenWhen": "a final review integrates only to learn whether main moved and records the cost twice.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.198Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-e9a680ca212baeaf",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::f23848fabcfed5b648823daaac0a51c319a89646db0aabd705927e98eeeff67a",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "5a435f9459a580e26b966ba44a0fc1a907415fde3e5febf09940e8560ea4b002",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A release-close session has no place to record a correction of its own.",
+          "summary": "12. **A release-close session has no place to record a correction of its own.** Decided and not filed: it states the correction in its report. Reopen: a second release close records that it could not.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: it states the correction in its report.",
+          "reopenWhen": "a second release close records that it could not.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.184Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-32a4376a79663262",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::feef2bff3258be091e57e6a60b7082a43114983ee9f743959147b02ef0a32aa5",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "1a91f002f418b464dde2bdced8d616595bc8ebffbd0762c721ae96eabfca3c17",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "Four entries on hooks and stops",
+          "summary": "20. **Four entries on hooks and stops**: a command stopped at its memory budget prints nothing; the effort advisory reads no readback; a restored log lost an override record; the bounded wrapper outside a checkout. Decided and not filed, on the same grounds. Reopen: the same observation.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "a command stopped at its memory budget prints nothing; the effort advisory reads no readback; a restored log lost an override record; the bounded wrapper outside a checkout. Decided and not filed, on the same grounds.",
+          "reopenWhen": "the same observation.",
+          "targets": [],
+          "at": "2026-12-13T19:23:47.288Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-53b7bc734c87041f",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13::6ff46fdd277fa70b6cf8fdde1652f8983c526799ec23df06a556df3e1eb61aea",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "2a62abf9cc97c10f54ddde527b6ae03539e175b138e7f21e8b560dc0d4b510be",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-standard-pass-on-what-two-instances-reported-recorded-2026-12-13",
+          "title": "A suite meant for core alone fails on an assertion when an instance runs it by itself.",
+          "summary": "21. **A suite meant for core alone fails on an assertion when an instance runs it by itself.** Decided and not filed: it was a part of WO-288, which is not continued. Reopen: an instance's order is stopped by such a suite's result.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Read by the pass of 2026-12-13 and not filed: it was a part of WO-288, which is not continued.",
+          "reopenWhen": "An instance's order is stopped by such a suite's result.",
+          "targets": [],
+          "at": "2026-12-13T19:35:33.660Z"
         }
       ]
     }

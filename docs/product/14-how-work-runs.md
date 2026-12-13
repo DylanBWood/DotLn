@@ -1,10 +1,12 @@
 # How work runs
 
-**Status:** proposed by the planning pass of 2026-11-25
-([its document](../planning/passes/data-is-the-record-2026-11-25.md)). The
-owner's merge of that pass's pull request adopts it. A rule marked "from the
-merge" holds from then. A mechanism holds when the order named beside it is
-released. The last section says how each part is reversed.
+**Status:** in force. The planning pass of 2026-11-25 proposed it
+([its document](../planning/passes/data-is-the-record-2026-11-25.md)), and
+the owner's merge of that pass's pull request on 2026-11-28 adopted it. A rule
+marked "from the merge" has held since then. A mechanism holds when the order
+named beside it is released. The last section says how each part is reversed.
+The orders this page names by number are core's own, and so are its counts:
+an instance applies the rules and reads the numbers as core's account.
 
 This page is the rule for what programs read, what a criterion is, what ends
 an order, how the queue runs, how a planning pass ends and how the process
@@ -92,8 +94,8 @@ a record by the version it was filed under.
 WO-300 implements this boundary for change reviews. Both review routes bind
 the subject and assigned channel in advance. The next worker reads the
 accepted findings, dispositions, traces and rechecks from that record.
-Previously accepted v1 reviews remain available to recheck. The WO-288
-direction expires when the WO-300 release is published.
+Previously accepted v1 reviews remain available to recheck. The direction
+offered for WO-288 ended when WO-300 was released as v1.11.0.
 
 **The directive this answers.** The owner's rule of 2026-11-25 was that no kit
 or platform code parses Markdown and that whatever is read has a contract
@@ -115,7 +117,12 @@ asks one to.
 
 A criterion names one behavior where its user meets it, the supported inputs,
 the public command and the observable result. A row holds one input and one
-observable. It takes one of three forms, and each has a control:
+observable. The lifecycle's own record of a criterion, in a judgment, a waiver
+or a defect record and in the hash each binds, is its list item up to the
+first blank line. The behavior, the supported input and the command therefore
+stand in that first paragraph, and a table and a control follow it; a
+criterion's sentence is never split into paragraphs to shorten it. It takes
+one of three forms, and each has a control:
 
 1. **Scenarios.** The control fails before the change, or under a planted
    fault where the behavior already holds.
@@ -228,7 +235,9 @@ activation. [Verification review and attack](07-execution-guide.md#verification-
 
 **The queue is the marked list** in
 [the sequence](../planning/sequence.md), which the index reads. Every open
-order has one line in it and one standing:
+order has one line in it and one standing. The one exception is a member of a
+workstream that its document marks as a separate track: the index lists it in
+that workstream's grouping, and the workstream's document states its standing.
 
 | Standing | What it means |
 | --- | --- |
@@ -248,8 +257,9 @@ at most. What the owner combines is planned from its end as one design: one
 objective, one set of criteria, and what the members share built once. It is
 not filed as parts that each keep their own criteria, because one verdict over
 unrelated parts returns all of them for a fault in one. That form had three
-trials. WO-287 took 3 verifications and WO-276 took 7. WO-288 has had 15 and
-has not ended. What the form bought was fewer of the owner's dispatches, and
+trials. WO-287 took 3 verifications and WO-276 took 7. WO-288 had 15 and
+did not end: its parts shipped through other orders or were declined
+([the answer of 2026-12-13](../planning/passes/standard-pass-instance-returns-2026-12-13.md#wo-288 "Core evidence")). What the form bought was fewer of the owner's dispatches, and
 `drive:` now buys that for every order.
 
 **What an order costs the owner.**
@@ -324,5 +334,5 @@ the refuter is asked whether it did.
 | The sequence and the standings | Revert the commit |
 | A parked order | He retires it: a pass moves its file to `docs/retired/` with its bytes intact and he merges that. Moving the file back and restoring its line reverses it |
 | What was decided and not filed | He says to file it. A pass then files it: the criteria review reads it first, as section 2 has it, and the blocks recorded at its head are answered. The drafts are in [the pass's archive](../planning/passes/archive/data-is-the-record-2026-11-25/) |
-| The direction offered for WO-288 | He does not paste it. The offer ends by itself when WO-300 is released |
+| The direction offered for WO-288 | Nothing is left to reverse: the offer ended when WO-300 was released as v1.11.0 |
 | A feature an order adds off by default (WO-290) | One line of `dotln.config.json` |

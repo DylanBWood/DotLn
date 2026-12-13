@@ -4,20 +4,21 @@
 
 ## Proposed order
 
-- [x] [WO-342] — A session answers the operator's messages first and once, and a recorded session is what passes it · **final-reviewed**
-- [x] [WO-300] — A worker's result is one whole validated record · **final-reviewed**
-- [x] [WO-319] — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair · **final-reviewed**
-- [x] [WO-290] — A turn that leaves a dispatch unfinished goes on once · **final-reviewed**
-- [x] [WO-343] — A reviewer is told to publish in the spelling the host admits · **final-reviewed**
-- [x] [WO-299] — The status command reads a long gate record a tree at a time · **final-reviewed**
-- [x] [WO-301] — A handoff and a judgment are records the command validates: PhaseResult v1 · **final-reviewed**
 - [ ] [WO-318] — A planning dispatch keeps an accepted worker cap · **queued**
+- [ ] [WO-344] — A message the host holds reaches the session at its next tool call · **queued**
+- [ ] [WO-345] — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped · **queued**
+- [ ] [WO-346] — Test files chained inside two gate suites run as rows of their own · **queued**
 - [ ] [WO-307] — A read of gate evidence starts nothing · **queued**
+- [ ] [WO-348] — Eighteen sentences the kit tells a session say what its commands and guards do · **queued**
+- [ ] [WO-347] — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived · **queued**
+- [ ] [WO-349] — A final review is told the gate run its pass binds and its publication reads · **queued**
+- [ ] [WO-350] — An export rewrites every link to a file it does not carry · **queued**
+- [ ] [WO-351] — A starter's tag and release carry the upgrade note of the release they refresh to · **queued**
+- [ ] [WO-352] — The failures reading prints its page when its summary outgrows it · **queued**
 - [ ] [WO-317] — An instance sets the time limits that a hook, a worker launch and a drive apply · **queued**
 - [ ] [WO-315] — The form for an order with parts leaves the kit · **queued**
 - [ ] [WO-288] — Core's own tooling lands as one order · **queued**
 - [ ] [WO-295] — The refuter judges whether each criterion can be settled, and a planning pass repairs what it holds · **queued**
-- [ ] [WO-244] — Paired planning passes and the synthesis pass · **queued**
 - [ ] [WO-083] — The real run from the operator's instance · **queued**
 - [ ] [WO-207] — An instance's kit updates: rollback, extension point and build channel · **queued**
 - [ ] [WO-193] — An instance's capability requests to core · **queued**
@@ -25,6 +26,7 @@
 - [ ] [WO-088] — Planning documents as checked contracts · **queued**
 - [ ] [WO-091] — The full 5S set on the Repo Gardener · **queued**
 - [ ] [WO-096] — Feedback rule migration · **queued**
+- [ ] [WO-244] — Paired planning passes and the synthesis pass · **queued**
 - [ ] [WO-014] — Approval-burden baseline · **queued**
 
 Order and short labels come from [the proposed sequence](../planning/sequence.md); rows sharing a `pair N` mark are a lane pair, two parallel worktrees, and unmarked rows run one at a time.
@@ -64,6 +66,57 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md](WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md)
 
+### WO-344
+
+[WO-344 — A message the host holds reaches the session at its next tool call (version assigned at activation)](WO-344-a-message-the-host-holds-reaches-the-session-at-its-next-tool-call.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-344-a-message-the-host-holds-reaches-the-session-at-its-next-tool-call.md](WO-344-a-message-the-host-holds-reaches-the-session-at-its-next-tool-call.md)
+
+### WO-345
+
+[WO-345 — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped (version assigned at activation)](WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md](WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md)
+
+### WO-346
+
+[WO-346 — Test files chained inside two gate suites run as rows of their own (version assigned at activation)](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
+
 ### WO-307
 
 [WO-307 — A read of gate evidence starts nothing (version assigned at activation)](WO-307-a-read-of-gate-evidence-starts-nothing.md)
@@ -80,6 +133,108 @@ None.
 - Track: machinery
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-307-a-read-of-gate-evidence-starts-nothing.md](WO-307-a-read-of-gate-evidence-starts-nothing.md)
+
+### WO-348
+
+[WO-348 — Eighteen sentences the kit tells a session say what its commands and guards do (version assigned at activation)](WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md](WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md)
+
+### WO-347
+
+[WO-347 — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived (version assigned at activation)](WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md](WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md)
+
+### WO-349
+
+[WO-349 — A final review is told the gate run its pass binds and its publication reads (version assigned at activation)](WO-349-a-final-review-is-told-the-gate-run-its-pass-binds-and-its-publication-reads.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-349-a-final-review-is-told-the-gate-run-its-pass-binds-and-its-publication-reads.md](WO-349-a-final-review-is-told-the-gate-run-its-pass-binds-and-its-publication-reads.md)
+
+### WO-350
+
+[WO-350 — An export rewrites every link to a file it does not carry (version assigned at activation)](WO-350-an-export-rewrites-every-link-to-a-file-it-does-not-carry.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-350-an-export-rewrites-every-link-to-a-file-it-does-not-carry.md](WO-350-an-export-rewrites-every-link-to-a-file-it-does-not-carry.md)
+
+### WO-351
+
+[WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to (version assigned at activation)](WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md](WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md)
+
+### WO-352
+
+[WO-352 — The failures reading prints its page when its summary outgrows it (version assigned at activation)](WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md](WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md)
 
 ### WO-317
 
@@ -148,22 +303,6 @@ None.
 - Track: machinery
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md](WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md)
-
-### WO-244
-
-[WO-244 — Paired planning passes and the synthesis pass: the dispatch line carries a host label the pass checks against the host it runs on, a paired pass is refused the reads that would unblind it, &#96;plan start&#96; records the pair, &#96;plan synthesize&#96; compares the two branches and names the collisions, the synthesis role folds the other pass in and files the receipt on the base, and the losing pull request is closed with a comment naming the synthesis; and a reviewed standard pass runs the executor's three reviewer types as Codex workers through &#96;plan review&#96; after its subject is committed and before the refuter (version assigned at activation)](WO-244-paired-planning-passes-and-the-synthesis-pass.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: typed; dependency-ready.
-- References: WO-226: satisfied-by-close (met) — the prompt hook's dispatch reading the labels and the synth phrase extend; WO-139: satisfied-by-close (met) — the session journal's dispatch row that records passKind and hostLabel; WO-041: satisfied-by-close (met) — the receipt helper the synthesis pass files its new receipt with; WO-250: satisfied-by-close (met) — the review helper, its planning lane and its argv that plan review calls; WO-249: satisfied-by-close (met) — the five defect classes the criteria adversary's planning brief carries.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: machinery
-- Authority: [docs/work-orders/WO-244-paired-planning-passes-and-the-synthesis-pass.md](WO-244-paired-planning-passes-and-the-synthesis-pass.md)
 
 ### WO-083
 
@@ -280,6 +419,22 @@ None.
 - Inherited ledger duty: discharge with this order's decisions file when recorded and its row in [the decisions index](../lineage/decisions-index.md); no lifecycle ledger append.
 - Authority: [docs/work-orders/WO-096-migration-ledger.md](WO-096-migration-ledger.md)
 
+### WO-244
+
+[WO-244 — Paired planning passes and the synthesis pass: the dispatch line carries a host label the pass checks against the host it runs on, a paired pass is refused the reads that would unblind it, &#96;plan start&#96; records the pair, &#96;plan synthesize&#96; compares the two branches and names the collisions, the synthesis role folds the other pass in and files the receipt on the base, and the losing pull request is closed with a comment naming the synthesis; and a reviewed standard pass runs the executor's three reviewer types as Codex workers through &#96;plan review&#96; after its subject is committed and before the refuter (version assigned at activation)](WO-244-paired-planning-passes-and-the-synthesis-pass.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: typed; dependency-ready.
+- References: WO-226: satisfied-by-close (met) — the prompt hook's dispatch reading the labels and the synth phrase extend; WO-139: satisfied-by-close (met) — the session journal's dispatch row that records passKind and hostLabel; WO-041: satisfied-by-close (met) — the receipt helper the synthesis pass files its new receipt with; WO-250: satisfied-by-close (met) — the review helper, its planning lane and its argv that plan review calls; WO-249: satisfied-by-close (met) — the five defect classes the criteria adversary's planning brief carries.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: machinery
+- Authority: [docs/work-orders/WO-244-paired-planning-passes-and-the-synthesis-pass.md](WO-244-paired-planning-passes-and-the-synthesis-pass.md)
+
 ### WO-014
 
 [WO-014 — Approval-burden baseline, remediation, and fresh-session acceptance (version assigned at activation)](WO-014-approval-burden-contract.md)
@@ -306,15 +461,17 @@ None.
 [WO-207]: WO-207-update-rollback.md
 [WO-244]: WO-244-paired-planning-passes-and-the-synthesis-pass.md
 [WO-288]: WO-288-cores-own-tooling-lands-as-one-order.md
-[WO-290]: WO-290-a-turn-that-leaves-a-dispatch-unfinished-goes-on-once.md
 [WO-295]: WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md
-[WO-299]: WO-299-the-status-command-reads-a-long-gate-record-a-tree-at-a-time.md
-[WO-300]: WO-300-a-workers-result-is-one-whole-validated-record.md
-[WO-301]: WO-301-a-handoff-and-a-judgment-are-records-the-command-validates-phaseresult-v1.md
 [WO-307]: WO-307-a-read-of-gate-evidence-starts-nothing.md
 [WO-315]: WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md
 [WO-317]: WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md
 [WO-318]: WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md
-[WO-319]: WO-319-at-the-second-failed-judgment-a-fresh-planner-and-a-fresh-refuter-re-cut-what-came-back-and-a-judge-says-what-returns-an-order-and-reads-the-repair.md
-[WO-342]: WO-342-a-session-answers-the-operators-messages-first-and-once-and-a-recorded-session-is-what-passes-it.md
-[WO-343]: WO-343-a-reviewer-is-told-to-publish-in-the-spelling-the-host-admits.md
+[WO-344]: WO-344-a-message-the-host-holds-reaches-the-session-at-its-next-tool-call.md
+[WO-345]: WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md
+[WO-346]: WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md
+[WO-347]: WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md
+[WO-348]: WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md
+[WO-349]: WO-349-a-final-review-is-told-the-gate-run-its-pass-binds-and-its-publication-reads.md
+[WO-350]: WO-350-an-export-rewrites-every-link-to-a-file-it-does-not-carry.md
+[WO-351]: WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md
+[WO-352]: WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md

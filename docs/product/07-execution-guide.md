@@ -2136,7 +2136,11 @@ Preconditions and inputs:
    operator's standing directions, each as the rule with its date and capture
    digest, and never an account of the day, the history of how a rule arrived
    or a characterization of the operator; the pass's own document holds the
-   day. A standing rule enters that record, or any standing document, only
+   day. A pass reads that record at entry, before it weighs a new directive.
+   A rule every session must apply, whatever its role, is written into the
+   root instruction file's floor, the one text every session reads untold: a
+   rule kept only in a workstream's section reaches the sessions that read
+   that workstream. A standing rule enters that record, or any standing document, only
    from an operator message the session journal holds: the pass names each
    one in its document's `Rules recorded` block, which `plan start` writes
    empty, as `{rule, document, section, message: {sessionKey, recordedAt},
@@ -2199,9 +2203,11 @@ captureDigest}` with an optional `class`, and the plan check reads that
    every standing document
    ([WO-281](../evidence/WO-281/decisions.md#wo-281-d010--step-4-the-document-check-lists-the-long-paragraphs-a-branch-writes-in-standing-documents-at-a-figure-of-120-words-and-prints-the-whole-list-on-request);
    [a figure the check cannot use stops no command](../evidence/WO-281/decisions.md#wo-281-d022--round-ones-fixes-as-built-the-rule-table-regenerated-a-case-for-criterion-3-no-refusal-over-the-figure-the-cases-the-reviewers-found-missing-and-the-guide-and-the-map-changed-where-a-reader-was-stopped-or-the-text-read-as-filler)).
-8. The critics' record is read at every pass, by a critic of the critics,
-   from the release in which the kit launches it by name (the second kind
-   of WO-288's Part A). Until then the input is core's alone: its pass
+8. The critics' record is read at every pass, by a critic of the critics.
+   The kit does not launch it by name: that was Part A of WO-288, which
+   the pass of 2026-12-13 declined with what reopens it
+   ([its answer](../planning/passes/standard-pass-instance-returns-2026-12-13.md#wo-288 "Core evidence")).
+   The input is core's alone: its pass
    launches one research worker with
    [the brief the 2026-11-16 pass kept](../planning/passes/the-kit-stops-no-work-2026-11-16-critic-of-the-critic-brief.md),
    which an instance does not carry, over the criticisms and the
@@ -2906,9 +2912,9 @@ order whose output a part consumes.
 The workers, the critic's interval and any midpoint are the order's to
 state. In this repository the critic on a cadence is on for an order of
 this form by core's own election, on the worker the operator named; an
-instance elects its own. Until WO-288 changes it, the executor's role
+instance elects its own. The executor's role
 text gives an order in parts a ladder for each part, and a queue order's
-own text is the one to follow.
+own text is the one to follow; WO-315 removes that text with the form.
 
 ### Paired passes and the synthesis pass
 
@@ -4077,6 +4083,11 @@ A finding fixed during a passing final review remains listed once with its
 original class and the `follow-up` route; the report prose records its fix and
 passing evidence. This retains the complete finding count without adding a
 fourth route or presenting an already fixed defect as an unmet criterion.
+A final review's `findings` hold what that review found. A follow-up the
+verification listed, which the final review repairs, stays in the
+verification's record and is not listed again, since the class counts measure
+what verification missed; the report's prose and the order's decision record
+its repair.
 
 Every finding takes a route: `blocking` when an acceptance criterion is
 unmet, or when the change breaks behavior `main` had and a probe or fixture
