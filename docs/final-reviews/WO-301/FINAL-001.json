@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "final-review",
+  "workOrderId": "WO-301",
+  "id": "FINAL-001",
+  "verdict": "pass",
+  "subject": {
+    "tree": "c63f88828a6705a8c750edc2fdbfdc1fe485c17d",
+    "codeIdentity": "79a2c3c98dc97f22176e7f272dba1185d082246059d26cc545800f8a39e57262"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.346",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 302061,
+    "handoff": 48924217,
+    "source": "claude-transcript-message-usage, dispatch scope, readings on 2026-12-12 at 23:09:00 UTC and 23:59:40 UTC, before the document gate and the completion"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "Rows 1 to 8 pass, each run alone by node docs/evidence/WO-301/controls-probe.mjs controls --candidate on 2026-12-12 between 23:15 and 23:17 UTC.",
+        "Planted faults fail rows 4, 6 and 8, which pass without them: a returned field written without its report, a retry that appends again, and returned findings that carry no id.",
+        "docs/evidence/WO-301/VER-002-probes.zsh P5c passes: a repeat with a changed report is adopted and appends nothing, and a repeat with a changed record is refused, naming the accepted digest."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "Rows 1 to 11 pass alone, and a planted validator that admits every record fails all eleven.",
+        "The kept reproduction docs/evidence/WO-301/VER-001-cost.zsh passes its four cases: a missing cause, a two-code array and a one-element array are refused naming cost with no event appended, and the string no-session records.",
+        "Rows 8 and 8b pass alone under node scripts/harness.mjs bounded, and docs/evidence/WO-301/VER-002-probes.zsh P1 to P4 pass."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Rows 1 to 4 pass alone, and a planted stop that refuses at every level fails row 4.",
+        "npm run features -- list prints the row finding-ground, class record, at refuse, owned by the kit."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "Its row passes alone: the completion is refused, naming VER-001.json.",
+        "docs/evidence/WO-301/VER-002-probes.zsh P5a and P5b pass: an unparseable record is refused with its path and the field list, and a record that is not an object is refused as such."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "Rows 1 to 8 pass alone, and a planted single path for every handoff fails rows 3 and 6.",
+        "The order's own handoff-1.json and handoff-2.json both stand in docs/evidence/WO-301, and each hashes to the resultHash of its event."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": ["Rows 1 and 2 pass alone."],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "Rows 1 to 7 pass alone, and a planted route that reads the record without checking its digest fails row 3.",
+        "Read: scripts/lib/drive-route.mjs takes the operator's findings from the accepted record and stops for a failure that bound no record, scripts/meta.mjs no longer calls the cost-line check, and scripts/lib/target-records.mjs files a record byte for byte and refuses a missing or differing digest."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "Rows 1 to 11 pass alone, the root rows against the skeleton build of 2026-12-12, which no skeleton source postdates.",
+        "The briefing of this dispatch printed the record's path and fields, and the executor's, verifier's and reviewer's roots under .claude/skills and .agents/skills are byte-identical in pairs."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "new-scope",
+      "summary": "The outside-write guard refused the review's write into the scratchpad the host printed for its session, on Claude Code 2.1.346; WO-301-D041 records it and reopens WO-342-D029."
+    }
+  ],
+  "unread": [
+    "The review helper's request payloads in the ignored reviews lane, beyond their presence.",
+    "Changed test lines of the converted suites beyond the cases this review ran or cites; the complete run recorded on 2026-12-12 at 21:41 UTC executed them.",
+    "No complete run, no build and no model worker launch by this review; the whole suite's pass rests on the recorded row at this code identity."
+  ],
+  "report": "docs/final-reviews/WO-301/FINAL-001.md"
+}

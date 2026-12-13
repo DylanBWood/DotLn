@@ -1,0 +1,67 @@
+Run on 2026-12-10 against the candidate tree, before the review ladder: node docs/evidence/WO-301/deleted-declarations.mjs ef8665384
+Top-level declarations at ef8665384 that the working tree no longer declares, each with the comment above it.
+  scripts/lib/off-ramps.mjs:214-219  CRITERION_LABEL  6 lines
+  scripts/lib/off-ramps.mjs:220-221  JUDGMENT  2 lines
+  scripts/lib/off-ramps.mjs:222-223  criterionLineForms  2 lines  (exported)
+  scripts/lib/off-ramps.mjs:224-230  REPORT_FIELD  7 lines
+  scripts/lib/off-ramps.mjs:237-321  criterionJudgments  85 lines  (exported)
+  scripts/lib/off-ramps.mjs:323-323  ordinalNamed  1 lines
+  scripts/lib/off-ramps.mjs:324-325  plainUnmet  2 lines
+  scripts/lib/off-ramps.mjs:327-522  judgeReport  196 lines  (exported)
+  scripts/lib/off-ramps.mjs:524-526  judgeCriterionLines  3 lines  (exported)
+  scripts/lib/off-ramps.mjs:528-562  requireCriterionLines  35 lines  (exported)
+scripts/lib/off-ramps.mjs: 339 lines in deleted declarations; the file's diff since ef8665384 removes 286 lines and adds 42.
+  scripts/lib/review-findings.mjs:4-9  classes  6 lines
+  scripts/lib/review-findings.mjs:11-11  routes  1 lines
+  scripts/lib/review-findings.mjs:12-12  START  1 lines
+  scripts/lib/review-findings.mjs:13-13  END  1 lines
+  scripts/lib/review-findings.mjs:14-15  findingsFormat  2 lines
+  scripts/lib/review-findings.mjs:16-19  MARKER  4 lines
+  scripts/lib/review-findings.mjs:20-21  isFindingsMarker  2 lines  (exported)
+  scripts/lib/review-findings.mjs:22-22  ID  1 lines
+  scripts/lib/review-findings.mjs:23-34  blockJson  12 lines
+  scripts/lib/review-findings.mjs:35-38  oneLine  4 lines
+  scripts/lib/review-findings.mjs:39-42  show  4 lines
+  scripts/lib/review-findings.mjs:44-100  readFindingsBlock  57 lines  (exported)
+  scripts/lib/review-findings.mjs:102-132  reviewFindings  31 lines  (exported)
+  scripts/lib/review-findings.mjs:134-153  findingsAdvisory  20 lines  (exported)
+  scripts/lib/review-findings.mjs:155-156  findingsBlockFormat  2 lines  (exported)
+  scripts/lib/review-findings.mjs:157-159  BASIS_FORMS  3 lines  (exported)
+  scripts/lib/review-findings.mjs:161-185  blockingBasis  25 lines  (exported)
+  scripts/lib/review-findings.mjs:187-233  blockingBasisAdvisories  47 lines  (exported)
+scripts/lib/review-findings.mjs: 223 lines in deleted declarations; the file's diff since ef8665384 removes 233 lines and adds 6.
+  scripts/lib/receipt-cost.mjs:16-16  COST_LABEL  1 lines
+  scripts/lib/receipt-cost.mjs:17-17  COST_LINE_PREFIX  1 lines  (exported)
+  scripts/lib/receipt-cost.mjs:18-19  COST_LINE_REQUIRED  2 lines  (exported)
+  scripts/lib/receipt-cost.mjs:20-20  costLineForms  1 lines  (exported)
+  scripts/lib/receipt-cost.mjs:21-21  costLineBriefing  1 lines  (exported)
+  scripts/lib/receipt-cost.mjs:23-26  receiptPath  4 lines
+  scripts/lib/receipt-cost.mjs:27-34  costLines  8 lines
+  scripts/lib/receipt-cost.mjs:35-40  counter  6 lines
+  scripts/lib/receipt-cost.mjs:41-44  sourced  4 lines
+  scripts/lib/receipt-cost.mjs:45-57  causes  13 lines
+  scripts/lib/receipt-cost.mjs:59-79  judgeCostLine  21 lines  (exported)
+  scripts/lib/receipt-cost.mjs:81-100  requiredCostReceipts  20 lines  (exported)
+  scripts/lib/receipt-cost.mjs:102-103  refusalText  2 lines
+  scripts/lib/receipt-cost.mjs:105-114  requireReceiptCostLine  10 lines  (exported)
+  scripts/lib/receipt-cost.mjs:116-126  checkReceiptCostLines  11 lines  (exported)
+scripts/lib/receipt-cost.mjs: 105 lines in deleted declarations; the file's diff since ef8665384 removes 118 lines and adds 3.
+  scripts/lib/handoff-ledger.mjs:24-36  SELF_REVIEW  13 lines
+  scripts/lib/handoff-ledger.mjs:37-38  inlinePresentation  2 lines
+  scripts/lib/handoff-ledger.mjs:136-138  handoffLedgerPath  3 lines  (exported)
+  scripts/lib/handoff-ledger.mjs:176-176  RECEIPT_REFERENCE  1 lines
+  scripts/lib/handoff-ledger.mjs:177-187  criterionReceipts  11 lines
+  scripts/lib/handoff-ledger.mjs:249-264  readDeclaredCriteria  16 lines
+  scripts/lib/handoff-ledger.mjs:282-293  readReportGateClaims  12 lines  (exported)
+  scripts/lib/handoff-ledger.mjs:295-370  readHandoffLedger  76 lines  (exported)
+scripts/lib/handoff-ledger.mjs: 134 lines in deleted declarations; the file's diff since ef8665384 removes 176 lines and adds 31.
+  scripts/resume.mjs:232-232  actorHeaderPrefix  1 lines
+  scripts/resume.mjs:921-948  requireReportActor  28 lines
+scripts/resume.mjs: 29 lines in deleted declarations; the file's diff since ef8665384 removes 159 lines and adds 256.
+scripts/lib/drive-route.mjs: 0 lines in deleted declarations; the file's diff since ef8665384 removes 21 lines and adds 18.
+scripts/meta.mjs: 0 lines in deleted declarations; the file's diff since ef8665384 removes 2 lines and adds 0.
+scripts/lib/markdown-screen.mjs: 0 lines in deleted declarations; the file's diff since ef8665384 removes 19 lines and adds 0.
+Sum of the deleted declarations: 830 lines.
+A declaration that was renamed is listed as deleted: judgeReport's waiver and defect rules stand as judgeCriteria, which judges a record's entries, so off-ramps.mjs lists more lines than its diff removes. Each file's diff gives the lines the tree lost.
+Search of scripts/ and packages/*/src for 27 names (criterionJudgments, requireCriterionLines, judgeReport, readFindingsBlock, reviewFindings, findingsAdvisory, costLines, judgeCostLine, requiredCostReceipts, requireReceiptCostLine, checkReceiptCostLines, handoffLedgerPath, criterionReceipts, readReportGateClaims, readHandoffLedger, requireReportActor, criterionLineForms, judgeCriterionLines, isFindingsMarker, findingsBlockFormat, BASIS_FORMS, blockingBasis, blockingBasisAdvisories, COST_LINE_PREFIX, COST_LINE_REQUIRED, costLineForms, costLineBriefing): 0 uses outside the tests, 0 in tests and fixtures.
+exit=0

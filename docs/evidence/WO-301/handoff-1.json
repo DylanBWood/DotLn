@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "implementation",
+  "workOrderId": "WO-301",
+  "id": "handoff-1",
+  "verdict": "ready",
+  "subject": {
+    "tree": "3f057cc2046dad07c28d5a2a81e73e1ece703d92",
+    "codeIdentity": "9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.345",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 120661,
+    "handoff": 374869303,
+    "source": "claude-transcript-message-usage, summed by the executor over the dispatch's two sessions with the kit's reader: 302,050,474 tokens in the first session's transcript and 72,818,829 in the second's at 2026-12-11T19:00:33Z; workers' requests are not counted (decision WO-301-D028)"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-301/controls-probe.mjs controls --candidate, from 18:56 to 18:58 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: rows 1 to 8 each pass alone under the bounded wrapper (docs/evidence/WO-301/controls-handoff.txt).",
+        "At the start commit ef8665384 rows 1, 2, 3, 5 and 7 fail and rows 4, 6 and 8 hold, as the control says (docs/evidence/WO-301/controls-start-commit.txt); the fault the control names for each of rows 4, 6 and 8 fails that row alone at the start commit (docs/evidence/WO-301/faults-start-commit.txt) and on the handed-off source (docs/evidence/WO-301/faults-handoff.txt).",
+        "npm test -- --review --keep-going passed from 17:45 to 18:56 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: 122 tasks passed and none failed. It was the third complete run, after two that each failed one suite of the tests and were repaired (decisions WO-301-D026, WO-301-D027 and WO-301-D028)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-301/controls-probe.mjs controls --candidate, from 18:56 to 18:58 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: rows 1 to 11 each pass alone under the bounded wrapper (docs/evidence/WO-301/controls-handoff.txt).",
+        "Each of the eleven rows fails at the start commit ef8665384 (docs/evidence/WO-301/controls-start-commit.txt), and the control's fault, a validator that admits every record, fails each of the eleven alone on the handed-off source (docs/evidence/WO-301/faults-handoff.txt).",
+        "npm test -- --review --keep-going passed from 17:45 to 18:56 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: 122 tasks passed and none failed. It was the third complete run, after two that each failed one suite of the tests and were repaired (decisions WO-301-D026, WO-301-D027 and WO-301-D028)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-301/controls-probe.mjs controls --candidate, from 18:56 to 18:58 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: rows 1 to 4 each pass alone under the bounded wrapper (docs/evidence/WO-301/controls-handoff.txt).",
+        "Each of the four rows fails at the start commit ef8665384 (docs/evidence/WO-301/controls-start-commit.txt), and the control's fault, a stop that refuses at every level, fails row 4 alone on the handed-off source (docs/evidence/WO-301/faults-handoff.txt).",
+        "Row 3's case asserts the refusal's own sentence, because every refusal of a record prints the field list, which holds the word reproduction.",
+        "Row 4's Then cell, read as any line of the output, holds at the start commit, where the configuration reader's warning about an unknown stops line prints the stop's name; the case asserts what the row's control says, that the finding's own advisory names the stop, and also that the completion event saves that line (decisions WO-301-D004, WO-301-D005 and WO-301-D016).",
+        "npm test -- --review --keep-going passed from 17:45 to 18:56 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: 122 tasks passed and none failed. It was the third complete run, after two that each failed one suite of the tests and were repaired (decisions WO-301-D026, WO-301-D027 and WO-301-D028)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-301/controls-probe.mjs controls --candidate, from 18:56 to 18:58 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: row 1 passes alone under the bounded wrapper (docs/evidence/WO-301/controls-handoff.txt).",
+        "The row fails at the start commit ef8665384, which recorded the report (docs/evidence/WO-301/controls-start-commit.txt): a verification allocated with the old stamp, with a report in the old line forms and no record, is refused naming VER-001.json and records nothing.",
+        "npm test -- --review --keep-going passed from 17:45 to 18:56 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: 122 tasks passed and none failed. It was the third complete run, after two that each failed one suite of the tests and were repaired (decisions WO-301-D026, WO-301-D027 and WO-301-D028)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-301/controls-probe.mjs controls --candidate, from 18:56 to 18:58 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: rows 1 to 8 each pass alone under the bounded wrapper (docs/evidence/WO-301/controls-handoff.txt).",
+        "Each of the eight rows fails at the start commit ef8665384 (docs/evidence/WO-301/controls-start-commit.txt), and the control's fault, one path for every handoff, fails rows 3 and 6 alone on the handed-off source (docs/evidence/WO-301/faults-handoff.txt).",
+        "A handoff's number also counts a reopened handoff, which the order's formula does not list (decisions WO-301-D007 and WO-301-D016); no row covers that event, and the case 'a handoff the operator reopened ends with a record of its own, and the accepted one stays' does.",
+        "npm test -- --review --keep-going passed from 17:45 to 18:56 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: 122 tasks passed and none failed. It was the third complete run, after two that each failed one suite of the tests and were repaired (decisions WO-301-D026, WO-301-D027 and WO-301-D028)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-301/controls-probe.mjs controls --candidate, from 18:56 to 18:58 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: rows 1 and 2 each pass alone under the bounded wrapper (docs/evidence/WO-301/controls-handoff.txt).",
+        "Each of the two rows fails at the start commit ef8665384 (docs/evidence/WO-301/controls-start-commit.txt).",
+        "npm test -- --review --keep-going passed from 17:45 to 18:56 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: 122 tasks passed and none failed. It was the third complete run, after two that each failed one suite of the tests and were repaired (decisions WO-301-D026, WO-301-D027 and WO-301-D028)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-301/controls-probe.mjs controls --candidate, from 18:56 to 18:58 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: rows 1 to 7 each pass alone under the bounded wrapper (docs/evidence/WO-301/controls-handoff.txt).",
+        "Each of the seven rows fails at the start commit ef8665384 (docs/evidence/WO-301/controls-start-commit.txt); rows 1 to 3 are in scripts/test-drive.mjs. The control's fault, a route that reads the record without checking its digest, fails row 3 alone on the handed-off source (docs/evidence/WO-301/faults-handoff.txt).",
+        "A failure recorded before the update names a report and no record; the drive stops for it with operator-finding and names the report (decision WO-301-D017), which two cases beside the rows cover.",
+        "npm test -- --review --keep-going passed from 17:45 to 18:56 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: 122 tasks passed and none failed. It was the third complete run, after two that each failed one suite of the tests and were repaired (decisions WO-301-D026, WO-301-D027 and WO-301-D028)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-301/controls-probe.mjs controls --candidate, from 18:56 to 18:58 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: rows 1 to 11 each pass alone under the bounded wrapper (docs/evidence/WO-301/controls-handoff.txt).",
+        "Each of the eleven rows fails at the start commit ef8665384 (docs/evidence/WO-301/controls-start-commit.txt); rows 3 to 10 read the emitted roots from the built skeleton package.",
+        "Row 11's case was rewritten in the review's second round to complete its handoff through the command (decision WO-301-D018). In that form, run alone on an extracted copy of the start commit at 15:45 UTC on 2026-12-11, it fails at the base's refusal of a handoff without handoff.md (docs/evidence/WO-301/controls-start-commit-row-8-11.txt, decision WO-301-D024).",
+        "The criterion's command names npm test -- --only skeleton to build the package, and no suite ran alone: the first complete run stopped before the skeleton suite started, and the second and the third ran it with every other. npm test -- --review --keep-going passed from 17:45 to 18:56 UTC on 2026-12-11 on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8: 122 tasks passed and none failed. It was the third complete run, after two that each failed one suite of the tests and were repaired (decisions WO-301-D026, WO-301-D027 and WO-301-D028)."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 27,
+    "fixed": 13,
+    "recorded": 14,
+    "rounds": 3,
+    "unreviewedLines": 145,
+    "reason": "No reviewer read docs/evidence/WO-301/start-commit-row.mjs (107 lines), written after round 3 to make the probe that round left owed, or the two repairs made after failed complete runs, each judged by the run that followed: 21 lines added and 12 removed in scripts/test-process-debt.mjs (WO-301-D026) and 5 added in scripts/test-worktree-integration.mjs (WO-301-D027)."
+  },
+  "report": "docs/evidence/WO-301/handoff-1.md"
+}

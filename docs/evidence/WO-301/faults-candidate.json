@@ -1,0 +1,104 @@
+[
+  {
+    "name": "a validator that admits every record",
+    "changes": [
+      [
+        "scripts/lib/phase-result.mjs",
+        "  const fields = object(record) ?? refuse(\"the record is not a JSON object\");",
+        "  const fields = object(record) ?? {};\n  if (fields) {\n    const rows = Array.isArray(fields.criteria) ? fields.criteria : [];\n    return {\n      met: rows.filter((row) => row?.judgment === \"met\").map((row) => row.id),\n      unmet: rows.filter((row) => row?.judgment !== \"met\").map((row) => row.id),\n      groundProblems: [],\n      receipts: new Map(),\n      findingCounts: { escape: 0, integration: 0, \"new-scope\": 0, unclassed: 0 },\n      ...(verdict === \"fail\" ? { returned: { criteria: [], findings: [] } } : {}),\n    };\n  }"
+      ]
+    ],
+    "rows": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5",
+      "2.6",
+      "2.7",
+      "2.8",
+      "2.9",
+      "2.10",
+      "2.11"
+    ]
+  },
+  {
+    "name": "a stop that refuses at every level",
+    "changes": [
+      [
+        "scripts/resume.mjs",
+        "    const level = stopLevel(repoRoot, \"finding-ground\");",
+        "    const level = \"refuse\";"
+      ]
+    ],
+    "rows": [
+      "3.4"
+    ]
+  },
+  {
+    "name": "one path for every handoff",
+    "changes": [
+      [
+        "scripts/lib/phase-result.mjs",
+        "export const handoffRecordId = (events) => `handoff-${handoffNumber(events)}`;",
+        "export const handoffRecordId = () => \"handoff-1\";"
+      ]
+    ],
+    "rows": [
+      "5.3",
+      "5.6"
+    ]
+  },
+  {
+    "name": "a route that reads the record without checking its digest",
+    "changes": [
+      [
+        "scripts/lib/phase-result.mjs",
+        "  const digest = phaseResultDigest(root, resultPath, directory);\n  if (digest !== resultHash)",
+        "  const digest = resultHash;\n  if (digest !== resultHash)"
+      ]
+    ],
+    "rows": [
+      "7.3"
+    ]
+  },
+  {
+    "name": "a returned field written without its report",
+    "changes": [
+      [
+        "scripts/resume.mjs",
+        "returned: { ...returned, report },",
+        "returned: { ...returned },"
+      ]
+    ],
+    "rows": [
+      "1.4"
+    ]
+  },
+  {
+    "name": "a retry that appends again",
+    "changes": [
+      [
+        "scripts/resume.mjs",
+        "  if (!recorded) return { verdict, actor };",
+        "  return { verdict, actor };"
+      ]
+    ],
+    "rows": [
+      "1.6"
+    ]
+  },
+  {
+    "name": "returned findings that carry no id",
+    "changes": [
+      [
+        "scripts/lib/phase-result.mjs",
+        "            findings: blocking.map((finding) => ({\n              id: finding.id,\n              basis: findingGround(finding),\n            })),",
+        "            findings: blocking.map((finding) => ({\n              basis: findingGround(finding),\n            })),"
+      ]
+    ],
+    "rows": [
+      "1.8"
+    ]
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "a returned field written without its report",
+    "changes": [
+      [
+        "scripts/resume.mjs",
+        "returned: { ...returned, report },",
+        "returned: { ...returned },"
+      ]
+    ],
+    "rows": ["1.4"]
+  },
+  {
+    "name": "a retry that appends again",
+    "changes": [
+      [
+        "scripts/resume.mjs",
+        "  if (!recorded) return { verdict, actor };",
+        "  return { verdict, actor };"
+      ]
+    ],
+    "rows": ["1.6"]
+  },
+  {
+    "name": "returned findings that carry no id",
+    "changes": [
+      [
+        "scripts/lib/off-ramps.mjs",
+        "            findings: blocking.map((entry) => ({\n              id: entry.id,\n              basis: blockingBasis(entry) ?? null,\n            })),",
+        "            findings: blocking.map((entry) => ({\n              basis: blockingBasis(entry) ?? null,\n            })),"
+      ]
+    ],
+    "rows": ["1.8"]
+  }
+]

@@ -1,4 +1,4 @@
-# WO-301 — A handoff and a judgment are records the command validates: PhaseResult v1 (version assigned at activation)
+# WO-301 — A handoff and a judgment are records the command validates: PhaseResult v1 (v1.14.0)
 
 <!-- dotln-dependencies:start -->
 [

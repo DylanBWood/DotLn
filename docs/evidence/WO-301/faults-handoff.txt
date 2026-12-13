@@ -1,0 +1,115 @@
+Each planted fault run on a disposable copy of the handed-off source's scripts and packages, code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8, which the briefing printed before and after the run: node docs/evidence/WO-301/controls-probe.mjs faults docs/evidence/WO-301/faults-candidate.json, from 18:58:45 to 19:00:06 UTC on 2026-12-11, exit 0. 7 faults; over them 18 rows ok without the fault and 18 rows not ok with it alone. Run after the order's third complete run passed.
+
+Fault: a validator that admits every record
+ok 1 - WO-301 criterion 2 row 1: an actor other than the flags' is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 2: a declared criterion left out is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 3: a criterion the order does not declare is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 4: a criterion judged twice is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 5: a pass over a criterion nothing waives is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 6: a pass that holds a blocking finding is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 7: a waiver the log does not hold is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 8: a cost with no counters and no cause is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 9: a tree the command does not read is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 10: another order's record is refused by name (exit 0)
+ok 1 - WO-301 criterion 2 row 11: an earlier allocation's id is refused by the allocation (exit 0)
+not ok 1 - WO-301 criterion 2 row 1: an actor other than the flags' is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 2: a declared criterion left out is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 3: a criterion the order does not declare is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 4: a criterion judged twice is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 5: a pass over a criterion nothing waives is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 6: a pass that holds a blocking finding is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 7: a waiver the log does not hold is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 8: a cost with no counters and no cause is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 9: a tree the command does not read is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 10: another order's record is refused by name (exit 1)
+'the command admitted the input'
+not ok 1 - WO-301 criterion 2 row 11: an earlier allocation's id is refused by the allocation (exit 1)
+'the command admitted the input'
+
+Fault: a stop that refuses at every level
+ok 1 - WO-301 criterion 3 row 4: the stop set to advise records and says so (exit 0)
+not ok 1 - WO-301 criterion 3 row 4: the stop set to advise records and says so (exit 1)
+|-
+    Advisory: attestation recorded as supplied; human not-applicable effort unknown has no matching discovery observation.
+    error: docs/verifications/WO-999/VER-001.json: blocking finding F1 has no ground ({"criterion": "<id>"}, {"suite": "<name>"}, {"retained": "<the earlier finding>"}, {"openFailure": "<what was wrongly accepted>"}, {"regression": "<the behavior main had>"} or {"boundary": "clean-room|authority|credential"}). This is stop finding-ground, which protects a judgment's basis: a blocking finding names its ground and a reproduction under the order's evidence. Its level is this root's owner's to set: "stops": { "finding-ground": "advise" } in dotln.config.json; a session changes it only when its owner asks.
+
+
+    1 !== 0
+
+
+Fault: one path for every handoff
+ok 1 - WO-301 criterion 5 row 3: the implementation's record still hashes to its event after a repair (exit 0)
+ok 1 - WO-301 criterion 5 row 6: a replay reads three records, each hashing to its event (exit 0)
+not ok 1 - WO-301 criterion 5 row 3: the implementation's record still hashes to its event after a repair (exit 1)
+|-
+    Advisory: attestation recorded as supplied; human not-applicable effort unknown has no matching discovery observation.
+    error: docs/evidence/WO-999/handoff-1.json: kind is "implementation"; this command completes a repair; subject.tree is 2700e31992072abf383bb170aeac7e18ec72f89e; the command reads the tree 4b8b246a7ebfdc12ade5ea3335a88d5bb4288df2, so the record was written for another tree (npm run resume -- briefing prints the subject as it stands)
+
+
+    1 !== 0
+
+not ok 1 - WO-301 criterion 5 row 6: a replay reads three records, each hashing to its event (exit 1)
+|-
+    Advisory: attestation recorded as supplied; human not-applicable effort unknown has no matching discovery observation.
+    error: docs/evidence/WO-999/handoff-1.json: kind is "implementation"; this command completes a repair; subject.tree is 2700e31992072abf383bb170aeac7e18ec72f89e; the command reads the tree 6eedc9ac7f34200534418d373e4208d590f77afa, so the record was written for another tree (npm run resume -- briefing prints the subject as it stands)
+
+
+    1 !== 0
+
+
+Fault: a route that reads the record without checking its digest
+ok 1 - WO-301 criterion 7 row 3: an accepted record whose bytes changed is unavailable evidence, and nothing is routed (exit 0)
+not ok 1 - WO-301 criterion 7 row 3: an accepted record whose bytes changed is unavailable evidence, and nothing is routed (exit 1)
+|-
+    Expected values to be strictly equal:
+
+    'fix' !== null
+
+
+Fault: a returned field written without its report
+ok 1 - WO-301 criterion 1 row 4: the returned field names its report (exit 0)
+not ok 1 - WO-301 criterion 1 row 4: the returned field names its report (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'VER-001'
+
+
+Fault: a retry that appends again
+ok 1 - WO-301 criterion 1 row 6: the same command with the same record appends nothing (exit 0)
+not ok 1 - WO-301 criterion 1 row 6: the same command with the same record appends nothing (exit 1)
+|-
+    Advisory: attestation recorded as supplied; human not-applicable effort unknown has no matching discovery observation.
+    error: docs/verifications/WO-999/VER-001.json: subject.tree is 93d81f4bdfd5b66291d69d5b14da210beb263e7b; the command reads the tree ddba48bd4d47c4266fece6fcd80c0a410dfbedfe, so the record was written for another tree (npm run resume -- briefing prints the subject as it stands)
+
+
+    1 !== 0
+
+
+Fault: returned findings that carry no id
+ok 1 - WO-301 criterion 1 row 8: a re-cut request assigns a record's finding to its report (exit 0)
+not ok 1 - WO-301 criterion 1 row 8: a re-cut request assigns a record's finding to its report (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + []
+    - [
+    -   [
+    -     'VER-002:F1',
+    -     [
+    -       'VER-002'
+    -     ]
+    -   ]
+    (2 more lines)

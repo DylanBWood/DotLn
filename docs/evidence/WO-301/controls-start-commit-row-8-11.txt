@@ -1,0 +1,14 @@
+WO-301 criterion 8 row 11, run alone at the start commit on 2026-12-11 by docs/evidence/WO-301/start-commit-row.mjs
+Command: node docs/evidence/WO-301/start-commit-row.mjs 8 11
+Started 2026-12-11T15:45:16Z
+commit ef8665384ae437c126a5e33fadc5d2e6944bc7e7, scripts/test-phase-result.mjs as the worktree holds it
+not ok 1 - WO-301 criterion 8 row 11: the verify briefing names the handoff record of an unmet criterion (exit 1)
+|-
+    Advisory: attestation recorded as supplied; human not-applicable effort unknown has no matching discovery observation.
+    error: docs/evidence/WO-999/handoff.md: absent. Before handoff the executor judges each declared criterion (1, 2) on one line, met followed by its evidence or unmet followed by the decision that says why (criterion lines: `**Criterion <id>:** met`, `**Criterion <id>:** unmet`, `**Criterion <id>:** unmet, waived by <ordinal>` or `**Criterion <id>:** unmet, defective (<class>) by <ordinal>`).
+
+
+    1 !== 0
+
+Exit 0
+Ended 2026-12-11T15:45:18Z

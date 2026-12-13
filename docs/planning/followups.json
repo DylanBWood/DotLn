@@ -32069,6 +32069,14 @@
           "reopenWhen": "Planning uses a failure count showing zero for an unmeasured order, or worker naming causes a concrete admission error.",
           "targets": [],
           "at": "2026-10-25T21:19:44.634Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its first item no longer has a seam. WO-301 deleted the reader of a report's findings block from scripts/lib/review-findings.mjs, and a finding's class is now a field of the PhaseResult record, which final-review-result refuses by name outside its three values, so no ending of a class label can lose an escape. The worker pin, the worker name and the unmeasured count stay as the disposition of 2026-10-25 left them. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "Planning uses a failure count showing zero for an unmeasured order, the role text and the generated worker pin disagree, or worker naming causes a concrete admission error.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.661Z"
         }
       ]
     },
@@ -60912,6 +60920,14 @@
           "reopenWhen": "The next change to the update's preview or publish, or an instance whose earlier update reached main by a squash merge takes another.",
           "targets": [],
           "at": "2026-11-16T17:35:43.388Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Its third item no longer has a seam. WO-301 deleted the handoff's self-review line and the reader that bounded its reason at 200 characters. The reason is now the selfReview field of the handoff record, which has no length bound, and a record whose selfReview is out of shape is refused by name. The first two items, on the update's preview and publish, stay as the 2026-11-16 pass left them. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "The next change to the update's preview or publish, or an instance whose earlier update reached main by a squash merge takes another.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.675Z"
         }
       ]
     },
@@ -64963,6 +64979,13 @@
           "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
           "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
           "missing": false
+        },
+        {
+          "hash": "4c57380a7cc6cf15685af192cd3eef86704e2bdbcf204913f0c0b213b28ec882",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -65005,6 +65028,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-10T15:53:54.773Z"
+        },
+        {
+          "sourceRevision": 7,
+          "status": "open",
+          "reason": "Met again in WO-301's final review on Claude Code 2.1.346: the session's redirect into the scratchpad the host printed for it was refused as an outside-project write with no equipped grant for the reviewer, and the reviewer wrote to DotLn session scratch instead (WO-301-D041). The row's earlier records are on 2.1.337, 2.1.339, 2.1.340 and 2.1.341. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-12T23:36:52.752Z"
         }
       ]
     },
@@ -65933,6 +65964,458 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-10T15:53:54.756Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-d9fd04c62e930cf3",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d002",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "88e7acf0ceaf4ad528f0fc70d5a384a92739bc83d2e3e7122d9eeaf73e83b23b",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d002--the-operators-meta-critic-runs-on-the-kept-launcher-on-a-screened-copy-of-the-sessions-record-every-60-minutes-from-193041-utc",
+          "title": "WO-301-D002: The critic is launched with the launcher that WO-276 kept, docs/evidence/WO-276/critic/launch.mjs, on the worker table's astra entry, at 19:30:41 UTC and each 60 minutes after it. This…",
+          "summary": "{ \"id\": \"WO-301-D002\", \"date\": \"2026-12-10\", \"dispatch\": \"resume: next on WO-301: the operator's message of 18:45:41 UTC asking for a meta critic on the Astra worker, first after 45 minutes and then every 60 minutes, whose findings are applied where the executor agrees (ignored capture SHA-256 0988ccae15f5a2a465879e30703b2da37ade24e8ebab6daf3752ca1faf843e2d)\", \"decision\": \"The critic is launched with the launcher that WO-276 kept, docs/evidence/WO-276/critic/launch.mjs, on the worker table's astra entry, at 19:30:41 UTC and each 60 minutes after it. This base has no worker launch command for a critic (npm run worker offers list, show, review and record), and a Claude session cannot start the",
+          "missing": false
+        },
+        {
+          "hash": "453af1c351448904d444e83baf4c318e34365e42bff5d4d3bdebcd612d5b297d",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d002--the-operators-meta-critic-runs-on-the-kept-launcher-on-a-screened-copy-of-the-sessions-record-every-60-minutes-from-193041-utc",
+          "title": "WO-301-D002: The critic is launched with the launcher that WO-276 kept, docs/evidence/WO-276/critic/launch.mjs, on the worker table's astra entry, at 19:30:41 UTC and each 60 minutes after it. This…",
+          "summary": "{ \"id\": \"WO-301-D002\", \"date\": \"2026-12-10\", \"dispatch\": \"resume: next on WO-301: the operator's 18:45:41 UTC message for an Astra meta critic at 45 minutes, then every 60, applying findings the executor agrees with (ignored capture SHA-256 0988ccae15f5a2a465879e30703b2da37ade24e8ebab6daf3752ca1faf843e2d)\", \"decision\": \"The critic is launched with the launcher that WO-276 kept, docs/evidence/WO-276/critic/launch.mjs, on the worker table's astra entry, at 19:30:41 UTC and each 60 minutes after it. This base has no worker launch command for a critic (npm run worker offers list, show, review and record), and a Claude session cannot start the Codex worker any other way. Each launch reads a copy ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "Reopened and answered inside the order. WO-301-D004 corrected D002's two statements, that a critic's return precedes the complete run and that a rehearsal showed the copy's intake filter, and WO-301-D025 then made no further launch without the operator's word. No action is outstanding. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "The operator says the critic resumes, or names another instrument or another end for it.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.690Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-0f0a34ec6e5a541d",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d004",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "fed6ad72eec1051856f3921f1c3c07467c014d601d26abc471c12d69ef3f8aec",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d004--correction-nothing-waits-for-a-critic-a-gate-included-and-what-the-screening-rehearsal-exercised-the-first-critics-six-points",
+          "title": "WO-301-D004: Point 1 (the fourth row of criterion 3 should have gone back to planning) is declined as a stop and accepted as a disclosure. The row's Then cell, read alone, holds at the start commit,…",
+          "summary": "{ \"id\": \"WO-301-D004\", \"date\": \"2026-12-10\", \"kind\": \"correction\", \"dispatch\": \"resume: next on WO-301: the first meta critic's report (gpt-6.2-astra at max, launched 19:31:46 UTC, returned 19:48:31 UTC, on the screened copy that ends at 19:31:25 UTC)\", \"misread\": \"D002 read WO-287's hold of a gate for a one-off critic as the rule for every launch here, and wrote that no complete run starts while a critic is running. It also wrote that intake lines are withheld from the copy as though the rehearsal had shown it.\", \"meant\": \"The kept instrument's rule 4 (docs/evidence/WO-276/critic/README.md) is that nothing waits for a critic, a gate included; only a launch that falls due while a gate is liv",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Reopened and answered inside the order. WO-301-D005 corrected D004's account of the first critic's model and effort, withdrew its question to the operator, and named the follow-up on the cell's wording, FUP-69ef1947d388a32e, which stays for planning. The final review ran row 4 of criterion 3 alone and with its planted fault at the reviewed tree, and it holds. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "The operator reads the return-to-planning rule as covering criterion 3's fourth row.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.701Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-69ef1947d388a32e",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d005",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "9f30cd092c1ab5b2fed154300d50e7f22b6ac209fc1c2e83fcba6d9be8de4eb6",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d005--correction-the-second-critics-six-points-a-pass-claim-that-was-wrong-a-gate-check-that-checked-nothing-and-a-decision-put-to-the-operator",
+          "title": "WO-301-D005: Planning: where a criterion gives a stop's row at advise against a base that lacks the row, cut the Then cell to the advisory that carries the subject, and not to the stop's name…",
+          "summary": "{ \"id\": \"WO-301-D005\", \"date\": \"2026-12-10\", \"kind\": \"correction\", \"dispatch\": \"resume: next on WO-301: the second meta critic's report (launched 20:32:38 UTC with the worker table's astra entry, which requests gpt-6.2-astra at max; returned 20:49:56 UTC; on the screened copy that ends at 20:32:25 UTC)\", \"misread\": \"Four things. The message to the operator at 19:51 UTC said the rows of criteria 1 to 8 passed on the candidate in grouped runs, when criterion 7's rows 5 to 7 were failing and criterion 8's emitted-root rows had not run. D004's dispatch line and that message gave the first critic's model and effort as though the host had reported them. The check before launch 2 that no gate was l",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-7d31c62d4b908280",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d006",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "3e349ca77907ed1bacf74da508bd6ed8a9ece71887db8aae3aa8363dacacee84",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d006--what-a-records-subject-names-where-a-role-reads-it-and-what-it-leaves-out",
+          "title": "WO-301-D006: In an instance whose document roots are moved out of docs/, a record's codeIdentity is the gate rows' code identity less the order's record directories, so it is not the key a gate row…",
+          "summary": "{ \"id\": \"WO-301-D006\", \"date\": \"2026-12-10\", \"dispatch\": \"resume: next on WO-301: steps 2 to 6 of the execution plan\", \"decision\": \"A record's subject is the candidate tree and its code identity, both read without the order's own three record directories (its evidence, verification and final-review directories at the configured roots). The command computes the pair the same way and refuses a record whose tree or code identity differs, naming both values. A briefing prints the pair on a Subject line, and npm run resume -- briefing prints it again as the tree stands, so a role writes its record after its last write outside those directories and never computes a hash itself. A target order's br",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-24450c23af604b92",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d008",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "6549991fc2bb1a0fe1ea6b6a684584f165b6a53211e8edd363dcc348f647044f",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d008--what-the-validator-requires-that-the-orders-list-leaves-open-and-what-it-does-not-judge",
+          "title": "WO-301-D008: Planning: two points of the PhaseResult v1 schema to settle in its next version. The executor's root sentence, written as the order gives it, says to record every round's counts and…",
+          "summary": "{ \"id\": \"WO-301-D008\", \"date\": \"2026-12-10\", \"dispatch\": \"resume: next on WO-301: step 2 of the execution plan\", \"decision\": \"The record's keys are closed: a field the kind does not have, in the record or in a criterion, is refused by name, so a handoff carries no findings and a judgment no selfReview. A judgment's report is required and must be the report its dispatch allocated; a handoff's is optional, a relative path of a Markdown file for people. A waived or a defective judgment names the ordinal of its record and a defective one its class, and the base's rules for agreement with the log's waivers and defect records judge a verification's and a final review's entries; a handoff's entries",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-0d4e69e590a04b45",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d007",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "07bd09bcc23cb2863754c0b1c54bd86c4211a085a080cb02c88e95d3798f4ed7",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d007--a-handoffs-number-a-retried-completion-and-what-a-failure-returns",
+          "title": "WO-301-D007: A handoff's record is handoff-<n>.json in the order's evidence directory, n counting the order's activation, each repair request and each reopened handoff, so that a handoff the operator…",
+          "summary": "{ \"id\": \"WO-301-D007\", \"date\": \"2026-12-10\", \"dispatch\": \"resume: next on WO-301: steps 3 and 4 of the execution plan\", \"decision\": \"A handoff's record is handoff-<n>.json in the order's evidence directory, n counting the order's activation, each repair request and each reopened handoff, so that a handoff the operator reopens is written to a new path and the accepted one stays. A handoff command run again outside its phase compares the accepted record's bytes with the digest its event bound and refuses changed or absent bytes; inside its phase it validates the record as a new handoff. A result command run again for a recorded judgment compares the verdict, the actor and the record's digest b",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Reopened and answered inside the order. WO-301-D016 states that the handoff's number also counts a reopened handoff, where the order's formula counts the activation and the repair requests, and why: an accepted record is never overwritten. Product 07 states the count as built, rows 3, 5 and 6 of criterion 5 hold it, and the final review accepts the departure (WO-301-D043). [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "A reader of returned is changed, when the key can follow the record's, or an order needs two handoffs of one phase to be compared.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.714Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-209dc33ef6cc10e9",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d010",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "426a2df753eccedc7f7856772f2741c05afac5991b9d2255e55e138d430a3563",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d010--what-was-deleted-with-the-readers-what-stayed-and-the-callers-that-changed-with-them",
+          "title": "WO-301-D010: Every declaration the Cost line names is deleted, with the private helpers and exported forms that served only it: 53 top-level declarations of five modules, listed with their lines at…",
+          "summary": "{ \"id\": \"WO-301-D010\", \"date\": \"2026-12-10\", \"dispatch\": \"resume: next on WO-301: steps 5 and 6 of the execution plan\", \"decision\": \"Every declaration the Cost line names is deleted, with the private helpers and exported forms that served only it: 53 top-level declarations of five modules, listed with their lines at the start commit in docs/evidence/WO-301/deleted-declarations.txt. Four things the line names in part stay. judgeReport's waiver and defect rules stand as judgeCriteria, which judges a record's entries. usageCauseCodes stays in receipt-cost.mjs as the cost field's values. declaredCriteria and criterionGateClaims stay in handoff-ledger.mjs, the gate claims' existing reader. measur",
+          "missing": false
+        },
+        {
+          "hash": "c9550f0f722d094e2f1c13452525026de71140b86385251cbeae4f902f930a47",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d010--what-was-deleted-with-the-readers-what-stayed-and-the-callers-that-changed-with-them",
+          "title": "WO-301-D010: Every declaration the Cost line names is deleted, with the private helpers and exported forms that served only it: 53 top-level declarations of five modules, listed with their lines at…",
+          "summary": "{ \"id\": \"WO-301-D010\", \"date\": \"2026-12-10\", \"dispatch\": \"resume: next on WO-301: steps 5 and 6 of the execution plan\", \"decision\": \"Every declaration the Cost line names is deleted, with the private helpers and exported forms that served only it: 53 top-level declarations of five modules, listed with their lines at the start commit in docs/evidence/WO-301/deleted-declarations.txt. Four things the line names in part stay. judgeReport's waiver and defect rules stand as judgeCriteria, which judges a record's entries. usageCauseCodes stays in receipt-cost.mjs as the cost field's values. declaredCriteria and criterionGateClaims stay in handoff-ledger.mjs, the gate claims' existing reader. measur",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "Reopened and answered inside the order. Round 1 showed that the drive dispatched a repair over a failure recorded before the update whose report routed a finding to the operator, and WO-301-D017 fixed it: the route stops with operator-finding for a failure that bound a report and no record, and names the report. The final review read the route in scripts/lib/drive-route.mjs, and the release notes state the stop. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "A reader of a closed order's old report is wanted, or target filing gains a provenance record that does not change the copied bytes.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.728Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-5f7e770616b6f606",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d017",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "5834a3512b193daee87e1a41edc17bd58e665870489b28d5fabc515b233d34a8",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d017--review-round-1-paired-twenty-distinct-findings-from-four-reports-each-judged-the-drive-stops-for-a-failure-that-bound-no-record-corrections-to-d007-d010-d011-and-d012",
+          "title": "WO-301-D017: Planning decides two things the round recorded and left: what a target order's record binds as its subject where several target orders share one launchpad checkout (the target's own tree…",
+          "summary": "{ \"id\": \"WO-301-D017\", \"date\": \"2026-12-10\", \"kind\": \"correction\", \"dispatch\": \"resume: next on WO-301: round 1 of the paired review ladder (four dotln-worker reviewers, the worker table's default, launched together at 21:47:20 UTC on tree 45194020977f309e44c96ceb5b9edc65a5b934a4 against ef8665384; the fourth report was recorded after 22:06 UTC)\", \"misread\": \"Four things. D010 said the drive reads no operator finding for a failure recorded without a record and routes it as a failure with no operator finding, the route a report without a readable block took: main read such a failure's report and stopped where its block routed a finding to the operator, so the candidate dispatched a repair whe",
+          "missing": false
+        },
+        {
+          "hash": "2032e3869f4ae276924cda2bad8fcf0759f100a9426787591eab577ee65d49b6",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d017--review-round-1-paired-twenty-distinct-findings-from-four-reports-each-judged-the-drive-stops-for-a-failure-that-bound-no-record-corrections-to-d007-d010-d011-and-d012",
+          "title": "WO-301-D017: Planning decides two things the round recorded and left: what a target order's record binds as its subject where several target orders share one launchpad checkout (the target's own tree…",
+          "summary": "{ \"id\": \"WO-301-D017\", \"date\": \"2026-12-10\", \"kind\": \"correction\", \"dispatch\": \"resume: next on WO-301: round 1 of the paired review ladder (four reviewers on the worker table's default, launched at 21:47:20 UTC on tree 45194020977f309e44c96ceb5b9edc65a5b934a4 against ef8665384; the fourth report recorded after 22:06 UTC)\", \"misread\": \"Four things. D010 said the drive reads no operator finding for a failure recorded without a record and routes it as a failure with no operator finding, the route a report without a readable block took: main read such a failure's report and stopped where its block routed a finding to the operator, so the candidate dispatched a repair where main stopped. D007 sa",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-49a4eb55dde952aa",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d018",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "fc69f35c04ea1c82c3553dc025e3b3fa019cc2c9db299e4ec94d6936737a26b9",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d018--correction-review-round-2-the-recheck-confirms-round-1s-fixes-and-finds-that-one-of-them-broke-the-case-of-criterion-8s-last-row-the-case-is-repaired-four-notes-are-recorded-and-a-third-round-is-owed",
+          "title": "WO-301-D018: Three sentences still speak of the report or leave out a rule, and each is to be rewritten: the retract command's confirmation says a report judges the criterion (scripts/resume.mjs);…",
+          "summary": "{ \"id\": \"WO-301-D018\", \"date\": \"2026-12-10\", \"kind\": \"correction\", \"dispatch\": \"resume: next on WO-301: round 2 of the paired review ladder (the four round-1 reviewers resumed between 22:24:22 and 22:24:55 UTC on tree dc4c7346147634c94449d4684d80c0be0e43a8df against ef8665384; the fourth result was recorded at 22:31 UTC)\", \"misread\": \"Round 1's fix R1-07 was taken to leave every acceptance row standing: a handoff the command completes binds its record, so the sentence about an executor's unmet criteria would still name handoff-<n>.json for it. The case of criterion 8's row 11 did not complete its handoff through the command. It wrote the handoff's event by hand, with the unmet criterion and ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Done in the repair (WO-301-D035). The retract confirmation now tells the role to judge the criterion in the next PhaseResult without citing the retracted record, the control fold's comment on a reopened handoff names the next handoff record, and the actor field's text says the long operator source is recorded as operator-attested. A search of scripts/resume.mjs, scripts/lib/control.mjs and scripts/lib/phase-result.mjs at the reviewed tree finds none of the three old sentences. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "A command's output or a comment again says that a report judges a criterion or that a completion writes a ledger.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.632Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-479c2fac4639bebd",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d016",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "e667c617cf70365bdb512eb9cfe299e89dcaffde533c2dd661fd3128e15c8a25",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d016--correction-the-third-critics-seven-points-a-wrong-time-two-inexact-accounts-of-runs-a-rule-the-handoffs-number-displaced-and-the-measured-size",
+          "title": "WO-301-D016: The seven points are judged. 1, files run whole after named checks were promised: agreed; corrected above and in practice. 2, the rule the handoff's number displaced: agreed; the count…",
+          "summary": "{ \"id\": \"WO-301-D016\", \"date\": \"2026-12-10\", \"kind\": \"correction\", \"dispatch\": \"resume: next on WO-301: the third meta critic's report (launched 21:32:07 UTC with the worker table's astra entry, which requests gpt-6.2-astra at max; returned 21:50:08 UTC; on the screened copy that ends at 21:32:01 UTC)\", \"misread\": \"Five things. D006's evidence says the target-start case passed alone at 20:44 UTC with the exclusion: at 20:44:44 UTC it failed, and it passed at 20:45:25 UTC, after its expected command lists took the command the briefing now names beside the record's fields. D010's evidence says the publish file's 29 cases passed across two grouped runs and three single runs: there were five inv",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Reopened and answered inside the order. WO-301-D019 corrected D016's statements that no file was run whole before the complete run and that the handoff page already held its disclosures, and named the follow-up on the four structure notes, FUP-e32bb06fadf4e973, which stays for planning. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "A planning pass rewrites the handoff number's formula, or a reader needs to tell a reopened handoff's record from a repair's by its number.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.740Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-e32bb06fadf4e973",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d019",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "01b931509d8de91839ccd6f42901989d6ede95ade89913b826bee7110db8662e",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d019--correction-the-fourth-critics-seven-points-where-two-decisions-eight-review-recordings-and-a-draft-record-said-more-than-their-evidence-and-the-judgments-round-1-left-out",
+          "title": "WO-301-D019: Planning weighs four structure notes that round 1's design review filed and this order recorded without a fix: the briefings of scripts/resume.mjs read a module-level log, where the…",
+          "summary": "{ \"id\": \"WO-301-D019\", \"date\": \"2026-12-11\", \"kind\": \"correction\", \"dispatch\": \"resume: next on WO-301: the fourth meta critic report on the operator's standing request (launched 22:31:25 UTC on 2026-12-10, returned 22:49 UTC, relayed whole at 22:50 UTC; judged on 2026-12-11 after the host paused the session)\", \"misread\": \"Five statements went beyond what had been observed. D017 said two reviewers probed the base and the candidate for round 1's blocking finding; one did. D017 and the eight recordings of rounds 1 and 2 said the host supplied no effort for the reviewers; each reviewer's transcript carries it on every turn. D016 said the handoff page lists the count's deviation, criterion 3's t",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-abd403f697353797",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d022",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "e42d4e89816f63e381e90035597956217c471a51d82fcdb6fda8938f175d5f50",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d022--the-operator-says-the-dispatch-continues-past-its-bound-the-acceptance-is-recorded-at-28-h-0-min-of-the-meters-worked-time",
+          "title": "WO-301-D022: For planning, with WO-299-D022's follow-up on the same function: the dispatch bound's meter counted 16 h 11 min of waiting as worked on this dispatch, in two shapes. A pause the host's…",
+          "summary": "{ \"id\": \"WO-301-D022\", \"date\": \"2026-12-11\", \"dispatch\": \"resume: next on WO-301: the operator's message of 15:28:48 UTC on 2026-12-11 that the dispatch continues past its bound (ignored capture SHA-256 2d268331b271fbe021f6f9f899bb41c6f8c52328554e2d300be03d06a4000c54)\", \"decision\": \"The operator said in the session that the dispatch continues past its eight-hour bound. The executor recorded those words at 15:31 UTC with accept-overrun wallClockMs, at a ceiling of 28 h 0 min of worked time as the meter counts it, at control ordinal 2 and with this session's attestation: claude-code 2.1.345 as the session's hook observed it, claude-fable-5-2, and effort max by the session's readback. The words",
+          "missing": false
+        },
+        {
+          "hash": "3ef0ebd3f4226d2b912d6c30f16e1467500f3ce66d6b2cd1a7030916135b6c3a",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d022--the-operator-says-the-dispatch-continues-past-its-bound-the-acceptance-is-recorded-at-28-h-0-min-of-the-meters-worked-time",
+          "title": "WO-301-D022: For planning, with WO-299-D022's follow-up on the same function: the dispatch bound's meter counted 16 h 11 min of waiting as worked on this dispatch, in two shapes. A pause the host's…",
+          "summary": "{ \"id\": \"WO-301-D022\", \"date\": \"2026-12-11\", \"dispatch\": \"resume: next on WO-301: the operator's message of 15:28:48 UTC on 2026-12-11 that the dispatch continues past its bound (ignored capture SHA-256 2d268331b271fbe021f6f9f899bb41c6f8c52328554e2d300be03d06a4000c54)\", \"decision\": \"The operator said in the session that the dispatch continues past its eight-hour bound. The executor recorded those words at 15:31 UTC with accept-overrun wallClockMs, at a ceiling of 28 h 0 min of worked time as the meter counts it, at control ordinal 2 and with this session's attestation: claude-code at 2.1.345, the version the session's hook observed, claude-fable-5-2, and effort max by the session's readback.",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-edb69459a844571a",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d023",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "78b0c97dafd4cc4a17e16cd3c08d3305844dfa17cf3399e69111aba62121ce1e",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d023--correction-the-session-set-out-to-diagnose-the-operators-dispatch-phrase-instead-of-acting-on-it-and-the-host-held-the-operators-next-message-through-23-tool-calls-marked-for-planning-on-the-operators-direction",
+          "title": "WO-301-D023: Planning, first in line on the operator's direction. One: a message the operator types during a turn can be held by the host until he forces one in. On Claude Code 2.1.345 a message…",
+          "summary": "{ \"id\": \"WO-301-D023\", \"date\": \"2026-12-11\", \"kind\": \"correction\", \"dispatch\": \"resume: next on WO-301: the operator's messages of 15:23:47 to 15:32:23 UTC on 2026-12-11, marking a critical error for planning (ignored capture SHA-256 5c36c202504fb2a769008a2687f13abd5e37ec0cf4de06e23131f66287c5f369)\", \"misread\": \"The session read the operator's dispatch phrase of 15:22:15 UTC as a refused dispatch to diagnose. The last session had stopped at the bound and asked whether the order continues, and the phrase was the operator's next act. The session's first paragraph said it would diagnose the refusal, and its second line said it was reading the kit's rule on what counts as the operator's word. It",
+          "missing": false
+        },
+        {
+          "hash": "6bb4867c171ca2f74b5516fb531e4e15e4ea87204749bb8e00f629d52ab4c558",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d023--correction-the-session-set-out-to-diagnose-the-operators-dispatch-phrase-instead-of-acting-on-it-and-the-host-held-the-operators-next-message-through-23-tool-calls-marked-for-planning-on-the-operators-direction",
+          "title": "WO-301-D023: Planning, first in line on the operator's direction. One: a message the operator types during a turn can be held by the host until they force one in. On Claude Code 2.1.345 a message…",
+          "summary": "{ \"id\": \"WO-301-D023\", \"date\": \"2026-12-11\", \"kind\": \"correction\", \"dispatch\": \"resume: next on WO-301: the operator's messages of 15:23:47 to 15:32:23 UTC on 2026-12-11, marking a critical error for planning (ignored capture SHA-256 5c36c202504fb2a769008a2687f13abd5e37ec0cf4de06e23131f66287c5f369)\", \"misread\": \"The session read the operator's dispatch phrase of 15:22:15 UTC as a refused dispatch to diagnose. The last session had stopped at the bound and asked whether the order continues, and the phrase was the operator's next act. The session's first paragraph said it would diagnose the refusal, and its second line said it was reading the kit's rule on what counts as the operator's word. It",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-89ef1a7142a9a47d",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d026",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "650dcfcc5834890a90222c3ee5e40b64851c8188ef5dd24a9dae88efde9653ac",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d026--the-first-complete-run-failed-one-suite-on-two-assertions-that-still-expected-text-this-order-removed-both-are-repaired-and-a-fresh-run-judges-the-34-tasks-that-never-started",
+          "title": "WO-301-D026: The executor's step for the complete run names node scripts/harness.mjs evidence --wait with no limit, and the command's default limit is 20 minutes, less than a complete run takes here:…",
+          "summary": "{ \"id\": \"WO-301-D026\", \"date\": \"2026-12-11\", \"dispatch\": \"resume: next on WO-301: the complete run of 15:48 to 16:21 UTC on 2026-12-11 failed the process-debt suite on two assertions; the repair, the search for others of the kind, and the 34 tasks the run never started\", \"decision\": \"The order's first complete run failed. npm test -- --review ran from 15:48:20 to 16:21:35 UTC on code identity c01270a3e68a300b0cf15002ef9b124f5695592ccd82ed811e0ed3f11ea2c093 and exited 1 after 33 min 15 s: 87 tasks passed, one failed and 34 never started, because the runner starts no new task after a failure unless it is told to keep going. The task that failed is the process-debt suite, on two cases of script",
+          "missing": false
+        },
+        {
+          "hash": "d4794d482cc11b0bf9fd5759175a6f4fab287cdaabb80adc71ea94123cbfaf84",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d026--the-first-complete-run-failed-one-suite-on-two-assertions-that-still-expected-text-this-order-removed-both-are-repaired-and-a-fresh-run-judges-the-34-tasks-that-never-started",
+          "title": "WO-301-D026: The executor's step for the complete run names node scripts/harness.mjs evidence --wait with no limit, and the command's default limit is 20 minutes, less than a complete run takes here:…",
+          "summary": "{ \"id\": \"WO-301-D026\", \"date\": \"2026-12-11\", \"dispatch\": \"resume: next on WO-301: the complete run of 15:48 to 16:21 UTC on 2026-12-11 failed the process-debt suite on two assertions; the repair, the search for others of the kind, and the 34 tasks the run never started\", \"decision\": \"The order's first complete run failed. npm test -- --review ran from 15:48:20 to 16:21:35 UTC on code identity c01270a3e68a300b0cf15002ef9b124f5695592ccd82ed811e0ed3f11ea2c093 and exited 1 after 33 min 15 s: 87 tasks passed, one failed and 34 never started, because the runner starts no new task after a failure unless it is told to keep going. The task that failed is the process-debt suite, on two cases of script",
+          "missing": false
+        },
+        {
+          "hash": "1e2d02a5b5b71e661096b1c7a58ac28f76f4280a021d94214c22c857f5e42110",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d026--the-first-complete-run-failed-one-suite-on-two-assertions-that-still-expected-text-this-order-removed-both-are-repaired-and-a-fresh-run-judges-the-34-tasks-that-never-started",
+          "title": "WO-301-D026: The executor's step for the complete run names node scripts/harness.mjs evidence --wait with no limit, and the command's default limit is 20 minutes, less than a complete run takes here:…",
+          "summary": "{ \"id\": \"WO-301-D026\", \"date\": \"2026-12-11\", \"dispatch\": \"resume: next on WO-301: the complete run of 15:48 to 16:21 UTC on 2026-12-11 failed the process-debt suite on two assertions; the repair, the search for others of the kind, and the 34 tasks the run never started\", \"decision\": \"The order's first complete run failed. npm test -- --review ran from 15:48:20 to 16:21:35 UTC on code identity c01270a3e68a300b0cf15002ef9b124f5695592ccd82ed811e0ed3f11ea2c093 and exited 1 after 33 min 15 s: 87 tasks passed, one failed and 34 never started, because the runner starts no new task after a failure unless it is told to keep going. The task that failed is the process-debt suite, on two cases of script",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-cfa611d2da72d228",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d027",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "f1e91ae00ffdfec335e0054d485a3a1be7fcb25bf9f5bd25a1a4a9a3b02dbdd4",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d027--the-second-complete-run-failed-one-suite-on-a-fixture-that-ran-the-last-commits-meta-entry-point-against-the-working-trees-libraries-the-entry-point-now-travels-with-them",
+          "title": "WO-301-D027: Planning: the integration suite's fixture, overlayImplementation in scripts/test-worktree-integration.mjs, copies a hand-kept list of working-tree entry points over git archive HEAD. An…",
+          "summary": "{ \"id\": \"WO-301-D027\", \"date\": \"2026-12-11\", \"dispatch\": \"resume: next on WO-301: the second complete run, of 16:31 to 17:37 UTC on 2026-12-11, failed the worktree-integration suite on six cases; the cause, the repair, the search for the same shape, and the third run\", \"decision\": \"The second complete run failed. npm test -- --review --keep-going ran from 16:31:07 to 17:37:56 UTC on code identity 4088a67e9901cbbc3bafd9e3c23d9aa34e0b289fbb40f6298874ff6fa304b098 and exited 1 after 1 h 6 min. Told to keep going, it ran every task: 121 passed and one failed, the worktree-integration suite, on six of the 51 cases of scripts/test-worktree-integration.mjs. The repair of D026 held: the process-debt ",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-8b9e5189c1973ae0",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d028",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "807228df22be954e53a8127d2b8f311ef43bca94801a62a9ab9166e18a6e2d63",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d028--the-third-complete-run-passed-on-the-twice-repaired-code-the-rows-and-the-faults-are-run-again-on-it-and-the-handoffs-cost-and-unreviewed-lines-are-counted",
+          "title": "WO-301-D028: Planning: a dispatch continued in a second session has no usage reading of its own. node scripts/harness.mjs usage <session> reads the named session's transcript from its binding to the…",
+          "summary": "{ \"id\": \"WO-301-D028\", \"date\": \"2026-12-11\", \"dispatch\": \"resume: next on WO-301: the third complete run, of 17:45 to 18:56 UTC on 2026-12-11, passed; the rows, the faults and the line counts are run again on that code, and the handoff's cost and unreviewed lines are counted\", \"decision\": \"The third complete run passed. npm test -- --review --keep-going ran from 17:45:27 to 18:56:32 UTC on code identity 9a19eb257fe6d6ab1e7167644001f0ad0ad7de512afc366630bf8c871cc80dc8 and exited 0 after 1 h 11 min, with 122 tasks passed and none failed. It judged the repairs of D026 and D027 with every other task, and it was the dispatch's third complete run of 20. The row-by-row run and the fault run that th",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-097d289d82a51b04",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d029",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "2a81dcfcda0d96e39bbef14d034cb4c5d4a641a96e084d1053ab91ba19bbceaa",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d029--the-document-gate-failed-once-on-a-sentence-of-d022-that-repeated-twelve-words-of-its-captures-header-the-sentence-is-reworded-and-the-gate-is-run-again",
+          "title": "WO-301-D029: Planning: the document check's verbatim screen compares every word of a capture, so a header or a context note that the session wrote counts as the operator's words, and a decision that…",
+          "summary": "{ \"id\": \"WO-301-D029\", \"date\": \"2026-12-11\", \"dispatch\": \"resume: next on WO-301: the document gate of 19:04 to 19:07 UTC on 2026-12-11 failed on one sentence of D022 that repeated twelve words of its capture's header; the sentence is reworded and the gate is run again\", \"decision\": \"The document gate failed once, on this order's own records, and the repair is one sentence's wording. npm run test:docs ran from 19:04:26 to 19:07:07 UTC on 2026-12-11 and exited 1 after 2 min 41 s: twelve tasks passed, the document check failed, and the runner started none of the sixteen tasks after it. The check failed on two lines, each for twelve or more consecutive words shared with the ignored capture that",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-6d11ed80cd8912e4",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d030",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "dfb9e0b2f3387fd65b969c679415982d1afcc68dc10baac8000f4f5e4508f2fe",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d030--a-cost-cause-must-be-a-string",
+          "title": "WO-301-D030: WO-301 repair for VER-001 F1 must check the type of cost.cause before membership, cover this case through the command and another non-string case in the shared validator, and preserve…",
+          "summary": "{ \"id\": \"WO-301-D030\", \"date\": \"2026-12-12\", \"dispatch\": \"resume: verify WO-301, first verification, VER-001\", \"kind\": \"finding\", \"decision\": \"Return criterion 2 for F1. A record with a single cost fault reached VerificationCompleted with verdict pass. The command bound the bytes with an array in cost.cause. Keep the three current codes and check the JSON type before looking up the code.\", \"evidence\": [ \"WO-301 criterion 2 admits a report in the old form beside a record with one fault. Row 8 and product 07 Discipline require counters or a single cause code. The field list in scripts/lib/phase-result.mjs gives cause as a string.\", \"Run node scripts/harness.mjs bounded -- zsh docs/evidence/WO-",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Done in the repair (WO-301-D033). judgeCost requires a string cause before it looks the code up. Row 8b of criterion 2 refuses a one-element array through verification-result, the cost table of scripts/test-process-debt.mjs refuses a nested array and an object, and the string and counter controls still record. The kept probe docs/evidence/WO-301/VER-001-cost.zsh passed its four cases at the reviewed tree. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "A completion records a cost whose cause is not one listed string.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.616Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-45011fce5af1ba00",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d031",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "874810d2c427baa710b2ca13c7f74a78eb8a5a9a6b4e44218598f3b2661ebed4",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d031--align-the-retry-and-refusal-instructions-with-the-command",
+          "title": "WO-301-D031: In the WO-301 repair, make product 07 describe the accepted record digest for retries. In product 07 and the kit guide distinguish an absent or unreadable record from a field error and…",
+          "summary": "{ \"id\": \"WO-301-D031\", \"date\": \"2026-12-12\", \"dispatch\": \"resume: verify WO-301, VER-001 review of the instructions for retries and refusals\", \"kind\": \"finding\", \"decision\": \"Record F2 as a documentation follow-up. The command keys retries on the record and names invalid fields. Two instructions would mislead a reader about which bytes must match and where to find the full field list. These wording defects did not change a verdict or lose a record.\", \"evidence\": [ \"Product 07 Verification review and attack, line 4197, still ties adoption to report bytes. In a disposable checkout I changed only the report after completion and the identical retry appended nothing. One space added to the JSON t",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Done in the repair (WO-301-D034). Product 07 says a retry is adopted on the accepted record's digest and never on the report's, and product 07 and the kit guide say that an absent or unparseable record is refused with its path and the field list while a field fault is refused by name, with the briefing for the full list. VER-002 judged the passages, and the final review's run of docs/evidence/WO-301/VER-002-probes.zsh passed P5a, P5b and P5c at the reviewed tree. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "The command changes how a retry is adopted or which refusal prints the field list.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.601Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-f0598d4ca83d2d4a",
+      "key": "decision:docs/evidence/WO-301/decisions.md#wo-301-d039",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "80fb9192a4d7f7d2f97a52a05cf550aa8a26e05bf71a2bc2031e5c06ae7fb722",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d039--the-repairs-rewrite-of-the-cost-passage-dropped-the-rule-that-an-unavailable-measurement-never-blocks-a-handoff",
+          "title": "WO-301-D039: Restore to product 07 Discipline's process-cost passage, beside the sentence that introduces the unknown form, the statement that no counter value is required and that the unknown form…",
+          "summary": "{ \"id\": \"WO-301-D039\", \"date\": \"2026-12-12\", \"dispatch\": \"resume: verify WO-301, second verification, VER-002\", \"kind\": \"finding\", \"decision\": \"Record VER-002 F1 as a documentation follow-up. When the repair rewrote the process-cost passage of product 07 Discipline for D033, it dropped the sentence saying that no counter value is ever required, that the unknown form with its cause code is always admitted, and that the rule therefore never blocks a handoff on an unavailable measurement. The command still behaves that way, the role roots still say so in their Process Cost rule, and no criterion depends on the sentence.\", \"evidence\": [ \"git show refs/dotln/checkpoint/WO-301/6:docs/product/07-ex",
+          "missing": false
+        },
+        {
+          "hash": "f55f5ad25be9ad56fce05cb1e9a451b9b9e7be19196b8c0179e212904189b871",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d039--the-repairs-rewrite-of-the-cost-passage-dropped-the-rule-that-an-unavailable-measurement-never-blocks-a-handoff",
+          "title": "WO-301-D039: Restore to product 07 Discipline's process-cost passage, beside the sentence that introduces the unknown form, the statement that no counter value is required and that the unknown form…",
+          "summary": "{ \"id\": \"WO-301-D039\", \"date\": \"2026-12-12\", \"dispatch\": \"resume: verify WO-301, second verification, VER-002\", \"kind\": \"finding\", \"decision\": \"Record VER-002 F1 as a documentation follow-up. When the repair rewrote the process-cost passage of product 07 Discipline for D033, it dropped the sentence saying that no counter value is ever required, that the unknown form with its cause code is always admitted, and that the rule therefore never blocks a handoff on an unavailable measurement. The command still behaves that way, the role roots still say so in their Process Cost rule, and no criterion depends on the sentence.\", \"evidence\": [ \"git show refs/dotln/checkpoint/WO-301/6:docs/product/07-ex",
+          "missing": false
+        },
+        {
+          "hash": "550115cbbeee427b841c5849c3dd5e74f890cc8783e036dc4452f43bd8c286b2",
+          "ref": "docs/evidence/WO-301/decisions.md#wo-301-d039--the-repairs-rewrite-of-the-cost-passage-dropped-the-rule-that-an-unavailable-measurement-never-blocks-a-handoff",
+          "title": "WO-301-D039: Restore to product 07 Discipline's process-cost passage, beside the sentence that introduces the unknown form, the statement that no counter value is required and that the unknown form…",
+          "summary": "{ \"id\": \"WO-301-D039\", \"date\": \"2026-12-12\", \"dispatch\": \"resume: verify WO-301, second verification, VER-002\", \"kind\": \"finding\", \"decision\": \"Record VER-002 F1 as a documentation follow-up. When the repair rewrote the process-cost passage of product 07 Discipline for D033, it dropped the sentence saying that no counter value is ever required, that the unknown form with its cause code is always admitted, and that the rule therefore never blocks a handoff on an unavailable measurement. The command still behaves that way, the role roots still say so in their Process Cost rule, and no criterion depends on the sentence.\", \"evidence\": [ \"git show refs/dotln/checkpoint/WO-301/6:docs/product/07-ex",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "Restored in the final review (WO-301-D040). Product 07 Discipline again says that no counter value is ever required and that the unknown form with one listed cause is always admitted, so an unavailable measurement never blocks a handoff. The review's probes recorded all four completions with that form. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "The command refuses the unknown form with a listed cause, or a later rewrite of the passage drops the statement again.",
+          "targets": [],
+          "at": "2026-12-12T23:36:52.648Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "settled",
+          "reason": "Restored in the final review (WO-301-D040). Product 07 Discipline again says that no counter value is ever required and that the unknown form with one listed cause is always admitted, so an unavailable measurement never blocks a handoff. The review's probes recorded all four completions with that form. This repeats the disposition made at the row's second revision; the third is a correction to D040's evidence wording and changes no observation. [WO-301's final review (docs/final-reviews/WO-301/FINAL-001.md)]",
+          "reopenWhen": "The command refuses the unknown form with a listed cause, or a later rewrite of the passage drops the statement again.",
+          "targets": [],
+          "at": "2026-12-12T23:58:03.392Z"
         }
       ]
     }

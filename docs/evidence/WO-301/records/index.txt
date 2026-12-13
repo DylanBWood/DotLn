@@ -1,0 +1,7 @@
+One accepted record of each kind, from the fixture order's lifecycle run by fixture-records.mjs with the worktree's commands.
+kind | file kept | completion event | verdict | the event's resultHash | sha256 of the file kept
+implementation | records/implementation-handoff-1.json | ImplementationReady | ready | sha256:658f4304da03e472ba562e1c0a33ab6100c4aac5bdb89edd3cff299c1de1af5a | sha256:658f4304da03e472ba562e1c0a33ab6100c4aac5bdb89edd3cff299c1de1af5a
+verification | records/verification-VER-001.json | VerificationCompleted | fail | sha256:71788dc881b8ed230c906aacd0392c932444ca535021ec9a514a1d6368bf4cb2 | sha256:71788dc881b8ed230c906aacd0392c932444ca535021ec9a514a1d6368bf4cb2
+repair | records/repair-handoff-2.json | RepairCompleted | ready | sha256:bc6514565ad1091bb48dc345fe8a1439b4ba17152d0b13908df1a0e584009083 | sha256:bc6514565ad1091bb48dc345fe8a1439b4ba17152d0b13908df1a0e584009083
+verification | records/verification-VER-002.json | VerificationCompleted | pass | sha256:1d1b24943434359d8f67964998f0e02591701a9f70c28830cd2ad9091c9fda9c | sha256:1d1b24943434359d8f67964998f0e02591701a9f70c28830cd2ad9091c9fda9c
+final-review | records/final-review-FINAL-001.json | FinalReviewCompleted | pass | sha256:05d4c676805a50fa12f75673e7e78d038bed002d272ce21d48b7364c4fe1b99d | sha256:05d4c676805a50fa12f75673e7e78d038bed002d272ce21d48b7364c4fe1b99d

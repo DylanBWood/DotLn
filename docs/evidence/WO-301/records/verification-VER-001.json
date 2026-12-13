@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-999",
+  "id": "VER-001",
+  "verdict": "fail",
+  "subject": {
+    "tree": "dee761fc01648c09748b64eb7569e580445a1e5d",
+    "codeIdentity": "101444d7760ac9ba5e3cf67c6152bcfa20102f413e54c0914f0fc2e208979be3"
+  },
+  "actor": {
+    "harness": "human",
+    "harnessVersion": "not-applicable",
+    "model": "human",
+    "effort": "unknown",
+    "source": "operator-attested"
+  },
+  "cost": {
+    "unknown": true,
+    "cause": "no-session"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "unmet",
+      "evidence": [
+        "The fixture lost its result."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The fixture observed criterion 2."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "A fixture regression.",
+      "ground": {
+        "regression": "the fixture behavior main had"
+      },
+      "reproduction": "docs/evidence/WO-999/regression.md"
+    }
+  ],
+  "unread": [],
+  "report": "docs/verifications/WO-999/VER-001.md"
+}

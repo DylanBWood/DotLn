@@ -1,0 +1,45 @@
+
+Fault: a returned field written without its report
+ok 1 - WO-301 criterion 1 row 4: the returned field names its report (exit 0)
+not ok 1 - WO-301 criterion 1 row 4: the returned field names its report (exit 1)
+|-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'VER-001'
+
+
+Fault: a retry that appends again
+ok 1 - WO-301 criterion 1 row 6: the same command with the same record appends nothing (exit 0)
+not ok 1 - WO-301 criterion 1 row 6: the same command with the same record appends nothing (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+
+      [
+        {
+          effortDeclarationValidated: true,
+          recordedAt: '2026-11-29T00:00:00.000Z',
+          schemaVersion: 1,
+    ...
+        },
+    (27 more lines)
+
+Fault: returned findings that carry no id
+ok 1 - WO-301 criterion 1 row 8: a re-cut request assigns a record's finding to its report (exit 0)
+not ok 1 - WO-301 criterion 1 row 8: a re-cut request assigns a record's finding to its report (exit 1)
+|-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + []
+    - [
+    -   [
+    -     'VER-002:F1',
+    -     [
+    -       'VER-002'
+    -     ]
+    -   ]
+    (2 more lines)

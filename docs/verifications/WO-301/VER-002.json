@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-301",
+  "id": "VER-002",
+  "verdict": "pass",
+  "subject": {
+    "tree": "3312206958a2ab3f80685bb742e497f19a3dd8da",
+    "codeIdentity": "79a2c3c98dc97f22176e7f272dba1185d082246059d26cc545800f8a39e57262"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.346",
+    "model": "claude-opus-5-5",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 104843,
+    "handoff": 16491303,
+    "source": "claude-transcript-message-usage, dispatch scope, readings on 2026-12-12 at 22:35:47 UTC and 22:50:32 UTC, before the document gate and the completion"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "All 8 criterion 1 cases in scripts/test-phase-result.mjs passed alone under the bounded wrapper at code identity 79a2c3c98dc9.",
+        "Probe P5c in docs/evidence/WO-301/VER-002-probes.zsh changed only the report after a pass and the retry appended nothing; one space added to the record was then refused naming the accepted digest, with the log unchanged."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "All 12 criterion 2 cases passed alone, row 8b included.",
+        "The kept reproduction of VER-001 F1, docs/evidence/WO-301/VER-001-cost.zsh, now refuses the one-element array by name with no completion, while the string cause records a pass whose digest matches.",
+        "Probes P1 to P4 refused singleton and nested arrays through implementation-ready, repair-complete and final-review-result, and a number, true, null, an object whose toString is a string, toString, __proto__ and a padded code through verification-result, each naming cost with no event and no stack trace; P6 still recorded counters with a source."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "All 4 criterion 3 cases passed alone. The repair changed only the comment of row 3, which still requires the diagnostic specific to the finding."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The criterion 4 case passed alone. P5a refused a record holding only an opening brace with its path and the full field list, and P5b refused a record holding [] as not a JSON object without the list, as product 07 and docs/KIT.md now state."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "All 8 criterion 5 cases passed alone. P1 and P2 refused a handoff record with a non-string cause before ImplementationReady or RepairCompleted, and the corrected record then recorded."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "Both criterion 6 cases passed alone. P3 refused a final review record whose cause is a one-element array, with no FinalReviewCompleted, and then recorded the corrected record."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "All 7 criterion 7 cases passed alone: 4 in scripts/test-phase-result.mjs and the 3 route rows in scripts/test-drive.mjs. The repair did not touch the drive, meta or target filing, so VER-001's further evidence on them carries."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "All 11 criterion 8 cases passed alone: 3 briefing rows in scripts/test-phase-result.mjs and 8 emitted-root rows in packages/skeleton/dist/test/executor-supports.test.js, built after the last source edit.",
+        "P7 followed the rewritten actor text of the briefing literally with --effort ultra code and the long operator source, and the event recorded xhigh, subagents, the raw spelling and operator-attested.",
+        "The executor's complete review run at code identity 79a2c3c98dc9 passed with 122 tasks fresh, none reused and none unrun, the skeleton suite among them."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "The repair's rewrite of the process-cost passage of product 07 Discipline dropped the rule that an unavailable measurement never blocks a handoff; restore it (WO-301-D039)."
+    }
+  ],
+  "unread": [
+    "The earlier review rounds and critic reports, which VER-001 read and the repair left unchanged; of the reviews I read only the repair's combined review.",
+    "The decisions before D030, the bundle diff of authority edition 003 and the regenerated hooks beyond the runtime references they changed.",
+    "The review helper's request payloads, and the retraction and reopened-handoff tests beyond the repair's diff, which the complete run covered.",
+    "I ran no complete product gate and no planted fault myself; those claims rest on the executor's rows at this code identity and on D038.",
+    "The drive, meta and target filing beyond criterion 7's cases, which the repair did not touch."
+  ],
+  "report": "docs/verifications/WO-301/VER-002.md"
+}
