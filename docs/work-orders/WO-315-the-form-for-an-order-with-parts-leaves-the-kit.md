@@ -90,8 +90,8 @@ Rejected:
 - _Keeping the option for a later use._ A planner who needs it files the
   order that restores it, with the evidence that the form paid.
 
-**Execution plan (the executor follows these steps in order; the base is
-the commit this order starts from):** A step's check is one case run under
+**Execution plan:** The executor follows these steps in order; the base
+is the commit this order starts from. A step's check is one case run under
 `node scripts/harness.mjs bounded -- node --test --test-name-pattern`.
 
 1. The controls, before any source changes. Record the event that fired

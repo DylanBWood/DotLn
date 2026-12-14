@@ -14,18 +14,12 @@ pointers and continuation command. Untouched items persist across passes.
 
 ## Rules in force
 
-- **Pairs where they pay.** The operator kept core to one order at a time
-  for thirty orders from 2026-10-13 (operator direction, 2026-10-13); more
-  than thirty have closed since, so that choice has run its course
-  ([the 2026-11-14 pass](passes/v1-0-0-instance-returns-and-followups-2026-11-14.md#the-serial-rule-has-run-its-course)).
-  Parallel orders stay the aim where they pay: two entries between blank
-  lines are a lane pair (the delivery order first, a machinery or evidence
-  order second, disjoint primary surfaces, no hard edge), one order at a
-  time passes final review and release close, and the entries after the
-  last pair run one at a time
+- **Pairs where they pay.** The line is serial unless the operator says
+  two orders run at once. Two entries between blank lines are a lane pair
+  (the delivery order first, a machinery or evidence order second,
+  disjoint primary surfaces, no hard edge), and one order at a time passes
+  final review and release close
   ([the map's tracks](work-order-map.md#tracks-and-dispatch-dimensions)).
-  A pair runs side by side only when the operator says both are to run at
-  once.
 - **Every open order has a place in this list.** Closed and withdrawn
   entries leave the list at the next planning pass (WO-158); the history
   page is their record. A member of a workstream marked `track: separate`
@@ -37,11 +31,10 @@ pointers and continuation command. Untouched items persist across passes.
   order pays. A pass does not bundle unrelated subsystems by its own
   choice. The complete
   review run was 24.9 minutes when this rule was written on 2026-10-13 and
-  46.7 and 52.1 minutes in the committed rows of 2026-11-06 and
-  2026-11-09, and 42.0 minutes on 2026-11-11 after Part D of WO-276
-  (54.3 before it on the same host). Reopen when its
-  median falls to half the figure of 2026-10-13, or when merged orders
-  fail first verification more often than five of eight.
+  71 to 76 minutes in the three runs of 2026-12-11 and 2026-12-12
+  ([the reading](passes/standard-pass-instance-returns-2026-12-13.md#the-gates-time)).
+  Reopen when its median falls to half the figure of 2026-10-13, or when
+  merged orders fail first verification more often than five of eight.
 - **How work runs.** What programs read, what a criterion is, what ends an
   order, how the queue runs and how a planning pass ends are one page,
   [how work runs](../product/14-how-work-runs.md). It answers the
@@ -55,9 +48,7 @@ pointers and continuation command. Untouched items persist across passes.
   third failed judgment holds it; an order is one design and never parts,
   and what the operator combines is planned from its end as one; a pass
   does not close with its own subject deferred. The operator is not asked
-  to work a criterion out, and until WO-319 is released a change to a
-  running order's criterion needs his one recorded authorization, of a
-  text the session wrote. What an instance is stopped on is still filed by
+  to work a criterion out. What an instance is stopped on is still filed by
   itself and placed ahead, never added to a running order
   ([the 2026-11-23 pass](passes/the-kit-keeps-working-2026-11-23.md#why-a-session-stops-and-asks)).
 - **Placement.** The operator places an order by one sequence edit; the
@@ -73,16 +64,18 @@ pointers and continuation command. Untouched items persist across passes.
   another harness or provider unless an instance elects it (operator
   direction, 2026-11-09, ignored capture SHA-256
   `5f21df63b6d668b25ea93859af6a87396d5afed9c5d11d6ef34d1e27e54ee50f`).
-- **Reviews.** WO-276 declares `Review ladder: paired`, and so does every
-  order filed after it: from WO-276's Part D on, a part's first round is
-  read by the three kinds of reviewer and by one combined reviewer, each
-  blind to the others, and the record holds which found what. The pass
-  that reads fifteen such rounds sets the default size and retires the
-  paired form
-  ([WO-276](../work-orders/WO-276-the-queue-lands-as-one-order.md), Part C;
+- **Reviews.** An order's first review round is read by the three kinds
+  of reviewer and by one combined reviewer, each blind to the others, and
+  the record holds which found what; an order declares it as
+  `Review ladder: paired`. The pass of 2026-12-13 read the 29 such rounds
+  on record and kept that size: of 99 findings against a criterion, each
+  reviewer found 10 to 19 that no other did, and the best pair found 77
+  ([the reading](passes/standard-pass-instance-returns-2026-12-13.md#the-size-of-a-review-round);
   operator direction, 2026-11-09, ignored capture SHA-256
   `e1c8d0ae73fb667fbfa8aa82a58b9c6d054eaa53a521fd82a84bc8612e573237`: the
-  number of reviewers follows the evidence).
+  number of reviewers follows the evidence). Reopen when the next fifteen
+  rounds on record show one of the four alone finding fewer than five in
+  a hundred of the findings against a criterion.
 - **Stops.** A stop is core's discipline for building the starter, and
   core keeps its own. In an instance, which does its owner's work, a stop
   that guards the kit's own records, order or form, a host property or a
@@ -128,8 +121,7 @@ pointers and continuation command. Untouched items persist across passes.
   operator's first, with no prefix, in its own words where he can see
   them; messages that reach it together are one message with one answer,
   read against what he could see as he wrote; then it goes on, and it
-  stops when told, and until WO-342 is released no order is started ahead
-  of it (operator direction, 2026-12-03, ignored capture SHA-256
+  stops when told (operator direction, 2026-12-03, ignored capture SHA-256
   `2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`;
   [the pass's block](passes/standard-pass-2026-12-03.md#rules-recorded)).
   An order that changes what a session is told about his messages or a
@@ -175,50 +167,47 @@ pass reads before it weighs a new directive.
 
 ## The orders, one at a time
 
-The first nine orders of the room's list
-([the pass](passes/data-is-the-record-2026-11-25.md#the-rooms-plan)) closed
-between 2026-11-29 and 2026-12-02 as v1.4.1 to v1.9.1, and WO-341 closed
-on 2026-12-03 as v1.9.2.
+Seventeen orders closed from 2026-11-29 to 2026-12-13, as v1.4.1 to
+v1.14.0, and have left the list.
 [How work runs](../product/14-how-work-runs.md#4-how-the-queue-runs) says
 what each standing means.
 
-The list's first nine lines run in that order, each to its release before
-the next starts. The first two are already running, each in its own
-worktree. WO-342 has a session answer him first and once
-([the pass of 2026-12-03](passes/standard-pass-2026-12-03.md#first-page)).
-It stands at a repair's handoff, and
-[the amendment](passes/orders-end-on-what-the-tree-shows-2026-12-06-wo-342-amendment.md)
-that ends it waits for his one authorization. WO-300 passed its
-verification and is owed its final review. WO-319 follows WO-300, as its
-own placement asks, so that a criterion which comes back twice is re-cut
-before the next order with recorded sessions runs. Then come WO-290, which
-sends a session that stops with work owed back to it once, WO-343, which
-names the publish command the host admits, and WO-299, whose event is on
-record. WO-301, WO-318 and WO-307 follow in the room's order.
-[The map](work-order-map.md) has each order's reason.
+The list's first twelve lines run in that order, each to its release before
+the next starts. WO-318 is running. WO-344 and WO-345 come next because
+both are about his messages and his time: a message the host holds
+reaches the session at its next tool call, and a stop at the dispatch
+bound counts worked time and is continued by his lifecycle phrase. WO-346
+shortens the gate that every later order runs. WO-307 keeps a read of gate
+evidence from starting a run. WO-348, WO-347 and WO-349 to WO-351 answer
+what two instances reported, WO-352 lets a pass read its failures, and
+WO-317 gives an instance the time limits of a hook, a worker launch, a
+drive and a discovery check
+([the pass of 2026-12-13](passes/standard-pass-instance-returns-2026-12-13.md#first-page)).
+None of the last seven blocks an instance's next order. The planner
+proposes them as the first to drop, by one sequence edit, when planning
+work for several users needs the line; that aim is the operator's, for
+before January (operator direction, 2026-12-13, ignored capture SHA-256
+`28ebacc85af1b4354da67170c96a6a2a30cf316f9524fbe55eb083ec5751ed73`).
 
 ## On a trigger
 
-Each is filed in full, and takes the next slot once its event is on record.
+Filed in full, it takes the next slot once its event is on record.
 
-- WO-317: WO-300 is released and WO-288 has no passing final review, or
-  WO-288's attempt has ended with the order held.
 - WO-315: WO-288 is closed or withdrawn.
 
 ## Held
 
-WO-288 has left the line and keeps its worktree. Until WO-300 is released
-the operator may give it one attempt, by pasting
-[its direction](passes/data-is-the-record-2026-11-25-wo-288-direction.md)
-into a session there. It runs beside another order only when he says both
-are to run, and its final review and release take the next free slot.
+WO-288 is not continued
+([the pass's answer](passes/standard-pass-instance-returns-2026-12-13.md#wo-288)).
+Its parts went to orders that have shipped or stand in the list above, and
+what is left is declined with what reopens it. It stays held, with its
+worktree and its checkpoints, until the operator withdraws it as
+superseded; no session starts it.
 
 ## Not now
 
 These orders are parked. Each keeps its file and the observation that
-reopens it, and a pass that reopens one cuts it again before it runs. The
-2026-11-09 pass read each of the first nine against the tree and the focus
-([its document](passes/whole-plan-and-codebase-review-2026-11-09.md)).
+reopens it, and a pass that reopens one cuts it again before it runs.
 
 - WO-295 (the refuter judges whether each criterion can be settled):
   parked as filed. Its rewrite gives the prediction of each control to the
@@ -226,12 +215,6 @@ reopens it, and a pass that reopens one cuts it again before it runs. The
   pass's archive. Reopen when an order written in the criterion form and
   passed by the criteria review is still returned on a reading of a
   criterion; the pass that reopens it files the draft's text in its place.
-- WO-244 (paired planning passes and the synthesis pass): moved down on
-  the operator's word of 2026-11-09. It was activated on 2026-11-08 and
-  parked the next day; its work is the commit `ca48dff28`, held by
-  `refs/dotln/checkpoint/WO-244/5`. Reopen on the operator's word, or when
-  a paired routine has been run by hand twice more. The room of
-  2026-11-25 was one such run.
 - WO-083 (the real run from the operator's instance): moved down on the
   operator's word of 2026-11-09; the operator makes that run by hand.
   Reopen when the operator asks core to record a measured comparison of
@@ -260,6 +243,11 @@ reopens it, and a pass that reopens one cuts it again before it runs. The
   records ([WO-276-D055](../evidence/WO-276/decisions.md#wo-276-d055--part-f-as-built-the-shared-rules-as-records-the-rule-by-role-table-the-refutations-steps-from-its-command-the-review-helpers-section-and-the-meters-second-number))
   and named no sentence that only a mechanism can replace. Reopen when a
   measurement names one.
+- WO-244 (paired planning passes and the synthesis pass): placed near the
+  bottom on the operator's word of 2026-12-13, since many passes have run
+  without it (that day's capture, cited above). It was activated on
+  2026-11-08 and parked the next day; its work is the commit `ca48dff28`,
+  held by `refs/dotln/checkpoint/WO-244/5`. Reopen on the operator's word.
 - WO-014 (approval-burden baseline): reopen when a host reports approval
   requests to a hook, or the operator records approval friction.
 
@@ -271,23 +259,26 @@ record with the observation that files it
 and [how work runs](../product/14-how-work-runs.md#1-what-programs-read)
 says why. None is an order, and none has a line below. The pass of
 2026-12-03 decided two more and filed neither
-([its document](passes/standard-pass-2026-12-03.md#noops)).
+([its document](passes/standard-pass-2026-12-03.md#noops)), and the pass
+of 2026-12-13 records what it declined and deferred
+([its document](passes/standard-pass-instance-returns-2026-12-13.md#noops)).
 
 <!-- dotln-work-order-sequence:start -->
-- WO-342 — A session answers the operator's messages first and once, and a recorded session is what passes it
-- WO-300 — A worker's result is one whole validated record
-- WO-319 — At the second failed judgment a fresh planner and a fresh refuter re-cut what came back, and a judge says what returns an order and reads the repair
-- WO-290 — A turn that leaves a dispatch unfinished goes on once
-- WO-343 — A reviewer is told to publish in the spelling the host admits
-- WO-299 — The status command reads a long gate record a tree at a time
-- WO-301 — A handoff and a judgment are records the command validates: PhaseResult v1
 - WO-318 — A planning dispatch keeps an accepted worker cap
+- WO-344 — A message the host holds reaches the session at its next tool call
+- WO-345 — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped
+- WO-346 — Test files chained inside two gate suites run as rows of their own
 - WO-307 — A read of gate evidence starts nothing
+- WO-348 — Eighteen sentences the kit tells a session say what its commands and guards do
+- WO-347 — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived
+- WO-349 — A final review is told the gate run its pass binds and its publication reads
+- WO-350 — An export rewrites every link to a file it does not carry
+- WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to
+- WO-352 — The failures reading prints its page when its summary outgrows it
 - WO-317 — An instance sets the time limits that a hook, a worker launch and a drive apply
 - WO-315 — The form for an order with parts leaves the kit
 - WO-288 — Core's own tooling lands as one order
 - WO-295 — The refuter judges whether each criterion can be settled, and a planning pass repairs what it holds
-- WO-244 — Paired planning passes and the synthesis pass
 - WO-083 — The real run from the operator's instance
 - WO-207 — An instance's kit updates: rollback, extension point and build channel
 - WO-193 — An instance's capability requests to core
@@ -295,5 +286,6 @@ says why. None is an order, and none has a line below. The pass of
 - WO-088 — Planning documents as checked contracts
 - WO-091 — The full 5S set on the Repo Gardener
 - WO-096 — Feedback rule migration
+- WO-244 — Paired planning passes and the synthesis pass
 - WO-014 — Approval-burden baseline
 <!-- dotln-work-order-sequence:end -->

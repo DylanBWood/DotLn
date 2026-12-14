@@ -50,6 +50,13 @@ Claude, and it has to stay something he enjoys using in six months.
   for a small team, against a large legacy codebase; teammates point it at
   a task and get standard, proven work without learning its internals; an
   update never breaks an instance.
+- **Real work planned for several users.** The kit serves him well alone,
+  with local files, and planning real work across several users or tenants
+  does not scale that way and feels wrong to him. He named this the gap of
+  the moment, to be closed before January 2027, and its design starts from
+  what those users experience and works back to the technology (operator
+  direction, 2026-12-13, ignored capture SHA-256
+  `28ebacc85af1b4354da67170c96a6a2a30cf316f9524fbe55eb083ec5751ed73`).
 - **Proof over claims.** Claims are checked against evidence, by an actor
   other than the one who made them.
 - **Judgment compiled, not remembered.** Hard-won ways of working become
