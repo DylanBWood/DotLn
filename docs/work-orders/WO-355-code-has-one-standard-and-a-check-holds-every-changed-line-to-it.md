@@ -251,7 +251,9 @@ which part. The operator does not have to ask for that again: the gate does.
 **Preflight:** `npm test -- --only comment-labels-fixtures`,
 `npm test -- --only comment-labels`, `npm test -- --only target-worktree`,
 `npm test -- --only harness-fixtures`, `npm test -- --only configuration`,
-`npm test -- --only process-debt`.
+`npm test -- --only process-debt`, `npm test -- --only sync-fixtures`,
+`npm test -- --only launchpad-planning`, `npm test -- --only plan-refutation`,
+`npm test -- --only runner-fixtures`, `npm test -- --only evidence-sources`.
 
 **Evidence gate:** under `docs/evidence/WO-355/`: the decisions, with each
 control's failing output; the counts of this order's own code; the handoff's

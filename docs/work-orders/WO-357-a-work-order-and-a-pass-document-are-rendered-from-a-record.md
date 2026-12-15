@@ -210,7 +210,8 @@ filed it opens with a short answer to what was asked.
 **Preflight:** `npm test -- --only plan-refutation`,
 `npm test -- --only work-orders-fixtures`, `npm test -- --only plan`,
 `npm test -- --only harness-fixtures`, `npm test -- --only resume`,
-`npm test -- --only process-debt`.
+`npm test -- --only process-debt`, `npm test -- --only launchpad-planning`,
+`npm test -- --only harness-probe`, `npm test -- --only runner-fixtures`.
 
 **Evidence gate:** under `docs/evidence/WO-357/`: the decisions, with each
 control's failing output; the three records of criterion 2 and their

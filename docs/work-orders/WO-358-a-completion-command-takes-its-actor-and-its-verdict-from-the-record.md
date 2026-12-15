@@ -184,7 +184,9 @@ kit can read.
 
 **Preflight:** `npm test -- --only resume`,
 `npm test -- --only harness-fixtures`, `npm test -- --only worktree`,
-`npm test -- --only process-debt`.
+`npm test -- --only process-debt`, `npm test -- --only launchpad-planning`,
+`npm test -- --only harness-probe`, `npm test -- --only plan-refutation`,
+`npm test -- --only runner-fixtures`.
 
 **Evidence gate:** under `docs/evidence/WO-358/`: the decisions, with each
 control's failing output and the table of blanks that stay; the handoff's

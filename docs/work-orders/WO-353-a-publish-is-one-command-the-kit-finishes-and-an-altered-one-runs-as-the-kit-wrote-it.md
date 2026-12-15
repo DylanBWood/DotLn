@@ -114,10 +114,10 @@ a publish.
   what is already published and exits 0.
 - **Claude's hook returns the kit's command.** Where a Bash call is one
   publish or release-close helper with only a redirect, a pipe out of it, a
-  `cd` to where the shell stands or a later command that prints, it answers
-  `allow` with `updatedInput`: the bare command, and every other field of the
-  call unchanged. The host applies its own deny and ask rules to it
-  (<https://code.claude.com/docs/en/hooks>).
+  `cd` to where the shell stands, or a later `echo`, `cat`, `head`, `tail` or
+  `cut`, it answers `allow` with `updatedInput`: the bare command, and every
+  other field unchanged. Its `additionalContext` names what it dropped. The host
+  applies its own deny and ask rules (<https://code.claude.com/docs/en/hooks>).
 - **It does this only where the bare command would run today.** A target's
   publish and a release close pass the checks their admissions make now. For
   the three publishes the emitted rules admit, the hook checks that the order
@@ -255,10 +255,12 @@ a publish.
    | the release close with `\| cat` added | `updatedInput.command` is the bare command |
    | the first call with a `timeout` of 300000 | `updatedInput.timeout` is 300000 |
    | the launchpad order's publish with `> out.txt 2>&1; echo "exit $?"` added | `updatedInput.command` is the bare command |
+   | the same | `additionalContext` holds `out.txt` |
    | `cd` to the launchpad root, then the launchpad order's publish, in a shell that stands there | `updatedInput.command` is the bare command |
 
-   Control: the rows fail at the base, where the answer holds no
-   `updatedInput` (`packages/skeleton/src/harness-host.ts:2944-2947`).
+   Control: the rows fail at the base, whose answer holds no `updatedInput`
+   and names only the kind of syntax
+   (`packages/skeleton/src/harness-host.ts:2944-2947`).
 
 5. The hook returns no command that would not have run, and drops no
    other work. Supported input: as in criterion 4, changed as each row
@@ -267,6 +269,7 @@ a publish.
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | `git commit -m x && ` before the publish | the answer holds no `updatedInput` |
+   | `&& git push` after the publish | the answer holds no `updatedInput` |
    | the altered publish of an order whose final review failed | the answer holds no `updatedInput` |
    | the altered publish of another order than the one dispatched | the answer holds no `updatedInput` |
    | a variable assigned before the publish | the answer holds no `updatedInput` |
@@ -274,8 +277,9 @@ a publish.
    | `cd` to the launchpad root, then the publish, in a shell that stands in the target's checkout | the answer holds no `updatedInput` |
    | the altered publish after a typed correction | the answer holds no `updatedInput` |
 
-   Control: the rows hold at the base and fail under the planted fault
-   that returns the bare command before the admission's checks.
+   Control: the rows hold at the base. Row 2 fails under the planted fault
+   that drops any later command, and the others under the one that returns the
+   bare command before the admission's checks.
 
 6. No role text tells a session to end its turn over a declined publish,
    and each names the finished command. Supported input: the fourteen
@@ -300,7 +304,9 @@ a publish.
 **Preflight:** `npm test -- --only harness-fixtures`,
 `npm test -- --only worktree`, `npm test -- --only target-worktree`,
 `npm test -- --only resume`, `npm test -- --only launchpad`,
-`npm test -- --only plan-refutation`, `npm test -- --only process-debt`.
+`npm test -- --only plan-refutation`, `npm test -- --only process-debt`,
+`npm test -- --only launchpad-planning`, `npm test -- --only harness-probe`,
+`npm test -- --only runner-fixtures`.
 
 **Evidence gate:** under `docs/evidence/WO-353/`: the decisions, with each
 control's failing output; the recorded host session of step 9; the

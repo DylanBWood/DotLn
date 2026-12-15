@@ -324,7 +324,9 @@ texts and writes no Markdown.
 `npm test -- --only target-worktree`, `npm test -- --only release`,
 `npm test -- --only docs-check-fixtures`, `npm test -- --only launchpad`,
 `npm test -- --only plan-refutation`, `npm test -- --only runner-fixtures`,
-`npm test -- --only process-debt`.
+`npm test -- --only process-debt`, `npm test -- --only sync-fixtures`,
+`npm test -- --only launchpad-planning`, `npm test -- --only harness-probe`,
+`npm test -- --only harness-fixtures`.
 
 **Evidence gate:** under `docs/evidence/WO-354/`: the decisions, with each
 control's failing output; criterion 6's list and script; this order's own

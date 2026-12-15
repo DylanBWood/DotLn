@@ -78,8 +78,9 @@ was not done.
   record, at the allocated path, before the phase's last document gate, which
   judges it like any document. The session writes none. The completion command
   writes nothing: it renders again, refuses a difference with that command,
-  and binds both files. A criterion the document gate meets names the gate's
-  command, since its row comes later.
+  and binds both files. After it the same command writes the bound report again.
+  A criterion the document gate meets names the gate's command, since its row
+  comes later.
 - **A decision is its JSON.** `npm run plan -- decide WO-NNN <file>` appends
   a validated entry under its heading, with the number the kit allocates, and
   writes the file formatted. It fills `dispatch` from the phrase the session's
@@ -163,6 +164,7 @@ was not done.
    | the report, then a passing document gate, then `verification-result` | the event is recorded |
    | a report changed by hand before the completion | the refusal holds `npm run resume -- report` |
    | a report changed by hand after the completion | the next read refuses it by its digest |
+   | the same | the refusal holds `npm run resume -- report` |
 
    Control: run when the command is built. Row 1 fails under the planted fault
    that numbers every report `001`, row 2 under the one that leaves out an empty
@@ -170,7 +172,8 @@ was not done.
    that reads the criteria alone, row 5 under the one that lists only the duties
    done, row 6 under the one that adds the gate's row to the report at the
    completion, and row 7 under the one that compares nothing. Row 8 holds at
-   the base and fails under the one that binds the record alone.
+   the base and fails under the one that binds the record alone. Row 9 fails at
+   the base, which names no way back (`scripts/lib/recut-rounds.mjs:109-110`).
 
 3. `decide` files one decision in its form. Supported input: a fixture order
    with two decisions, and a session whose state the hook wrote from
@@ -198,9 +201,10 @@ was not done.
    and `git diff --check` is clean.
 
 **Preflight:** `npm test -- --only resume`,
-`npm test -- --only plan-refutation`,
-`npm test -- --only harness-fixtures`, `npm test -- --only meta`,
-`npm test -- --only github-body`, `npm test -- --only process-debt`.
+`npm test -- --only plan-refutation`, `npm test -- --only harness-fixtures`,
+`npm test -- --only meta`, `npm test -- --only github-body`,
+`npm test -- --only process-debt`, `npm test -- --only launchpad-planning`,
+`npm test -- --only harness-probe`, `npm test -- --only runner-fixtures`.
 
 **Evidence gate:** under `docs/evidence/WO-356/`: the decisions, with each
 control's failing output; this order's own records and the reports rendered

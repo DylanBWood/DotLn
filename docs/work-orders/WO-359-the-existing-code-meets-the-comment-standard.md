@@ -97,10 +97,10 @@ until someone changes them. In 460 source files and 247 test files
    standard. Supported input: this repository's tree. Command:
    `npm test -- --only comment-labels`.
 
-   This is a list frozen at `b90d6a3e8`: the files `commentFiles` returns
-   there (`scripts/lib/comment-labels.mjs:40`), without those that end in
-   `.sh`. The executor writes it before the first edit, and files added since
-   are read with it.
+   This is a list frozen at the commit that the first decision records: the
+   files `commentFiles` returns there (`scripts/lib/comment-labels.mjs:40`),
+   without those that end in `.sh`. The executor writes it before the first
+   edit, and files added since are read with it.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
@@ -114,17 +114,19 @@ until someone changes them. In 460 source files and 247 test files
    by the table. Row 4 holds at the base and fails under the one that leaves
    shell files out of the check.
 
-2. No token but a comment changed. Supported input: each changed source file
-   at the base and after. Command:
-   `node docs/evidence/WO-359/same-tokens.mjs b90d6a3e8`, where the base is
-   the commit the first decision records.
+2. No token but a comment changed. Supported input: each listed file the
+   branch changes, as it stands and at the base that `branchChanges` returns
+   (`scripts/lib/branch-changes.mjs:55`), so that what `main` brings in later
+   is not counted. Command: `node docs/evidence/WO-359/same-tokens.mjs`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | the tree after the change | it prints no file |
    | a copy in which one string literal was changed | it prints that file |
+   | a clone of the branch after a merge of a `main` that changed a listed file's code | it prints no file |
 
-   Control: row 2 is the bypass the comparison catches.
+   Control: row 2 is the bypass the comparison catches. Row 3 fails under the
+   planted fault that compares with the commit the first decision records.
 
 3. `npm test`, `npm test -- --review` and `npm run test:docs` are green,
    and `git diff --check` is clean.
