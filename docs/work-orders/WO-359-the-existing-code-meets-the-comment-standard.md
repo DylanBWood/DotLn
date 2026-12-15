@@ -49,7 +49,8 @@ until someone changes them. In 460 source files and 247 test files
 - **A comment that stays starts with its verb**, as the page asks.
 - **A missing comment is not written here.** 378 source files have none at the
   top and 2,025 exported declarations have none. WO-355 asks for one when a
-  branch adds the file or the declaration.
+  branch adds the file or the declaration, or takes its comment away, so this
+  order cannot leave an exported declaration without the one it had.
 - **A fact is moved before its comment goes.** Where a comment to be removed
   states an outside fact or a reason that no exported declaration's comment,
   no test and no decision holds, the fact goes into that declaration's line.

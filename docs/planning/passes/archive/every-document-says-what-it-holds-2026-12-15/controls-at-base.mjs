@@ -1,7 +1,12 @@
 // Runs the controls of WO-353 to WO-358 that need no fixture order, at the commit checked out.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import fs, { readFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { join, resolve } from "node:path";
+import {
+  sourceTreeStarts,
+  sourceTrees,
+} from "../../../../../packages/skeleton/src/source-reading.mjs";
 import { commentLabelFindings } from "../../../../../scripts/lib/comment-labels.mjs";
 import { validatePhaseResult } from "../../../../../scripts/lib/phase-result.mjs";
 import { planningSkeleton } from "../../../../../scripts/lib/planning-document.mjs";
@@ -63,6 +68,26 @@ function actorOf(args) {
   }
 }
 
+function planted(name, failing) {
+  const real = fs[name];
+  const before = sourceTreeStarts();
+  let calls = 0;
+  fs[name] = (...args) => {
+    calls += 1;
+    if (calls !== failing) return real(...args);
+    throw Object.assign(new Error("EBADF: planted"), { code: "EBADF" });
+  };
+  syncBuiltinESMExports();
+  try {
+    return `read: ${sourceTrees([{ path: "a.mjs", source: "" }]).length}`;
+  } catch (error) {
+    return `thrown with code ${error.code} after ${sourceTreeStarts() - before} start`;
+  } finally {
+    fs[name] = real;
+    syncBuiltinESMExports();
+  }
+}
+
 const role = readFileSync(join(root, READER), "utf8");
 const exported = readFileSync(join(root, "scripts/launchpad.mjs"), "utf8");
 const rows = [
@@ -83,6 +108,8 @@ const rows = [
     `WO-355 1, ${name}`,
     `findings: ${commentLabelFindings("scripts/lib/fixture.mjs", source).length}`,
   ]),
+  ["WO-355 5, a read that fails", planted("readSync", 1)],
+  ["WO-355 5, an answer that fails", planted("writeSync", 3)],
 ];
 for (const [name, result] of rows)
   console.log(`${name} — ${result.slice(0, 160)}`);

@@ -64,13 +64,15 @@ and the next planning pass answers it. No one invents a shape.
 | _What the final review changed_ | Each change the reviewer made: what, and why | 3 items of 120 + 120 |
 | _Not checked_ | Each thing unread, unrun or inferred: what, and what could be wrong because of it | 5 items of 120 + 120 |
 | _Still open_ | Each follow-up the order leaves: its id, what, and what reopens it | every one, 120 + 120 |
-| _How it was judged_ | One row for each criterion, with the verifier's and the reviewer's judgment; the gate run with its date and duration; each failed judgment with its link | from the records |
 | _After the merge_ | The command to run | from the records |
-| Process cost | The meter block, last | from the records |
+| _How it was judged_ | One row for each criterion, with the verifier's and the reviewer's judgment; each failed judgment with its link; each waiver with the command that undoes it | from the records |
+| Process cost | The meter block, which ends the stored file | from the records |
+| _Product gate_ | The gate run at the published commit | added by the publish, last |
 
-The pull request of a target leaves out _Still open_, _How it was judged_,
-_After the merge_ and Process cost, which name records of the launchpad. Its
-publish adds _Change_, the files, and _Target checks_, the gate, as the last two.
+The pull request of a target leaves out _Still open_ and the parts after it,
+which name records of the launchpad. Its publish adds _Change_, the files, and
+_Target checks_, the gate, as the last two. The pull request that carries a
+target order's records has _Launchpad identity_ where _Product gate_ stands.
 A target's draft, opened before any final review exists, has the five parts down
 to **For maintainers**. The pull request of a planning pass has those five, then
 _Check before you merge_ and _Not checked_, and last a link to the pass
@@ -108,7 +110,7 @@ The two have one form. Its first line is the verdict.
 
 | Part | What it says | Most |
 | --- | --- | --- |
-| First line | `VER-NNN — WO-NNN passes`, or `fails on criterion N` | from the record |
+| First line | `VER-NNN` or `FINAL-NNN`, then `— WO-NNN passes`, or `fails on` each unmet criterion and blocking finding by its id | from the record |
 | **Why** | The one fact the verdict rests on | 200 |
 | _Criteria_ | One row for each: the judgment, what the reader ran or read itself, and what it showed | 200 for each row |
 | _Findings_ | Each one: its id and route, what is wrong, the input that shows it, what happened, what should happen, and the reproduction file | every one, 5 texts of 160 |
@@ -192,6 +194,7 @@ criterion is.
 | Part | What it says | Most |
 | --- | --- | --- |
 | Title | What is so when the order is done | 120 |
+| **Repository** | In an order for a target alone: the target's id, and the commit it starts from where the work needs one | one line |
 | **Model**, **Effort**, **Track**, **Review ladder** | What the order runs with | one line each |
 | **Release classification** | The class, what an owner meets on taking the release, and the ground of each refusal it adds | 600 |
 | **Judged base** | The commit every line number was read at | one line |
@@ -254,7 +257,7 @@ checks it on changed lines.
 | Inside a function | At most one `//` comment, directly above its line, and only for a fact from outside the code: a platform, a file format or another program's behavior |
 | A test file | No comment |
 | A test title | One present-tense sentence of at most 12 words: "`<subject>` `<does what>` when `<condition>`". `WO-NNN criterion N: ` stands before it where the test shows a criterion, and no other identifier stands anywhere. One test checks one behavior |
-| The message of an error or a refusal | At most 20 words, in lower case, with no full stop: what is wrong and where, then, after a semicolon, what to do. A usage line is as long as its command |
+| The message of an error or a refusal | At most 20 words, in lower case, with no full stop: "`<thing and place>` `<is what>`", then, after a semicolon, what to do, as in "line 4 is not JSON; write one object a line". A usage line is as long as its command |
 | A string that holds a value | One template literal. No string is joined with `+` |
 
 Tags that a type check reads, such as `@param` and `@typedef`, and
@@ -269,11 +272,12 @@ for a single document.
 
 **It grows only on the operator's word.** One more part, a higher limit, or a
 list that loses its limit needs a message of the operator that asks for it,
-recorded in the pass's block of rules with this page and the form's heading.
-From the release of WO-354 the document check compares the forms with the last
-release's and names each one that grew without that record. A ceiling that a
-session can raise would not hold: the ceilings on what a role reads were raised
-each time one was passed, 31 times by 2026-12-15.
+recorded in the pass's block of rules with this page, the form's heading, the
+part and its new limit. It admits that change and no other. From the release of
+WO-354 the document check compares the forms with the last release's and names
+each part that grew without that record. A ceiling that a session can raise
+would not hold: the ceilings on what a role reads were raised each time one was
+passed, 31 times by 2026-12-15.
 
 **It is cut on evidence** that a part is always empty or that no reader used
 it.

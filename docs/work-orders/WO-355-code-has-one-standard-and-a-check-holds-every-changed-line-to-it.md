@@ -83,10 +83,10 @@ which part. The operator does not have to ask for that again: the gate does.
   stays an alias for one minor release.
 - **It judges what the branch changes.** A comment is judged where the branch
   adds or changes one of its lines. A missing one is judged where the branch
-  adds the declaration or the file. A title is judged where the branch adds
-  or changes it. The lines a branch touches come from `branchChanges`, as the
-  terms screen reads them. Old code is never judged until a line of it
-  changes.
+  adds the declaration or the file, or takes its comment away. A title is
+  judged where the branch adds or changes it. The lines a branch touches come
+  from `branchChanges`, as the terms screen reads them. Old code is never
+  judged until a line of it changes.
 - **A target's code is held to the same table.** The target gate runs the
   check in both selections, before the registered commands, on the lines
   changed since the commit the order's activation bound, whatever the base
@@ -97,13 +97,16 @@ which part. The operator does not have to ask for that again: the gate does.
   an instance advises until its owner writes `refuse`, and the finding names
   the file, the line and the row of the table. The standard is its author's
   rule and not the platform's, so the role text marks it as the author's and
-  an instance removes both with `off`. A target gate's row holds the level it
-  ran at, and stands for that level alone.
+  an instance removes both with `off`. A target gate's row holds its level, and
+  a completion takes it at that level alone. A publish reads the row that the
+  passing review bound, whatever changed since.
 - **Each finding says what to do**: "remove it, or move the fact into the
   exported declaration's comment", and the like.
 - **A failed start is made once more.** Where the channel fails with `EBADF`,
   `sourceTrees` closes it and starts again, once, and the check prints that it
-  did. A second failure is the error.
+  did. A second failure is the error. The fault has two shapes. A failed read
+  or write carries it as its `code`. A failed answer to one of the compiler's
+  own calls has no `code` and names it in the message, as on 2026-11-18.
 - **Alternatives not taken.**
   - _A linter with a comment plug-in._ It differs on what is added: a
     dependency and a second reader of the same files. Reopen: core takes a
@@ -124,11 +127,10 @@ which part. The operator does not have to ask for that again: the gate does.
 **Execution plan:**
 
 1. Record the activation-base commit in the first decision. Before any
-   source changes, run criterion 1's rows 1 to 9, criterion 2's rows 1 to 3
-   and row 1 of criteria 4 and 5 at that base and keep the outputs. If a
-   control fails to show its named failure, record the output in a decision
-   and in the standing file, end the dispatch without a handoff and return the
-   order for amendment.
+   source changes, run criterion 1's rows 1 to 9, criterion 2's rows 1 to 3,
+   criterion 4's row 1 and criterion 5's rows 1 and 2 at that base and keep
+   the outputs. If a control fails to show its named failure, record it, end
+   the dispatch without a handoff and return the order for amendment.
 2. `scripts/lib/comment-labels.mjs:150-275`: the ten kinds of finding, from
    the trees the check already parses. Check: criteria 1 and 2.
 3. The same file at `:317-365`: judge against `branchChanges`
@@ -196,9 +198,10 @@ which part. The operator does not have to ask for that again: the gate does.
    | a branch that changes one code line of that file | no finding |
    | a branch that changes one word of the comment inside a function's body that has two | one finding, at that comment |
    | a branch that moves the file without a change | no finding |
+   | a branch that deletes the comment of an exported function | one finding, at that function |
 
-   Control: the three rows fail under the planted fault that judges the
-   whole file.
+   Control: rows 1 to 3 fail under the planted fault that judges the whole
+   file, and row 4 under the one that reads added lines alone.
 
 4. A target's gate holds the target's changed lines to the table at the
    root's level. Supported input: a fixture target worktree whose base is the
@@ -212,29 +215,32 @@ which part. The operator does not have to ask for that again: the gate does.
    | the same at `advise` | the row passes and prints the finding |
    | the same at `off` | the output names no finding |
    | a passing row made at `advise`, the level then set to `refuse`, and a completion that cites the row | the refusal holds the target gate's command |
+   | an order closed on such a row, the level then set to `refuse`, and the target's publish | the recorded `gh pr create` holds the order's title |
 
    Control: row 1 fails at the base, where the gate runs the registered
    commands alone (`scripts/lib/target-gate.mjs:173-185`). Row 2 fails under
    the planted fault that compares with a local `main`, rows 3 and 4 under the
-   one that reads core's level, and row 5 under the one that matches a row
-   without its level.
+   one that reads core's level, row 5 under the one that matches a row without
+   its level, and row 6 under the one that reads the level at the publish.
 
 5. A reading whose channel fails once is made again. Supported input:
-   `sourceTrees` over one source, with the requests of TypeScript's channel
-   made to fail as the row says. Command:
-   `npm test -- --only comment-labels-fixtures`.
+   `sourceTrees` over one source, with `fs.readSync` or `fs.writeSync` made to
+   throw as the row says and `syncBuiltinESMExports` called, which reaches
+   TypeScript's channel. Command: `npm test -- --only comment-labels-fixtures`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
-   | the first request fails with `EBADF` | the source's tree is returned |
-   | the same, read by the comment check | one line of its output says the reader was started again |
-   | every request fails with `EBADF` | the error is thrown after two starts |
-   | the first request fails with another error | the error is thrown after one start |
+   | the first read throws `EBADF` | the source's tree is returned |
+   | the third write throws `EBADF`, so that the error has no `code` | the source's tree is returned |
+   | the first row, read by the comment check | one line of its output says the reader was started again |
+   | every read throws `EBADF` | the error is thrown after two starts |
+   | the first read throws `EIO` | the error is thrown after one start |
 
-   Control: row 1 fails at the base, which throws. Row 2 fails under the
-   planted fault that starts again in silence, row 3 under the one that starts
-   again without end, and row 4 under the one that starts again after any
-   error.
+   Control: rows 1 and 2 fail at the base, which throws. When the second start
+   is built, row 2 also fails under the planted fault that reads `code` alone,
+   row 3 under the one that starts again in silence, row 4 under the one that
+   starts again without end, and row 5 under the one that starts again after
+   any error.
 
 6. Write-backs land in the affected product documents and in
    `docs/evidence/WO-355/decisions.md`; the decisions index is refreshed.

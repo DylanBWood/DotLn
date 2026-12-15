@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 import {
   sourceNodes,
   sourceSyntax,
@@ -11,12 +12,14 @@ import {
 } from "../../../../../packages/skeleton/src/source-reading.mjs";
 
 const USAGE =
-  "usage: node count-hosts.mjs <repository> [--since YYYY-MM-DD] | --commands [--since YYYY-MM-DD]";
+  "usage: node count-hosts.mjs <repository> [--since YYYY-MM-DD] | --commands [--from <folder>] [--since YYYY-MM-DD]";
 const PUBLISH =
-  /^(?:node scripts\/(?:worktree|refute-plan)\.mjs publish|node scripts\/launchpad\.mjs update --publish|npm run (?:worktree|plan) (?:--silent )?-- publish)\b/u;
+  /^(?:\w+=\S* )*(?:node (?:Q|(?:\S*\/)?scripts\/(?:worktree|refute-plan)\.mjs) publish|node (?:Q|(?:\S*\/)?scripts\/launchpad\.mjs) update --publish|npm run (?:worktree|plan) (?:--silent )?-- publish)\b/u;
 const COMPLETION =
   /^(?:\w+=\S* )*(?:node (?:Q|(?:\S*\/)?scripts\/resume\.mjs)|npm run (?:--silent |-s )?resume (?:--silent |-s )?--) (?:implementation-ready|repair-complete|verification-result|final-review-result)\b/u;
 const DENIAL = /denied by the Claude Code auto mode/u;
+const ACTOR_REFUSAL =
+  /actor header does not match|actor differs from the completion flags/u;
 const HEREDOC = /<<-?\s*['"]?(\w+)['"]?[\s\S]*?\n\1\b/gu;
 const NOUN_PHRASE =
   /^\W*(?:The|An?|Every|Each|One|All|No|What|Whether|How|Where|When|If|This|These|Its|Only|True|Null)\b/u;
@@ -418,7 +421,7 @@ function stepsOf(part) {
 function publishForm(part) {
   const steps = stepsOf(part);
   if (!steps.some((step) => PUBLISH.test(step))) return null;
-  return steps.length === 1 && !/[<>]/u.test(commandOf(part))
+  return steps.length === 1 && !/[<>]|^\w+=/u.test(commandOf(part))
     ? "bare"
     : "altered";
 }
@@ -455,14 +458,20 @@ function idleAfterDenial(rows, id) {
   return wait / 60_000;
 }
 
-function printCommands(since) {
+function transcriptFolders() {
   const base = join(homedir(), ".claude/projects");
+  return readdirSync(base)
+    .filter((name) => /DotLn/u.test(name))
+    .map((name) => join(base, name));
+}
+
+function printCommands(folders, since) {
   const runs = new Map();
   const completions = new Map();
-  for (const folder of readdirSync(base).filter((name) => /DotLn/u.test(name)))
-    for (const name of readdirSync(join(base, folder))) {
+  for (const folder of folders)
+    for (const name of readdirSync(folder)) {
       if (!name.endsWith(".jsonl")) continue;
-      const rows = readFileSync(join(base, folder, name), "utf8")
+      const rows = readFileSync(join(folder, name), "utf8")
         .split("\n")
         .map(parsed)
         .filter((row) => ["assistant", "user"].includes(row?.type));
@@ -480,9 +489,7 @@ function printCommands(since) {
   const waits = denied.map(({ idle }) => idle).filter((idle) => idle > 0);
   const answers = [...completions.values()];
   const count = (form, of) => of.filter((run) => run.form === form).length;
-  const mismatched = answers.filter((row) =>
-    row.includes("actor header does not match"),
-  ).length;
+  const mismatched = answers.filter((row) => ACTOR_REFUSAL.test(row)).length;
   console.log(
     `publish commands: ${count("bare", all)} bare, ${count("altered", all)} altered`,
   );
@@ -497,12 +504,23 @@ function printCommands(since) {
   );
 }
 
-const [first, ...rest] = process.argv.slice(2);
-const since = rest[0] === "--since" ? rest[1] : "";
-if (!first || (rest.length && !since)) throw new Error(USAGE);
-if (first === "--commands") printCommands(since);
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    commands: { type: "boolean" },
+    from: { type: "string" },
+    since: { type: "string", default: "" },
+  },
+});
+const since = values.since;
+if (positionals.length !== (values.commands ? 0 : 1)) throw new Error(USAGE);
+if (values.commands)
+  printCommands(
+    values.from ? [resolve(values.from)] : transcriptFolders(),
+    since,
+  );
 else {
-  const root = resolve(first);
+  const root = resolve(positionals[0]);
   const orders = ordersOf(root, since);
   printRows([
     ...documentRows(root, orders),

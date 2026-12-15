@@ -83,9 +83,9 @@ was not done.
 - **A decision is its JSON.** `npm run plan -- decide WO-NNN <file>` appends
   a validated entry under its heading, with the number the kit allocates, and
   writes the file formatted. It fills `dispatch` from the phrase the session's
-  journal holds, which sessions retyped with words of their own. The entry
-  gains `because`. A decision without prose beside it is complete. Entries
-  filed before the release are not judged.
+  state holds (`packages/skeleton/src/harness-host.ts:8165`), which sessions
+  retyped with words of their own. The entry gains `because`. A decision
+  without prose beside it is complete. Earlier entries are not judged.
 - **The briefing's sentence changes** from "the Markdown report is for
   people and no program reads it" to the command that writes it.
 - **Alternatives not taken.**
@@ -107,12 +107,11 @@ was not done.
 
 **Execution plan:**
 
-1. Record the activation-base commit in the first decision. Before any
-   source changes, run criterion 1's rows 1 and 3, criterion 2's row 1 and
-   criterion 3's row 1 at that base and keep the outputs. If a control fails
-   to show its named failure, record the output in a decision and in the
-   standing file, end the dispatch without a handoff and return the order
-   for amendment.
+1. Record the activation-base commit in the first decision, and criterion 3's
+   payload from a Claude Code session. Before any source changes, run criterion
+   1's rows 1 to 4 at that base and keep the outputs. If a control fails to show
+   its named failure, record it, end the dispatch without a handoff and return
+   the order for amendment.
 2. `docs/control/document-forms.json`: the three entries, then
    `npm run sync`. `scripts/lib/document-forms.mjs`: what their shapes need.
    Check: criterion 2.
@@ -158,18 +157,26 @@ was not done.
    | --- | --- |
    | `npm run resume -- report` with a filed record | the report exists at the allocated path |
    | two passing verifications | their reports have equal heading lists |
+   | a passing final review allocated `FINAL-001` | its first line is `FINAL-001 — WO-999 passes` |
+   | a failed verification that meets every criterion and has one blocking finding, F1 | its first line is `VER-001 — WO-999 fails on F1` |
    | a final review with one duty not done | the report's row for that duty says `not done` and the reason |
    | the report, then a passing document gate, then `verification-result` | the event is recorded |
    | a report changed by hand before the completion | the refusal holds `npm run resume -- report` |
    | a report changed by hand after the completion | the next read refuses it by its digest |
 
-   Control: rows 1 to 3 fail at the base, which has no such command. Row 4
-   fails under the planted fault that adds the gate's row to the report at the
-   completion, and row 5 under the one that compares nothing. Row 6 holds at
+   Control: run when the command is built. Row 1 fails under the planted fault
+   that numbers every report `001`, row 2 under the one that leaves out an empty
+   part, row 3 under the one that writes one role's prefix, row 4 under the one
+   that reads the criteria alone, row 5 under the one that lists only the duties
+   done, row 6 under the one that adds the gate's row to the report at the
+   completion, and row 7 under the one that compares nothing. Row 8 holds at
    the base and fails under the one that binds the record alone.
 
 3. `decide` files one decision in its form. Supported input: a fixture order
-   with two decisions. Command: `npm test -- --only plan-refutation`.
+   with two decisions, and a session whose state the hook wrote from
+   `scripts/fixtures/hook-input/dispatch.json` (new), the prompt payload Claude
+   Code sent for `resume: next`, recorded in step 1 with its identifiers
+   replaced. Command: `npm test -- --only plan-refutation`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
@@ -177,7 +184,7 @@ was not done.
    | a `decision` of 201 characters | the refusal names `decision` and 200 |
    | four rejected options | the refusal names `rejected` and 3 |
    | an order whose earlier decisions have prose | the command files the next one |
-   | a session that was opened with `resume: next`, and a file whose `dispatch` says more | the filed entry's `dispatch` is `resume: next WO-999` |
+   | a file whose `dispatch` says more than that phrase | the filed entry's `dispatch` is `resume: next WO-999` |
 
    Control: run when the command is built. Row 1 fails under the planted fault
    that numbers from one, rows 2 and 3 under the one that skips the form, row

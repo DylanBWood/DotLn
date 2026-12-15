@@ -52,7 +52,8 @@ kit can read.
 - **Thirty-two commands in the role texts keep a blank.** Some blanks are
   the session's to fill: a criterion, a reason, a suite. The others are
   facts the kit holds. Nothing lists which is which, so a new blank
-  arrives unnoticed.
+  arrives unnoticed. The fourteen texts hold 422 commands in code spans and
+  86 in sentences.
 
 **Design (scope discipline):**
 
@@ -93,8 +94,8 @@ kit can read.
 
 1. Record the activation-base commit in the first decision, and criterion 1's
    two host rows from a live session of each host. Before any source changes,
-   run criterion 1's rows 1 and 2, criterion 2's row 1 and criterion 3's row 1
-   and keep the outputs. If a control fails to show its named failure, record
+   run criterion 1's rows 1 and 2 and criterion 2's rows 1, 4 and 5 and keep
+   the outputs. If a control fails to show its named failure, record
    it, end the dispatch without a handoff and return the order for amendment.
 2. `scripts/lib/harness-runtime.mjs:167-185`: `sessionActor`. Check: a
    case for each host, and one for each value that cannot be read.
@@ -144,9 +145,12 @@ kit can read.
    | a record whose `actor` names another model than the session's | the refusal names the two models |
    | the same | the order's log has no new event |
 
-   Control: rows 1 and 4 fail at the base (`scripts/resume.mjs:813-814`,
-   `scripts/lib/phase-result.mjs:335`). Rows 2, 3, 5 and 6 hold at the base
-   and fail under the planted fault that reads neither field.
+   Control: row 1 fails at the base, which prints its usage
+   (`scripts/resume.mjs:813-814`). The base runs of the other rows pass the five
+   flags. Row 4 fails there over the missing field
+   (`scripts/lib/phase-result.mjs:343`), and row 5 over a refusal that names the
+   expected model alone (`:396-399`). Rows 2, 3 and 6 hold there and fail under
+   the planted fault that reads neither field.
 
 3. No command in an emitted role text holds a blank without a listed
    reason. Supported input: the fourteen emitted role roots. Command:
@@ -155,9 +159,9 @@ kit can read.
    This is an invariant held by construction. The choke point is
    `KIT_COMMANDS`; the prohibited raw operation is a command written in a role
    text. The check reads the whole text of the fourteen roots, code spans and
-   sentences alike: each `npm run`, each `npm test` and each `node` before a
-   path to a script, whatever variables stand before it; and each code span
-   that begins with `git` or `gh`.
+   sentences alike: each `npm run`, each `npm test`, each `node` before a path
+   to a script, whatever variables stand before it, and each `git` or `gh`
+   before a word in lower case.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
@@ -165,11 +169,12 @@ kit can read.
    | a role text with the added span `npm run resume -- waive <x>` | the check names that command |
    | the same command in a sentence, with no code span | the check names it |
    | the added span `DOTLN_LAUNCHPAD=/a node /a/scripts/resume.mjs waive <x>` | the check names it |
+   | `git branch --list <x>` in a sentence, with no code span | the check names it |
    | a table row whose blank has no reason | the check names that row |
 
    Control: run when the check is built. Given the fourteen roots as they
    stood at the base, the check names each command that is not from the
-   table. Rows 2 to 5 are planted bypasses.
+   table. Rows 2 to 6 are planted bypasses.
 
 4. Write-backs land in the affected product documents and in
    `docs/evidence/WO-358/decisions.md`; the decisions index is refreshed.

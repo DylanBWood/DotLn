@@ -29,8 +29,8 @@ should be what a function returns. The instance's own report is in its
 `FOR-CORE.md`, 2026-12-14. WO-343 named the event that reopens its
 subject, and that event is on record.
 **Depends on:** none.
-**Recommended placement:** next after WO-344, which has started. An
-instance's order stopped on this for 24 minutes on 2026-12-14.
+**Recommended placement:** next after WO-344, since an instance's order
+stopped on this for 24 minutes on 2026-12-14.
 **Architecture:** [The execution guide](../product/07-execution-guide.md),
 where it says how a reviewed branch, a target, a draft, a planning pass
 and an update are published.
@@ -65,6 +65,11 @@ a publish.
   spelling, with no decision
   (`packages/skeleton/src/harness-host.ts:2885-2948`). That advice arrives
   with the host's denial.
+- **For a target the kit gives two spellings.** Its guide and a drive's stop
+  have the relative path (`docs/KIT.md:869`, `scripts/lib/drive-route.mjs:75-79`).
+  The completion command prints `DOTLN_LAUNCHPAD=…` before an absolute one
+  (`scripts/resume.mjs:1598-1610`), which the kit's own hook reads as a near
+  miss. All 15 target publishes on this machine since 2026-11-15 ran the first.
 - **The kit then tells the session to stop.** The reviewer's text says a
   publish that the host declines is not tried again in any form, and to
   end the turn (`packages/skeleton/src/loadouts/contributor.ts:444`,
@@ -93,12 +98,13 @@ a publish.
   open with. A derived branch is the kind the title's gitmoji stands for
   and the order file's name without its number, for example
   `feat/scene-lives-of-their-own`.
-- **A target order's command runs from either checkout.** It names the script
-  by the launchpad's absolute path, and nothing stands before it. Today the
-  kit prints `DOTLN_LAUNCHPAD=…` first (`scripts/resume.mjs:1598-1610`), which
-  its own hook reads as a near miss. The script finds its launchpad by its
-  own place (`scripts/lib/config.mjs:1512-1525`), and the hook resolves the
-  path.
+- **A target order's command follows the session's directory.** In the
+  launchpad, where all 15 on record ran, it is the relative path that the
+  emitted rule admits. In the target's checkout it names the launchpad's script
+  by its absolute path, with nothing before it: the script finds its launchpad
+  by its own place (`scripts/lib/config.mjs:1512-1525`). There the host
+  decides, since the hook admits a target's publish from the launchpad root
+  alone (`packages/skeleton/src/harness-host.ts:3701-3706`).
 - **Every text of the kit that names a publish takes it from there.** A
   refusal ends with the command that answers it, its `--confirm-terms` digest
   filled in.
@@ -108,7 +114,7 @@ a publish.
   what is already published and exits 0.
 - **Claude's hook returns the kit's command.** Where a Bash call is one
   publish or release-close helper with only a redirect, a pipe out of it, a
-  `cd` to the same root or a later command that prints, the hook answers
+  `cd` to where the shell stands or a later command that prints, it answers
   `allow` with `updatedInput`: the bare command, and every other field of the
   call unchanged. The host applies its own deny and ask rules to it
   (<https://code.claude.com/docs/en/hooks>).
@@ -149,7 +155,7 @@ a publish.
 
 1. Record the activation-base commit in the first decision, and criterion 4's
    payload from a live Claude Code session. Before any source changes, run
-   criterion 1's rows 1 and 2, criterion 3's rows 1 and 2, and rows 1 and 2 of
+   criterion 1's rows 1 and 2, criterion 3's rows 1 to 3, and rows 1 and 2 of
    criteria 4 and 6 and keep the outputs. If a control fails to show its named
    failure, record it, end the dispatch without a handoff and return the order
    for amendment.
@@ -163,7 +169,8 @@ a publish.
    the same for the pass and the update. Check: criterion 2.
 5. `scripts/resume.mjs:2945-2951` and `scripts/lib/drive-route.mjs:75-79`:
    print what the module returns. Check: criterion 3.
-6. `packages/skeleton/src/harness-host.ts:2885-2948` and `:8817-8840`:
+6. `packages/skeleton/src/harness-host.ts:3052-3086`: read a target's publish
+   with no flags, its kind from the record. `:2885-2948` and `:8817-8840`:
    return the bare command for an altered publish the hook admits. Check:
    criterion 4, then criterion 5.
 7. `packages/skeleton/src/loadouts/contributor.ts:444` and `:492`: the
@@ -213,20 +220,23 @@ a publish.
 
 3. The kit's printed next step holds the finished command. Supported
    input: fixture orders at the named point. Commands:
-   `npm test -- --only resume` (rows 1 and 2),
-   `npm test -- --only target-worktree` (row 3) and
-   `npm test -- --only harness-fixtures` (row 4).
+   `npm test -- --only resume` (rows 1 to 3),
+   `npm test -- --only target-worktree` (rows 4 and 5) and
+   `npm test -- --only harness-fixtures` (row 6).
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | `final-review-result pass` for a launchpad order WO-999 | one line of its output is `node scripts/worktree.mjs publish WO-999` |
-   | `final-review-result pass` for a target order WO-999, run in the target's checkout | one line of its output is `node`, the fixture launchpad's absolute `scripts/worktree.mjs` and `publish WO-999` |
+   | the same for a target order, run in its launchpad | one line of its output is `node scripts/worktree.mjs publish WO-999` |
+   | the same for a target order, run in the target's checkout | one line of its output is `node`, the fixture launchpad's absolute `scripts/worktree.mjs` and `publish WO-999` |
    | that line, run in the target's checkout against the recording `gh` | the pushed branch is the target's |
+   | the last line of that publish where it is refused over one review word, run there too | the pushed branch is the target's |
    | a drive's `awaiting-publish` stop for WO-999 | one line of it is `node scripts/worktree.mjs publish WO-999` |
 
-   Control: rows 1, 2 and 4 fail at the base
+   Control: rows 1, 2, 3 and 6 fail at the base
    (`scripts/resume.mjs:2949-2950`, `scripts/lib/drive-route.mjs:75-79`).
-   Row 3 fails under the planted fault that prints the relative path.
+   Row 4 fails under the planted fault that prints the relative path, and row
+   5 under the one that prints it in the refusal.
 
 4. Claude's hook returns the kit's command for an altered publish or
    release close. Supported input:
@@ -240,11 +250,12 @@ a publish.
    | --- | --- |
    | the launchpad order's publish with `2>&1 \| tail -20` added | `updatedInput.command` is the bare command |
    | the target draft's flagged publish with `2>&1 \| tail -20` added | `updatedInput.command` is the flagged command without the addition |
+   | a target order's publish with no flags and the same addition, after its final review | `updatedInput.command` is the bare command |
    | the planning pass's publish with `2>&1 \| tail -20` added | `updatedInput.command` is the bare command |
    | the release close with `\| cat` added | `updatedInput.command` is the bare command |
    | the first call with a `timeout` of 300000 | `updatedInput.timeout` is 300000 |
    | the launchpad order's publish with `> out.txt 2>&1; echo "exit $?"` added | `updatedInput.command` is the bare command |
-   | `cd` to the launchpad root, then the launchpad order's publish | `updatedInput.command` is the bare command |
+   | `cd` to the launchpad root, then the launchpad order's publish, in a shell that stands there | `updatedInput.command` is the bare command |
 
    Control: the rows fail at the base, where the answer holds no
    `updatedInput` (`packages/skeleton/src/harness-host.ts:2944-2947`).
@@ -260,6 +271,7 @@ a publish.
    | the altered publish of another order than the one dispatched | the answer holds no `updatedInput` |
    | a variable assigned before the publish | the answer holds no `updatedInput` |
    | `cd` to another directory, then the publish | the answer holds no `updatedInput` |
+   | `cd` to the launchpad root, then the publish, in a shell that stands in the target's checkout | the answer holds no `updatedInput` |
    | the altered publish after a typed correction | the answer holds no `updatedInput` |
 
    Control: the rows hold at the base and fail under the planted fault

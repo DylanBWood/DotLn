@@ -57,7 +57,9 @@ filed it opens with a short answer to what was asked.
 **Design (scope discipline):**
 
 - **`order-v1` is the planner's record of one order**, with the page's parts
-  as its fields, in the page's order.
+  as its fields, in the page's order. `repository`, which an order for a target
+  alone has, is one of them, and the start reads it from the rendered header
+  (`scripts/lib/work-order-repository.mjs:12-25`).
 - **Its entries show what they claim.** A `gap` entry has a `claim` and a
   `shown`: an anchor (`path`, `line`) or a command with its output. A `plan`
   entry has `path`, `change` and `check`. A criterion has its form, its
@@ -69,7 +71,7 @@ filed it opens with a short answer to what was asked.
   check, activation and the refuter read today, and keeps the record beside
   it as `WO-NNN.order.json`. Those readers do not change. Without a record it
   prints the empty one, with each field's limit, and
-  `docs/work-orders/TEMPLATE.md` goes.
+  `docs/work-orders/TEMPLATE.md` moves to the records.
 - **`planning-pass-v1` is the record of the pass**: `asked`, with each thing
   the dispatch asked and the answer or the order that answers it;
   `readings`, `fixes`, `orders`, `declined`, `duties`, `validation` and the
@@ -78,12 +80,12 @@ filed it opens with a short answer to what was asked.
   `npm run plan -- document` renders the pass document and, at the fixed path
   the publish reads, the body of its pull request under `# :memo: ` and the
   record's title.
-- **No message goes unanswered.** Each entry of `asked` names the journal row
-  of the message it comes from, as a recorded rule does
-  (`scripts/lib/planning-document.mjs:165-219`). `npm run plan -- check` reads
-  the operator's messages since each session's `planning:` dispatch and names
-  each that no entry names, and each entry with no answer. A message marked
-  `conversation only:` needs none.
+- **No message goes unanswered.** Each entry of `asked` names its message's
+  journal row, as a recorded rule does. `npm run plan -- check` reads the rows
+  since each session's `planning:` dispatch and names each that no entry names,
+  and each entry with no answer. It leaves out the host's own rows and a message
+  marked `conversation only:`. A row marked `unattributed` counts: 1,834 of the
+  1,849 Claude rows on this machine are, with all eleven messages of this pass.
 - **`plan start` writes the record's empty form** in place of the skeleton.
   The red-tag and recorded-rule blocks keep their markers and their readers.
 - **`plan refute` tells the parent of a stale cost table.** It already
@@ -110,10 +112,10 @@ filed it opens with a short answer to what was asked.
 
 **Execution plan:**
 
-1. Record the activation-base commit in the first decision. Before any
-   source changes, run criterion 3's rows 1 and 4 there and keep the
-   outputs. If a control fails to show its named failure, record the output
-   in a decision and in the standing file, end the dispatch without a
+1. Record the activation-base commit in the first decision, and criterion 3's
+   host rows from a planning session of Claude Code. Before any source changes,
+   run criterion 3's rows 1 and 5 there and keep the outputs. If a control
+   fails to show its named failure, record it, end the dispatch without a
    handoff and return the order for amendment.
 2. `docs/control/document-forms.json`: the two entries, then `npm run sync`.
    `scripts/lib/document-forms.mjs`: what their shapes need. Check:
@@ -123,10 +125,12 @@ filed it opens with a short answer to what was asked.
    criterion 1.
 4. `scripts/lib/planning-document.mjs:41-69`: the empty record, and `asked`
    against the journal; and the steps `plan refute` prints to the parent.
-   Remove the template and its line in `docs/README.md:86`. Check: criterion
-   3.
-5. Render three filed orders from records written for them, one planned by
-   Codex, and compare the index's reading of both texts. Check: criterion 2.
+   Move the template, which the pass of 2026-12-13 links, to
+   `docs/evidence/WO-357/`, with a row in `docs/control/document-moves.json`,
+   and take its line out of `docs/README.md:86`. Check: criterion 3, and the
+   link check.
+5. Render the three orders of criterion 2 from records written for them, and
+   compare the index's reading of both texts. Check: criterion 2.
 6. `packages/skeleton/src/loadouts/contributor.ts:471-492`: the planner fills
    in records; then `npm run sync`.
 7. Write back to the page, product 07 and the kit guide.
@@ -154,40 +158,48 @@ filed it opens with a short answer to what was asked.
    counts no items, and row 6 under the one that refuses every record.
 
 2. The readers of today read a rendered order as they read a filed one.
-   Supported input: records written for WO-242, WO-349 and WO-352 from their
-   filed texts. Command: `npm test -- --only plan-refutation`.
+   Supported input: records written for WO-353, WO-355 and WO-359 from their
+   filed texts, which keep the page's limits, and a record of an order for a
+   target. Command: `npm test -- --only plan-refutation`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | the rendered text of each of the three | its criteria list equals the filed order's |
    | the same | its header fields equal the filed order's |
+   | a record whose `repository` is `target` at a commit, and `npm run work-orders -- index` | the history's entry for its order says `Repository: target @` and that commit |
    | two fixture records whose texts share no word | their orders have equal heading lists |
 
    Control: row 1 fails under the planted fault that renders a criterion's
    first paragraph as two, row 2 under the one that leaves out the Depends on
-   field, and row 3 under the one that leaves out an empty part.
+   field, row 3 under the one that leaves out `repository`, and row 4 under the
+   one that leaves out an empty part.
 
 3. A pass says what it did with each thing it was asked, and publishes that.
-   Supported input: a fixture pass opened with `plan start`, with two
-   operator messages in its session's journal and a recording `gh`. Command:
+   Supported input: a fixture pass opened with `plan start`, a recording `gh`,
+   and the journal the hook writes from `scripts/fixtures/planning-messages/`
+   (new): the prompt payloads and transcript rows Claude Code wrote for a
+   dispatch, a message sent while the planner worked and a task's notice, as
+   step 1 recorded them, words and identifiers replaced. Command:
    `npm test -- --only plan-refutation`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | `npm run plan -- start fixture` | the pass's record exists with an empty `asked` |
-   | a record whose one `asked` entry names the first message, and `npm run plan -- check` | the output names the second message's time |
+   | a record whose one `asked` entry names the dispatch, and `npm run plan -- check` | the output names the second message's time |
+   | the same | the output does not name the notice's time |
    | a record with one `asked` entry that has no answer, and the same command | the output names that entry |
    | a committed pass whose cost table is stale, and `npm run plan -- refute` | the first printed step holds `npm run meta -- --plan-cost` |
    | a complete record, and `npm run plan -- document` | the pass document's first part is _Answer_ |
    | the same, then the publish | the recorded `gh pr create` holds `:memo: ` and the record's title |
 
-   Control: rows 1 and 4 fail at the base: `plan start` writes eleven
+   Control: rows 1 and 5 fail at the base: `plan start` writes eleven
    headings (`scripts/lib/planning-document.mjs:41-69`), and the stale table
    is named to the refuter alone (`scripts/lib/plan-subject.mjs:1037`). Run
    when the commands are built, row 2 fails under the planted fault that reads
-   the entries alone, row 3 under the one that reads no `answer`, row 5 under
-   the one that renders the parts in the record's own order, and row 6 under
-   the one that renders the title without its gitmoji.
+   rows attributed to the operator alone, row 3 under the one that reads every
+   row, row 4 under the one that reads no `answer`, row 6 under the one that
+   renders the parts in the record's own order, and row 7 under the one that
+   renders the title without its gitmoji.
 
 4. Write-backs land in the affected product documents and in
    `docs/evidence/WO-357/decisions.md`; the decisions index is refreshed.
@@ -216,7 +228,8 @@ keep their form.
 limits; the longest is WO-354. A subject that needs more is more than one
 order. A claim with an anchor can still be wrong about what the line does,
 which the criteria review and the refuter read for. WO-348 no longer changes
-the order template, which goes here.
+the order template, which this order takes away. Codex journals a message after
+the dispatch only where its prompt hook runs, so there the check can miss one.
 
 **Operator-review assumptions:** None.
 
