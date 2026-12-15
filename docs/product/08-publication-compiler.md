@@ -245,6 +245,14 @@ publication equivalent of DotLn's mechanics inspector.
 
 ## PRs and commits
 
+[What each document says](15-what-each-document-says.md#pull-request "Core evidence") gives a
+pull request, its release notes and a commit subject their parts, what each
+part says and the most it holds. Where this section says otherwise, that page
+stands: it gives a title a limit of 90 characters after the gitmoji, where the
+correction of 2026-09-09 below left the length to the content. The style
+profiles, their examples and the five earlier titles a publish prints are in
+use until WO-354 removes them, and none of them is copied from.
+
 Style is set per surface in `docs/control/reader-profiles.json`: pull-request
 title and body, commit subject, release notes and Release page. Each chooses an
 audience, density, identifier treatment, machine-detail treatment and voice.
@@ -285,7 +293,7 @@ A PR title names the main change in concise, ordinary prose after the required
 gitmoji shortcode. Choose enough detail to distinguish the change in a PR list.
 Put explanations, implementation inventories, and validation in the body. Write
 from the current diff and the reader's needs; earlier titles are historical
-artifacts, not a style template. There is no fixed word count.
+artifacts, not a style template.
 
 **Operator correction (2026-09-07): no ratchet creep.** Title length crept on
 consecutive PRs twice, each title sized against the one before it: 5–10 words

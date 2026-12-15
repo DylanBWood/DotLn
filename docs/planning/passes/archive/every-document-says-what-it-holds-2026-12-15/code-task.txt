@@ -1,0 +1,27 @@
+Write two files in this directory: suite-times.mjs and test-suite-times.mjs. They are part of a Node 26 ES-module code base with no dependencies. Formatting is Prettier's default at 80 columns.
+
+suite-times.mjs reads the record of a test gate. The record is JSON lines. Each row is {"suite": string, "status": "pass"|"fail", "durationMs": number, "carried": boolean, "startedAt": ISO time}. A carried row repeats an earlier result and took no time. The last line of a live record can be cut short while the gate is writing it.
+
+It exports:
+- readRows(text): the rows of a record. A malformed line throws an error that names its line number, except a cut-short last line, which is left out.
+- suiteTimes(rows, { since } = {}): one entry for each suite, {suite, runs, medianMs, slowestMs, failed}, counting only rows that ran, at or after `since` when it is given, slowest median first and then by name.
+- formatTimes(entries): a text table of those entries with durations as hours and minutes ("1 h 5 min"), under a minute as seconds ("42 s").
+
+test-suite-times.mjs covers them with node:test and node:assert. Run it with `node --test test-suite-times.mjs` until it passes, then stop.
+
+The code base's standard, which a check holds every changed line to:
+
+| Where | The standard |
+| --- | --- |
+| Every comment | One sentence on one line, inside the file's line width |
+| The top of a source file | One `//` comment that says what the file is for |
+| An exported declaration | One `/** */` comment directly above it that says what it returns, does or holds |
+| A declaration that is not exported | No comment. Its name says what it is |
+| Inside a function | At most one `//` comment, directly above its line, and only for a fact from outside the code: a platform, a file format or another program's behavior |
+| A test file | No comment |
+| A test title | One present-tense sentence of at most 12 words: "`<subject>` `<does what>` when `<condition>`". `WO-NNN criterion N: ` stands before it where the test shows a criterion, and no other identifier stands anywhere. One test checks one behavior |
+
+Tags that a type check reads, such as `@param` and `@typedef`, and
+directives are no comments in this sense. They stand below the sentence.
+A reason or a history that does not fit the line belongs in the order's
+decisions.

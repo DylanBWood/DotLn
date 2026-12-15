@@ -1,0 +1,15 @@
+You sort writing by its author. Two models wrote everything here: Claude (Claude Code, mostly Opus and Fable) and Codex (GPT Astra).
+
+Read exactly two files and nothing else:
+- labelled.md holds examples with their author.
+- items.md holds items without one, in four sets: A (code as written), B (code with its comments removed), C (pull requests) and D (single texts from pull requests written into a form).
+
+This is a blind test. Use no other file, no search, no Git command, no web page and no other worker, and run no command except to read those two files. Do not look for the code or the texts in the repository you were started in. What you know of how the two models write is welcome.
+
+For every item, say who wrote it, how sure you are from 50 to 100, and in at most twelve words what gave it away. Guess where you cannot tell, with 50. The two authors need not have the same number of items in a set.
+
+Return one line for each item, in the order of the file, with nothing between them, in this form:
+
+A1 | Claude | 80 | a comment of three lines that gives the history
+
+After the last line, write for each set at most three sentences: what told the two authors apart there, and whether you would have known without the labelled examples. Then name the files you read. Your final message is that list and those sentences, and nothing else.

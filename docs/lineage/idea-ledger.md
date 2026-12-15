@@ -40,6 +40,27 @@ are now declared above. The [decision record](../evidence/WO-084/decisions.md)
 records the legacy ledger write-back; `node scripts/lineage.mjs index` generates
 the index and `index --check` enforces this rule in `npm run test:docs`.
 
+## 2026-12-15 — Planning pass: every document a role writes has a form, code has one standard, and the kit returns each command whole (WO-353 to WO-359 filed); registration only; the record is the planning document
+
+Dispatch: the `planning:` dispatch of 2026-12-15, which the prompt hook
+journaled at 2026-12-15T19:08:01.478Z, and nine messages that followed it
+the same day. The last asked for a fresh session, which a second dispatch
+opened at 20:38Z. The host was Claude Code, and the operator had selected
+Fable 5.2 at `max`. The messages are captured in ignored intake (SHA-256
+`ccd117c875809982887e0c4bd0d8a89480aecd4abe54c20ed9df94bfc491ba4c`,
+`0e8e53f8c678a07ca89420db31a8932cc8d09a656331322b3c0c40d55442b7a7` and
+`8e3b20bcbb37c09db2bed2a08c09be6883c85e8ae511555e0b2d621272eb28f3`). The
+operator asked why Codex does thin work in every role, said that no one
+should be able to tell which model did the work, that Claude is not the
+measure, that documents and commands are still left to interpretation after
+orders that were to have settled it, and that a template is no example that
+is copied and grows. The pass counted where the two hosts differ, tested a
+fixed form on both, and filed seven orders. Clean-room
+screen: the readings are this repository's and the personal instance's
+sources, records and pull requests and this machine's session journals. The
+work instance was not readable here and nothing came from it. Record:
+[the planning document](../planning/passes/every-document-says-what-it-holds-2026-12-15.md).
+
 ## 2026-12-06 — Planning pass: a criterion's verdict is a function of the tree, so no count of live runs passes or returns an order (WO-342 and WO-290 amended, nothing filed); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-12-06, which the prompt hook

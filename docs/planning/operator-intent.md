@@ -22,7 +22,12 @@ capture SHA-256
 on an order that had failed four verifications on the same three criteria,
 was read into it that day (ignored capture SHA-256
 `bad9635fc6e42126a960cdebbef47e47c8715b6c3f077ea95828b05310a6c17b`;
-[that pass](passes/orders-end-on-what-the-tree-shows-2026-12-06.md)).
+[that pass](passes/orders-end-on-what-the-tree-shows-2026-12-06.md)). The
+operator's messages of 2026-12-15, on work that shows which model did it,
+were read into it that day (ignored captures SHA-256
+`ccd117c875809982887e0c4bd0d8a89480aecd4abe54c20ed9df94bfc491ba4c` and
+`0e8e53f8c678a07ca89420db31a8932cc8d09a656331322b3c0c40d55442b7a7`;
+[that pass](passes/every-document-says-what-it-holds-2026-12-15.md)).
 
 ## In five sentences
 
@@ -62,6 +67,10 @@ Claude, and it has to stay something he enjoys using in six months.
 - **Judgment compiled, not remembered.** Hard-won ways of working become
   programs and typed records, with the least possible always-loaded
   context, and they survive a change of model.
+- **One hand.** No one can tell from a document, a comment, a test or a
+  command which model did the work, in core or in an instance. Neither
+  model's habit is the measure: one writes too much and one too little. The
+  operator counts this among the fundamentals and does not want to ask for it.
 - **A system that corrects itself.** A failure leaves something behind
   that prevents its class, and the repository gets easier to work in over
   time.
@@ -83,6 +92,10 @@ Claude, and it has to stay something he enjoys using in six months.
   not a defect, and the kit halting an instance's own work.
 - The old failure again: rules kept as prose, documents that grow by
   appending, process kept for show, cruft added by every order.
+- Interpretation where an instruction was possible: a document whose parts
+  no one named, a command with blanks for the session to fill, an example
+  that is copied and gains something each time, and an order that closed its
+  subject and left the same failure standing.
 - Being misread: a remark or a question taken as an order, a correction
   read too literally or too broadly, a reversal at the first pushback, a
   decision attributed to him that he never made, an unchecked fact.
@@ -103,6 +116,9 @@ Claude, and it has to stay something he enjoys using in six months.
   review.
 - A schema and a linter for anything code reads, in place of custom
   parsing (asked since early November).
+- Instructions as a person would give them: which parts to write and what
+  each says, in a template the kit fills and renders, and a command that a
+  function returns whole.
 - Graded stops: log or advise where a refusal is not needed, with every
   limit in configuration an owner can change.
 - A recorded "do nothing" with its reversal condition for every
