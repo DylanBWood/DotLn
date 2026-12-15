@@ -97,10 +97,10 @@ until someone changes them. In 460 source files and 247 test files
    standard. Supported input: this repository's tree. Command:
    `npm test -- --only comment-labels`.
 
-   This is a list frozen at the commit that the first decision records: the
-   files `commentFiles` returns there (`scripts/lib/comment-labels.mjs:40`),
-   without those that end in `.sh`. The executor writes it before the first
-   edit, and files added since are read with it.
+   This is a list frozen at `b90d6a3e8`: the files `commentFiles` returns
+   there (`scripts/lib/comment-labels.mjs:40`), without those that end in
+   `.sh`. The executor writes it before the first edit, and files added since
+   are read with it.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
