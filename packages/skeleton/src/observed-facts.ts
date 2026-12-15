@@ -557,7 +557,9 @@ export function scanHedges(
 interface TranscriptInspection {
   /** Byte position from which even a large record must be judged. */
   from: (file: Stats) => number;
-  row: (row: Row, position: number) => void;
+  /** Inspect only an appended interval, retaining no transcript history. */
+  scanFrom?: number;
+  row: (row: Row, position: number, terminated: boolean) => void;
   unreadable: (position: number) => void;
 }
 
@@ -577,10 +579,17 @@ export function transcriptMessages(
     const size = file.size;
     const buffer = Buffer.alloc(65536);
     const result: Row[] = [];
-    let position = 0,
-      lineStart = 0,
+    let position = inspection?.scanFrom ?? 0,
+      lineStart = position,
       pending = Buffer.alloc(0),
       oversized = false;
+    if (
+      position &&
+      (readSync(fd, buffer, 0, 1, position - 1) !== 1 || buffer[0] !== 10)
+    )
+      throw new Error(
+        "Transcript interval does not start at a record boundary",
+      );
 
     const finishLine = (end: number, terminated: boolean) => {
       if (oversized && lineStart < largeFrom) return;
@@ -613,8 +622,9 @@ export function transcriptMessages(
         return;
       }
       if (row === null || typeof row !== "object") return;
-      inspection?.row(row, lineStart);
+      inspection?.row(row, lineStart, terminated);
       if (
+        inspection?.scanFrom === undefined &&
         terminated &&
         !oversized &&
         (row.type === "response_item" ||

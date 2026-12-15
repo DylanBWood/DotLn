@@ -76,8 +76,7 @@ export interface UseAdmission {
 }
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
-const paths = (directory: string, session: string) => {
-  const key = hash(session);
+const paths = (directory: string, key: string) => {
   return {
     counter: join(directory, `${key}.subagents.json`),
     lock: join(directory, `${key}.subagents.lock`),
@@ -121,22 +120,23 @@ export function readSubagentCap(root: string): number | null {
 // that carries it. A root with no scripts tree (a target worktree, a bare
 // fixture) has no acceptance to read, and the budgets file's value stands.
 const requireModule = createRequire(import.meta.url);
-function acceptedCap(
+function dispatchBudget(
   root: string,
-  base: number | null,
   sessionKey: string,
-): number | null {
+): { cap: number | null; counterKey: string; planning?: boolean } {
+  const base = readSubagentCap(root);
+  const fallback = { cap: base, counterKey: sessionKey };
   const module = join(root, "scripts/lib/dispatch-bound.mjs");
-  if (!lstatSync(module, { throwIfNoEntry: false })?.isFile()) return base;
+  if (!lstatSync(module, { throwIfNoEntry: false })?.isFile()) return fallback;
   try {
-    return requireModule(module).dispatchSubagentCap(root, base, {
+    return requireModule(module).dispatchSubagentBudget(root, base, {
       sessionKey,
     });
   } catch {
     // A control record that cannot be read grants nothing: the budgets
     // file's value stays the cap, and the lifecycle's own commands name the
     // unreadable record.
-    return base;
+    return fallback;
   }
 }
 /** The cap a session's dispatch runs under: the budgets file's value, or the
@@ -149,7 +149,7 @@ export function dispatchSubagentCap(
   root: string,
   sessionKey: string,
 ): number | null {
-  return acceptedCap(root, readSubagentCap(root), sessionKey);
+  return dispatchBudget(root, sessionKey).cap;
 }
 function readCounter(path: string): Counter {
   let value;
@@ -222,11 +222,11 @@ function save(path: string, counter: Counter) {
 }
 function transaction<T>(
   directory: string,
-  session: string,
+  key: string,
   run: (p: ReturnType<typeof paths>) => T,
 ): T {
   mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const p = paths(directory, session);
+  const p = paths(directory, key);
   let locked = false;
   for (let i = 0; i < 50; i++) {
     try {
@@ -251,7 +251,7 @@ export function initializeSubagentCounter(
   session: string,
 ): string | null {
   try {
-    transaction(directory, session, (p) => {
+    transaction(directory, hash(session), (p) => {
       if (lstatSync(p.started, { throwIfNoEntry: false })) {
         readCounter(p.counter);
         return;
@@ -366,13 +366,10 @@ export function subagentUsage(
 ): SubagentObservation {
   let cap: number | null = null;
   try {
-    cap = dispatchSubagentCap(root, hashed ? session : hash(session));
+    const budget = dispatchBudget(root, hashed ? session : hash(session));
+    cap = budget.cap;
     return observation(
-      readCounter(
-        hashed
-          ? join(directory, `${session}.subagents.json`)
-          : paths(directory, session).counter,
-      ),
+      readCounter(paths(directory, budget.counterKey).counter),
       cap,
     );
   } catch (error) {
@@ -398,7 +395,7 @@ export function subagentSpawnerUses(
 ): number | null {
   try {
     return spawnerUseCount(
-      readCounter(paths(directory, session).counter),
+      readCounter(paths(directory, hash(session)).counter),
       hash(spawner),
     );
   } catch {
@@ -434,16 +431,18 @@ export function admitSubagentTool(
 } {
   let cap: number | null = null;
   try {
-    cap =
+    const key = hash(input.session_id);
+    const budget =
       options.cap === undefined
-        ? dispatchSubagentCap(root, hash(input.session_id))
-        : options.cap;
-    return transaction(directory, input.session_id, (p) => {
+        ? dispatchBudget(root, key)
+        : { cap: options.cap, counterKey: key, planning: false };
+    cap = budget.cap;
+    return transaction(directory, budget.counterKey, (p) => {
       const counter = readCounter(p.counter);
       const capObservation = () =>
         `DOTLN_SUBAGENT_CAP_REFUSED: count ${observation(counter, cap).countKind === "minimum-observed" ? "at least " : ""}${observation(counter, cap).count}, cap ${cap}; ${budgetsLabel(root)} subagentCap, or the cap accepted for this dispatch, would be exceeded.`;
       const refusalText = () =>
-        `${capObservation()} Every launch, re-task and kit launch counts one use; batch the remaining work into fewer uses. The operator can state a larger cap for this dispatch in ordinary language; record it with npm run resume -- accept-overrun subagentCap --ceiling <n|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>, and never by editing the budgets file.`;
+        `${capObservation()} Every launch, re-task and kit launch counts one use; batch the remaining work into fewer uses. The operator can state a larger cap for this dispatch in ordinary language; record it with npm run resume -- accept-overrun subagentCap${budget.planning ? " --planning" : ""} --ceiling <n|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>, and never by editing the budgets file.`;
       const refuse = () => {
         save(p.counter, counter);
         return { refusal: refusalText(), usage: observation(counter, cap) };
@@ -659,7 +658,7 @@ export function drivenSubagentUsage(worker?: string) {
   if (!context) return null;
   try {
     const counter = readCounter(
-      paths(context.directory, context.session).counter,
+      paths(context.directory, hash(context.session)).counter,
     );
     return {
       ...observation(counter, context.ceiling),
@@ -744,19 +743,28 @@ export function linkDrivenResult(input: SpawnInput): void {
   });
 }
 /** PostToolUse's observed join is exact; it never guesses from arrival order. */
-export function linkSubagentResult(directory: string, input: SpawnInput): void {
+export function linkSubagentResult(
+  directory: string,
+  input: SpawnInput,
+  root?: string,
+): void {
   if (!input.tool_use_id || typeof input.tool_response?.agentId !== "string")
     return;
   try {
-    transaction(directory, input.session_id, (p) => {
-      const counter = readCounter(p.counter);
-      const direct = counter.direct.find(
-        (v) => v.invocation === hash(input.tool_use_id!),
-      );
-      if (!direct) return;
-      direct.agent = hash(input.tool_response!.agentId as string);
-      save(p.counter, counter);
-    });
+    const key = hash(input.session_id);
+    transaction(
+      directory,
+      root ? dispatchBudget(root, key).counterKey : key,
+      (p) => {
+        const counter = readCounter(p.counter);
+        const direct = counter.direct.find(
+          (v) => v.invocation === hash(input.tool_use_id!),
+        );
+        if (!direct) return;
+        direct.agent = hash(input.tool_response!.agentId as string);
+        save(p.counter, counter);
+      },
+    );
   } catch {
     /* Usage/next admission exposes missing state; post-hooks cannot deny. */
   }

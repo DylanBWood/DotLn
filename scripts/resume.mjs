@@ -3,6 +3,7 @@ import { readBudgets } from "./lib/process-budget.mjs";
 import { formatDuration } from "./lib/duration.mjs";
 import {
   phaseDispatchAnchor,
+  acceptPlanningCap,
   effectiveDispatchLimits,
   dispatchEvents,
   dispatchStanding,
@@ -445,6 +446,7 @@ const actorCommand = (action, positional = "") =>
   `npm run resume -- ${action}${positional ? ` ${positional}` : ""} ${actorFlagUsage}`;
 const captureUsage = "--capture <path> --capture-hash sha256:<digest>";
 const offRampPositional = {
+  "accept-overrun subagentCap --planning": `--ceiling <value|unlimited> --reason <text> ${captureUsage}`,
   "accept-overrun": `<wallClockMs|completeRuns|subagentCap|failedJudgments> --ceiling <value|unlimited> --reason <text> ${captureUsage}`,
   waive: `<criterion> --reason <text> ${captureUsage}`,
   withdraw: `--disposition ${WITHDRAWAL_DISPOSITIONS.join("|")} --reason <text> ${captureUsage}`,
@@ -667,17 +669,18 @@ const workOrderDeclaration = (
   const effortSource = fieldSource(effort, "Effort");
   // The value follows the label after a space, and its wrapped lines read as
   // one line.
-  const level = "(any|low\\+?|medium\\+?|high\\+?|xhigh\\+?|max\\+?)";
+  // Filed orders separate the three roles with either semicolons or commas.
+  // Require the same separator twice and validate each level independently.
   const match =
-    /^\s/u.test(effort.lineValue) &&
-    new RegExp(
-      `^executor\\s+${level}\\s*;\\s*verifier\\s+${level}\\s*;\\s*reviewer\\s+${level}(?:\\.\\s*.*|\\.)?$`,
-    ).exec(effort.value.replace(/\s+/g, " "));
+    /^executor (\w+\+?) *([;,]) *verifier (\w+\+?) *\2 *reviewer (\w+\+?)(?:\..*)?$/u.exec(
+      effort.value.replace(/\s+/g, " "),
+    );
   if (
+    !/^\s/u.test(effort.lineValue) ||
     !match ||
     !effortDeclarations.has(match[1]) ||
-    !effortDeclarations.has(match[2]) ||
-    !effortDeclarations.has(match[3])
+    !effortDeclarations.has(match[3]) ||
+    !effortDeclarations.has(match[4])
   )
     throw new Error(
       `work order has malformed **Effort:** line: ${workOrderPath}; expected executor <level+|any>; verifier <level+|any>; reviewer <level+|any>`,
@@ -689,8 +692,8 @@ const workOrderDeclaration = (
     effortSource,
     efforts: {
       executor: match[1],
-      verifier: match[2],
-      reviewer: match[3],
+      verifier: match[3],
+      reviewer: match[4],
     },
     repository,
   };
@@ -1317,6 +1320,35 @@ const routeCapture = (route, values) => {
     throw new Error(`${route} ${error.message}`);
   }
 };
+
+function overrunArgs(metric, rest, action = "accept-overrun") {
+  const { values, actorArgs } = routeArgs(action, rest, {
+    "--ceiling": "one",
+    "--reason": "one",
+    "--capture": "one",
+    "--capture-hash": "one",
+  });
+  const actor = routeActor(action, actorArgs);
+  const suppliedCeiling = values.get("--ceiling");
+  const ceiling =
+    suppliedCeiling === "unlimited" ? null : Number(suppliedCeiling);
+  if (
+    suppliedCeiling === undefined ||
+    (ceiling !== null && (!Number.isFinite(ceiling) || ceiling < 0))
+  )
+    throw new Error(
+      "accept-overrun requires a nonnegative finite --ceiling or unlimited",
+    );
+  if (
+    ["subagentCap", "failedJudgments"].includes(metric) &&
+    ceiling !== null &&
+    !Number.isSafeInteger(ceiling)
+  )
+    throw new Error(
+      `accept-overrun ${metric} requires a whole-number --ceiling or unlimited`,
+    );
+  return { values, actor, ceiling, suppliedCeiling };
+}
 
 const authorityHash = (state, workOrderPath = state.workOrderPath) =>
   sha256Bytes(
@@ -2101,6 +2133,33 @@ const run = async (argv) => {
   )
     rawArgs = [...rawArgs.slice(1), "--work-order", rawArgs[0]];
   const { args, workOrder } = selectionArgs(rawArgs);
+  const planning = action === "accept-overrun" && args[1] === "--planning";
+  if (planning && (workOrder || args[0] !== "subagentCap"))
+    throw new Error("--planning accepts only subagentCap without --work-order");
+  if (planning) {
+    const { added, branch, ceiling } = await acceptPlanningCap(repoRoot, () => {
+      const { values, actor, ceiling, suppliedCeiling } = overrunArgs(
+        args[0],
+        args.slice(2),
+        "accept-overrun subagentCap --planning",
+      );
+      if (ceiling !== null && !/^[1-9]\d*$/u.test(suppliedCeiling))
+        throw new Error(
+          "planning requires a whole-number ceiling or unlimited",
+        );
+      return {
+        ...routeCapture(action, values),
+        ceiling,
+        reason: values.get("--reason"),
+        actor,
+      };
+    });
+    process.stdout.write(
+      `${added ? "Recorded" : "Already recorded"} DispatchBoundAccepted for ${branch} subagentCap=${ceiling ?? "unlimited"}.\n`,
+    );
+    return;
+  }
+
   let control = readControl(repoRoot);
   let branch = action === "usage" ? undefined : branchWorkOrder(repoRoot);
   // Foreign worktrees need registration even when the launchpad has an order
@@ -2944,31 +3003,7 @@ const run = async (argv) => {
         ].includes(metric)
       )
         throw new Error(`usage: ${commandFor(action)}`);
-      const { values, actorArgs } = routeArgs(action, rest, {
-        "--ceiling": "one",
-        "--reason": "one",
-        "--capture": "one",
-        "--capture-hash": "one",
-      });
-      const actor = routeActor(action, actorArgs);
-      const suppliedCeiling = values.get("--ceiling");
-      const ceiling =
-        suppliedCeiling === "unlimited" ? null : Number(suppliedCeiling);
-      if (
-        suppliedCeiling === undefined ||
-        (ceiling !== null && (!Number.isFinite(ceiling) || ceiling < 0))
-      )
-        throw new Error(
-          "accept-overrun requires a nonnegative finite --ceiling or unlimited",
-        );
-      if (
-        ["subagentCap", "failedJudgments"].includes(metric) &&
-        ceiling !== null &&
-        !Number.isSafeInteger(ceiling)
-      )
-        throw new Error(
-          `accept-overrun ${metric} requires a whole-number --ceiling or unlimited`,
-        );
+      const { values, actor, ceiling } = overrunArgs(metric, rest);
       // The operator authorizes the extension in conversation; the current
       // agent records that capture with its actual identity and keeps its
       // writer. Recording the authorization does not waive a criterion.

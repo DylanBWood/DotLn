@@ -1,11 +1,11 @@
 {
   "contractVersion": "harness-v1",
-  "compilerPackageVersion": "0.46.0",
+  "compilerPackageVersion": "0.47.0",
   "profiles": [
     {
       "contractVersion": "harness-v1",
-      "compilerPackageVersion": "0.46.0",
-      "feedbackPolicyHash": "fnv1a64:71684ceec2b981bf",
+      "compilerPackageVersion": "0.47.0",
+      "feedbackPolicyHash": "fnv1a64:08d2ab91593f8218",
       "grants": [
         {
           "effects": [
@@ -255,7 +255,7 @@
           "boundaryContract": "feedback-v1",
           "files": [
             {
-              "hash": "fnv1a64:4f126cc619861b45",
+              "hash": "fnv1a64:1134d619f0e36574",
               "path": "packages/compiler/dist/src/artifact-identity.js"
             },
             {
@@ -263,7 +263,7 @@
               "path": "packages/compiler/dist/src/harness.js"
             },
             {
-              "hash": "fnv1a64:c5f1e5dfec5411f7",
+              "hash": "fnv1a64:2900ded69fe2deb7",
               "path": "packages/compiler/dist/src/codex-continuation.mjs"
             },
             {
@@ -283,15 +283,15 @@
               "path": "packages/skeleton/dist/src/feedback-source-comments.js"
             },
             {
-              "hash": "fnv1a64:2100f0b7eed49e90",
+              "hash": "fnv1a64:13f0ec0ea7a4b0b8",
               "path": "packages/skeleton/dist/src/harness-host.js"
             },
             {
-              "hash": "fnv1a64:e1c2df8cfbe0191f",
+              "hash": "fnv1a64:b51d89e0bcafb5e2",
               "path": "packages/skeleton/dist/src/subagent-budget.js"
             },
             {
-              "hash": "fnv1a64:aa3b4f37d5c3a2e5",
+              "hash": "fnv1a64:b5f435292d76f4ec",
               "path": "packages/skeleton/dist/src/observed-facts.js"
             },
             {
@@ -424,7 +424,7 @@
             }
           ],
           "skeletonVersion": "0.46.0",
-          "snapshot": ".runtime/harness/e8231558bdfcd40d"
+          "snapshot": ".runtime/harness/1e6b57c8d7212f5c"
         },
         "settings": {
           "allow": true,
@@ -498,7 +498,7 @@
       "loadout": {
         "id": "contributor",
         "semanticHash": "fnv1a64:fdd350480c3d6b33",
-        "targetHash": "fnv1a64:b658a31be3349c68"
+        "targetHash": "fnv1a64:6af2fef4b6945c4a"
       },
       "files": [
         {
@@ -593,7 +593,7 @@
         },
         {
           "path": ".claude/hooks/agent-finished.mjs",
-          "hash": "fnv1a64:2329511e1ce9e5b5",
+          "hash": "fnv1a64:8e0f9430ade6f47e",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -611,7 +611,7 @@
         },
         {
           "path": ".claude/hooks/commit-msg.mjs",
-          "hash": "fnv1a64:5706630a01161ebb",
+          "hash": "fnv1a64:a40e2677a9615ee7",
           "origin": {
             "ids": [
               "no-attribution"
@@ -623,7 +623,7 @@
         },
         {
           "path": ".claude/hooks/concurrent-work-requires-worktrees.mjs",
-          "hash": "fnv1a64:2a8b59bc34db28f4",
+          "hash": "fnv1a64:b2ad20d6a871c247",
           "origin": {
             "ids": [
               "concurrent-work-requires-worktrees",
@@ -641,7 +641,7 @@
         },
         {
           "path": ".claude/hooks/failure-observer.mjs",
-          "hash": "fnv1a64:1bae1daddc4ba512",
+          "hash": "fnv1a64:f34317ebff4af639",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -659,7 +659,7 @@
         },
         {
           "path": ".claude/hooks/finish.mjs",
-          "hash": "fnv1a64:c6160fad0682c080",
+          "hash": "fnv1a64:eac3e3ce02889414",
           "origin": {
             "ids": [
               "anti-oscillation",
@@ -687,7 +687,7 @@
         },
         {
           "path": ".claude/hooks/no-attribution.mjs",
-          "hash": "fnv1a64:6137877007071ec4",
+          "hash": "fnv1a64:88f332645b4563d1",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -705,7 +705,7 @@
         },
         {
           "path": ".claude/hooks/no-lint-type-disables-as-fixes.mjs",
-          "hash": "fnv1a64:997b71031981bba6",
+          "hash": "fnv1a64:be962f4fc2a383f1",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -723,7 +723,7 @@
         },
         {
           "path": ".claude/hooks/permission-denied.mjs",
-          "hash": "fnv1a64:1e84c61698af3d35",
+          "hash": "fnv1a64:0f3344c2ee1a138a",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -741,7 +741,7 @@
         },
         {
           "path": ".claude/hooks/permissions.mjs",
-          "hash": "fnv1a64:9d66e06b25d835bd",
+          "hash": "fnv1a64:0c621c6b7c5baee2",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -759,7 +759,7 @@
         },
         {
           "path": ".claude/hooks/read-observer.mjs",
-          "hash": "fnv1a64:229fbc67257b1d7a",
+          "hash": "fnv1a64:59890c9007a9d976",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -779,7 +779,7 @@
         },
         {
           "path": ".claude/hooks/session.mjs",
-          "hash": "fnv1a64:0eeead3945f7ff49",
+          "hash": "fnv1a64:ce09f61a6352b93a",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -797,7 +797,7 @@
         },
         {
           "path": ".claude/hooks/write-observer.mjs",
-          "hash": "fnv1a64:78a7fd1a9276f7b7",
+          "hash": "fnv1a64:c38998a52029dff7",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -883,7 +883,7 @@
         },
         {
           "path": ".claude/skills/dotln-planner/SKILL.md",
-          "hash": "fnv1a64:febc363f7db50df2",
+          "hash": "fnv1a64:1f64651497056b60",
           "origin": {
             "ids": [
               "anti-oscillation",
@@ -1074,8 +1074,8 @@
     },
     {
       "contractVersion": "harness-v1",
-      "compilerPackageVersion": "0.46.0",
-      "feedbackPolicyHash": "fnv1a64:71684ceec2b981bf",
+      "compilerPackageVersion": "0.47.0",
+      "feedbackPolicyHash": "fnv1a64:08d2ab91593f8218",
       "grants": [
         {
           "effects": [
@@ -1329,7 +1329,7 @@
           "boundaryContract": "feedback-v1",
           "files": [
             {
-              "hash": "fnv1a64:4f126cc619861b45",
+              "hash": "fnv1a64:1134d619f0e36574",
               "path": "packages/compiler/dist/src/artifact-identity.js"
             },
             {
@@ -1337,7 +1337,7 @@
               "path": "packages/compiler/dist/src/harness.js"
             },
             {
-              "hash": "fnv1a64:c5f1e5dfec5411f7",
+              "hash": "fnv1a64:2900ded69fe2deb7",
               "path": "packages/compiler/dist/src/codex-continuation.mjs"
             },
             {
@@ -1357,15 +1357,15 @@
               "path": "packages/skeleton/dist/src/feedback-source-comments.js"
             },
             {
-              "hash": "fnv1a64:2100f0b7eed49e90",
+              "hash": "fnv1a64:13f0ec0ea7a4b0b8",
               "path": "packages/skeleton/dist/src/harness-host.js"
             },
             {
-              "hash": "fnv1a64:e1c2df8cfbe0191f",
+              "hash": "fnv1a64:b51d89e0bcafb5e2",
               "path": "packages/skeleton/dist/src/subagent-budget.js"
             },
             {
-              "hash": "fnv1a64:aa3b4f37d5c3a2e5",
+              "hash": "fnv1a64:b5f435292d76f4ec",
               "path": "packages/skeleton/dist/src/observed-facts.js"
             },
             {
@@ -1498,7 +1498,7 @@
             }
           ],
           "skeletonVersion": "0.46.0",
-          "snapshot": ".runtime/harness/e8231558bdfcd40d"
+          "snapshot": ".runtime/harness/1e6b57c8d7212f5c"
         },
         "settings": {
           "allow": false,
@@ -1572,7 +1572,7 @@
       "loadout": {
         "id": "contributor",
         "semanticHash": "fnv1a64:fdd350480c3d6b33",
-        "targetHash": "fnv1a64:b658a31be3349c68"
+        "targetHash": "fnv1a64:6af2fef4b6945c4a"
       },
       "files": [
         {
@@ -1607,7 +1607,7 @@
         },
         {
           "path": ".agents/skills/dotln-planner/SKILL.md",
-          "hash": "fnv1a64:febc363f7db50df2",
+          "hash": "fnv1a64:1f64651497056b60",
           "origin": {
             "ids": [
               "anti-oscillation",
@@ -1787,7 +1787,7 @@
         },
         {
           "path": ".codex/hooks/continuation.mjs",
-          "hash": "fnv1a64:51addd2a2616c932",
+          "hash": "fnv1a64:ec8334b5bf629712",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -1859,8 +1859,8 @@
     },
     {
       "contractVersion": "harness-v1",
-      "compilerPackageVersion": "0.46.0",
-      "feedbackPolicyHash": "fnv1a64:71684ceec2b981bf",
+      "compilerPackageVersion": "0.47.0",
+      "feedbackPolicyHash": "fnv1a64:08d2ab91593f8218",
       "grants": [
         {
           "effects": [
@@ -2112,7 +2112,7 @@
           "boundaryContract": "feedback-v1",
           "files": [
             {
-              "hash": "fnv1a64:4f126cc619861b45",
+              "hash": "fnv1a64:1134d619f0e36574",
               "path": "packages/compiler/dist/src/artifact-identity.js"
             },
             {
@@ -2120,7 +2120,7 @@
               "path": "packages/compiler/dist/src/harness.js"
             },
             {
-              "hash": "fnv1a64:c5f1e5dfec5411f7",
+              "hash": "fnv1a64:2900ded69fe2deb7",
               "path": "packages/compiler/dist/src/codex-continuation.mjs"
             },
             {
@@ -2140,15 +2140,15 @@
               "path": "packages/skeleton/dist/src/feedback-source-comments.js"
             },
             {
-              "hash": "fnv1a64:2100f0b7eed49e90",
+              "hash": "fnv1a64:13f0ec0ea7a4b0b8",
               "path": "packages/skeleton/dist/src/harness-host.js"
             },
             {
-              "hash": "fnv1a64:e1c2df8cfbe0191f",
+              "hash": "fnv1a64:b51d89e0bcafb5e2",
               "path": "packages/skeleton/dist/src/subagent-budget.js"
             },
             {
-              "hash": "fnv1a64:aa3b4f37d5c3a2e5",
+              "hash": "fnv1a64:b5f435292d76f4ec",
               "path": "packages/skeleton/dist/src/observed-facts.js"
             },
             {
@@ -2281,7 +2281,7 @@
             }
           ],
           "skeletonVersion": "0.46.0",
-          "snapshot": ".runtime/harness/e8231558bdfcd40d"
+          "snapshot": ".runtime/harness/1e6b57c8d7212f5c"
         },
         "settings": {
           "allow": true,
@@ -2355,7 +2355,7 @@
       "loadout": {
         "id": "contributor",
         "semanticHash": "fnv1a64:fdd350480c3d6b33",
-        "targetHash": "fnv1a64:b658a31be3349c68"
+        "targetHash": "fnv1a64:6af2fef4b6945c4a"
       },
       "files": [
         {
@@ -2390,7 +2390,7 @@
         },
         {
           "path": ".agents/skills/dotln-planner/SKILL.md",
-          "hash": "fnv1a64:febc363f7db50df2",
+          "hash": "fnv1a64:1f64651497056b60",
           "origin": {
             "ids": [
               "anti-oscillation",
@@ -2534,7 +2534,7 @@
         },
         {
           "path": ".claude/hooks/agent-finished.mjs",
-          "hash": "fnv1a64:2329511e1ce9e5b5",
+          "hash": "fnv1a64:8e0f9430ade6f47e",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -2552,7 +2552,7 @@
         },
         {
           "path": ".claude/hooks/commit-msg.mjs",
-          "hash": "fnv1a64:5706630a01161ebb",
+          "hash": "fnv1a64:a40e2677a9615ee7",
           "origin": {
             "ids": [
               "no-attribution"
@@ -2564,7 +2564,7 @@
         },
         {
           "path": ".claude/hooks/concurrent-work-requires-worktrees.mjs",
-          "hash": "fnv1a64:2a8b59bc34db28f4",
+          "hash": "fnv1a64:b2ad20d6a871c247",
           "origin": {
             "ids": [
               "concurrent-work-requires-worktrees",
@@ -2582,7 +2582,7 @@
         },
         {
           "path": ".claude/hooks/failure-observer.mjs",
-          "hash": "fnv1a64:1bae1daddc4ba512",
+          "hash": "fnv1a64:f34317ebff4af639",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -2600,7 +2600,7 @@
         },
         {
           "path": ".claude/hooks/finish.mjs",
-          "hash": "fnv1a64:c6160fad0682c080",
+          "hash": "fnv1a64:eac3e3ce02889414",
           "origin": {
             "ids": [
               "anti-oscillation",
@@ -2628,7 +2628,7 @@
         },
         {
           "path": ".claude/hooks/no-attribution.mjs",
-          "hash": "fnv1a64:6137877007071ec4",
+          "hash": "fnv1a64:88f332645b4563d1",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -2646,7 +2646,7 @@
         },
         {
           "path": ".claude/hooks/no-lint-type-disables-as-fixes.mjs",
-          "hash": "fnv1a64:997b71031981bba6",
+          "hash": "fnv1a64:be962f4fc2a383f1",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -2664,7 +2664,7 @@
         },
         {
           "path": ".claude/hooks/permission-denied.mjs",
-          "hash": "fnv1a64:1e84c61698af3d35",
+          "hash": "fnv1a64:0f3344c2ee1a138a",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -2682,7 +2682,7 @@
         },
         {
           "path": ".claude/hooks/permissions.mjs",
-          "hash": "fnv1a64:9d66e06b25d835bd",
+          "hash": "fnv1a64:0c621c6b7c5baee2",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -2700,7 +2700,7 @@
         },
         {
           "path": ".claude/hooks/read-observer.mjs",
-          "hash": "fnv1a64:229fbc67257b1d7a",
+          "hash": "fnv1a64:59890c9007a9d976",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -2720,7 +2720,7 @@
         },
         {
           "path": ".claude/hooks/session.mjs",
-          "hash": "fnv1a64:0eeead3945f7ff49",
+          "hash": "fnv1a64:ce09f61a6352b93a",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -2738,7 +2738,7 @@
         },
         {
           "path": ".claude/hooks/write-observer.mjs",
-          "hash": "fnv1a64:78a7fd1a9276f7b7",
+          "hash": "fnv1a64:c38998a52029dff7",
           "origin": {
             "ids": [
               "contributor.executor",
@@ -2874,7 +2874,7 @@
     },
     {
       "path": ".agents/skills/dotln-planner/SKILL.md",
-      "hash": "fnv1a64:febc363f7db50df2",
+      "hash": "fnv1a64:1f64651497056b60",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3119,7 +3119,7 @@
     },
     {
       "path": ".claude/hooks/agent-finished.mjs",
-      "hash": "fnv1a64:2329511e1ce9e5b5",
+      "hash": "fnv1a64:8e0f9430ade6f47e",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3138,7 +3138,7 @@
     },
     {
       "path": ".claude/hooks/commit-msg.mjs",
-      "hash": "fnv1a64:5706630a01161ebb",
+      "hash": "fnv1a64:a40e2677a9615ee7",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3151,7 +3151,7 @@
     },
     {
       "path": ".claude/hooks/concurrent-work-requires-worktrees.mjs",
-      "hash": "fnv1a64:2a8b59bc34db28f4",
+      "hash": "fnv1a64:b2ad20d6a871c247",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3170,7 +3170,7 @@
     },
     {
       "path": ".claude/hooks/failure-observer.mjs",
-      "hash": "fnv1a64:1bae1daddc4ba512",
+      "hash": "fnv1a64:f34317ebff4af639",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3189,7 +3189,7 @@
     },
     {
       "path": ".claude/hooks/finish.mjs",
-      "hash": "fnv1a64:c6160fad0682c080",
+      "hash": "fnv1a64:eac3e3ce02889414",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3218,7 +3218,7 @@
     },
     {
       "path": ".claude/hooks/no-attribution.mjs",
-      "hash": "fnv1a64:6137877007071ec4",
+      "hash": "fnv1a64:88f332645b4563d1",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3237,7 +3237,7 @@
     },
     {
       "path": ".claude/hooks/no-lint-type-disables-as-fixes.mjs",
-      "hash": "fnv1a64:997b71031981bba6",
+      "hash": "fnv1a64:be962f4fc2a383f1",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3256,7 +3256,7 @@
     },
     {
       "path": ".claude/hooks/permission-denied.mjs",
-      "hash": "fnv1a64:1e84c61698af3d35",
+      "hash": "fnv1a64:0f3344c2ee1a138a",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3275,7 +3275,7 @@
     },
     {
       "path": ".claude/hooks/permissions.mjs",
-      "hash": "fnv1a64:9d66e06b25d835bd",
+      "hash": "fnv1a64:0c621c6b7c5baee2",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3294,7 +3294,7 @@
     },
     {
       "path": ".claude/hooks/read-observer.mjs",
-      "hash": "fnv1a64:229fbc67257b1d7a",
+      "hash": "fnv1a64:59890c9007a9d976",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3315,7 +3315,7 @@
     },
     {
       "path": ".claude/hooks/session.mjs",
-      "hash": "fnv1a64:0eeead3945f7ff49",
+      "hash": "fnv1a64:ce09f61a6352b93a",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3334,7 +3334,7 @@
     },
     {
       "path": ".claude/hooks/write-observer.mjs",
-      "hash": "fnv1a64:78a7fd1a9276f7b7",
+      "hash": "fnv1a64:c38998a52029dff7",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3423,7 +3423,7 @@
     },
     {
       "path": ".claude/skills/dotln-planner/SKILL.md",
-      "hash": "fnv1a64:febc363f7db50df2",
+      "hash": "fnv1a64:1f64651497056b60",
       "hashScope": "whole-file",
       "origin": {
         "ids": [
@@ -3611,7 +3611,7 @@
     },
     {
       "path": ".codex/hooks/continuation.mjs",
-      "hash": "fnv1a64:51addd2a2616c932",
+      "hash": "fnv1a64:ec8334b5bf629712",
       "hashScope": "whole-file",
       "origin": {
         "ids": [

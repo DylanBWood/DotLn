@@ -11,14 +11,21 @@ import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
   appendFileSync,
+  closeSync,
   existsSync,
+  lstatSync,
   mkdirSync,
+  openSync,
   readFileSync,
+  readSync,
+  readdirSync,
   renameSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
+import { ensureDirectory } from "./helpers.mjs";
+import { runGit } from "./git.mjs";
 import { readBudgets } from "./process-budget.mjs";
 import { stopLevel } from "./config.mjs";
 import {
@@ -123,26 +130,461 @@ export function effectiveDispatchLimits(budgets, role, phase, events) {
   };
 }
 
-/** The subagent cap a session's dispatch runs under: `base`, the budgets
- * file's value, or the ceiling an acceptance recorded for that dispatch since
- * its phase began. A session that dispatched no order reads the base, so one
- * order's acceptance never reaches another's dispatch. The runtime's cap
- * reader calls this with the value it read, and no session edits the budgets
- * file for one order. */
-export function dispatchSubagentCap(
+// A planning pass has no order log. Its original session owns the counter
+// and the append-only journal. A later session holds a reference to both.
+const planningKey = (root, key) => join(directory(root), `${key}.jsonl`);
+const planningBranch = (root) =>
+  runGit(root, ["symbolic-ref", "--quiet", "--short", "HEAD"], {
+    onFailure: () => "",
+  });
+
+// Opening and re-entry discover the unique pass across all sessions.
+// An attached session already knows which journal owns its counter, even
+// if the origin has since changed roles.
+function planningPass(root, branch, origin) {
+  const dir = directory(root);
+  if (!branch.startsWith("planning/") || !existsSync(dir)) return;
+  let found;
+  const names = origin === undefined ? readdirSync(dir) : [`${origin}.jsonl`];
+  for (const name of names) {
+    if (!/^[a-f0-9]{64}\.jsonl$/u.test(name)) continue;
+    const file = join(dir, name);
+    let incomplete = false;
+    const events = readJournalRows(file, () => {
+      incomplete = true;
+    });
+    for (const opening of events) {
+      if (
+        opening.type !== "PlanningDispatchStarted" ||
+        opening.branch !== branch
+      )
+        continue;
+      const { phaseBoundary, startedAt, intent, sessionKey } = opening;
+      const rows = events.filter(
+        (row) => row.branch === branch && row.phaseBoundary === phaseBoundary,
+      );
+      if (
+        !phaseBoundary ||
+        sessionKey !== name.slice(0, -6) ||
+        !Number.isFinite(Date.parse(startedAt)) ||
+        typeof intent !== "string" ||
+        rows[0] !== opening
+      )
+        throw new Error("missing or ambiguous planning dispatch boundary");
+      const journal = {
+        phaseBoundary,
+        startedAt,
+        intent,
+        role: "planner",
+        workOrder: null,
+        planning: { branch, origin: sessionKey },
+      };
+      const attached =
+        rows.findLast((row) => row.type === "PlanningDispatchResumed") ??
+        opening;
+      const ended =
+        rows.some(
+          (row) =>
+            row.type === "PlanningDispatchCancelled" ||
+            (row.type === "PlanningDispatchPublished" && row.commit && row.url),
+        ) ||
+        (opening.cutoff !== null && !(Date.parse(opening.cutoff) > Date.now()));
+      if (!ended && found && !found.ended)
+        throw new Error("ambiguous planning dispatch for this branch");
+      if (!found || !ended)
+        found = { branch, file, journal, rows, attached, ended, incomplete };
+    }
+  }
+  return found;
+}
+
+function recordPlanning(pass, fields) {
+  const row = {
+    ...fields,
+    branch: pass.branch,
+    phaseBoundary: pass.journal.phaseBoundary,
+    recordedAt: new Date().toISOString(),
+  };
+  // Even a complete JSON object may lack its line ending. Preserve the
+  // last row and keep the new record readable after either kind of tear.
+  let separator = "";
+  const info = lstatSync(pass.file, { throwIfNoEntry: false });
+  if (info && !info.isFile()) throw new Error("invalid planning journal file");
+  if (info?.size) {
+    const descriptor = openSync(pass.file, "r");
+    try {
+      const last = Buffer.alloc(1);
+      readSync(descriptor, last, 0, 1, info.size - 1);
+      if (last[0] !== 0x0a) separator = "\n";
+    } finally {
+      closeSync(descriptor);
+    }
+  }
+  appendFileSync(pass.file, separator + JSON.stringify(row) + "\n", {
+    mode: 0o600,
+  });
+}
+
+function requireOpen(pass) {
+  if (!pass) throw new Error("no planning dispatch for this branch");
+  if (pass.ended) throw new Error("the planning dispatch ended");
+  if (pass.incomplete)
+    throw new Error(
+      "incomplete planning journal, use the configured worker cap",
+    );
+  return pass;
+}
+
+function attachedPass(root, key, journal) {
+  const origin = journal?.planning?.origin;
+  if (journal?.role !== "planner" || typeof origin !== "string") return;
+  const branch = planningBranch(root);
+  if (journal.planning.branch !== branch) return;
+  const pass = planningPass(root, branch, origin);
+  if (
+    pass &&
+    pass.attached.sessionKey === key &&
+    journal.phaseBoundary === pass.journal.phaseBoundary
+  )
+    return pass;
+}
+
+// The command reservation protects the writer. The per-checkout host lock
+// also serializes simultaneous recordings by that same writer and releases
+// on process exit, even if a command stops just after switching branches.
+async function planningWrite(root, operation) {
+  const host = join(root, "packages/skeleton/dist/src/harness-host.js");
+  const runtime = existsSync(host) ? await import(host) : undefined;
+  const id = dispatchSession();
+  const holder = !id && runtime?.harnessWriterView(root);
+  const key = id
+    ? keyOf(id)
+    : holder?.reserved && holder.alive === true && !holder.agentId
+      ? holder.actorId
+      : undefined;
+  const { hostStateRoot, withHostLock } = await import("./host-resources.mjs");
+  return withHostLock(hostStateRoot(), "planning-" + keyOf(root), () => {
+    if (!key) return operation();
+    ensureDirectory(
+      root,
+      relative(root, directory(root)),
+      "invalid planning journal directory",
+    );
+    const run = () => operation({ id, key, runtime });
+    return id && runtime
+      ? runtime.withHarnessCommandWriter(root, id, run)
+      : run();
+  });
+}
+
+function planner(root, actor, begin = false) {
+  if (!actor) return;
+  const { id, key, runtime } = actor;
+  if (id && begin) runtime?.beginHarnessSessionOnce(root, id, "planner");
+  const file = join(directory(root), `${key}.json`);
+  if (!existsSync(file)) return;
+  const state = JSON.parse(readFileSync(file, "utf8"));
+  // An auxiliary planning prompt can leave an earlier role in place.
+  // Opening a branch needs no grant and must preserve that role's records.
+  if (state.role !== "planner" || boundJournal(state)?.role !== "planner")
+    return;
+  return { file, state, key };
+}
+
+export function startPlanning(
+  root,
+  branch,
+  { resume = false, cutoff = null },
+  create,
+) {
+  return planningWrite(root, (actor) => {
+    const pass = planningPass(root, branch);
+    if (resume) requireOpen(pass);
+    else if (pass && !pass.ended) {
+      // The opening is durable before the switch. Under the same lock, a
+      // retry can retire a lone opening only if Git confirms no such branch.
+      const ref = runGit(
+        root,
+        ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`],
+        { raw: true },
+      );
+      if (ref.status !== 1 || pass.incomplete || pass.rows.length !== 1)
+        throw new Error("planning dispatch already open");
+      recordPlanning(pass, { type: "PlanningDispatchCancelled" });
+    }
+    const session = planner(root, actor, true);
+    if (!session) {
+      if (resume)
+        throw new Error(
+          "plan start <slug> --resume requires a fresh planner session on the original branch",
+        );
+      return create();
+    }
+    const { key, file, state } = session;
+    const current = boundJournal(state);
+    if (
+      current.planning &&
+      current.phaseBoundary !== pass?.journal.phaseBoundary &&
+      !planningPass(root, current.planning.branch)?.ended
+    ) {
+      if (!resume) return create();
+      throw new Error(
+        "planner is bound to another dispatch, use a fresh planner session",
+      );
+    }
+    let journal = pass?.journal;
+    if (!resume) {
+      journal = {
+        role: "planner",
+        intent: current.intent,
+        workOrder: null,
+        startedAt: current.planning
+          ? new Date().toISOString()
+          : current.startedAt,
+        phaseBoundary: `planning:${randomUUID()}`,
+        planning: { branch, origin: key },
+      };
+      // The branch can survive an interruption before the session is
+      // attached. Its opening must already be recoverable by then.
+      const initial = { branch, file: planningKey(root, key), journal };
+      recordPlanning(initial, {
+        type: "PlanningDispatchStarted",
+        sessionKey: key,
+        intent: journal.intent,
+        startedAt: journal.startedAt,
+        cutoff,
+      });
+      try {
+        create();
+      } catch (error) {
+        recordPlanning(initial, { type: "PlanningDispatchCancelled" });
+        throw error;
+      }
+    } else if (pass.attached.sessionKey !== key) {
+      recordPlanning(pass, {
+        type: "PlanningDispatchResumed",
+        sessionKey: key,
+      });
+    }
+    rewriteSessionState(file, {
+      ...state,
+      workOrder: null,
+      boundDispatch: journal,
+    });
+  });
+}
+
+export function publishPlanning(root, publish) {
+  return planningWrite(root, () => {
+    const pass = planningPass(root, planningBranch(root));
+    const result = publish();
+    if (pass && !pass.ended) {
+      const { branch, commit, url } = result;
+      if (branch !== pass.branch || !commit || !url)
+        throw new Error("planning publication result differs");
+      recordPlanning(pass, { type: "PlanningDispatchPublished", commit, url });
+    }
+    return result.url;
+  });
+}
+
+function changePlan(root, command, change) {
+  return planningWrite(root, (actor) => {
+    const session = planner(root, actor);
+    const pass =
+      session && attachedPass(root, session.key, boundJournal(session.state));
+    if (!pass)
+      throw new Error(
+        `${command} requires the attached planner session. Resume the open pass on its original branch with plan start <slug> --resume.`,
+      );
+    return change(requireOpen(pass), actor.runtime);
+  });
+}
+
+export function cancelPlanning(root) {
+  return changePlan(root, "plan cancel", (pass) =>
+    recordPlanning(pass, { type: "PlanningDispatchCancelled" }),
+  );
+}
+
+function planningCap(pass, base) {
+  return acceptedCeiling(
+    pass.rows.filter(
+      (row) =>
+        row.type === "DispatchBoundAccepted" &&
+        row.phase === "planner" &&
+        (row.ceiling === null ||
+          (Number.isSafeInteger(row.ceiling) && row.ceiling > 0)),
+    ),
+    "subagentCap",
+    base,
+  );
+}
+
+function reviewDirection(line) {
+  const action =
+    /^(?:please )?(?:(?:finish|complete|continue|proceed)(?: with)?(?: reviewing)?|review|check|run|read) (.+?)\.?$/iu.exec(
+      line,
+    );
+  if (!action) return false;
+  const subject = action[1]
+    .replace(/^(?:the|your) /iu, "")
+    .replace(
+      /^(?:remaining|final|last|outstanding|independent|criteria(?= reviews?$)|design|consistency|combined|revised|updated|current|new) /iu,
+      "",
+    );
+  return /^(?:reviews?|checks?|tests?|criteria|criterion|findings?|work|plans?|changes|diff|patch|implementation|work orders?|evidence)(?: [1-9]\d*(?:(?:, | and | through |[-–])[1-9]\d*)*)?$/iu.test(
+    subject,
+  );
+}
+
+// Check the whole capture's digest separately. A grant can lead with its
+// scope, and a separate review direction can follow the grant sentence.
+function grantsWorkers(words, branch, ceiling) {
+  const [sentence, ...rest] = words.trim().split(/\.\s+|\n+/u);
+  // A following instruction must be a complete review task. A verb alone
+  // says nothing about whether the remainder changes the authorization.
+  if (rest.some((line) => !reviewDirection(line.trim()))) return false;
+  const text = sentence.replace(/\.$/u, "");
+  const parts = /^for (.+?),\s+(.+)$/iu.exec(text);
+  const after = parts ? null : /^(.+) for (.+)$/iu.exec(text);
+  const scope = parts?.[1] ?? after?.[2];
+  if (
+    !scope ||
+    (scope !== branch && !/^this planning (?:dispatch|pass)$/iu.test(scope))
+  )
+    return false;
+  const grant =
+    /^(?:I (?:approve|accept|authorize|allow)|Allow) (?:(?:up to )?(unlimited|[1-9]\d*) (?:workers|worker uses)|a (?:worker cap|subagentCap) of (unlimited|[1-9]\d*))$/iu.exec(
+      parts?.[2] ?? after[1],
+    );
+  return (
+    !!grant &&
+    (grant[1] ?? grant[2]).toLowerCase() === String(ceiling ?? "unlimited")
+  );
+}
+
+export function acceptPlanningCap(root, readAcceptance) {
+  return changePlan(
+    root,
+    "accept-overrun subagentCap --planning",
+    (pass, runtime) => {
+      const acceptance = readAcceptance();
+      const added = recordWorkerGrant(root, pass, acceptance, runtime);
+      return { added, branch: pass.branch, ceiling: acceptance.ceiling };
+    },
+  );
+}
+
+// An undelivered repeat must not hide an earlier delivery. Judge each
+// occurrence on its own evidence and keep the original hook rows intact.
+function grantMessage(root, pass, words, runtime) {
+  const { sessionKey } = pass.attached;
+  const digest = keyOf(words);
+  for (const pending of readJournalRows(
+    planningKey(root, sessionKey),
+  ).reverse()) {
+    if (
+      pending.typedEvent !== "OperatorMessageObserved" ||
+      pending.digest !== digest
+    )
+      continue;
+    const delivery =
+      pending.planningBoundary === pass.journal.phaseBoundary &&
+      pending.source === "claude-prompt-hook" &&
+      pending.attribution === "unattributed" &&
+      runtime?.planningPromptDelivery?.(sessionKey, pending, words);
+    const row = delivery
+      ? { ...pending, attribution: "operator", delivery }
+      : pending;
+    if (
+      row.planningBoundary === pass.journal.phaseBoundary &&
+      row.recordedAt >= pass.attached.recordedAt &&
+      row.role === "planner" &&
+      row.attribution === "operator" &&
+      [
+        "claude-prompt-hook",
+        "copilot-prompt-hook",
+        "codex-prompt-hook",
+      ].includes(row.source) &&
+      row.class !== "question" &&
+      row.event === "UserPromptSubmit"
+    )
+      return row;
+  }
+}
+
+function recordWorkerGrant(root, pass, acceptance, runtime) {
+  const { capture, captureHash, ceiling } = acceptance;
+  const { sessionKey } = pass.attached;
+  const words = readFileSync(join(root, capture), "utf8");
+  const message = grantMessage(root, pass, words, runtime);
+  if (
+    !message ||
+    `sha256:${message.digest}` !== captureHash ||
+    !grantsWorkers(words, pass.branch, ceiling)
+  )
+    throw new Error(
+      "planning cap requires a host-attributed owner message accepting this worker ceiling for this planning dispatch. Retry after delivery or ask the owner to type the grant in the attached planner session.",
+    );
+  if (
+    pass.rows.some(
+      (row) =>
+        row.type === "DispatchBoundAccepted" &&
+        row.metric === "subagentCap" &&
+        row.captureHash === captureHash &&
+        row.ceiling === ceiling,
+    )
+  )
+    return false;
+  const previous = planningCap(pass, baseSubagentCap(readBudgets(root)));
+  if (previous === null || (ceiling !== null && ceiling <= previous))
+    throw new Error(
+      "accept-overrun must extend subagentCap beyond its current bound",
+    );
+  recordPlanning(pass, {
+    type: "DispatchBoundAccepted",
+    phase: "planner",
+    metric: "subagentCap",
+    ...acceptance,
+    sessionKey,
+    messageAt: message.recordedAt,
+    ...(message.delivery ? { delivery: message.delivery } : {}),
+  });
+  return true;
+}
+
+/** The counter and its ceiling are resolved together by both adapters. */
+export function dispatchSubagentBudget(
   root,
   base,
   { session = dispatchSession(), sessionKey, journal, events } = {},
 ) {
   const key = sessionKey ?? (session ? keyOf(session) : undefined);
+  const ordinary = { cap: base, counterKey: key };
   if (!journal && key) {
     const file = join(directory(root), `${key}.json`);
     if (existsSync(file)) journal = readDispatchJournal(file);
   }
   journal = boundJournal(journal);
+  if (journal?.role === "planner") {
+    if (!journal.planning) return ordinary;
+    try {
+      const pass = attachedPass(root, key, journal);
+      if (!pass) return ordinary;
+      const active = !pass.ended && !pass.incomplete;
+      return {
+        cap: active ? planningCap(pass, base) : base,
+        counterKey: journal.planning.origin,
+        planning: active,
+      };
+    } catch {
+      return ordinary;
+    }
+  }
   if (!journal?.role || !/^WO-\d{3}$/u.test(journal.workOrder ?? ""))
-    return base;
-  return acceptedCeiling(
+    return ordinary;
+  const cap = acceptedCeiling(
     phaseAcceptances(
       events ?? dispatchEvents(root, journal.workOrder),
       dispatchPhase(journal),
@@ -150,6 +592,14 @@ export function dispatchSubagentCap(
     "subagentCap",
     base,
   );
+  // A retained order role cannot lend its allowance to an unbound pass.
+  if (cap !== base && planningBranch(root).startsWith("planning/"))
+    return ordinary;
+  return { counterKey: key, cap };
+}
+
+export function dispatchSubagentCap(root, base, options) {
+  return dispatchSubagentBudget(root, base, options).cap;
 }
 /** The cap a drive of one order runs under: the largest ceiling any
  * acceptance of the order's current activation records for the cap, since a

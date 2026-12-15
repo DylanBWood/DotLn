@@ -1730,6 +1730,9 @@ The session then:
 1. Runs `npm run plan -- start first-pass` on clean `main`. It creates the
    planning branch and reads the current follow-up feed. `plan start` also
    writes the pass's planning document with its standard section headings.
+   To continue an interrupted pass, a planner on the original branch runs
+   `npm run plan -- start first-pass --resume`. This keeps the existing
+   document and [worker count](#a-planning-pass-that-needs-more-workers).
 2. Drafts this instance's orders and sequence.
 3. Records its dated planning pass in `docs/lineage/idea-ledger.md`.
 4. Commits the planning subject, records the plan's costs against those
@@ -2725,6 +2728,10 @@ Decisions:
   re-task (a `SendMessage` or a resumed agent) and each kit launch by its
   literal command; under Codex the helper counts its own launch.
   `node scripts/harness.mjs usage <session>` prints the counts by host.
+  Two observations of a kit launch with the same invocation ID cost one use.
+  Distinct invocations of the same command each cost one. The remainder
+  stays unknown where the host cannot attribute uses. Keep an explicit
+  count of direct Codex launches and re-tasks.
 - **The kit closes the server Codex leaves.** Codex's command line leaves a
   background server of its own running when a run ends. The kit closes it,
   and only when no other Codex process is alive to use it: when a worker the
@@ -4994,6 +5001,73 @@ npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceilin
 
 Decisions:
 [a cap accepted for one dispatch is read by every counter of that dispatch](evidence/WO-276/decisions.md#wo-276-d016--a-cap-accepted-for-one-dispatch-is-read-by-every-counter-of-that-dispatch-step-a11).
+
+### A planning pass that needs more workers
+
+Open the pass in a fresh planner session if you may need a higher cap or
+want to resume it later. A session that kept an earlier role, for example
+after `resume: status`, can still open the branch. So can a planner already
+attached to another open pass. In either case the new pass uses the
+configured cap and has no dispatch to resume or extend.
+
+On the planning branch, the owner can authorize a higher total for that
+pass. For example, the owner can say “I authorize 23 workers for this
+planning dispatch.” The total includes uses already charged. The message
+can also say `unlimited` in place of the number, or name the exact planning
+branch in place of `this planning dispatch`. The owner can put the scope
+first, as in “For this planning pass, I approve unlimited worker uses.”
+Keep the affirmative grant in a sentence of its own. A short review task
+can follow, such as “Review criteria 1 and 2.” or “Please review the
+revised plan.” The command checks the whole message. It refuses conditions,
+conflicting totals and text it cannot recognize as a review task. Send
+other instructions separately.
+
+The planner saves the message exactly in ignored intake and records it
+with the planner's own actor flags.
+
+<!-- operator-commands aside: a planner records the owner's worker grant -->
+```sh
+npm run resume -- accept-overrun subagentCap --planning --ceiling 23 --reason "Review the remaining criteria" --capture "$capture" --capture-hash "$capture_hash" <actor-flags>
+```
+
+The host must identify the owner in the attached session. In Claude Code
+the prompt hook can run before the message reaches the transcript.
+The command checks for the owner's delivery in that same transcript.
+If the host queues several messages, earlier messages in the batch can
+arrive first. A queued message with no command mode needs a matching user
+delivery or a queued command in prompt mode. A pending repeat leaves an
+earlier delivery valid.
+
+Include all the typed text in the capture, including any conditions the
+owner wrote alongside an image or document. Leave out the attachment.
+
+If the command cannot confirm the sender, retry once the message arrives.
+If the transcript changed or a different direct message arrived first, ask the
+owner to type the grant again in the attached session. Save that message
+exactly and use its hash. A worker's copy or system notification cannot
+authorize a change. Repeating the command for the same grant records it
+once. Standing budgets stay unchanged.
+[How the command checks delivery](evidence/WO-318/decisions.md#wo-318-d018 "Core evidence")
+and [how it matches queued messages](evidence/WO-318/decisions.md#wo-318-d019 "Core evidence").
+
+If startup stopped before branch creation and `main` is clean, retry
+`npm run plan -- start <slug>`. To resume a pass with a dispatch, use the
+original checkout and branch. Run
+`npm run plan -- start <slug> --resume` in the new planner session, then
+check `node scripts/harness.mjs usage <session>`. It reports the launches
+and re-tasks already charged to the pass. Re-entry skips branch creation,
+the census and pruning. Only the attached session can use the higher cap.
+
+The pass ends at a cutoff supplied on opening with
+`npm run plan -- start <slug> --cutoff <future-UTC-time-ending-in-Z>`,
+when the attached planner runs `npm run plan -- cancel <slug>`, or when
+[publication of the pass](#publish-the-pass) succeeds for the branch.
+A failed publication leaves the pass open. If the binding is missing,
+ambiguous or ended, the configured cap and the root's `worker-cap` stop
+apply. An unreadable line in the original journal also withholds the
+higher cap. You can still publish the pass.
+[Planning dispatch decision](evidence/WO-318/decisions.md#wo-318-d004 "Core evidence")
+and [recovery rules](evidence/WO-318/decisions.md#wo-318-d014 "Core evidence").
 
 ### When an order keeps failing
 
