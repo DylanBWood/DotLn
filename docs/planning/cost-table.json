@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "subjectSourceHash": "sha256:64238a697513a73dd502a9ceded6ac4a12021b8e16f1be5554c1cf64ecc9be02",
+  "subjectSourceHash": "sha256:001d679e9afa481c400da8f7c842fa22d4713056ce85d2f7a02c9cd1895c77d2",
   "acceptances": [
     {
       "date": "2026-10-28",
@@ -251,157 +251,157 @@
       "reason": "WO-342 rewrites the author's rule on the operator's messages under its id question-pathways (answer first, once, then go on) and adds one clause to blocked-turn, on every role; the order's Design fixes both texts. The reviewer root measures 45,990 bytes in each installed skill root (CLAUDE.md 7,943 plus the reviewer skill 38,047), from 45,511 at the order's base, which already stood above its acceptance of 45,385 with no acceptance recorded; WO-342 VER-001 names the three breaches. Under product 07's standing 2026-09-17 route, preserve the reviewed rule and accept the measured bytes plus one 4,096-byte step. The byte-reduction question stays with FUP-293f524fe933d1d1. Reassess when another reviewed rule needs more. Decision: docs/evidence/WO-342/decisions.md#wo-342-d019."
     }
   ],
-  "observedAt": "2026-12-15T22:18:07.113Z",
-  "subjectRevision": "cd28abedca1f45800615815158f6af33e6939391",
+  "observedAt": "2026-12-15T22:37:15.754Z",
+  "subjectRevision": "7cf7a19ff9aaf5181471f36cbd787866ac1018f6",
   "rows": [
     {
       "workOrder": "WO-344",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-353",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-354",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-355",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-356",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-357",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-358",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-345",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-346",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-359",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-307",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-348",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-347",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-349",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-350",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-351",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-352",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-317",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-315",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-288",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-295",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-083",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-207",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-193",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-183",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-088",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-091",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-096",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-244",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     },
     {
       "workOrder": "WO-014",
-      "observedAt": "2026-12-15T22:18:07.113Z",
+      "observedAt": "2026-12-15T22:37:15.754Z",
       "metrics": null
     }
   ],
