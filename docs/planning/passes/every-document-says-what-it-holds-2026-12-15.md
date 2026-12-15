@@ -430,23 +430,26 @@ FROM NOW ON, until you take the release that carries WO-355, in code you add:
 | The planner's duty | Done |
 | --- | --- |
 | 1. Each message of the operator's is answered | Done: the criteria review read both captures against this pass |
-| 2. Each claim about the code has its line or output | Done: 76 references to a file and its lines, each found at `b90d6a3e8` |
+| 2. Each claim about the code has its line or output | Done: 78 references to a file and its lines, each found at `b90d6a3e8` |
 | 3. Each earlier fix has a verdict | Done, in _Earlier fixes_ |
 | 4. Each failure, condition, follow-up and instance entry has a disposition | Done, in _Readings_, _Answers for the instances_ and _Declined_ |
 | 5. Each control that can run ran | Done at `b90d6a3e8` where no fixture order is needed; each order's first step runs the others |
-| 6. The criteria review and the refutation | Two rounds of the review are done; the refutation follows this commit |
+| 6. The criteria review and the refutation | Done: two review rounds with 30 findings, and one refutation with no hold and 21 known issues |
 | 7. What the pass delivers is compared with what was asked | Done: the forms are in force by hand, and the kit renders nothing until the orders are released |
 
 ## Validation and cost
 
 | Check | Result |
 | --- | --- |
-| The seven orders against their form | None over a limit; 1,261 to 3,568 words |
+| The seven orders against their form | None over a limit; 1,308 to 3,568 words |
 | The controls at the base | 17 rows over WO-353 to WO-358, each with the fault its order names ([the script](archive/every-document-says-what-it-holds-2026-12-15/controls-at-base.mjs)) |
 | The criteria review, first round | Codex, `gpt-6.2-sol` at `max`, 0 h 13 min: 16 findings, 15 of them blocking. All held when checked, and all are taken: 13 in the seven orders, the others in the pages' links, the register and the counting script |
 | The second round, over the fixes | The same worker and time: 12 of the 16 fixes held, and 14 findings came, 13 of them blocking. All held when checked. 13 are taken, and WO-355 answers one with a rule: a publish reads the gate row that the passing review bound, whatever level was set since |
-| A third round | Not run: the refuter reads the last fixes, and the one worker left under the cap is kept for a second refutation |
-| Private terms | 0 lines in refuse mode and 0 in context mode, over 35 changed files |
-| The document gate | Runs once the refutation is filed |
-| Workers | 18 uses of the cap of 20 before the refuter |
-| Cost | Written once the refutation is filed |
+| A third round | Not run: the refuter read the criteria as they stood after the second |
+| The refutation | [Receipt 078](../refutations/2026-12-15-planning-e353a4bd21c35d57-078.md), `claude-opus-5-5`, 0 h 11 min: no hold and 21 known issues. Four are repaired in WO-353, WO-356 and WO-359 and bound to their findings; the planner alone read those repairs. The other 17 stand on the order map with what answers or reopens them |
+| Suites | The plan check names 22 that the Preflight fields of WO-353 to WO-358 leave out. The judged text stays, since each order's complete run holds them all |
+| Private terms | 0 lines in refuse mode and 0 in context mode, over 39 changed files |
+| The document gate | Runs on the last commit, and the pull request opens only after it is green |
+| Workers | 19 uses of the cap of 20 |
+| Tokens | 46,142,762 in the first session and about 68 million in the second, from the host's transcripts |
+| Time | 2 h 11 min to measure and to write the seven orders, 57 min for two reviews and their 30 faults, and 33 min for the refutation, its repairs and the close. The faults were claims written before their check, the class that WO-357 ends |
