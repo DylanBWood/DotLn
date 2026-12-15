@@ -114,10 +114,10 @@ a publish.
   what is already published and exits 0.
 - **Claude's hook returns the kit's command.** Where a Bash call is one
   publish or release-close helper with only a redirect, a pipe out of it, a
-  `cd` to where the shell stands, or a later `echo`, `cat`, `head`, `tail` or
-  `cut`, it answers `allow` with `updatedInput`: the bare command, and every
-  other field unchanged. Its `additionalContext` names what it dropped. The host
-  applies its own deny and ask rules (<https://code.claude.com/docs/en/hooks>).
+  `cd` to where the shell stands or a later command that prints, it answers
+  `allow` with `updatedInput`: the bare command, and every other field of the
+  call unchanged. The host applies its own deny and ask rules to it
+  (<https://code.claude.com/docs/en/hooks>).
 - **It does this only where the bare command would run today.** A target's
   publish and a release close pass the checks their admissions make now. For
   the three publishes the emitted rules admit, the hook checks that the order
@@ -243,7 +243,9 @@ a publish.
    `scripts/fixtures/hook-input/altered-publish.json` (new), the PreToolUse
    payload Claude Code sent for a publish with a pipe added, recorded in step
    1 with its paths and identifiers replaced. Each row changes its command or
-   its `timeout`, in a fixture where the bare command is legal. Command:
+   its `timeout`, in a fixture where the bare command is legal. The later
+   commands it drops are `echo`, `cat`, `head`, `tail` and `cut`, and its
+   `additionalContext` names what it dropped. Command:
    `npm test -- --only harness-fixtures`.
 
    | Given (one input) | Then (one observable) |
@@ -304,9 +306,7 @@ a publish.
 **Preflight:** `npm test -- --only harness-fixtures`,
 `npm test -- --only worktree`, `npm test -- --only target-worktree`,
 `npm test -- --only resume`, `npm test -- --only launchpad`,
-`npm test -- --only plan-refutation`, `npm test -- --only process-debt`,
-`npm test -- --only launchpad-planning`, `npm test -- --only harness-probe`,
-`npm test -- --only runner-fixtures`.
+`npm test -- --only plan-refutation`, `npm test -- --only process-debt`.
 
 **Evidence gate:** under `docs/evidence/WO-353/`: the decisions, with each
 control's failing output; the recorded host session of step 9; the

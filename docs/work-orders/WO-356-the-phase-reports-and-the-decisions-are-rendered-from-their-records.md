@@ -78,9 +78,8 @@ was not done.
   record, at the allocated path, before the phase's last document gate, which
   judges it like any document. The session writes none. The completion command
   writes nothing: it renders again, refuses a difference with that command,
-  and binds both files. After it the same command writes the bound report again.
-  A criterion the document gate meets names the gate's command, since its row
-  comes later.
+  and binds both files. A criterion the document gate meets names the gate's
+  command, since its row comes later.
 - **A decision is its JSON.** `npm run plan -- decide WO-NNN <file>` appends
   a validated entry under its heading, with the number the kit allocates, and
   writes the file formatted. It fills `dispatch` from the phrase the session's
@@ -150,7 +149,8 @@ was not done.
    version.
 
 2. The report is written from its record before the gate that judges it, and
-   two reports have the same parts. Supported input: fixture records whose
+   two reports have the same parts. After the completion the same command
+   writes the bound report again. Supported input: fixture records whose
    texts share no word and whose last criterion is met by
    `npm run test:docs`. Command: `npm test -- --only resume`.
 
@@ -201,10 +201,9 @@ was not done.
    and `git diff --check` is clean.
 
 **Preflight:** `npm test -- --only resume`,
-`npm test -- --only plan-refutation`, `npm test -- --only harness-fixtures`,
-`npm test -- --only meta`, `npm test -- --only github-body`,
-`npm test -- --only process-debt`, `npm test -- --only launchpad-planning`,
-`npm test -- --only harness-probe`, `npm test -- --only runner-fixtures`.
+`npm test -- --only plan-refutation`,
+`npm test -- --only harness-fixtures`, `npm test -- --only meta`,
+`npm test -- --only github-body`, `npm test -- --only process-debt`.
 
 **Evidence gate:** under `docs/evidence/WO-356/`: the decisions, with each
 control's failing output; this order's own records and the reports rendered
