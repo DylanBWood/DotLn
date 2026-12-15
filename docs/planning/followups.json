@@ -30147,6 +30147,16 @@
           "reopenWhen": "the operator widens the comment rule to names, or a failing gate's test name does not say what it protects",
           "targets": [],
           "at": "2026-10-02T06:02:37.382Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Its condition occurred: the operator asked on 2026-12-15 that code, comments and everything else show no author. WO-355 gives a test title one form. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "WO-355 closes without it, or is withdrawn.",
+          "targets": [
+            "WO-355"
+          ],
+          "at": "2026-12-15T19:59:05.775Z"
         }
       ]
     },
@@ -45111,6 +45121,16 @@
           "reopenWhen": "A stored body with CR line endings reaches release prepare or regeneratedPullRequestBody, or an instance's repository sets core.whitespace with cr-at-eol; or the next github-body or release-prepare order",
           "targets": [],
           "at": "2026-10-24T04:18:37.762Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-354 renders the meter with each new body. The helper stays for the bodies filed before its release. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "WO-354 closes without it, or is withdrawn.",
+          "targets": [
+            "WO-354"
+          ],
+          "at": "2026-12-15T19:59:05.763Z"
         }
       ]
     },
@@ -66479,6 +66499,16 @@
           "reopenWhen": "A session's wrapped launchpad publish is refused or misrouted because of the advisory.",
           "targets": [],
           "at": "2026-12-13T19:23:48.362Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-353 gives every publish one builder and rewrites both texts. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "WO-353 closes without it, or is withdrawn.",
+          "targets": [
+            "WO-353"
+          ],
+          "at": "2026-12-15T19:59:05.738Z"
         }
       ]
     },
@@ -66511,6 +66541,16 @@
           "reopenWhen": "A later order changes the publish command's words in one of the two places and not the other.",
           "targets": [],
           "at": "2026-12-13T19:23:48.375Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "WO-353 gives every publish one builder and rewrites both texts. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "WO-353 closes without it, or is withdrawn.",
+          "targets": [
+            "WO-353"
+          ],
+          "at": "2026-12-15T19:59:05.751Z"
         }
       ]
     },
@@ -67917,6 +67957,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-15T00:05:22.367Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "A refusal on a planning branch with no dispatch names a remedy that does not apply. No session has met it in use. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "A planning refusal's named remedy leads to another refusal in use, or a repair changes changePlan, requireOpen or the opening of an unbound pass.",
+          "targets": [],
+          "at": "2026-12-15T19:59:05.787Z"
         }
       ]
     },
@@ -67965,6 +68013,14 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-15T00:05:22.381Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The candidate holds the rule and no case shows it. No change is planned there. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "A change moves where planningPromptDelivery starts its scan or how the prompt hook records its transcript extent, or the case gains a row after the hook.",
+          "targets": [],
+          "at": "2026-12-15T19:59:05.799Z"
         }
       ]
     },
@@ -67989,8 +68045,165 @@
           "reopenWhen": null,
           "targets": [],
           "at": "2026-12-15T00:05:22.396Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "No session has delivered another session's message in that form. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "The host delivers another session's message outside its agent-message envelope, or the prompt hook journals one unattributed, or a change touches planningOwnerRow or what promptRoute attributes to the host.",
+          "targets": [],
+          "at": "2026-12-15T19:59:05.809Z"
         }
       ]
+    },
+    {
+      "id": "FUP-75b46be8c2ff79a6",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15::0c6b8a532117cfd1c6b84313843435588bfe1bf1b0d03e4a19c55f2b1123db39",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "a80b336858da5b464914c1ad5edf139abd968b0d5bd906899c27ae806942e933",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15",
+          "title": "The final-review briefing offers a waiver for a criterion that a later verification met.",
+          "summary": "4. **The final-review briefing offers a waiver for a criterion that a later verification met.** An instance's entry of 2026-12-14. Not filed: the status line beside it is right, and the route cost one reading. Reopen: an instance records it a second time, or a reviewer records a waiver for a met criterion.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "An instance's entry of 2026-12-14. The status line beside the briefing is right, and the route cost one reading. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "An instance records it a second time, or a reviewer records a waiver for a met criterion.",
+          "targets": [],
+          "at": "2026-12-15T19:59:05.711Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-93a6151d3da7f93c",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15::3aa09794a7d51f536e45736c55d30c484949104040dac8fe763b2b9820af7d36",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "968013c054585b9fba3bff9e5fa90adfbba5b1c0b51300922de82827431e8689",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15",
+          "title": "Rules on function size, names and structure in code.",
+          "summary": "3. **Rules on function size, names and structure in code.** Declined: those counts tell the hosts apart no better than chance since November. Reopen: a blind reader names one of them as what gave a host away.",
+          "missing": false
+        },
+        {
+          "hash": "7d7dcff2bcabc0cf0688b63ff61772642fda3a9f31eaede7dd9200724010ad5f",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15",
+          "title": "Rules on function size, names and structure in code.",
+          "summary": "3. **Rules on function size, names and structure in code.** Declined: on ten such counts the best cut names the host in 130 of 173 orders, where always naming Codex is right in 128, and in 24 of 35 since November. Reopen: a blind reader names one of them as what gave a host away.",
+          "missing": false
+        },
+        {
+          "hash": "6271af565874e7c149842e13e8eadcae0b0398a47efc6b872be7242c4427fc55",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15",
+          "title": "Rules on function size, names and structure in code.",
+          "summary": "3. **Rules on function size, names and structure in code.** Declined: on twelve such counts the best cut names the host in 130 of 173 orders, where always naming Codex is right in 128, and in 24 of 35 since November. A blind reader who sorted 15 of 16 functions without their comments went by messages and joined strings, which WO-355 takes, and named none of these. Reopen: the count at the fifth release, or a second reader, names one of them.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Those counts tell the hosts apart no better than chance since November. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "A blind reader names one of them as what gave a host away.",
+          "targets": [],
+          "at": "2026-12-15T19:59:05.698Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-9e0c72b913f99f01",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15::542fd634677ea4d9499cef1106b6fbc522034d25e5837c1892fd0899240d8655",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "22e2a8d2259af71db73fb71d5c006a066faefb7ae8a77204e5201aa156a7a78f",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15",
+          "title": "A verbosity setting for Codex.",
+          "summary": "1. **A verbosity setting for Codex.** Declined: on one task it moved the length by about a fifth, and by nothing once the parts were listed. Reopen: the reading at the fifth release after WO-354 still tells rendered documents apart by host.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "On one task it moved the length by about a fifth, and by nothing once the parts were listed. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "The reading at the fifth release after WO-354 still tells rendered documents apart by host.",
+          "targets": [],
+          "at": "2026-12-15T19:59:05.668Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-05a48d25523477c5",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15::a966e52cfa648a5230656255925fb07f7f0cbb37f8bae6bd2dcd25d7d12782bb",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "6fca451f9c51aceea3c5aa5cd95b1cd8f693b503f78922e6be73e5b89a861cbf",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15",
+          "title": "The records step names none of the links it leaves to the files it moved.",
+          "summary": "5. **The records step names none of the links it leaves to the files it moved.** An instance's entry of 2026-12-15. Not filed: the document check names each one. Reopen: an instance records it a second time, or a link is found dead after a merge.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "An instance's entry of 2026-12-15. The document check names each dead link. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "An instance records it a second time, or a link is found dead after a merge.",
+          "targets": [],
+          "at": "2026-12-15T19:59:05.725Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-8599feb94074c61e",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15::d5244b53e7c775d0fd7b6c4cd0b15d536198c30e5d8c041a0da0e2ff32eb55aa",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "945f1f9ef0dca9c00783d6dfa05dbd03f638f32c9653cb2a1b095f233d06bebb",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15",
+          "title": "A standing meter of how the two hosts differ.",
+          "summary": "2. **A standing meter of how the two hosts differ.** Declined: the script that counts is kept with the pass, and the trial runs it once more. Reopen: that reading finds a difference that came back after an order had closed it.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "The script that counts is kept with the pass, and the trial runs it once more. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "That reading finds a difference that came back after an order had closed it.",
+          "targets": [],
+          "at": "2026-12-15T19:59:05.683Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b2cdf6c8c283df61",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15::690e00a5ba00a24e868eccc2021d23e5a9c40e1dbc48d8c83e49a91fa3acf883",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "e8a9fcb135a7a76e2d61fb04188140a682349e7ec79e62ac97bfe6b57e54977b",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-one-form-for-every-document-recorded-2026-12-15",
+          "title": "A kit command that replays a recorded session through the installed hooks.",
+          "summary": "6. **A kit command that replays a recorded session through the installed hooks.** The critic's recommendation from WO-318's second final review, whose own scripts did it. Not filed: [how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is) now asks a criterion for recorded rows. Reopen: an order on what a host delivers returns on the shape of the host's rows.",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }

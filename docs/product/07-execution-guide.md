@@ -2255,15 +2255,19 @@ captureDigest}` with an optional `class`, and the plan check reads that
    The kit does not launch it by name: that was Part A of WO-288, which
    the pass of 2026-12-13 declined with what reopens it
    ([its answer](../planning/passes/standard-pass-instance-returns-2026-12-13.md#wo-288 "Core evidence")).
-   The input is core's alone: its pass
-   launches one research worker with
+   The input is core's alone: its pass launches one research worker with
    [the brief the 2026-11-16 pass kept](../planning/passes/the-kit-stops-no-work-2026-11-16-critic-of-the-critic-brief.md),
    which an instance does not carry, over the criticisms and the
-   operator's recorded corrections since the last pass. For each class it
-   reports, the pass changes a document in
-   the pass, files the change in an order, or declines it with what would
-   show the decline wrong; a class given nothing is read again when it
-   comes back.
+   operator's recorded corrections since the last pass.
+
+   The worker answers first for each remedy of the last pass, an order or a
+   recommendation: whether it held, broke, met no occasion or was not done,
+   with the line or the commit that shows it. The pass writes those answers
+   as its [_Earlier fixes_](15-what-each-document-says.md#planning-pass),
+   beside the earlier orders on its own subject. For each class the worker
+   reports and each change it recommends, the pass changes a document in the
+   pass, files the change in an order, or declines it with what would show
+   the decline wrong; one given nothing is read again when it comes back.
 
    A class that came back while a rule for it stood is answered first by
    looking for what the kit itself said at the moment of choice: a
@@ -4888,16 +4892,21 @@ and generated evidence, including fixtures, manifests and installed guidance.
   records its path, its head commit and whether a remote held it; intake and
   declared submodules stay, an operator word through `--material` preserves a
   scratch repository, and teardown is never forced.
-- **Comments (WO-188).** A comment says what the code does or why, in words a
-  reader who has not seen the order understands; an order, report, finding or
-  decision identifier never leads or replaces that explanation, and a
-  report-local label (a verification or final-review finding label, a bare
-  decision number) never appears in code. The document gate refuses a new or
-  changed comment line that breaks the rule; the lines that carried one when
-  the check was installed, all in edition-registered sources, pass by a
-  fingerprint baseline in `docs/control/comment-baseline.json` that only
-  shrinks: a baselined line that is edited without being fixed fails, and a
-  file outside every evidence edition is never baselined.
+- **Comments (WO-188).** Where a comment stands, how long it and a test title
+  may be, and how a message reads is
+  [one table](15-what-each-document-says.md#code), which a check holds changed
+  lines to from WO-355's release. A comment says what the code does or why, in
+  words a reader who has not seen the order understands; an order, report,
+  finding or decision identifier never leads or replaces that explanation,
+  and a report-local label (a verification or final-review finding label, a
+  bare decision number) never appears in code.
+
+  The document gate refuses a new or changed comment line that breaks the rule
+  on identifiers; the lines that carried one when the check was installed, all
+  in edition-registered sources, pass by a fingerprint baseline in
+  `docs/control/comment-baseline.json` that only shrinks: a baselined line that
+  is edited without being fixed fails, and a file outside every evidence
+  edition is never baselined.
 - **Experiments (WO-196, WO-188).** An experiment happens when the work shows
   two credible ways to the same result that differ on a named axis, at any
   point in the order: the executor runs one bounded comparison and records
@@ -5286,7 +5295,9 @@ and generated evidence, including fixtures, manifests and installed guidance.
   before the drift restarts. Merged PR titles show the shape: 5–10 words for
   the first sixteen, 98 by the twentieth after, 12 at the operator's first
   correction, 28 nine PRs later. The defect is the drift, not any particular
-  size. Size every artifact from its content and the standard, never from the
+  size.
+
+  Size every artifact from its content and the standard, never from the
   previous instance; before writing one in a series, compare with the whole
   series and the operator's corrections, not only the newest entry; when the
   last three entries rose monotonically, cut below the series median instead
@@ -5294,13 +5305,22 @@ and generated evidence, including fixtures, manifests and installed guidance.
   measured from the corrected instance. This binds every authored series:
   titles, commit subjects, PR bodies, release notes, verification and
   final-review reports, checklists, receipts, and replies to the operator.
-  The same holds for shape [operator correction, 2026-10-21](../planning/passes/fork-notes-and-operator-questions-2026-10-21.md): an artifact in
-  a series takes its structure from a written standard, a template the
-  tooling seeds or a check that judges the structure, and the previous
-  instance is additional context, never the source; where no standard states
-  a shape, the shape is ad hoc and no later instance is faulted for differing
-  from the last; a drifted predecessor is corrected at its source, the
-  template or the check, not imitated. The pull-request body is the recorded
+
+  The same holds for shape: [What each document says](15-what-each-document-says.md)
+  gives every document a role writes its parts, what each part says and the
+  most it holds, and a writer fills them in and adds none. The previous
+  instance is never the source, no finished example is kept to copy, and a
+  form grows only on the operator's word. A document that page does not name
+  takes the form nearest to it, its writer names the gap in a decision, and
+  the next planning pass answers it (operator direction, 2026-12-15, ignored
+  captures SHA-256
+  `ccd117c875809982887e0c4bd0d8a89480aecd4abe54c20ed9df94bfc491ba4c` and
+  `0e8e53f8c678a07ca89420db31a8932cc8d09a656331322b3c0c40d55442b7a7`;
+  [the 2026-10-21 pass](../planning/passes/fork-notes-and-operator-questions-2026-10-21.md)
+  holds the earlier rule).
+
+  A drifted predecessor is corrected at its source, the form or the check, not
+  imitated. The pull-request body is the recorded
   case: `release prepare` seeds `PR.md` with the meter block, the balanced
   example shows prose first and the block last, and the reviewed series
   flipped to prose appended under the block between PR #223 and PR #225 on

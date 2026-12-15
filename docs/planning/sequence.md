@@ -37,20 +37,19 @@ pointers and continuation command. Untouched items persist across passes.
   merged orders fail first verification more often than five of eight.
 - **How work runs.** What programs read, what a criterion is, what ends an
   order, how the queue runs and how a planning pass ends are one page,
-  [how work runs](../product/14-how-work-runs.md). It answers the
-  operator's five directives of 2026-11-25 and his word of 2026-11-28,
-  whose captures and journal rows are in
-  [the pass's block](passes/data-is-the-record-2026-11-25.md#rules-recorded).
-  In short: no new program reads prose for a fact; a criterion has a form
-  and a control, its verdict is a function of the tree, so that no count of
-  live runs is one, and the criteria review reads every order a pass files
-  or changes before its refutation; five grounds return an order, and its
-  third failed judgment holds it; an order is one design and never parts,
-  and what the operator combines is planned from its end as one; a pass
-  does not close with its own subject deferred. The operator is not asked
-  to work a criterion out. What an instance is stopped on is still filed by
-  itself and placed ahead, never added to a running order
+  [how work runs](../product/14-how-work-runs.md), on the operator's
+  directives of 2026-11-25 and 2026-11-28
+  ([the pass's block](passes/data-is-the-record-2026-11-25.md#rules-recorded)).
+  The operator is not asked to work a criterion out. What an instance is
+  stopped on is filed by itself and placed ahead, never added to a running
+  order
   ([the 2026-11-23 pass](passes/the-kit-keeps-working-2026-11-23.md#why-a-session-stops-and-asks)).
+- **One form.** No one can tell from a document, a comment or a command
+  which model wrote it. Every document a role writes, and the code, has its
+  form on [one page](../product/15-what-each-document-says.md), and the kit
+  returns each command whole. A writer fills in a form and chooses none
+  (operator direction, 2026-12-15, ignored capture SHA-256
+  `ccd117c875809982887e0c4bd0d8a89480aecd4abe54c20ed9df94bfc491ba4c`).
 - **Placement.** The operator places an order by one sequence edit; the
   order of everything the operator did not place is the planner's.
 - **Hosts.** The kit runs on Git 2.31.0, the Git on the operator's work
@@ -67,9 +66,8 @@ pointers and continuation command. Untouched items persist across passes.
 - **Reviews.** An order's first review round is read by the three kinds
   of reviewer and by one combined reviewer, each blind to the others, and
   the record holds which found what; an order declares it as
-  `Review ladder: paired`. The pass of 2026-12-13 read the 29 such rounds
-  on record and kept that size: of 99 findings against a criterion, each
-  reviewer found 10 to 19 that no other did, and the best pair found 77
+  `Review ladder: paired`. The pass of 2026-12-13 read 29 such rounds and
+  kept that size
   ([the reading](passes/standard-pass-instance-returns-2026-12-13.md#the-size-of-a-review-round);
   operator direction, 2026-11-09, ignored capture SHA-256
   `e1c8d0ae73fb667fbfa8aa82a58b9c6d054eaa53a521fd82a84bc8612e573237`: the
@@ -118,10 +116,9 @@ pointers and continuation command. Untouched items persist across passes.
   gives a session says otherwise (WO-287-D090; operator direction,
   2026-11-23, the same capture; WO-289 and WO-290). It never ends a turn on
   a step it names and has not started. It answers each message of the
-  operator's first, with no prefix, in its own words where he can see
-  them; messages that reach it together are one message with one answer,
-  read against what he could see as he wrote; then it goes on, and it
-  stops when told (operator direction, 2026-12-03, ignored capture SHA-256
+  operator's first, in its own words; messages that reach it together are
+  one message with one answer; then it goes on, and it stops when told
+  (operator direction, 2026-12-03, ignored capture SHA-256
   `2990c71dce54c3615dd23e07fe94cdbe2410061d36a21ef5fd01fa38441692f0`;
   [the pass's block](passes/standard-pass-2026-12-03.md#rules-recorded)).
   An order that changes what a session is told about his messages or a
@@ -167,26 +164,24 @@ pass reads before it weighs a new directive.
 
 ## The orders, one at a time
 
-Seventeen orders closed from 2026-11-29 to 2026-12-13, as v1.4.1 to
-v1.14.0, and have left the list.
 [How work runs](../product/14-how-work-runs.md#4-how-the-queue-runs) says
 what each standing means.
 
-The list's first twelve lines run in that order, each to its release before
-the next starts. WO-318 is running. WO-344 and WO-345 come next because
-both are about his messages and his time: a message the host holds
-reaches the session at its next tool call, and a stop at the dispatch
-bound counts worked time and is continued by his lifecycle phrase. WO-346
-shortens the gate that every later order runs. WO-307 keeps a read of gate
-evidence from starting a run. WO-348, WO-347 and WO-349 to WO-351 answer
-what two instances reported, WO-352 lets a pass read its failures, and
-WO-317 gives an instance the time limits of a hook, a worker launch, a
-drive and a discovery check
-([the pass of 2026-12-13](passes/standard-pass-instance-returns-2026-12-13.md#first-page)).
-None of the last seven blocks an instance's next order. The planner
-proposes them as the first to drop, by one sequence edit, when planning
-work for several users needs the line; that aim is the operator's, for
-before January (operator direction, 2026-12-13, ignored capture SHA-256
+The list's first eighteen lines run in that order, each to its release
+before the next starts. WO-344 is first: a message the host holds reaches
+the session at its next tool call. WO-353 to WO-358 answer the operator's
+direction of 2026-12-15: the publish command first, then the pull request,
+the code, the reports, the planner's documents and the completion commands
+([the pass](passes/every-document-says-what-it-holds-2026-12-15.md#orders)).
+WO-345 counts worked time against the dispatch bound, and WO-346 shortens
+the gate. WO-359 brings the existing code to the standard. It touches most
+source files, so it starts only while no other order is open. It is the
+operator's to drop. The rest were placed by
+[the pass of 2026-12-13](passes/standard-pass-instance-returns-2026-12-13.md#first-page),
+and WO-307 and the last seven block no instance's next order. The planner
+proposes them as the first to drop when planning work for several users
+needs the line; that aim is the operator's, for before January (operator
+direction, 2026-12-13, ignored capture SHA-256
 `28ebacc85af1b4354da67170c96a6a2a30cf316f9524fbe55eb083ec5751ed73`).
 
 ## On a trigger
@@ -230,11 +225,9 @@ reopens it, and a pass that reopens one cuts it again before it runs.
 - WO-183 (intent declaration and the stranger test): reopen when the
   operator names a trial by someone who has not read the documents, or
   when intents become a route in use.
-- WO-088 (planning documents as checked contracts): its first condition
-  occurred on 2026-11-23, when WO-288's loop was traced to what two of
-  its criteria claim and to its size. A check of a document's form reads
-  neither. Reopen when a recorded failure is traced to a field a check
-  could have read, or when a copy of the resume phrases diverges.
+- WO-088 (planning documents as checked contracts): WO-357 gives orders
+  and pass documents their records. What is left is one source for the
+  resume phrases; reopen when a copy of them diverges.
 - WO-091 (the full 5S set on the Repo Gardener): reopen when the operator
   directs the demonstration or a consumer needs a group with several
   active mechanics.
@@ -257,17 +250,23 @@ The room drafted 23 more orders and filed none of them. Each is kept as a
 record with the observation that files it
 ([the drafts](passes/archive/data-is-the-record-2026-11-25/README.md)),
 and [how work runs](../product/14-how-work-runs.md#1-what-programs-read)
-says why. None is an order, and none has a line below. The pass of
-2026-12-03 decided two more and filed neither
-([its document](passes/standard-pass-2026-12-03.md#noops)), and the pass
-of 2026-12-13 records what it declined and deferred
-([its document](passes/standard-pass-instance-returns-2026-12-13.md#noops)).
+says why. None is an order, and none has a line below. Three passes since
+record what they declined: those of
+[2026-12-03](passes/standard-pass-2026-12-03.md#noops),
+[2026-12-13](passes/standard-pass-instance-returns-2026-12-13.md#noops) and
+[2026-12-15](passes/every-document-says-what-it-holds-2026-12-15.md#declined).
 
 <!-- dotln-work-order-sequence:start -->
-- WO-318 — A planning dispatch keeps an accepted worker cap
 - WO-344 — A message the host holds reaches the session at its next tool call
+- WO-353 — A publish is one command the kit finishes, and an altered one runs as the kit wrote it
+- WO-354 — A pull request and its release notes are rendered from what the reviewer recorded
+- WO-355 — Code has one standard, and a check holds every changed line to it
+- WO-356 — The phase reports and the decisions are rendered from their records
+- WO-357 — A work order and a pass document are rendered from a record that shows its evidence
+- WO-358 — A completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill
 - WO-345 — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped
 - WO-346 — Test files chained inside two gate suites run as rows of their own
+- WO-359 — The existing code meets the comment standard
 - WO-307 — A read of gate evidence starts nothing
 - WO-348 — Eighteen sentences the kit tells a session say what its commands and guards do
 - WO-347 — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived

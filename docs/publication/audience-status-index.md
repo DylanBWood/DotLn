@@ -362,3 +362,16 @@ as a current blocked verdict.
 | [4. How the queue runs](../product/14-how-work-runs.md#4-how-the-queue-runs) | software-engineer | specified |
 | [5. How a pass ends, and how the process changes](../product/14-how-work-runs.md#5-how-a-pass-ends-and-how-the-process-changes) | software-engineer | planned |
 | [6. How each part is reversed](../product/14-how-work-runs.md#6-how-each-part-is-reversed) | software-engineer | specified |
+| [What each document says](../product/15-what-each-document-says.md#what-each-document-says) | software-engineer | specified |
+| [Rules for every text](../product/15-what-each-document-says.md#rules-for-every-text) | software-engineer | specified |
+| [Pull request](../product/15-what-each-document-says.md#pull-request) | software-engineer | specified |
+| [Release notes](../product/15-what-each-document-says.md#release-notes) | software-engineer | specified |
+| [Handoff](../product/15-what-each-document-says.md#handoff) | software-engineer | specified |
+| [Verification and final review](../product/15-what-each-document-says.md#verification-and-final-review) | software-engineer | specified |
+| [Duties](../product/15-what-each-document-says.md#duties) | software-engineer | specified |
+| [Decision](../product/15-what-each-document-says.md#decision) | software-engineer | specified |
+| [Work order](../product/15-what-each-document-says.md#work-order) | software-engineer | specified |
+| [Planning pass](../product/15-what-each-document-says.md#planning-pass) | software-engineer | specified |
+| [Commit subject](../product/15-what-each-document-says.md#commit-subject) | software-engineer | specified |
+| [Code](../product/15-what-each-document-says.md#code) | software-engineer | specified |
+| [How a form changes](../product/15-what-each-document-says.md#how-a-form-changes) | software-engineer | specified |

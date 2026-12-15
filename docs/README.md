@@ -14,6 +14,7 @@ CONTRIBUTING.md    outbound licenses, DCO sign-offs, clean-room boundary, and re
 docs/product/      the blueprint: vision, principles, domain model,
                    architecture, interfaces, patterns, roadmap, execution guide,
                    publication compiler, audit/resilience map, IR compatibility,
+                   how work runs, what each document says,
                    the προτείνω first-party application thesis,
                    the candidate end-user workstream application,
                    and the five UIFA human roles

@@ -1,0 +1,23 @@
+You are the final reviewer of work order @ORDER@. The review is finished and passed. Your one remaining task is to fill this order's publication record, the file docs/final-reviews/@ORDER@/PUBLICATION.json. A command renders the pull request from it and adds the criteria, the gate run, the process cost and the command to run after the merge, so you write none of those and no Markdown.
+
+Everything you need is in this directory: the order, its evidence and decisions, the verifications, the final review with its JSON record, and the release notes. Work offline and run no repository script. Change no other file. When the record is written, stop.
+
+The record is one JSON object with exactly these fields, in this order. Every text is one line and one sentence. The number after a field is its greatest length in characters.
+
+title (90): what changed, as "<Verb> <thing>", with no full stop.
+before (200): what a person who uses the product saw or had before this order.
+now (200): what that person sees or has now. If they see no difference, say so.
+example (200): one real case from the record: the place, the input, and the exact value or text it gives.
+maintainer (200): what changed for a person who maintains the code, with the measured before and after.
+upgrade: a list of at most 3 {"what" (120), "do" (120)}. One item for each thing that stops working or must be done when a person takes this release. Empty when nothing is.
+check: a list of at most 5 {"what" (120), "how" (160)}. One item for each thing the reader must look at or decide before the merge, the most consequential first. Empty when nothing needs the reader's eye.
+changed: a list of at most 3 {"what" (120), "why" (120)}. One item for each change the final reviewer made.
+unchecked: a list of at most 5 {"what" (120), "risk" (120)}. One item for each thing the final review names as unread, unrun or inferred, the greatest risk first.
+open: a list of {"id", "what" (120), "reopens" (120)}. One item for each decision with a followup that is still open after the final review, in the order of their ids.
+
+Rules for every text:
+- It starts with its subject and is in the present tense. "before" is in the past tense. "how" and "do" are instructions that start with a verb.
+- It never says "I", "we" or "you".
+- It names a thing by the words its user knows. It explains a term the record invented, or leaves it out.
+- It gives a number from the record, as digits, where the record has one.
+- It says each fact once, in the field it belongs to, and adds no reason, history or judgment the field does not ask for.

@@ -56,18 +56,21 @@ Filed:
 | A handoff, a verification, a final review | `PhaseResult` v1 | The executor, the verifier or the reviewer, given to the lifecycle command | That command: the actor, the activation, the criteria, the evidence | WO-301. It deletes about 600 lines of readers of report Markdown |
 | The owner's acceptance of a worker cap for a planning dispatch | The existing acceptance event, scoped to the dispatch | The session, from a message of his that the host recorded | The hook and the worker helper, from one fold | WO-318 |
 | What the gate's record says of a tree | The gate producer's own check and run outcome | The gate | A read that builds nothing and starts nothing | WO-307 |
+| What a pull request and its release notes say | `PhaseResult` v2, whose final review carries `publication` | The reviewer | The completion command; a renderer writes both documents | WO-354 |
+| What a phase report and a decision say, and which duty of the role was not done | `PhaseResult` v3; the decision's own entry | The session that ends the phase | The completion command and the decision command; a renderer writes the report | WO-356 |
+| What an order and a planning pass say | `order-v1` and `planning-pass-v1` | The planner | The planning command, which checks that each anchor exists; a renderer writes both pages | WO-357 |
 
 Decided and not filed:
 
 | What is decided from it | The record | Draft | What files it |
 | --- | --- | --- | --- |
-| What an order promises and how each promise is proved | `OrderContract` v1, a file beside the order, written by the planner | WO-302, and WO-321, WO-322, WO-323 and WO-329 for its readers | An order written in the form of section 2 and read by the criteria review is still returned because its declaration was misread |
+| What an order promises and how each promise is proved | `OrderContract` v1, which lifecycle commands would read. The planner's record of an order is WO-357's, and its readers keep reading the rendered page | WO-302, and WO-321, WO-322, WO-323 and WO-329 for its readers | An order written in the form of section 2 and read by the criteria review is still returned because its declaration was misread |
 | Whether each control fails as predicted, before filing | A control receipt bound to the order and its fixture, from a reader who did not see the planner's answer | The rewrite of WO-295 | The order contract is filed; or, of five orders filed after the merge, two start with a control that the planner recorded as failing and that does not fail |
-| What a planning pass owed and whether it is done | `PlanningPass` v1, written by the planning command | WO-304 | A pass again closes with part of its own subject deferred |
+| What a planning pass owed and whether it is done | A seal that binds the pass's record to its check. The record itself is WO-357's | WO-304 | A pass again closes with part of its own subject deferred |
 | The sequence | Ordered groups and standings | WO-308 | The marked list loses, changes or wrongly pairs a live entry |
 | A follow-up | An entry of the existing register | WO-324 | A heading makes a false candidate or drops an accepted one |
 | A decision | The existing decision fields with an operation key | WO-309 | A decision is duplicated or attributed to the wrong order |
-| What a release publishes | The reviewed publication fields | WO-310 | Released content differs from the reviewed content |
+| What a release publishes | The digest that binds the released bytes to the reviewed fields. The fields are WO-354's | WO-310 | Released content differs from the reviewed content |
 | A release listing; a cleanup's outcome; a starter's provenance | One structured result each, from its producer | WO-325; WO-326; WO-328 | A printed row loses a release; an incomplete cleanup reads as settled; prose selects the wrong upstream revision |
 | A capability assessment; a beacon | An identified, dated assessment; the beacon's own observation | WO-311; WO-327 | The board or planning loses or conflates one |
 | What an installed kit equips and tells a role to read | The install manifest | WO-312 | An installation charges or omits the wrong read |
@@ -83,9 +86,11 @@ observation for each. A later order may carry a reader's replacement only when
 the measured deletion or the owner's saved act meets the filing test. Editing
 the same file is no reason.
 
-**What stays prose.** Reports, the reasons in a decision, an order's
-narrative, guides and role instructions. Three kinds of reading stay as they
-are. A check of what a person will receive reads the document itself: links,
+**What stays prose.** Guides, role instructions and the texts inside a form.
+[What each document says](15-what-each-document-says.md) gives every document
+a role writes its parts and each text its length. A check of a form counts
+fields and characters and reads no text for a fact. Three kinds of reading
+stay as they are. A check of what a person will receive reads the document itself: links,
 anchors, layout, the bytes of installed instructions, and the screens on what
 leaves the repository. What the owner types to a documented command is that
 command's input. The pinned Markdown parser stays for those, and for replaying
@@ -104,9 +109,9 @@ that delete more than they cost. It does not buy the full migration now,
 because that would be the same answer that slowed the line: more machinery. He
 files any of the rest by saying so, since the texts exist.
 
-**Stops.** The filed orders add four: `contribution-signoff` (WO-298),
-`judgment-bound` (WO-293), `record-input` (WO-300) and `finding-ground`
-(WO-301). Each refuses in core
+**Stops.** The filed orders add five: `contribution-signoff` (WO-298),
+`judgment-bound` (WO-293), `record-input` (WO-300), `finding-ground`
+(WO-301) and `code-standard` (WO-355). Each refuses in core
 and advises in an instance, and its owner sets it in the `stops` section of
 `dotln.config.json`. Section 3 says what the bound does to a drive.
 
@@ -135,6 +140,14 @@ one of three forms, and each has a control:
 A control must reach the observation it names. A setup that stops early, a
 case that was not selected and a command that does not exist yet show nothing.
 A control built on a planted fault passes on its clean arm first.
+
+**What a host writes is read as the host wrote it.** A criterion on rows,
+events or messages that come from a host takes recorded ones as its supported
+input, with their words replaced, and names the recording. Rows that a test
+composes come second. WO-318 passed its cases, a verification and a complete
+run on an order of rows that the host had written once in 968, and only its
+final review met the usual one
+([the finding](../final-reviews/WO-318/FINAL-001.md "Core evidence")).
 
 **A criterion's verdict is a function of the tree.** Run again on one tree,
 with the same inputs and limits, its command gives the same verdict, whoever
@@ -169,7 +182,8 @@ output.
 
 **From the merge:** the form, in the order template; the planner's runs; the
 criteria review. **From the merge of the pass of 2026-12-06:** the rule on a
-verdict and on live runs. **Not filed:** a filing check that refuses a formless
+verdict and on live runs. **From the merge of the pass of 2026-12-15:** the
+rule on what a host writes. **Not filed:** a filing check that refuses a formless
 criterion, and the blind prediction of each control as mechanism. WO-295, an
 open order, stays parked as it was filed.
 

@@ -218,10 +218,9 @@ gate.
 **Write-back duty:** `docs/product/07-execution-guide.md`, where it says
 what the reviewer does over a standing defect record (its two passages
 disagree at the base) and where it scopes `--keep-going`; `docs/KIT.md`,
-where it states that flag, the host scratchpad and the gate wait;
-`docs/work-orders/TEMPLATE.md`, the sentence on the heading's version.
-The release's Read before upgrading names row 18 for a root that edited
-its seeded convention.
+where it states that flag, the host scratchpad and the gate wait. The order
+template stays as it is, since WO-357 removes it. The release's Read before
+upgrading names row 18 for a root that edited its seeded convention.
 
 **Known issues and carry-ins:** WO-315 deletes the sentence beside row
 6's in the same rule. WO-307 rewrites the gate wait; whichever of the two
