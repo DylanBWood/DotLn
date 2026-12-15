@@ -93,9 +93,9 @@ texts and writes no Markdown.
   document check refuses a page that differs, so there is no second copy
   to drift.
 - **A form grows only on the operator's word.** In core the document check
-  compares the file with the last release's. A form with more parts, a
-  greater sum of its limits or a list that lost its limit fails, and the
-  finding names it. One thing admits it: an entry of a pass's rules block,
+  compares the file with the last release's, part by part. One more part, a
+  higher limit on any text or list, or a list that lost its limit fails, and
+  the finding names it. One thing admits it: an entry of a pass's rules block,
   added since that release, that names the page and the form's section. The
   plan check ties each entry to a recorded message of the operator's. A cut
   passes, and so does a form that release did not hold.
@@ -111,13 +111,14 @@ texts and writes no Markdown.
   every fault at once, each with its field and its limit, so that one
   correction is enough.
 - **`npm run release -- render WO-NNN` writes `PR.md`, `TARGET-PR.md` and
-  `RELEASE-NOTES.md`**, and `final-review-result pass` runs it. The criteria,
-  the gate run, the failed judgments, the command after the merge and the
-  meter come from the control log, the decisions and the gate row. A publish
-  compares the files with the record, the meter block left out, and refuses
-  a hand edit with the command that renders again. The fix is in the field.
+  `RELEASE-NOTES.md`** from the filed record, the control log, the decisions
+  and the gate rows. The reviewer runs it before the last document gate, which
+  judges the files like any others. `final-review-result pass` and the publish
+  write nothing: they compare the files with the record, the meter block left
+  out, and refuse a difference with the command that renders again.
 - **A target's pull request has the same form** without the four parts the
-  page names, which hold launchpad records that its outward check refuses.
+  page names, which hold launchpad records that its outward check refuses. The
+  two parts its publish adds, _Change_ and _Target checks_, are in its form.
 - **Nothing is left to copy.** The style profiles go: the module, its
   command, its scoring, the 19 files of examples, two gate rows, one stop and
   the sentences in the reviewer's and the planner's texts. A publish no
@@ -145,8 +146,8 @@ texts and writes no Markdown.
 **Execution plan:**
 
 1. Record the activation-base commit in the first decision. Before any
-   source changes, run criterion 1's rows 1 to 7, criterion 3's rows 1 and 2,
-   criterion 4's rows 1 and 3 and criterion 6's row 2 there and keep the
+   source changes, run criterion 1's rows 1 to 7, criterion 3's rows 1, 2 and
+   4, criterion 4's rows 1 and 3 and criterion 6's row 2 there and keep the
    outputs. If a control fails to show its named failure, record the output
    in a decision and in the standing file, end the dispatch without a handoff
    and return the order for amendment.
@@ -161,8 +162,8 @@ texts and writes no Markdown.
    review's record. `scripts/resume.mjs:2808`: the version in the event.
    Check: one case of criterion 1.
 5. `scripts/release.mjs`: `render`, and preparation's use of it at
-   `:4901-4923`. `scripts/resume.mjs` at `final-review-result`. Check: one
-   case of criterion 3.
+   `:4901-4923`. `scripts/resume.mjs` at `final-review-result`: the files
+   against the record. Check: one case of criterion 3.
 6. `scripts/worktree.mjs:1858-1859` and `scripts/release.mjs:1190-1225`: the
    files against the record. `scripts/release.mjs:2369-2388`: the close
    renders a body that has a record and treats an older one as today. Check:
@@ -174,9 +175,10 @@ texts and writes no Markdown.
 8. `packages/skeleton/src/loadouts/contributor.ts:442-443`, `:489` and
    `:1177`: the reviewer fills in the record's fields, and the planner's
    sentence on scoring goes; then `npm run sync`.
-9. `scripts/launchpad.mjs:320-333`: an export carries the page and the file.
-   Write back to the page, product 07, product 08 and the kit guide. Check:
-   criterion 6's row 2.
+9. `scripts/launchpad.mjs:320-333`: an export carries the page and the file,
+   so products 07, 08 and 14 link the page without `"Core evidence"`. Write
+   back to the page, product 07, product 08 and the kit guide. Check: criterion
+   6's row 2.
 10. Render this order's own publication from its record. Run the Evidence
     gate.
 
@@ -219,19 +221,24 @@ texts and writes no Markdown.
    planted fault that leaves out a part with no items, and row 4 under the
    one that lists met criteria alone.
 
-3. A passing final review leaves the rendered files. Supported input: a
-   fixture order at `final-review` with a filed record and no `PR.md`.
-   Command: `npm test -- --only release-preparation`.
+3. The rendered files stand before the gate that judges them, and the
+   completion changes none. Supported input: a fixture order at
+   `final-review` with a filed record that meets a criterion by
+   `npm run test:docs`, and no `PR.md`. Command:
+   `npm test -- --only release-preparation`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
-   | `final-review-result pass` for a launchpad order | `PR.md` opens with the record's title |
+   | `npm run release -- render WO-999` | `PR.md` opens with the record's title |
    | the same | `RELEASE-NOTES.md` has the five required sections |
-   | `npm run release -- render WO-999` run twice | the second run changes no byte |
+   | the same run twice | the second run changes no byte |
+   | `final-review-result pass` with no `PR.md` | the refusal holds `npm run release -- render WO-999` |
+   | `final-review-result pass` after the render and a passing document gate | the tree's hash after it is the one the gate's row holds, the control log left out |
 
-   Control: rows 1 and 2 fail at the base, which writes neither file
-   (`scripts/release.mjs:4908-4910`). Row 3 fails under the planted fault
-   that writes the time of the run into the body.
+   Control: rows 1, 2 and 4 fail at the base, which has no `render` and
+   records that pass (`scripts/release.mjs:4908-4910`). Row 3 fails under the
+   planted fault that writes the time of the run into the body, and row 5
+   under the one that adds the gate's row to the body at the completion.
 
 4. What is published is what the record renders to. Supported input: a
    fixture order after its pass. Commands: `npm test -- --only worktree`
@@ -241,7 +248,7 @@ texts and writes no Markdown.
    | --- | --- |
    | `PR.md` with one word changed by hand and committed, then the publish | it is refused, and the refusal holds `npm run release -- render WO-999` |
    | the same order rendered again and committed, then the publish | the recorded `gh pr create` holds the record's title |
-   | a target order's publish | the headings of the body sent to `gh` are the target form's |
+   | a target order's publish | the headings of the whole body sent to `gh` are the target form's, with _Change_ and _Target checks_ last |
 
    Control: rows 1 and 3 fail at the base, which publishes any body that has
    its shape (`scripts/worktree.mjs:1858-1859`). Row 2 fails under the planted
@@ -258,14 +265,16 @@ texts and writes no Markdown.
    | the page with one limit changed by hand | a finding names the page and _Pull request_ |
    | the file with one more part in the pull request's form | a finding names _Pull request_ |
    | the file with one limit raised by 10 | a finding names _Pull request_ |
+   | the file with `before` raised by 10 and `now` cut by 10 | a finding names `before` |
    | the file of row 2, and a pass document added since that release whose rules block names the page and _Pull request_ | no finding |
    | the file with one part fewer, and the page written from it | no finding |
    | the file with a form for one more document, and the page written from it | no finding |
 
    Control: run when the check is built. Row 1 fails under the planted fault
    that reads the file alone, rows 2 and 3 under the one that reads no
-   release, row 4 under the one that reads no rules block, and rows 5 and 6
-   under the one that refuses any difference.
+   release, row 4 under the one that compares sums, row 5 under the one that
+   reads no rules block, and rows 6 and 7 under the one that refuses any
+   difference.
 
 6. No program, role text or guide names a style profile, and the forms reach
    an instance. Supported input: the tree after the change. Commands:

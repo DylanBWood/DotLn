@@ -69,9 +69,12 @@ and the next planning pass answers it. No one invents a shape.
 | Process cost | The meter block, last | from the records |
 
 The pull request of a target leaves out _Still open_, _How it was judged_,
-_After the merge_ and Process cost, which name records of the launchpad. A
-target's draft, opened before any final review exists, has the five parts down
-to **For maintainers**.
+_After the merge_ and Process cost, which name records of the launchpad. Its
+publish adds _Change_, the files, and _Target checks_, the gate, as the last two.
+A target's draft, opened before any final review exists, has the five parts down
+to **For maintainers**. The pull request of a planning pass has those five, then
+_Check before you merge_ and _Not checked_, and last a link to the pass
+document.
 
 ## Release notes
 

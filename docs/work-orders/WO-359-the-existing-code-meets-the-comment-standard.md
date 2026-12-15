@@ -10,8 +10,9 @@ classification is assigned at activation under the standing opt-out
 default.
 **Judged base:** `b90d6a3e8`.
 **Cost:** No production line of code is added or removed. By today's counts
-it removes about 6,300 comments and cuts about 3,000 to one line. It removes
-the reason a reader can date and attribute a file by its comments.
+it removes about 6,300 comments and rewrites about 3,400 as one line that
+starts with its verb. It removes the reason a reader can date and attribute
+a file by its comments.
 **Nomination provenance:** The operator's message of 2026-12-15 (ignored
 capture SHA-256
 `ccd117c875809982887e0c4bd0d8a89480aecd4abe54c20ed9df94bfc491ba4c`): the
@@ -33,6 +34,7 @@ until someone changes them. In 460 source files and 247 test files
 | --- | --- |
 | one line at the top of a source file | 79 of 82 have more |
 | one line on an exported declaration | 1,294 of 1,714 have more |
+| a verb at its start | 1,646 of those 1,714 have none |
 | one line inside a function | 1,668 of 2,475 have more |
 | one comment in a function at most | 463 functions have more |
 | none on a declaration that is not exported | 1,108 have one |
@@ -95,16 +97,21 @@ until someone changes them. In 460 source files and 247 test files
    `npm test -- --only comment-labels`.
 
    This is a list frozen at `b90d6a3e8`: the files `commentFiles` returns
-   there (`scripts/lib/comment-labels.mjs:40`). The executor writes it before
-   the first edit, and files added since are read with it.
+   there (`scripts/lib/comment-labels.mjs:40`), without those that end in
+   `.sh`. The executor writes it before the first edit, and files added since
+   are read with it.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | the tree after the change | the check passes over every listed file |
    | one listed file restored from the base | the check names it |
+   | a shell file with a comment of two lines | the check passes |
+   | a shell file with a work order's number in a comment | the check names it |
 
    Control: row 1 fails at the base with the counts above. Row 2 is the
-   altered member.
+   altered member. Row 3 fails under the planted fault that judges every file
+   by the table. Row 4 holds at the base and fails under the one that leaves
+   shell files out of the check.
 
 2. No token but a comment changed. Supported input: each changed source file
    at the base and after. Command:

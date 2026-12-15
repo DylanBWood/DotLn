@@ -68115,6 +68115,14 @@
           "reopenWhen": "A blind reader names one of them as what gave a host away.",
           "targets": [],
           "at": "2026-12-15T19:59:05.698Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "declined",
+          "reason": "On twelve such counts the best cut names the host no better than always naming Codex, and a blind reader who sorted 15 of 16 functions named none of them. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "The count at the fifth release after WO-355, or a second blind reader, names one of them.",
+          "targets": [],
+          "at": "2026-12-15T21:42:37.488Z"
         }
       ]
     },
@@ -68203,7 +68211,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "How work runs now asks a criterion on host rows for recorded ones, and WO-318's scripts show how they are replayed. [the 2026-12-15 planning pass (docs/planning/passes/every-document-says-what-it-holds-2026-12-15.md)]",
+          "reopenWhen": "An order on what a host delivers returns on the shape of the host's rows.",
+          "targets": [],
+          "at": "2026-12-15T21:42:37.509Z"
+        }
+      ]
     }
   ]
 }

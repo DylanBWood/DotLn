@@ -2263,7 +2263,7 @@ captureDigest}` with an optional `class`, and the plan check reads that
    The worker answers first for each remedy of the last pass, an order or a
    recommendation: whether it held, broke, met no occasion or was not done,
    with the line or the commit that shows it. The pass writes those answers
-   as its [_Earlier fixes_](15-what-each-document-says.md#planning-pass),
+   as its [_Earlier fixes_](15-what-each-document-says.md#planning-pass "Core evidence"),
    beside the earlier orders on its own subject. For each class the worker
    reports and each change it recommends, the pass changes a document in the
    pass, files the change in an order, or declines it with what would show
@@ -4894,7 +4894,7 @@ and generated evidence, including fixtures, manifests and installed guidance.
   scratch repository, and teardown is never forced.
 - **Comments (WO-188).** Where a comment stands, how long it and a test title
   may be, and how a message reads is
-  [one table](15-what-each-document-says.md#code), which a check holds changed
+  [one table](15-what-each-document-says.md#code "Core evidence"), which a check holds changed
   lines to from WO-355's release. A comment says what the code does or why, in
   words a reader who has not seen the order understands; an order, report,
   finding or decision identifier never leads or replaces that explanation,
@@ -5306,7 +5306,7 @@ and generated evidence, including fixtures, manifests and installed guidance.
   titles, commit subjects, PR bodies, release notes, verification and
   final-review reports, checklists, receipts, and replies to the operator.
 
-  The same holds for shape: [What each document says](15-what-each-document-says.md)
+  The same holds for shape: [What each document says](15-what-each-document-says.md "Core evidence")
   gives every document a role writes its parts, what each part says and the
   most it holds, and a writer fills them in and adds none. The previous
   instance is never the source, no finished example is kept to copy, and a

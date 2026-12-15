@@ -43,7 +43,7 @@ kit can read.
   repositories recorded 715 completions: 434 from `claude-session-readback`
   and 281 from `codex-session-readback`. None was an attestation the kit
   could not have read itself.
-- **The actor is typed twice, and the two differ.** Of 93 completion
+- **The actor is typed twice, and the two differ.** Of 92 completion
   commands in this machine's Claude journals, two were refused because the
   actor in the report was not the one in the flags.
 - **The verdict is typed twice.** The record holds it, and the command
@@ -76,27 +76,26 @@ kit can read.
 - **A blank that stays is on a list with its reason.** The role texts'
   commands come from one table, `KIT_COMMANDS`, in which each blank names
   who fills it: the operator's words, the session's judgment, or a value
-  another command printed. A check refuses a command span in an emitted
-  role root that is not from the table, and a blank without a reason.
+  another command printed. A check refuses a command in an emitted role
+  root that is not from the table, and a blank without a reason.
 - **Alternatives not taken.**
   - _Drop the actor from the event._ It differs on what later readings
     need: the meter and every comparison of hosts read it. Reopen: no
     reader of the actor is left.
   - _The hook fills the flags in as the command runs._ It differs on
     reach: Codex has no tool-call hook. Reopen: Codex gains one.
-- **Trial.** The baseline is two refusals in 93 runs and 32 commands
+- **Trial.** The baseline is two refusals in 92 runs and 32 commands
   with a blank. The fifth release after this one counts both again.
 - The grounds for returning this order and the scope of re-verification
   are in [How work runs §3](../product/14-how-work-runs.md#3-what-ends-an-order).
 
 **Execution plan:**
 
-1. Record the activation-base commit in the first decision. Before any
-   source changes, run criterion 1's rows 1 and 2, criterion 2's row 1 and
-   criterion 3's row 1 at that base and keep the outputs. If a control
-   fails to show its named failure, record the output in a decision and in
-   the standing file, end the dispatch without a handoff and return the
-   order for amendment.
+1. Record the activation-base commit in the first decision, and criterion 1's
+   two host rows from a live session of each host. Before any source changes,
+   run criterion 1's rows 1 and 2, criterion 2's row 1 and criterion 3's row 1
+   and keep the outputs. If a control fails to show its named failure, record
+   it, end the dispatch without a handoff and return the order for amendment.
 2. `scripts/lib/harness-runtime.mjs:167-185`: `sessionActor`. Check: a
    case for each host, and one for each value that cannot be read.
 3. `scripts/resume.mjs:784-910`: the flags become optional together. Check:
@@ -114,7 +113,9 @@ kit can read.
 
 1. A completion command without flags records the session's own actor.
    Supported input: fixture orders whose phase is owed, with the host's
-   variables and records the rows name. Command:
+   variables the rows name, and `scripts/fixtures/session-actor/` (new): an
+   assistant row of a Claude Code transcript and a Codex thread's report as
+   the hosts wrote them in step 1, words and identifiers replaced. Command:
    `npm test -- --only resume`.
 
    | Given (one input) | Then (one observable) |
@@ -130,18 +131,21 @@ kit can read.
    the planted fault that ignores given flags.
 
 2. A judgment command takes the verdict and leaves the actor to the event.
-   Supported input: a fixture order at `ready-to-verify` with a filed
-   record. Command: `npm test -- --only resume`.
+   Supported input: a fixture order that `npm run resume -- verify` has opened
+   (phase `verifying`), with a filed record. Command:
+   `npm test -- --only resume`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | `verification-result` with no verdict and a record that says `fail` | the event's verdict is `fail` |
-   | `verification-result pass` and a record that says `fail` | the command is refused and no event is recorded |
+   | `verification-result pass` and a record that says `fail` | the refusal names the two verdicts |
+   | the same | the order's log has no new event |
    | a record with no `actor` field | the event is recorded |
-   | a record whose `actor` names another model than the session's | the command is refused |
+   | a record whose `actor` names another model than the session's | the refusal names the two models |
+   | the same | the order's log has no new event |
 
-   Control: rows 1 and 3 fail at the base (`scripts/resume.mjs:813-814`,
-   `scripts/lib/phase-result.mjs:335`). Rows 2 and 4 hold at the base
+   Control: rows 1 and 4 fail at the base (`scripts/resume.mjs:813-814`,
+   `scripts/lib/phase-result.mjs:335`). Rows 2, 3, 5 and 6 hold at the base
    and fail under the planted fault that reads neither field.
 
 3. No command in an emitted role text holds a blank without a listed
@@ -149,19 +153,23 @@ kit can read.
    `npm test -- --only harness-fixtures`.
 
    This is an invariant held by construction. The choke point is
-   `KIT_COMMANDS`; the prohibited raw operation is a command span written
-   in a role text. The check reads every code span of the fourteen roots
-   that begins with `node scripts/`, `npm run`, `npm test`, `git` or `gh`.
+   `KIT_COMMANDS`; the prohibited raw operation is a command written in a role
+   text. The check reads the whole text of the fourteen roots, code spans and
+   sentences alike: each `npm run`, each `npm test` and each `node` before a
+   path to a script, whatever variables stand before it; and each code span
+   that begins with `git` or `gh`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | the roots this repository emits | the check passes |
-   | a role text with the added span `npm run resume -- waive <x>` | the check names that span |
+   | a role text with the added span `npm run resume -- waive <x>` | the check names that command |
+   | the same command in a sentence, with no code span | the check names it |
+   | the added span `DOTLN_LAUNCHPAD=/a node /a/scripts/resume.mjs waive <x>` | the check names it |
    | a table row whose blank has no reason | the check names that row |
 
    Control: run when the check is built. Given the fourteen roots as they
    stood at the base, the check names each command that is not from the
-   table. Rows 2 and 3 are planted bypasses.
+   table. Rows 2 to 5 are planted bypasses.
 
 4. Write-backs land in the affected product documents and in
    `docs/evidence/WO-358/decisions.md`; the decisions index is refreshed.

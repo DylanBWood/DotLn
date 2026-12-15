@@ -74,9 +74,12 @@ was not done.
   with its evidence, or not done with the reason. An unanswered duty is
   refused by its number. A duty that was not done is no refusal: the report
   shows it and the operator judges.
-- **The completion command writes the Markdown** beside the record, at the
-  allocated path, before it binds the record's bytes. The session writes
-  none. The report's digest is the rendered file's.
+- **`npm run resume -- report <record>` writes the Markdown** beside the
+  record, at the allocated path, before the phase's last document gate, which
+  judges it like any document. The session writes none. The completion command
+  writes nothing: it renders again, refuses a difference with that command,
+  and binds both files. A criterion the document gate meets names the gate's
+  command, since its row comes later.
 - **A decision is its JSON.** `npm run plan -- decide WO-NNN <file>` appends
   a validated entry under its heading, with the number the kit allocates, and
   writes the file formatted. It fills `dispatch` from the phrase the session's
@@ -115,8 +118,8 @@ was not done.
    Check: criterion 2.
 3. `scripts/lib/phase-result.mjs:17-133` and `:318-560`: the third version,
    its fields and their refusals. Check: criterion 1.
-4. `scripts/resume.mjs` at the four completion commands: render, then bind.
-   Check: criterion 2.
+4. `scripts/resume.mjs`: `report`, and the comparison at the four completion
+   commands. Check: criterion 2.
 5. `scripts/lib/meta.mjs:328-457` and `scripts/refute-plan.mjs`: `decide`,
    its number, its `dispatch` and its validator. Check: criterion 3.
 6. `packages/skeleton/src/loadouts/contributor.ts`: the record in place of
@@ -146,20 +149,24 @@ was not done.
    unanswered, and row 5 under the one that asks every dispatch for the third
    version.
 
-2. The completion command writes the report, and two reports have the same
-   parts. Supported input: fixture records whose texts share no word.
-   Command: `npm test -- --only resume`.
+2. The report is written from its record before the gate that judges it, and
+   two reports have the same parts. Supported input: fixture records whose
+   texts share no word and whose last criterion is met by
+   `npm run test:docs`. Command: `npm test -- --only resume`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
-   | `verification-result` with a filed record and no report at the allocated path | the report exists there |
+   | `npm run resume -- report` with a filed record | the report exists at the allocated path |
    | two passing verifications | their reports have equal heading lists |
    | a final review with one duty not done | the report's row for that duty says `not done` and the reason |
+   | the report, then a passing document gate, then `verification-result` | the event is recorded |
+   | a report changed by hand before the completion | the refusal holds `npm run resume -- report` |
    | a report changed by hand after the completion | the next read refuses it by its digest |
 
-   Control: rows 1 to 3 fail at the base, which refuses a completion whose
-   report is absent. Row 4 holds at the base and fails under the planted
-   fault that binds the record alone.
+   Control: rows 1 to 3 fail at the base, which has no such command. Row 4
+   fails under the planted fault that adds the gate's row to the report at the
+   completion, and row 5 under the one that compares nothing. Row 6 holds at
+   the base and fails under the one that binds the record alone.
 
 3. `decide` files one decision in its form. Supported input: a fixture order
    with two decisions. Command: `npm test -- --only plan-refutation`.

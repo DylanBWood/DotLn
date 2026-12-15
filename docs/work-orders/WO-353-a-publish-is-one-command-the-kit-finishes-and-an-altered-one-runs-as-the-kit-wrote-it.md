@@ -50,7 +50,7 @@ a publish.
   planner's texts (`packages/skeleton/src/loadouts/contributor.ts:444` and
   `:492`).
 - **Sessions add to the command.** In the Claude journals on this machine
-  the publish helpers ran 57 times. 31 of those runs, 54 in 100, had
+  the publish helpers ran 56 times. 30 of those runs, 54 in 100, had
   something added: a redirect, a pipe to `tail` or `cut`, a variable, or
   another command after it. All 26 bare runs were admitted
   ([the count](../planning/passes/archive/every-document-says-what-it-holds-2026-12-15/README.md)).
@@ -93,6 +93,12 @@ a publish.
   open with. A derived branch is the kind the title's gitmoji stands for
   and the order file's name without its number, for example
   `feat/scene-lives-of-their-own`.
+- **A target order's command runs from either checkout.** It names the script
+  by the launchpad's absolute path, and nothing stands before it. Today the
+  kit prints `DOTLN_LAUNCHPAD=…` first (`scripts/resume.mjs:1598-1610`), which
+  its own hook reads as a near miss. The script finds its launchpad by its
+  own place (`scripts/lib/config.mjs:1512-1525`), and the hook resolves the
+  path.
 - **Every text of the kit that names a publish takes it from there.** A
   refusal ends with the command that answers it, its `--confirm-terms` digest
   filled in.
@@ -132,21 +138,21 @@ a publish.
   - _The hook refuses an altered publish and names the bare one._ It
     differs on cost: one more turn each time, and it is a new stop. Reopen:
     the host stops applying `updatedInput`.
-- **Trial.** The baseline is 31 altered of 57, one denied, 24 minutes
-  idle. The fifth release after this one counts again: publishes the host
-  denied, and turns that ended on one. Reversal: remove the hook's answer;
-  the finished command stands without it.
+- **Trial.** The baseline is 30 altered of 56, one denied, and one turn that
+  ended on it and waited 24 minutes. The fifth release after this one runs
+  the same count. Reversal: remove the hook's answer; the finished command
+  stands without it.
 - The grounds for returning this order and the scope of re-verification
   are in [How work runs §3](../product/14-how-work-runs.md#3-what-ends-an-order).
 
 **Execution plan:**
 
-1. Record the activation-base commit in the first decision. Before any
-   source changes, run criterion 1's rows 1 and 2, criterion 3's row 1, and
-   rows 1 and 2 of criteria 4 and 6 there and keep the outputs. If a control
-   fails to show its named failure, record the output in a decision and in
-   the standing file, end the dispatch without a handoff and return the
-   order for amendment.
+1. Record the activation-base commit in the first decision, and criterion 4's
+   payload from a live Claude Code session. Before any source changes, run
+   criterion 1's rows 1 and 2, criterion 3's rows 1 and 2, and rows 1 and 2 of
+   criteria 4 and 6 and keep the outputs. If a control fails to show its named
+   failure, record it, end the dispatch without a handoff and return the order
+   for amendment.
 2. `scripts/lib/publish-command.mjs`: the table above as data, the reader
    of what is next, the title from the heading and the derived branch.
    Check: a case per row of the table.
@@ -164,8 +170,10 @@ a publish.
    finished command and the shared sentence; then `npm run sync`. Replace
    WO-298's and WO-343's cases for the old sentence. Check: criterion 6.
 8. Write back to product 07, the kit guide and the playbook.
-9. Run `DOTLN_LIVE_HARNESS=1 node scripts/operator-turn-episode.mjs` once
-   and report what each row showed. Run the Evidence gate.
+9. In a disposable starter with a recording `gh`, have one live Claude
+   session publish with a pipe added. Report what the host did with the
+   command the hook returned, and whether the turn went on. Run the Evidence
+   gate.
 
 **Acceptance criteria (all required)**
 
@@ -205,21 +213,27 @@ a publish.
 
 3. The kit's printed next step holds the finished command. Supported
    input: fixture orders at the named point. Commands:
-   `npm test -- --only resume` (rows 1 and 2) and
-   `npm test -- --only harness-fixtures` (row 3).
+   `npm test -- --only resume` (rows 1 and 2),
+   `npm test -- --only target-worktree` (row 3) and
+   `npm test -- --only harness-fixtures` (row 4).
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | `final-review-result pass` for a launchpad order WO-999 | one line of its output is `node scripts/worktree.mjs publish WO-999` |
-   | `final-review-result pass` for a target order | its output holds no `<` |
+   | `final-review-result pass` for a target order WO-999, run in the target's checkout | one line of its output is `node`, the fixture launchpad's absolute `scripts/worktree.mjs` and `publish WO-999` |
+   | that line, run in the target's checkout against the recording `gh` | the pushed branch is the target's |
    | a drive's `awaiting-publish` stop for WO-999 | one line of it is `node scripts/worktree.mjs publish WO-999` |
 
-   Control: the three rows fail at the base
+   Control: rows 1, 2 and 4 fail at the base
    (`scripts/resume.mjs:2949-2950`, `scripts/lib/drive-route.mjs:75-79`).
+   Row 3 fails under the planted fault that prints the relative path.
 
 4. Claude's hook returns the kit's command for an altered publish or
-   release close. Supported input: a PreToolUse payload for a Bash call in
-   a fixture where the bare command is legal. Command:
+   release close. Supported input:
+   `scripts/fixtures/hook-input/altered-publish.json` (new), the PreToolUse
+   payload Claude Code sent for a publish with a pipe added, recorded in step
+   1 with its paths and identifiers replaced. Each row changes its command or
+   its `timeout`, in a fixture where the bare command is legal. Command:
    `npm test -- --only harness-fixtures`.
 
    | Given (one input) | Then (one observable) |

@@ -35,6 +35,7 @@ const counts = {
   "exported declarations": 0,
   "exported declarations with no comment": 0,
   "exported declarations with more than one line": 0,
+  "exported declarations whose comment starts with a verb in s": 0,
   "other declarations with a comment": 0,
   "comments inside functions": 0,
   "comments inside functions of more than one line": 0,
@@ -111,9 +112,11 @@ function countSource(tree, source) {
     if (exported && !block) add("exported declarations with no comment");
     if (!block || placed.has(block)) return;
     placed.add(block);
-    if (!exported) add("other declarations with a comment");
-    else if (proseLines(block.text) > 1)
+    if (!exported) return add("other declarations with a comment");
+    if (proseLines(block.text) > 1)
       add("exported declarations with more than one line");
+    if (/^\W*(?!This|Its)[A-Z][a-z]+s\b/u.test(block.text))
+      add("exported declarations whose comment starts with a verb in s");
   });
   const bodies = bodiesOf(tree);
   for (const block of blocks.filter((item) => !placed.has(item))) {

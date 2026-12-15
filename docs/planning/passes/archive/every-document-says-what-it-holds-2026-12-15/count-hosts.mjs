@@ -11,10 +11,15 @@ import {
 } from "../../../../../packages/skeleton/src/source-reading.mjs";
 
 const USAGE =
-  "usage: node count-hosts.mjs <repository> [--since YYYY-MM-DD] | --publishes [--since YYYY-MM-DD]";
+  "usage: node count-hosts.mjs <repository> [--since YYYY-MM-DD] | --commands [--since YYYY-MM-DD]";
 const PUBLISH =
   /^(?:node scripts\/(?:worktree|refute-plan)\.mjs publish|node scripts\/launchpad\.mjs update --publish|npm run (?:worktree|plan) (?:--silent )?-- publish)\b/u;
+const COMPLETION =
+  /^(?:\w+=\S* )*(?:node (?:Q|(?:\S*\/)?scripts\/resume\.mjs)|npm run (?:--silent |-s )?resume (?:--silent |-s )?--) (?:implementation-ready|repair-complete|verification-result|final-review-result)\b/u;
+const DENIAL = /denied by the Claude Code auto mode/u;
 const HEREDOC = /<<-?\s*['"]?(\w+)['"]?[\s\S]*?\n\1\b/gu;
+const NOUN_PHRASE =
+  /^\W*(?:The|An?|Every|Each|One|All|No|What|Whether|How|Where|When|If|This|These|Its|Only|True|Null)\b/u;
 const TEST_CALL = new Set(["test", "it"]);
 const ARRAY_CALL =
   /^(?:map|filter|reduce|flatMap|some|every|find|forEach|sort)$/u;
@@ -242,7 +247,7 @@ function codeRow(root, commit) {
   const row = {
     ...{ code: 0, comment: 0, blank: 0, titles: [], per100: {} },
     ...{ functionLines: [], parameters: [], names: [], errors: [] },
-    messages: [],
+    ...{ messages: [], openings: [] },
   };
   const files = [...addedLines(root, commit)].filter(([, set]) => set.size);
   const inputs = files.map(([path]) => ({
@@ -260,6 +265,9 @@ function codeRow(root, commit) {
       const own = /^\s*(?:\/\/|\/\*)/u.test(lines[first - 1]);
       for (let at = first; own && at <= tree.line(end - 1); at++)
         commented.add(at);
+      if (!own || !added.has(first)) continue;
+      if (/^\s*export\b/u.test(lines[tree.line(end - 1)] ?? ""))
+        row.openings.push(NOUN_PHRASE.test(source.slice(start, end)) ? 100 : 0);
     }
     for (const at of added) {
       if (commented.has(at)) row.comment++;
@@ -324,6 +332,11 @@ function codeRows(root, orders) {
     const per100 = (count) => (100 * (count ?? 0)) / row.code;
     add("comment lines per 100 of code", per100(row.comment));
     if (row.titles.length) add("words in a test title", median(row.titles));
+    if (row.openings.length)
+      add(
+        "comments on exported declarations that open with a noun phrase, of 100",
+        mean(row.openings),
+      );
     add("other: blank lines per 100 of code", per100(row.blank));
     for (const name of Object.keys(PER_100))
       add(`other: ${name} per 100 of code`, per100(row.per100[name]));
@@ -383,40 +396,111 @@ function printRows(rows) {
   }
 }
 
-function printPublishes(since) {
+function partsOf(row) {
+  const content = row?.message?.content;
+  return Array.isArray(content) ? content : [];
+}
+
+function commandOf(part) {
+  if (part.name !== "Bash") return "";
+  return (part.input?.command ?? "")
+    .replace(HEREDOC, "")
+    .replace(/'[^']*'|"[^"]*"/gu, "Q")
+    .trim();
+}
+
+function stepsOf(part) {
+  return commandOf(part)
+    .split(/&&|\|\||[;|\n]/u)
+    .map((step) => step.trim());
+}
+
+function publishForm(part) {
+  const steps = stepsOf(part);
+  if (!steps.some((step) => PUBLISH.test(step))) return null;
+  return steps.length === 1 && !/[<>]/u.test(commandOf(part))
+    ? "bare"
+    : "altered";
+}
+
+function answerTo(rows, id) {
+  const part = rows
+    .flatMap(partsOf)
+    .find(({ tool_use_id: answered }) => answered === id);
+  return JSON.stringify(part ?? null);
+}
+
+function isMessage(row) {
+  return (
+    row.type === "user" &&
+    !row.isMeta &&
+    row.origin?.kind !== "task-notification" &&
+    partsOf(row)[0]?.type !== "tool_result"
+  );
+}
+
+function idleAfterDenial(rows, id) {
+  if (!DENIAL.test(answerTo(rows, id))) return null;
+  const at = rows.findIndex((row) =>
+    partsOf(row).some((part) => part.tool_use_id === id),
+  );
+  const later = rows.slice(at + 1);
+  const next = later.findIndex(isMessage);
+  const turn = next === -1 ? later : later.slice(0, next);
+  const end = turn.at(-1);
+  if (end?.message?.stop_reason !== "end_turn") return 0;
+  if (turn.flatMap(partsOf).some(publishForm)) return 0;
+  if (next === -1) return Infinity;
+  const wait = Date.parse(later[next].timestamp) - Date.parse(end.timestamp);
+  return wait / 60_000;
+}
+
+function printCommands(since) {
   const base = join(homedir(), ".claude/projects");
-  const count = { bare: 0, altered: 0 };
-  const seen = new Set();
+  const runs = new Map();
+  const completions = new Map();
   for (const folder of readdirSync(base).filter((name) => /DotLn/u.test(name)))
     for (const name of readdirSync(join(base, folder))) {
       if (!name.endsWith(".jsonl")) continue;
-      const text = readFileSync(join(base, folder, name), "utf8");
-      for (const line of text.split("\n")) {
-        if (!line.includes('"tool_use"') || !line.includes("publish")) continue;
-        const row = JSON.parse(line);
-        if ((row.timestamp ?? "") < since) continue;
-        for (const part of row.message?.content ?? []) {
-          if (part.name !== "Bash" || !part.input?.command) continue;
-          if (seen.has(part.id)) continue;
-          const command = part.input.command
-            .replace(HEREDOC, "")
-            .replace(/'[^']*'|"[^"]*"/gu, "Q")
-            .trim();
-          const steps = command.split(/&&|\|\||[;|\n]/u).map((s) => s.trim());
-          if (!steps.some((step) => PUBLISH.test(step))) continue;
-          const bare = steps.length === 1 && !/[<>]/u.test(command);
-          seen.add(part.id);
-          count[bare ? "bare" : "altered"]++;
+      const rows = readFileSync(join(base, folder, name), "utf8")
+        .split("\n")
+        .map(parsed)
+        .filter((row) => ["assistant", "user"].includes(row?.type));
+      for (const row of rows.filter(({ timestamp }) => timestamp >= since))
+        for (const part of partsOf(row)) {
+          const form = publishForm(part);
+          if (form && !runs.has(part.id))
+            runs.set(part.id, { form, idle: idleAfterDenial(rows, part.id) });
+          if (stepsOf(part).some((step) => COMPLETION.test(step)))
+            completions.set(part.id, answerTo(rows, part.id));
         }
-      }
     }
-  console.log(`publish commands: ${count.bare} bare, ${count.altered} altered`);
+  const all = [...runs.values()];
+  const denied = all.filter(({ idle }) => idle !== null);
+  const waits = denied.map(({ idle }) => idle).filter((idle) => idle > 0);
+  const answers = [...completions.values()];
+  const count = (form, of) => of.filter((run) => run.form === form).length;
+  const mismatched = answers.filter((row) =>
+    row.includes("actor header does not match"),
+  ).length;
+  console.log(
+    `publish commands: ${count("bare", all)} bare, ${count("altered", all)} altered`,
+  );
+  console.log(
+    `denied by the host: ${count("bare", denied)} bare, ${count("altered", denied)} altered`,
+  );
+  console.log(
+    `turns that ended on a denial: ${waits.length}, minutes until the next message: ${waits.map((wait) => wait.toFixed(0)).join(", ") || "none"}`,
+  );
+  console.log(
+    `completion commands: ${answers.length}, refused over the actor: ${mismatched}`,
+  );
 }
 
 const [first, ...rest] = process.argv.slice(2);
 const since = rest[0] === "--since" ? rest[1] : "";
 if (!first || (rest.length && !since)) throw new Error(USAGE);
-if (first === "--publishes") printPublishes(since);
+if (first === "--commands") printCommands(since);
 else {
   const root = resolve(first);
   const orders = ordersOf(root, since);

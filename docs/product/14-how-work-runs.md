@@ -87,7 +87,7 @@ the measured deletion or the owner's saved act meets the filing test. Editing
 the same file is no reason.
 
 **What stays prose.** Guides, role instructions and the texts inside a form.
-[What each document says](15-what-each-document-says.md) gives every document
+[What each document says](15-what-each-document-says.md "Core evidence") gives every document
 a role writes its parts and each text its length. A check of a form counts
 fields and characters and reads no text for a fact. Three kinds of reading
 stay as they are. A check of what a person will receive reads the document itself: links,

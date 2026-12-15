@@ -15,8 +15,9 @@
   the turn. The command had only a pipe added to it.
 - The answer is one file of forms. The kit writes every heading, and the model
   fills in short texts with limits.
-- Given such a form, both models wrote the same pull request parts and the same
-  open follow-ups, in 612 and 556 words.
+- Given such a form, both models wrote the same parts of a pull request, in 612
+  and 556 words. Given the code standard, each wrote five one-line comments, and
+  23 and 22 tests.
 - Seven orders carry this, WO-353 to WO-359. Until each is released, its part
   of the page of forms is filled in by hand.
 - A form grows only on the operator's word, and no finished example is kept to
@@ -61,6 +62,7 @@ host: 45 by Claude and 128 by Codex. Since November, 17 and 18.
 | --- | --- | --- | --- | --- |
 | Comment lines for each 100 of code | 8.8 and 1.8 | 166 of 173 | 15.3 and 2.9 | 35 of 35 |
 | Words in a test title | 16.8 and 12.0 | 148 of 166 | 21 and 11 | 29 of 34 |
+| Comments on exported declarations that open with a noun phrase, of 100 | 67 and 17 | 114 of 146 | 78 and 25 | 23 of 28 |
 | The best of twelve other counts | 6.4 and 6.2 | 130 of 173 | 8 and 10 | 24 of 35 |
 | Naming the commoner host each time | | 128 of 173 | | 18 of 35 |
 
@@ -99,11 +101,13 @@ Both models wrote the same small module with its tests under a standard.
 | The standard for a comment | Codex: code, comment lines, tests | Claude: code, comment lines, tests |
 | --- | --- | --- |
 | One sentence, two at most | 108, 8, 15 | 79, 14, 26 |
-| One sentence on one line | 101, 5, 23 | No file after 20 minutes |
+| One sentence on one line | 101, 5, 23 | 95, 5, 22 |
 
 Under the first standard Claude wrote two sentences on every exported function
-and Codex on one of three, so the page now asks for one line. The titles of all
-64 tests in the three modules kept the limit of 12 words.
+and Codex on one of three, so the page now asks for one line. Under that one
+each wrote five comments of one line. The titles of all 86 tests in the four
+modules kept the limit of 12 words. Claude's first run of the second standard
+wrote no file in its 20 minutes; the one counted took 33, and Codex's 4.
 
 ### A blind reader
 
@@ -131,11 +135,13 @@ the fifth release after WO-355.
 
 | What | Count |
 | --- | --- |
-| Publish commands run by Claude sessions on this machine | 57 |
+| Publish commands run by Claude sessions on this machine | 56 |
 | Typed as the kit writes them | 26, all admitted |
-| With something added, mostly a pipe or a redirect | 31, one denied |
+| With something added, mostly a pipe or a redirect | 30, one denied |
 | Minutes the instance's session then sat idle | 24 |
-| Completion commands refused because the actor was typed twice and differed | 2 of 93 |
+| Completion commands refused because the actor was typed twice and differed | 2 of 92 |
+
+The host keeps about 30 days of transcripts, so a later count reads other days.
 
 The denied one is WO-048's draft of 2026-12-14. The host's rule admits the bare
 command and no altered one. The session then did what the kit told it: a
@@ -149,6 +155,9 @@ purpose by WO-343).
 - Codex verifiers fail orders more often than Claude's: 80 of 157 judgments
   against 112 of 284.
 - The role texts are the same bytes on both hosts.
+- Given a fixed brief and a fixed form for its report, Codex reviewed this
+  pass's orders in 13 minutes. It names 89 files it read, and its 16 findings
+  all held.
 - In core's last eighteen orders the one Codex final review took 45 steps and
   the others 76 to 667.
 - Astra 6.3 reasons less between steps than Astra 6 did at the same setting:
@@ -175,9 +184,16 @@ gate's time, which is WO-346's subject, and ten it could not measure: its
 probes ran out of their own time or need the slow form. No GitHub issue is
 open in the three repositories.
 
-The register has 2,006 rows. This pass added five and disposed twelve: three
-declined, five deferred with what reopens them, and four taken by WO-353,
+The register has 2,007 rows. This pass added six and disposed thirteen: three
+declined, six deferred with what reopens them, and four taken by WO-353,
 WO-354 and WO-355. The three rows WO-318 left open are among the deferred.
+
+The condition of one earlier decision occurred here. The count over the whole
+history stopped once with `EBADF`, in the channel TypeScript keeps to its
+parser, and the rerun passed. WO-287-D072 of 2026-11-18 asked to file that
+fault when it came back. About 7,000 quick starts of the reader and eight
+repeats of the count did not show it again, so its cause is unknown. WO-355
+makes a failed start once more.
 
 ## Earlier fixes
 
@@ -195,7 +211,7 @@ order changed still works; _broke_, that what it was for came back.
 | WO-227 | Heading first, process cost last | Held | #91 has that shape and 134 words |
 | WO-235 | The contract is read before the last example | Broke | Where no contract speaks, the writer chooses |
 | WO-238 | Kinds of document and their readers | Held | It does not say what each holds |
-| WO-246, WO-257 | Rules that admit the publish commands | Held | 31 of 57 commands had something added, which the rules do not admit |
+| WO-246, WO-257 | Rules that admit the publish commands | Held | 30 of 56 commands had something added, which the rules do not admit |
 | WO-298 | A declined publish ends the turn | Broke | It kept the instance idle for 24 minutes |
 | WO-301 | A record of each phase's verdict and evidence | Held | The report beside it stays in the writer's own form |
 | WO-343 | One spelling of the publish | Broke | The verifier's text never had it, and the rule on a declined one was kept |
@@ -230,7 +246,7 @@ found since:
 | [WO-355](../../work-orders/WO-355-code-has-one-standard-and-a-check-holds-every-changed-line-to-it.md) | One standard for comments, test titles, messages and joined strings, checked on changed lines in core and in a target | The four things that show the author of code |
 | [WO-356](../../work-orders/WO-356-the-phase-reports-and-the-decisions-are-rendered-from-their-records.md) | Handoffs, verifications, final reviews and decisions are filled in and rendered. A duty left undone shows | It extends WO-354's forms |
 | [WO-357](../../work-orders/WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md) | Work orders and pass documents are rendered from records that show their evidence | It extends WO-354's forms |
-| [WO-358](../../work-orders/WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md) | A phase ends with one short command. A command that keeps a blank is on a list with its reason | Two refusals in 93 runs, and 32 commands with a blank |
+| [WO-358](../../work-orders/WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md) | A phase ends with one short command. A command that keeps a blank is on a list with its reason | Two refusals in 92 runs, and 32 commands with a blank |
 | [WO-359](../../work-orders/WO-359-the-existing-code-meets-the-comment-standard.md) | The existing code's comments meet the standard, with every other token unchanged | After WO-346, while no other order is open. The operator can drop it |
 
 Until each is released, its form is filled in by hand from
@@ -267,6 +283,13 @@ request has these parts, in this order, whoever writes it:
   after the merge, and the process cost last.
 - A target's pull request leaves out Still open, the judgments, the command and
   the cost. Copy none of this from an earlier pull request.
+
+FROM NOW ON, until you take the release that carries WO-355, in code you add:
+- One comment of one line, starting with its verb ("Returns", "Holds"), at the
+  top of a file and above each exported declaration. None above any other
+  declaration and none in a test file.
+- A test title is one sentence of at most 12 words. A refusal's message has at
+  most 20. No string is joined with +.
 
 FILED IN CORE. Mark each answered when you take the release that carries it.
 - 2026-12-14, WO-048, the draft publish the host refused: WO-353. Core's hook
@@ -310,6 +333,13 @@ request has these parts, in this order, whoever writes it:
   after the merge, and the process cost last.
 - A target's pull request leaves out Still open, the judgments, the command and
   the cost. Copy none of this from an earlier pull request.
+
+FROM NOW ON, until you take the release that carries WO-355, in code you add:
+- One comment of one line, starting with its verb ("Returns", "Holds"), at the
+  top of a file and above each exported declaration. None above any other
+  declaration and none in a test file.
+- A test title is one sentence of at most 12 words. A refusal's message has at
+  most 20. No string is joined with +.
 ```
 
 ## Declined
@@ -394,7 +424,7 @@ request has these parts, in this order, whoever writes it:
 | The planner's duty | Done |
 | --- | --- |
 | 1. Each message of the operator's is answered | Done. The criteria review read both captures against this pass |
-| 2. Each claim about the code has its line or output | Done. 67 references to a file and its lines, each found at `b90d6a3e8` |
+| 2. Each claim about the code has its line or output | Done. 72 references to a file and its lines, each found at `b90d6a3e8` |
 | 3. Each earlier fix has a verdict | Done, in _Earlier fixes_ |
 | 4. Each failure, condition, follow-up and instance entry has a disposition | Done, in _Readings_, _Answers for the instances_ and _Declined_ |
 | 5. Each control that can run ran | Done at `b90d6a3e8` for those that need no fixture order. The others run in each order's first step |
@@ -405,9 +435,9 @@ request has these parts, in this order, whoever writes it:
 
 | Check | Result |
 | --- | --- |
-| The seven orders against their form | None over a limit; 1,126 to 3,205 words |
+| The seven orders against their form | None over a limit; 1,243 to 3,350 words |
 | The controls at the base | 15 rows over WO-353 to WO-358, each with the fault its order names ([the script](archive/every-document-says-what-it-holds-2026-12-15/controls-at-base.mjs)) |
-| The criteria review | @REVIEW@ |
+| The criteria review | Codex, `gpt-6.2-sol` at `max`, 0 h 13 min: 16 findings, 15 of them blocking. All held when checked, and all are taken: 13 in the seven orders, the others in the pages' links, the register and the counting script |
 | Private terms | @TERMS@ |
 | The document gate | @GATE@ |
 | Workers | @WORKERS@ |

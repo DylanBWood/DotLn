@@ -72,11 +72,18 @@ filed it opens with a short answer to what was asked.
   `docs/work-orders/TEMPLATE.md` goes.
 - **`planning-pass-v1` is the record of the pass**: `asked`, with each thing
   the dispatch asked and the answer or the order that answers it;
-  `readings`, `fixes`, `orders`, `declined`, `duties` and `validation`.
-  `fixes` says of each earlier remedy whether it held.
+  `readings`, `fixes`, `orders`, `declined`, `duties`, `validation` and the
+  parts of the pass's pull request. `fixes` says of each earlier remedy
+  whether it held.
   `npm run plan -- document` renders the pass document and, at the fixed path
-  the publish reads, the body of its pull request. An entry of `asked` with
-  no answer is named by `npm run plan -- check`.
+  the publish reads, the body of its pull request under `# :memo: ` and the
+  record's title.
+- **No message goes unanswered.** Each entry of `asked` names the journal row
+  of the message it comes from, as a recorded rule does
+  (`scripts/lib/planning-document.mjs:165-219`). `npm run plan -- check` reads
+  the operator's messages since each session's `planning:` dispatch and names
+  each that no entry names, and each entry with no answer. A message marked
+  `conversation only:` needs none.
 - **`plan start` writes the record's empty form** in place of the skeleton.
   The red-tag and recorded-rule blocks keep their markers and their readers.
 - **`plan refute` tells the parent of a stale cost table.** It already
@@ -104,7 +111,7 @@ filed it opens with a short answer to what was asked.
 **Execution plan:**
 
 1. Record the activation-base commit in the first decision. Before any
-   source changes, run criterion 3's rows 1 and 3 there and keep the
+   source changes, run criterion 3's rows 1 and 4 there and keep the
    outputs. If a control fails to show its named failure, record the output
    in a decision and in the standing file, end the dispatch without a
    handoff and return the order for amendment.
@@ -114,9 +121,10 @@ filed it opens with a short answer to what was asked.
 3. `scripts/refute-plan.mjs:385-420`: `order` and `document`, with the
    anchor check through `git cat-file` at the judged base. Check:
    criterion 1.
-4. `scripts/lib/planning-document.mjs:41-69`: the empty record; and the
-   steps `plan refute` prints to the parent. Remove the template and its line
-   in `docs/README.md:86`. Check: criterion 3.
+4. `scripts/lib/planning-document.mjs:41-69`: the empty record, and `asked`
+   against the journal; and the steps `plan refute` prints to the parent.
+   Remove the template and its line in `docs/README.md:86`. Check: criterion
+   3.
 5. Render three filed orders from records written for them, one planned by
    Codex, and compare the index's reading of both texts. Check: criterion 2.
 6. `packages/skeleton/src/loadouts/contributor.ts:471-492`: the planner fills
@@ -155,28 +163,31 @@ filed it opens with a short answer to what was asked.
    | the same | its header fields equal the filed order's |
    | two fixture records whose texts share no word | their orders have equal heading lists |
 
-   Control: rows 1 and 2 fail under the planted fault that renders a
-   criterion's first paragraph on two paragraphs; row 3 under the one that
-   leaves out an empty part.
+   Control: row 1 fails under the planted fault that renders a criterion's
+   first paragraph as two, row 2 under the one that leaves out the Depends on
+   field, and row 3 under the one that leaves out an empty part.
 
-3. A pass says what it did with each thing it was asked. Supported input: a
-   fixture pass opened with `plan start`. Command:
+3. A pass says what it did with each thing it was asked, and publishes that.
+   Supported input: a fixture pass opened with `plan start`, with two
+   operator messages in its session's journal and a recording `gh`. Command:
    `npm test -- --only plan-refutation`.
 
    | Given (one input) | Then (one observable) |
    | --- | --- |
    | `npm run plan -- start fixture` | the pass's record exists with an empty `asked` |
-   | a record with one `asked` entry that has no answer, and `npm run plan -- check` | the output names that entry |
+   | a record whose one `asked` entry names the first message, and `npm run plan -- check` | the output names the second message's time |
+   | a record with one `asked` entry that has no answer, and the same command | the output names that entry |
    | a committed pass whose cost table is stale, and `npm run plan -- refute` | the first printed step holds `npm run meta -- --plan-cost` |
    | a complete record, and `npm run plan -- document` | the pass document's first part is _Answer_ |
-   | the same | the body of the pull request opens with the pass's title |
+   | the same, then the publish | the recorded `gh pr create` holds `:memo: ` and the record's title |
 
-   Control: rows 1 and 3 fail at the base: `plan start` writes eleven
+   Control: rows 1 and 4 fail at the base: `plan start` writes eleven
    headings (`scripts/lib/planning-document.mjs:41-69`), and the stale table
    is named to the refuter alone (`scripts/lib/plan-subject.mjs:1037`). Run
-   when the commands are built, row 2 fails under the planted fault that
-   reads no `answer`, and rows 4 and 5 under the one that renders the parts in
-   the order the record holds them.
+   when the commands are built, row 2 fails under the planted fault that reads
+   the entries alone, row 3 under the one that reads no `answer`, row 5 under
+   the one that renders the parts in the record's own order, and row 6 under
+   the one that renders the title without its gitmoji.
 
 4. Write-backs land in the affected product documents and in
    `docs/evidence/WO-357/decisions.md`; the decisions index is refreshed.

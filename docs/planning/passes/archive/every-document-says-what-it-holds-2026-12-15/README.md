@@ -5,7 +5,7 @@ so that the fifth release after WO-353 can count the same things again.
 
 | File | What it is |
 | --- | --- |
-| [count-hosts.mjs](count-hosts.mjs) | Medians by host, from a repository's own control log and history: words in each document, comment lines for each 100 lines of code, words in a test title and twelve other counts of code. With `--publishes`, the publish commands in this machine's Claude transcripts, bare and altered |
+| [count-hosts.mjs](count-hosts.mjs) | Medians by host, from a repository's own control log and history: words in each document, comment lines for each 100 lines of code, words in a test title and twelve other counts of code. With `--commands`, the publish and completion commands in this machine's Claude transcripts: typed bare or altered, denied or refused, and how long a turn that ended on a denial waited |
 | [count-comments.mjs](count-comments.mjs) | How today's comments meet the standard for code, by kind |
 | [controls-at-base.mjs](controls-at-base.mjs) | The controls of WO-353 to WO-358 that need no fixture order |
 | [form.txt](form.txt) | The task given to both models for the form test, in its second version |
@@ -14,7 +14,7 @@ so that the fifth release after WO-353 can count the same things again.
 
 ```sh
 node docs/planning/passes/archive/every-document-says-what-it-holds-2026-12-15/count-hosts.mjs . --since 2026-11-01
-node docs/planning/passes/archive/every-document-says-what-it-holds-2026-12-15/count-hosts.mjs --publishes
+node docs/planning/passes/archive/every-document-says-what-it-holds-2026-12-15/count-hosts.mjs --commands
 node docs/planning/passes/archive/every-document-says-what-it-holds-2026-12-15/controls-at-base.mjs
 ```
 

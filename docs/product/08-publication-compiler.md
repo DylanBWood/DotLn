@@ -245,7 +245,7 @@ publication equivalent of DotLn's mechanics inspector.
 
 ## PRs and commits
 
-[What each document says](15-what-each-document-says.md#pull-request) gives a
+[What each document says](15-what-each-document-says.md#pull-request "Core evidence") gives a
 pull request, its release notes and a commit subject their parts, what each
 part says and the most it holds. Where this section says otherwise, that page
 stands: it gives a title a limit of 90 characters after the gitmoji, where the
