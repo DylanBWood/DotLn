@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-318",
+  "id": "VER-002",
+  "verdict": "pass",
+  "subject": {
+    "tree": "e9b941a7288e9f58be34c3ed798b10b425984473",
+    "codeIdentity": "b6be5b09b4d749abde9c94945220193d076b933909a96ba4ad8ec5ea0ca41d44"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.346",
+    "model": "claude-opus-5-5",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 281770,
+    "handoff": 16547055,
+    "source": "claude-transcript-message-usage, dispatch scope, readings on 2026-12-14 at 15:27:21 UTC and 15:43:31 UTC, before the document gate and the completion"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The native admission and helper admission cases in scripts/test-dispatch-bound.mjs passed alone at this subject. The generated PreToolUse hook admitted launch 21 under 23 (count 20 to 21). The helper launcher was called once at 21 and zero times at 24, refused at count 23, cap 23. Re-entry read count 20 with one re-task and cap 23. Unlimited read null. A shared invocation ID charged one use. The unattributed remainder stayed unknown.",
+        "ver-001/run-plants.mjs on a fresh scratch copy whose four judged files match repair-recheck.json: the five clean controls passed, then plants 1.3 to 1.7 failed at recovered uses, launcher at 24, unlimited grant, same invocation and unknown remainder.",
+        "ver-001/probe-role.mjs V1 passed: a grant through the installed Claude prompt hook, then re-entry from a second Claude session at count 2 and cap 23, and count 3 after one more launch. The base controls run against main, still 75aaa41fb, and VER-001's replay of them stands.",
+        "The repair's opening paths passed alone: startup after another role, startup preserves another open pass, retry before the switch, attached reads use only the original journal and re-entry checks all origins. ver-002/probe-repair.mjs R1: a second planner session retried an opening the first stranded before branch creation and opened a bound pass."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The owner and scope, Codex attribution, cutoff, publication, publication after a torn append, publication after a missing newline, overlapping recordings and command remedies cases passed alone. Repeats and two concurrent recordings left one event. The budgets digest stayed 1774d00e. Another branch or a later planner holding the acceptance read 20. Publication, cutoff and cancellation ended the pass. A worker's or the Codex subagent's copy added no event.",
+        "Plants 2.1 to 2.7 failed at one acceptance, unchanged budgets, foreign acceptance, the expected refusal after publication and after cancellation, expired grant and worker return.",
+        "ver-002/probe-repair.mjs R3: with a damaged line in the planner's journal from before the opening, the cap stayed 20, and the grant, re-entry and plan cancel refused. Publication succeeded, recorded its row and ended the pass."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "On a planning branch with no planning dispatch, the planning accept-overrun and plan cancel refusals name plan start <slug> --resume, which then finds no dispatch; each refusal must name a remedy that applies (D016)."
+    }
+  ],
+  "unread": [
+    "The repair review's request bundle (repair-2/round-3-combined.requests). I read its findings and the executor's dispositions in D014 and D015.",
+    "The first execution's nine round reports, read in VER-001 and unchanged since.",
+    "Generated surfaces, not read line by line: the .claude/hooks bundles, the harness manifest, the console's expected selfhost outputs, package-lock.json and the projections. The repair changed no bundle or package.",
+    "The evidence editions under docs/evidence/WO-318 (authority, artifact-identity, verification/001, feedback-001), beyond their headers.",
+    "The Copilot host and live Claude Code or Codex planner sessions. Every probe is a fixture."
+  ],
+  "report": "docs/verifications/WO-318/VER-002.md"
+}

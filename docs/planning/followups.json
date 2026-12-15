@@ -65971,6 +65971,14 @@
           "reopenWhen": "A first request cannot be replaced, a review worker reports harness drift from inside its pinned input as a finding, or an order next edits the recorder.",
           "targets": [],
           "at": "2026-12-13T19:23:47.942Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Condition occurred: WO-318 edited scripts/lib/review-worker.mjs, where the helper that charges its own launch now takes the session and the invocation from its caller. It changed none of the four points. The refusal 'this round already has a different prepared request' still names no remedy there or in scripts/lib/review-record.mjs, and scripts/worker.mjs and scripts/lib/review-record.mjs are not in the change. The final review wrote no source byte. [WO-318's final review (docs/final-reviews/WO-318/FINAL-002.md)]",
+          "reopenWhen": "A first request cannot be replaced, a review worker reports harness drift from inside its pinned input as a finding, or an order next edits the recorder.",
+          "targets": [],
+          "at": "2026-12-15T00:05:22.331Z"
         }
       ]
     },
@@ -67854,6 +67862,133 @@
           "reopenWhen": "After WO-307's release a correction records a gate started by the bare command where a read was meant.",
           "targets": [],
           "at": "2026-12-13T20:09:37.025Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-f4f055013b6856e0",
+      "key": "decision:docs/evidence/WO-318/decisions.md#wo-318-d013",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "250cceb328431b774ebe3aef51737a89edd25f6f8edc57ef76b68ed2740adc79",
+          "ref": "docs/evidence/WO-318/decisions.md#return-the-order-plan-start-refuses-a-session-with-an-earlier-role",
+          "title": "WO-318-D013: Repair F1: plan start <slug> on clean main opens the pass in every session main admitted. A session whose recorded role is not planner either takes the planning binding without erasing…",
+          "summary": "{ \"id\": \"WO-318-D013\", \"date\": \"2026-12-14\", \"dispatch\": \"resume: verify (WO-318 VER-001 findings)\", \"decision\": \"Fail VER-001 on one regression against main and board four follow-ups in the order's declared surfaces. Criteria 1 and 2 are met. Every row, the twelve recorded plants and both base controls reproduced. plan start <slug> on clean main now refuses a Claude Code session whose harness role came from an earlier documented phrase, where main opened the pass.\", \"evidence\": [ \"ver-001/probe-role.mjs F1: a session typed resume: status or resume: release close, then planning: next pass. The installed prompt hook kept the role executor or release-close and told the session it resolved role",
+          "missing": false
+        },
+        {
+          "hash": "f31da8febef66eab8c3dd21b7f073f98b25a6a05e44b1274eb068b7e94f391b2",
+          "ref": "docs/evidence/WO-318/decisions.md#return-the-order-plan-start-refuses-a-session-with-an-earlier-role",
+          "title": "WO-318-D013: Repair F1: plan start <slug> on clean main opens the pass in every session main admitted. A session whose recorded role is not planner either takes the planning binding without erasing…",
+          "summary": "{ \"id\": \"WO-318-D013\", \"date\": \"2026-12-14\", \"dispatch\": \"resume: verify (WO-318 VER-001 findings)\", \"decision\": \"Fail VER-001 on one regression against main and board four follow-ups in the order's declared surfaces. Criteria 1 and 2 are met. Every row, the twelve recorded plants and both base controls reproduced. plan start <slug> on clean main now refuses a Claude Code session whose harness role came from an earlier documented phrase, where main opened the pass.\", \"evidence\": [ \"ver-001/probe-role.mjs F1: a session typed resume: status or resume: release close, then planning: next pass. The installed prompt hook kept the role executor or release-close and told the session it resolved role",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "WO-318-D014 addresses VER-001 F1 through F5. The kept command probes and planning-cap tests cover earlier roles, torn publication records, retry before branch creation, command remedies and reading only the attached origin.",
+          "reopenWhen": "A supported planning command strands a pass, borrows a different grant or scans unrelated journals on worker admission.",
+          "targets": [],
+          "at": "2026-12-14T06:58:03.085Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-6d8cbd8e95720684",
+      "key": "decision:docs/evidence/WO-318/decisions.md#wo-318-d016",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "c41b4b2088a98d5025d2e42ec5316715e034e7da95016824e211dbd89bec8d04",
+          "ref": "docs/evidence/WO-318/decisions.md#pass-ver-002-the-repair-retires-the-regression-board-the-unbound-passs-remedy",
+          "title": "WO-318-D016: Name a remedy that applies to each planning refusal: on a planning branch with no planning dispatch, the planning accept-overrun and plan cancel refusals say the branch has no dispatch…",
+          "summary": "{ \"id\": \"WO-318-D016\", \"date\": \"2026-12-14\", \"dispatch\": \"resume: verify (WO-318 VER-002 findings)\", \"decision\": \"Pass VER-002. The kept reproduction of VER-001 F1 now passes, both criteria are met at code identity b6be5b09b4d7, and the repair's new paths hold on the inputs tried. Board one follow-up in the declared surfaces: on a planning branch that has no planning dispatch, the planning accept-overrun and plan cancel refusals name re-entry, which cannot apply there.\", \"evidence\": [ \"ver-001/probe-role.mjs, the kept F1 reproduction: after resume: status (role executor) and after resume: release close (role release-close), planning: next pass then plan start next exited 0 and selected plann",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Left open by WO-318's final review. The second repair changed changePlan only to pass the runtime to the grant, so the refusals on an unbound planning branch still name re-entry, which finds no dispatch there (VER-003; docs/evidence/WO-318/ver-002/probe-repair.mjs R2 and R3 pass as written). It breaks no criterion and no behavior main had, and the review wrote no source byte. The next planning pass allocates or declines it. [WO-318's final review (docs/final-reviews/WO-318/FINAL-002.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-15T00:05:22.367Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-a5413dc52084e18f",
+      "key": "decision:docs/evidence/WO-318/decisions.md#wo-318-d017",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "f5d89b908d3609b807c3a5534dceb20d65212c2cdfcc1aa0436ab042055606ae",
+          "ref": "docs/evidence/WO-318/decisions.md#return-the-order-a-grant-typed-in-a-live-claude-code-session-is-refused",
+          "title": "WO-318-D017: Repair F1: an owner's grant message typed in a live Claude Code planner session is recorded once. The reproduction case of docs/evidence/WO-318/final-001/probe-live-order.mjs passes…",
+          "summary": "{ \"id\": \"WO-318-D017\", \"date\": \"2026-12-14\", \"dispatch\": \"resume: final review (WO-318 FINAL-001 findings)\", \"decision\": \"Fail FINAL-001 on one blocking finding and return the order. Criterion 1 is met. Criterion 2 is unmet: Claude Code runs the prompt hook before it writes a typed message to its transcript, so the installed hook journals the owner's grant message as unattributed, and accept-overrun subagentCap --planning then refuses it although the host's transcript holds his row when the command runs. No acceptance is recorded and the cap stays 20, so in a live Claude Code planner session the owner's accepted cap cannot reach the native hook.\", \"evidence\": [ \"final-001/probe-live-order.mj",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "WO-318's repair delivered it (WO-318-D018, WO-318-D019). The kept reproduction of docs/evidence/WO-318/final-001/probe-live-order.mjs passes beside its control at code identity be36b780fac7, VER-003 and FINAL-002 judged criterion 2 met, and the kit guide and product 07 describe the repaired route. [WO-318's final review (docs/final-reviews/WO-318/FINAL-002.md)]",
+          "reopenWhen": "The host writes a typed row before its prompt hook runs, names a command mode on an enqueue again, or a supported grant message cannot be confirmed after delivery.",
+          "targets": [],
+          "at": "2026-12-15T00:05:22.349Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-989be46d8b4d24cd",
+      "key": "decision:docs/evidence/WO-318/decisions.md#wo-318-d020",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "af81410c4e4cffca46a0f472c158f146c4b038c036459420dd7689e190c39810",
+          "ref": "docs/evidence/WO-318/decisions.md#pass-ver-003-a-grant-typed-in-the-live-order-is-recorded-board-the-scan-start-case",
+          "title": "WO-318-D020: Make a case show where the delivery scan starts: in scripts/test-dispatch-bound.mjs, after the hook in the 'WO-318 planning cap typed grant after the hook' case or a new case, let the…",
+          "summary": "{ \"id\": \"WO-318-D020\", \"date\": \"2026-12-14\", \"dispatch\": \"resume: verify (WO-318 VER-003 findings)\", \"decision\": \"Pass VER-003. FINAL-001's kept reproduction now passes beside its control, the row order this session observed on the live Claude Code host reaches the repaired check, and both criteria are met at code identity be36b780fac7. Board one follow-up in the declared test surface: the suite's case for an older copy of the grant refuses it only while no row follows the hook, so no case shows where the delivery scan starts.\", \"evidence\": [ \"final-001/probe-live-order.mjs, alone under the bounded wrapper: the reproduction (hook, then the typed row) exited 0 with one DispatchBoundAccepted a",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Left open by WO-318's final review. No case of scripts/test-dispatch-bound.mjs fails when the delivery scan starts before the hook's extent, though the candidate itself holds the rule (docs/evidence/WO-318/ver-003/probe-delivery.mjs V3-5). A test edit makes a new code identity and owes a complete run, so the review did not make it. The next planning pass allocates or declines it. [WO-318's final review (docs/final-reviews/WO-318/FINAL-002.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-15T00:05:22.381Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b50d8f7900cd6b6e",
+      "key": "decision:docs/evidence/WO-318/decisions.md#wo-318-d021",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "39fe680a695b603539f42647c44dbfb790133354bf0f08763eecf444403a7c04",
+          "ref": "docs/evidence/WO-318/decisions.md#pass-final-002-the-repaired-grant-holds-on-recorded-sessions-board-the-owner-mark",
+          "title": "WO-318-D021: Require the host's owner mark where the host writes one: planningOwnerRow (packages/skeleton/src/harness-host.ts) reads attachment.origin on a queued command and admits a row that…",
+          "summary": "{ \"id\": \"WO-318-D021\", \"date\": \"2026-12-14\", \"dispatch\": \"resume: final review (WO-318 FINAL-002 findings)\", \"decision\": \"Pass FINAL-002. Both criteria are met at code identity be36b780fac7. Integration took in nothing, because main is still 75aaa41fb. The kept reproductions of both earlier blocking findings pass. The repaired delivery check, asked about every prompt nine recorded Claude Code sessions' hooks journaled, at the extents they journaled, confirms each prompt the owner typed or queued and no task notification. Board one follow-up: the owner check reads no origin on a queued command, so it also confirms another session's delivery, which two other guards keep from becoming a grant. ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "open",
+          "reason": "Boarded at WO-318's final review. The owner check reads no origin on a queued command, so it confirms another session's delivery as it does the owner's (docs/evidence/WO-318/final-002/probe-owner-mark.mjs O2). The hook's attribution of the hand-back envelope and the grant grammar keep such a row from becoming a grant on the rows the host writes. No order covers it yet. [WO-318's final review (docs/final-reviews/WO-318/FINAL-002.md)]",
+          "reopenWhen": null,
+          "targets": [],
+          "at": "2026-12-15T00:05:22.396Z"
         }
       ]
     }

@@ -1,0 +1,51 @@
+{
+  "adapter": "helper",
+  "branch": "planning/2030-01-02-fixture",
+  "accepted": {
+    "type": "DispatchBoundAccepted",
+    "phase": "planner",
+    "metric": "subagentCap",
+    "ceiling": 23,
+    "branch": "planning/2030-01-02-fixture",
+    "phaseBoundary": "none:none:-1",
+    "startedAt": "2026-12-14T00:57:13.621Z"
+  },
+  "budgetDigest": "96d39f79c158fb590f262908a0fdde96761f74e49442811b6d70a199fa5c06f2",
+  "before": {
+    "count": 20,
+    "cap": 20,
+    "remaining": 0,
+    "countKind": "exact-observed",
+    "unresolvedAdmissions": 19,
+    "unlinkedChildren": 0,
+    "uncountedRemainder": "unknown",
+    "launched": 19,
+    "launchedByHost": {
+      "claude": 19,
+      "codex": 0,
+      "unattributed": 0
+    },
+    "retasked": 1
+  },
+  "command": "npm run worker -- review --kind criteria --host codex --subject planning",
+  "calls": 0,
+  "exit": 2,
+  "stdout": "> worker\n> node scripts/worker.mjs review --kind criteria --host codex --subject planning\n\nDOTLN_SUBAGENT_CAP_REFUSED: count 20, cap 20; docs/control/budgets.json subagentCap, or the cap accepted for this dispatch, would be exceeded. Every launch, re-task and kit launch counts one use; batch the remaining work into fewer uses. The operator can state a larger cap for this dispatch in ordinary language; record it with npm run resume -- accept-overrun subagentCap --ceiling <n|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>, and never by editing the budgets file. This is stop worker-cap, which protects the worker uses one spawning session may make. Its level is this root's owner's to set: \"stops\": { \"worker-cap\": \"advise\" } in dotln.config.json, then node scripts/harness.mjs emit; a session changes it only when its owner asks.",
+  "stderr": "",
+  "after": {
+    "count": 20,
+    "cap": 20,
+    "remaining": 0,
+    "countKind": "exact-observed",
+    "unresolvedAdmissions": 19,
+    "unlinkedChildren": 0,
+    "uncountedRemainder": "unknown",
+    "launched": 19,
+    "launchedByHost": {
+      "claude": 19,
+      "codex": 0,
+      "unattributed": 0
+    },
+    "retasked": 1
+  }
+}

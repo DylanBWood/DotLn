@@ -1545,6 +1545,12 @@ fold validates each event's shape; the route judges its legality.
   No surface computes standing from a fresh anchor, zero consumption or an exceeded
   verdict from that error (WO-234 D013, D018). The meter records stops, acceptances and
   the next same-order event with its delay for planning.
+- `npm run resume -- accept-overrun subagentCap --planning --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>`
+  records the owner's grant in the original planning dispatch journal.
+  It requires an open pass and an attributed owner message in the attached
+  planner session. It selects no work order. See the
+  [planning pass instructions](#operator-opened-planning-pass).
+
 - `npm run resume -- waive <criterion> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>`
   appends `CriterionWaived` in `verifying`, `needs-fix`, `held`, `repairing`,
   `verified` or `final-review`. The capture is an ignored, untracked file under
@@ -2005,14 +2011,56 @@ for one episode, not the whole workstream. Each pass that consumed a review is l
 
 Preconditions and inputs:
 
-1. Run on the clean main checkout. Between work orders is the normal case; an
-   active order is context, never a scope fence, exactly as in ideation mode.
-   Run `npm run plan -- start <slug>` before the first planning write. It
-   requires clean main and creates `planning/YYYY-MM-DD-<slug>` through the
-   classified command path; unknown tool effects are advisory and host permissions decide. It also
-   returns the first bounded page of the public follow-up register. A stale
-   register refuses entry before creating the branch; refresh it with
-   `npm run meta` and include that document update in the preceding checkpoint.
+1. Start on clean `main`. Most passes run between orders. An active order
+   supplies context and leaves the scope of planning open, as in ideation.
+   Before the first planning write, run `npm run plan -- start <slug>`.
+   It creates `planning/YYYY-MM-DD-<slug>` through the classified command
+   path and returns the first page of the public follow-up register. Host
+   permissions decide unknown tool effects, which are advisory. A stale
+   register stops startup before branch creation. Refresh it with
+   `npm run meta` and include that update in the preceding checkpoint.
+
+   Use a fresh planner session to open a pass that may need a higher
+   worker cap or re-entry. A session that retains an earlier role, even
+   from `resume: status`, can still open the branch. It keeps its previous
+   observations and uses the configured cap. The same applies if the
+   planner is still bound to a different open pass. Neither case creates
+   a new dispatch to resume. [Session and recovery rules](../evidence/WO-318/decisions.md#wo-318-d014 "Core evidence").
+
+   The opening command accepts `--cutoff` followed by a future UTC timestamp
+   ending in `Z`. If startup stopped before creating the branch and
+   `main` is clean, retry the opening command. If the branch exists,
+   continue the bound pass in a planner session in the original checkout
+   on that branch. Run `npm run plan -- start <slug> --resume` to attach
+   to the one open dispatch and skip startup work. Check the original
+   count and remaining uses with `node scripts/harness.mjs usage <session>`.
+
+   The owner can [grant a higher worker cap](../KIT.md#a-planning-pass-that-needs-more-workers)
+   for this dispatch. Use the planning form of `accept-overrun` in the
+   attached session with the owner's exact message in ignored intake.
+   The host's message record establishes the owner, and the actor flags
+   identify the recorder.
+
+   In Claude Code, a prompt can precede its delivery. For each matching
+   prompt the grant command checks the host's evidence separately. A
+   pending repeat cannot hide an earlier confirmed grant. For a prompt
+   the hook could not attribute, the command checks that submission in
+   the same transcript. It compares all typed text, including text beside
+   attachments. The hook observation stays as recorded.
+
+   A direct prompt needs its own user delivery. An enqueue without a
+   command mode must await a matching user delivery or a queued command
+   in prompt mode. Earlier queued deliveries in that batch can precede
+   the grant. A worker copy, a system notice or text from before the
+   submission supplies no authority. If confirmation fails, retry after
+   delivery or have the owner type the grant again in the attached session.
+   [Delivery evidence](../evidence/WO-318/decisions.md#wo-318-d018 "Core evidence")
+   and [matching rules](../evidence/WO-318/decisions.md#wo-318-d019 "Core evidence").
+
+   Re-entry carries the ceiling and the count.
+   Successful `plan publish`, the cutoff or `npm run plan -- cancel <slug>`
+   ends the grant. A later pass reads its own policy.
+   [Planning dispatch decision](../evidence/WO-318/decisions.md#wo-318-d004 "Core evidence").
 2. Read `npm run plan -- failures`; route each failed report's cause in the pass.
    Its `pairedRounds` table counts, for every order whose header declares a
    paired first round and whose decisions record that round's findings, what

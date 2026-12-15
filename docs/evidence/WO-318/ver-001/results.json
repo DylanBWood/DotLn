@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "verification": "VER-001",
+  "workOrder": "WO-318",
+  "subjectCodeIdentity": "0d786809df4f9f56aa260b14d8f6b2d4ed8c6024d904b1bc77e50a433ca1bb01",
+  "mainSource": "copy of the main checkout at 75aaa41fb4805891ccfe6d611e1b8dc26bd1810a (main-copy.zsh)",
+  "orderCases": {
+    "command": "node scripts/harness.mjs bounded -- node --test --test-name-pattern '^WO-318 planning cap <case>$' scripts/test-dispatch-bound.mjs",
+    "cases": [
+      {
+        "case": "WO-318 planning cap native admission",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap helper admission",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap owner and scope",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap Codex attribution",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap cutoff",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap publication",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap overlapping recordings",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap live writer",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap durable opening",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap interrupted switch",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "case": "WO-318 planning cap qualified directions",
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "plants": {
+    "command": "node docs/evidence/WO-318/ver-001/run-plants.mjs <candidate copy> <worktree>",
+    "clean": [
+      {
+        "case": "native admission",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      },
+      {
+        "case": "helper admission",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      },
+      {
+        "case": "owner and scope",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      },
+      {
+        "case": "publication",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      },
+      {
+        "case": "cutoff",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      }
+    ],
+    "plants": [
+      {
+        "row": "1.3",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: recovered uses"
+      },
+      {
+        "row": "1.4",
+        "case": "helper admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: launcher at 24"
+      },
+      {
+        "row": "1.5",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: unlimited grant"
+      },
+      {
+        "row": "1.6",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: same invocation"
+      },
+      {
+        "row": "1.7",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: unknown remainder"
+      },
+      {
+        "row": "2.1",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: one acceptance"
+      },
+      {
+        "row": "2.2",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: unchanged budgets"
+      },
+      {
+        "row": "2.3",
+        "case": "owner and scope",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: foreign acceptance"
+      },
+      {
+        "row": "2.4",
+        "case": "publication",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /planning dispatch ended/"
+      },
+      {
+        "row": "2.5",
+        "case": "cutoff",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: expired grant"
+      },
+      {
+        "row": "2.6",
+        "case": "owner and scope",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /planning dispatch ended/"
+      },
+      {
+        "row": "2.7",
+        "case": "owner and scope",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: worker return"
+      }
+    ]
+  },
+  "baseControlsOnMain": {
+    "command": "PROBE_SOURCE=<main copy> node scripts/harness.mjs bounded -- node --test --test-name-pattern '^WO-318 planning cap base <native|helper>$' <scratch>/base-controls.mjs",
+    "driverChange": "the retained driver docs/evidence/WO-318/base-controls.mjs with its source line reading process.env.PROBE_SOURCE ?? process.cwd()",
+    "native": {
+      "tally": {
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      "refusal": "DOTLN_SUBAGENT_CAP_REFUSED: count 20, cap 20",
+      "helperCalls": null
+    },
+    "helper": {
+      "tally": {
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0
+      },
+      "refusal": "DOTLN_SUBAGENT_CAP_REFUSED: count 20, cap 20",
+      "helperCalls": 0
+    }
+  },
+  "probes": {
+    "candidate": {
+      "F1 control": {
+        "tally": {
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0
+        },
+        "observations": [
+          {
+            "case": "F1 control",
+            "status": 0,
+            "branch": "planning/2026-12-14-next"
+          }
+        ]
+      },
+      "F1 reproduction": {
+        "tally": {
+          "pass": 0,
+          "fail": 2,
+          "skipped": 0
+        },
+        "observations": [
+          {
+            "case": "F1 reproduction",
+            "first": "resume: status",
+            "role": "executor",
+            "toldPlanner": true,
+            "status": 1,
+            "branch": "main",
+            "refusal": "plan start requires a planner session"
+          },
+          {
+            "case": "F1 reproduction",
+            "first": "resume: release close",
+            "role": "release-close",
+            "toldPlanner": true,
+            "status": 1,
+            "branch": "main",
+            "refusal": "plan start requires a planner session"
+          }
+        ]
+      },
+      "V1": {
+        "tally": {
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0
+        },
+        "observations": [
+          {
+            "case": "V1",
+            "accept": "Recorded DispatchBoundAccepted for planning/2026-12-14-next subagentCap=23.",
+            "before": {
+              "count": 2,
+              "cap": 23
+            },
+            "admitted": "allow",
+            "after": {
+              "count": 3,
+              "cap": 23
+            }
+          }
+        ]
+      },
+      "F2": {
+        "tally": {
+          "pass": 0,
+          "fail": 1,
+          "skipped": 0
+        },
+        "observations": [
+          {
+            "case": "F2",
+            "status": 1,
+            "last": "missing or ambiguous planning dispatch boundary"
+          }
+        ]
+      },
+      "F3": {
+        "tally": {
+          "pass": 0,
+          "fail": 1,
+          "skipped": 0
+        },
+        "observations": [
+          {
+            "case": "F3",
+            "branch": "main",
+            "retry": {
+              "status": 1,
+              "last": "planning dispatch already open"
+            },
+            "resume": {
+              "status": 1,
+              "last": "use plan start <slug> --resume or plan cancel <slug> on its original planning branch"
+            },
+            "cancel": {
+              "status": 1,
+              "last": "use plan start <slug> --resume or plan cancel <slug> on its original planning branch"
+            }
+          }
+        ]
+      },
+      "F4": {
+        "tally": {
+          "pass": 0,
+          "fail": 1,
+          "skipped": 0
+        },
+        "observations": [
+          {
+            "case": "F4",
+            "accept": {
+              "status": 1,
+              "last": "error: plan start requires a planner session"
+            },
+            "cancel": {
+              "status": 1,
+              "last": "plan start requires a planner session"
+            }
+          }
+        ]
+      },
+      "grantForms": {
+        "command": "node scripts/harness.mjs bounded -- node --test docs/evidence/WO-318/ver-001/probe-grant.mjs",
+        "observations": {
+          "ceiling 0": {
+            "status": 1,
+            "last": "error: planning requires a whole-number ceiling or unlimited"
+          },
+          "ceiling 023": {
+            "status": 1,
+            "last": "error: planning requires a whole-number ceiling or unlimited"
+          },
+          "ceiling 23.0": {
+            "status": 1,
+            "last": "error: planning requires a whole-number ceiling or unlimited"
+          },
+          "capture with final newline": {
+            "status": 1,
+            "last": "error: planning cap requires a host-attributed owner message accepting this worker ceiling for this planning dispatch"
+          },
+          "guide review task": {
+            "status": 0,
+            "last": "Advisory: attestation recorded as supplied; claude-code unknown effort unknown has no matching discovery observation."
+          }
+        }
+      }
+    },
+    "main": {
+      "F1 control": {
+        "tally": {
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0
+        },
+        "observations": [
+          {
+            "case": "F1 control",
+            "status": 0,
+            "branch": "planning/2026-12-14-next"
+          }
+        ]
+      },
+      "F1 reproduction": {
+        "tally": {
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0
+        },
+        "observations": [
+          {
+            "case": "F1 reproduction",
+            "first": "resume: status",
+            "role": "executor",
+            "toldPlanner": true,
+            "status": 0,
+            "branch": "planning/2026-12-14-next",
+            "refusal": ""
+          },
+          {
+            "case": "F1 reproduction",
+            "first": "resume: release close",
+            "role": "release-close",
+            "toldPlanner": true,
+            "status": 0,
+            "branch": "planning/2026-12-14-next",
+            "refusal": ""
+          }
+        ]
+      },
+      "F2": {
+        "tally": {
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0
+        },
+        "observations": [
+          {
+            "case": "F2",
+            "status": 0,
+            "last": "https://github.invalid/dotln-fixture/launchpad/pull/7"
+          }
+        ]
+      }
+    }
+  },
+  "F5": {
+    "command": "node scripts/harness.mjs bounded -- node docs/evidence/WO-318/ver-001/scan-time.mjs <main checkout>/docs/control/local/harness",
+    "observed": {
+      "files": 330,
+      "megabytes": 100.3,
+      "runs": [
+        {
+          "ms": 353,
+          "rows": 549491
+        },
+        {
+          "ms": 332,
+          "rows": 549491
+        },
+        {
+          "ms": 325,
+          "rows": 549491
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "purpose": "VER-003 faults planted in the repair's delayed-confirmation path, each in the built runtime of a scratch copy of the candidate, each run against the one case expected to catch it.",
+  "plants": [
+    {
+      "id": "P1",
+      "fault": "Any delivery of the exact words is owner evidence; the owner check is skipped.",
+      "file": "packages/skeleton/dist/src/harness-host.js",
+      "replaceFirst": "if (text === words && planningOwnerRow(session, row))",
+      "with": "if (text === words)",
+      "case": "delayed worker and host copies grant nothing"
+    },
+    {
+      "id": "P2",
+      "fault": "A different message delivered first does not end the search.",
+      "file": "packages/skeleton/dist/src/harness-host.js",
+      "replaceFirst": "                decided = true;\n                if (text === words && planningOwnerRow(session, row))",
+      "with": "                if (text !== words)\n                    return;\n                decided = true;\n                if (text === words && planningOwnerRow(session, row))",
+      "case": "rejects a different occurrence or file"
+    },
+    {
+      "id": "P3",
+      "fault": "A replaced transcript file is accepted; the device and inode check is skipped.",
+      "file": "packages/skeleton/dist/src/harness-host.js",
+      "replaceFirst": "if (file.dev !== cursor.dev ||\n                    file.ino !== cursor.ino ||\n                    file.size <= start)",
+      "with": "if (file.size <= start)",
+      "case": "rejects a different occurrence or file"
+    },
+    {
+      "id": "P4",
+      "fault": "The whole transcript is searched from its first byte, so an older copy of the words counts.",
+      "file": "packages/skeleton/dist/src/harness-host.js",
+      "replaceFirst": "            scanFrom: start,",
+      "with": "            scanFrom: 0,",
+      "case": "typed grant after the hook"
+    },
+    {
+      "id": "P5",
+      "fault": "A row from another session is owner evidence; the session id check is skipped.",
+      "file": "packages/skeleton/dist/src/harness-host.js",
+      "replaceFirst": "        (row.sessionId !== undefined &&\n            (typeof row.sessionId !== \"string\" ||\n                digest(row.sessionId) !== session)) ||",
+      "with": "",
+      "case": "delayed worker and host copies grant nothing"
+    },
+    {
+      "id": "P6",
+      "fault": "A host or worker row already visible at the hook keeps the planning tag.",
+      "file": "packages/skeleton/dist/src/harness-host.js",
+      "replaceFirst": "        receipt?.planningOwner !== false",
+      "with": "        true",
+      "case": "excludes host deliveries already visible at the hook"
+    }
+  ]
+}

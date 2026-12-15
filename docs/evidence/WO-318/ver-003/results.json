@@ -1,0 +1,607 @@
+{
+ "verification": "WO-318 VER-003",
+ "date": "2026-12-14",
+ "codeIdentity": "be36b780fac7925afa587e98c1aba914ef3e35379ca1e9d8c61d7b749ee975cd",
+ "command": "node scripts/harness.mjs bounded -- <command>, one process at a time, from the order's worktree",
+ "liveOrder": {
+  "source": "This verifier session's own journal row and transcript on Claude Code 2.1.347: row types, byte offsets and source fields only, no message text.",
+  "hookObservation": {
+   "routeSource": "host-route-unavailable",
+   "attribution": "unattributed",
+   "transcriptExtent": 3547,
+   "bytes": 14
+  },
+  "rowsAfterExtent": [
+   {
+    "at": 3547,
+    "type": "file-history-snapshot"
+   },
+   {
+    "at": 3783,
+    "type": "tools-used"
+   },
+   {
+    "at": 3888,
+    "type": "user",
+    "promptSource": "typed",
+    "originKind": "human",
+    "turnOrigin": "human",
+    "sessionIdDigestEqualsSessionKey": true,
+    "contentLength": 14
+   }
+  ],
+  "submittedRowsAfterExtent": 1,
+  "note": "The typed row is the first row after the hook's extent that the repaired scan judges; tool results, attachments (silent_turn_reminder, hook rows, deferred_tools_record), api-request-blob, data-flow-records and ai-title rows carry no submitted text."
+ },
+ "keptReproduction": {
+  "file": "docs/evidence/WO-318/final-001/probe-live-order.mjs",
+  "control": {
+   "case": "F1 control",
+   "order": "row, then hook",
+   "status": 0,
+   "journaled": {
+    "source": "claude-prompt-hook",
+    "attribution": "operator",
+    "routeSource": "transcript-user",
+    "role": "planner",
+    "class": "unclassified",
+    "planningBoundary": true
+   },
+   "transcriptHoldsTypedRow": true,
+   "acceptances": 1,
+   "cap": 23
+  },
+  "reproduction": {
+   "case": "F1 reproduction",
+   "order": "hook, then row",
+   "status": 0,
+   "journaled": {
+    "source": "claude-prompt-hook",
+    "attribution": "unattributed",
+    "routeSource": "host-route-unavailable",
+    "role": "planner",
+    "class": "unclassified",
+    "planningBoundary": true
+   },
+   "transcriptHoldsTypedRow": true,
+   "acceptances": 1,
+   "cap": 23
+  }
+ },
+ "planningCases": {
+  "file": "scripts/test-dispatch-bound.mjs",
+  "selection": "each ^WO-318 planning cap <name>$ alone",
+  "passed": 28,
+  "total": 28,
+  "cases": [
+   {
+    "name": "WO-318 planning cap startup after another role",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap startup preserves another open pass",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap native admission",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap helper admission",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap owner and scope",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap typed grant after the hook",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap queued grant needs delivery",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap a pending repeat preserves a delivered grant",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap correlates two queued deliveries",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap compares all typed words beside attachments",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap needs a complete delivery in an intact interval",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap excludes host deliveries already visible at the hook",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap delayed worker and host copies grant nothing",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap rejects a different occurrence or file",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap Codex attribution",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap cutoff",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap publication",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap publication after a torn append",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap publication after a missing newline",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap command remedies",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap attached reads use only the original journal",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap re-entry checks all origins",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap overlapping recordings",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap live writer",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap durable opening",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap retry before the switch",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap interrupted switch",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   },
+   {
+    "name": "WO-318 planning cap qualified directions",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0
+   }
+  ]
+ },
+ "probes": {
+  "file": "docs/evidence/WO-318/ver-003/probe-delivery.mjs",
+  "results": [
+   {
+    "case": "V3-1",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0,
+    "observation": {
+     "case": "V3-1",
+     "hookObservation": {
+      "attribution": "unattributed",
+      "routeSource": "host-route-unavailable",
+      "pending": true
+     },
+     "before": {
+      "denied": true,
+      "reason": "DOTLN_SUBAGENT_CAP_REFUSED: count 20, cap 20; docs/control/budgets.json subagentCap, or the cap accepted for this dispatch, would be exceeded. Every launch, re-"
+     },
+     "accept": {
+      "status": 0,
+      "line": "Advisory: attestation recorded as supplied; claude-code unknown effort unknown has no matching discovery observation."
+     },
+     "again": {
+      "status": 0,
+      "line": "Advisory: attestation recorded as supplied; claude-code unknown effort unknown has no matching discovery observation."
+     },
+     "acceptances": 1,
+     "delivery": "transcript-user",
+     "after": [
+      {
+       "id": "use-21",
+       "denied": false
+      },
+      {
+       "id": "use-22",
+       "denied": false
+      },
+      {
+       "id": "use-23",
+       "denied": false
+      },
+      {
+       "id": "use-24",
+       "denied": true,
+       "reason": "DOTLN_SUBAGENT_CAP_REFUSED: count 23, cap 23; docs/control/budgets.json subagentCap, or the cap accepted for this dispatch, would be exceeded. Every launch, re-"
+      }
+     ],
+     "usage": {
+      "count": 23,
+      "cap": 23
+     },
+     "journalHoldsWords": false
+    }
+   },
+   {
+    "case": "V3-2",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0,
+    "observation": {
+     "case": "V3-2",
+     "pending": {
+      "status": 1,
+      "line": "error: planning cap requires a host-attributed owner message accepting this worker ceiling for this planning dispatch. Retry after delivery or ask the owner to type the grant in the attached planner session."
+     },
+     "accept": {
+      "status": 0,
+      "line": "Advisory: attestation recorded as supplied; claude-code unknown effort unknown has no matching discovery observation."
+     },
+     "acceptances": 1,
+     "delivery": "transcript-user",
+     "cap": 23
+    }
+   },
+   {
+    "case": "V3-3",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0,
+    "observation": {
+     "case": "V3-3",
+     "refused": {
+      "status": 1,
+      "line": "error: planning cap requires a host-attributed owner message accepting this worker ceiling for this planning dispatch. Retry after delivery or ask the owner to type the grant in the attached planner session.",
+      "acceptances": 0,
+      "cap": 20
+     },
+     "remedy": {
+      "status": 0,
+      "line": "Advisory: attestation recorded as supplied; claude-code unknown effort unknown has no matching discovery observation."
+     },
+     "acceptances": 1,
+     "cap": 23
+    }
+   },
+   {
+    "case": "V3-4",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0,
+    "observation": {
+     "case": "V3-4",
+     "resumed": {
+      "status": 0
+     },
+     "recovered": {
+      "count": 19,
+      "cap": 23
+     },
+     "detached": {
+      "status": 1,
+      "line": "error: accept-overrun subagentCap --planning requires the attached planner session. Resume the open pass on its original branch with plan start <slug> --resume."
+     },
+     "higher": {
+      "status": 0,
+      "line": "Advisory: attestation recorded as supplied; claude-code unknown effort unknown has no matching discovery observation."
+     },
+     "admitted": [
+      false,
+      false,
+      false
+     ],
+     "final": {
+      "count": 22,
+      "cap": 25
+     }
+    }
+   },
+   {
+    "case": "V3-5",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0,
+    "observation": {
+     "case": "V3-5",
+     "accept": {
+      "status": 1,
+      "line": "error: planning cap requires a host-attributed owner message accepting this worker ceiling for this planning dispatch. Retry after delivery or ask the owner to type the grant in the attached planner session."
+     },
+     "acceptances": 0,
+     "cap": 20
+    }
+   }
+  ]
+ },
+ "plants": {
+  "definitions": "docs/evidence/WO-318/ver-003/delivery-plants.json",
+  "runner": "docs/evidence/WO-318/ver-003/run-delivery-plants.mjs on a copy built by docs/evidence/WO-318/ver-003/candidate-copy.zsh in session scratch",
+  "clean": [
+   {
+    "case": "delayed worker and host copies grant nothing",
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   },
+   {
+    "case": "rejects a different occurrence or file",
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   },
+   {
+    "case": "typed grant after the hook",
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   },
+   {
+    "case": "excludes host deliveries already visible at the hook",
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   }
+  ],
+  "plants": [
+   {
+    "id": "P1",
+    "case": "delayed worker and host copies grant nothing",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /host-attributed owner message/"
+   },
+   {
+    "id": "P2",
+    "case": "rejects a different occurrence or file",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /host-attributed owner message/"
+   },
+   {
+    "id": "P3",
+    "case": "rejects a different occurrence or file",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /host-attributed owner message/"
+   },
+   {
+    "id": "P4",
+    "case": "typed grant after the hook",
+    "applied": true,
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   },
+   {
+    "id": "P5",
+    "case": "delayed worker and host copies grant nothing",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /host-attributed owner message/"
+   },
+   {
+    "id": "P6",
+    "case": "excludes host deliveries already visible at the hook",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /host-attributed owner message/"
+   }
+  ],
+  "p4AgainstV35": {
+   "exit": 1,
+   "observation": {
+    "case": "V3-5",
+    "accept": {
+     "status": 0,
+     "line": "Advisory: attestation recorded as supplied; claude-code unknown effort unknown has no matching discovery observation."
+    },
+    "acceptances": 1,
+    "cap": 23
+   },
+   "assertion": "AssertionError [ERR_ASSERTION]: an older copy confirmed an undelivered grant"
+  }
+ },
+ "retainedFollowUp": {
+  "decision": "WO-318-D016",
+  "file": "docs/evidence/WO-318/ver-002/probe-repair.mjs",
+  "R2": {
+   "case": "R2",
+   "opened": {
+    "status": 0,
+    "last": "}"
+   },
+   "branch": "planning/2026-12-14-next",
+   "unbound": [],
+   "accept": {
+    "status": 1,
+    "last": "error: accept-overrun subagentCap --planning requires the attached planner session. Resume the open pass on its original branch with plan start <slug> --resume."
+   },
+   "cancel": {
+    "status": 1,
+    "last": "plan cancel requires the attached planner session. Resume the open pass on its original branch with plan start <slug> --resume."
+   },
+   "resume": {
+    "status": 1,
+    "last": "no planning dispatch for this branch"
+   },
+   "usage": {
+    "status": 1,
+    "error": "Usage attribution requires a work order or named planning pass and dispatch kind"
+   }
+  },
+  "R3": {
+   "case": "R3",
+   "opened": {
+    "status": 0,
+    "last": "}"
+   },
+   "bound": [
+    {
+     "type": "PlanningDispatchStarted",
+     "branch": "planning/2026-12-14-fixture",
+     "phaseBoundary": "planning:cd985cac-3663-4d86-852a-76c224c81e02",
+     "sessionKey": "d8c85b54131a"
+    }
+   ],
+   "usage": {
+    "count": 0,
+    "cap": 20
+   },
+   "accept": {
+    "status": 1,
+    "last": "error: incomplete planning journal, use the configured worker cap"
+   },
+   "resume": {
+    "status": 1,
+    "last": "incomplete planning journal, use the configured worker cap"
+   },
+   "cancel": {
+    "status": 1,
+    "last": "incomplete planning journal, use the configured worker cap"
+   },
+   "published": {
+    "status": 0,
+    "last": "https://github.invalid/dotln-fixture/launchpad/pull/7"
+   },
+   "after": [
+    {
+     "type": "PlanningDispatchStarted",
+     "branch": "planning/2026-12-14-fixture",
+     "phaseBoundary": "planning:cd985cac-3663-4d86-852a-76c224c81e02",
+     "sessionKey": "d8c85b54131a"
+    },
+    {
+     "type": "PlanningDispatchPublished",
+     "branch": "planning/2026-12-14-fixture",
+     "phaseBoundary": "planning:cd985cac-3663-4d86-852a-76c224c81e02"
+    }
+   ],
+   "reentry": {
+    "status": 1,
+    "last": "the planning dispatch ended"
+   }
+  }
+ },
+ "checks": [
+  {
+   "command": "npm run format:check",
+   "exit": 0,
+   "note": "The first run flagged only this verification's two new evidence files; prettier --write on those two paths alone, then the repository check passed."
+  },
+  {
+   "command": "git diff --check",
+   "exit": 0
+  },
+  {
+   "command": "node scripts/harness.mjs bounded -- node scripts/harness.mjs check",
+   "exit": 0,
+   "note": "37 generated surfaces"
+  },
+  {
+   "command": "npm run publication:check",
+   "exit": 0
+  }
+ ],
+ "consumedRows": [
+  {
+   "checkId": "structural",
+   "codeIdentity": "be36b780fac7",
+   "tree": "2e965ccf52b9a8549bf447021848b8866e2b72f4",
+   "recordedAt": "2026-12-14T21:29:25.815Z",
+   "exitCode": 0
+  },
+  {
+   "checkId": "npm test",
+   "gateSelection": "review",
+   "codeIdentity": "be36b780fac7",
+   "tree": "2e965ccf52b9a8549bf447021848b8866e2b72f4",
+   "recordedAt": "2026-12-14T21:29:28.064Z",
+   "exitCode": 0,
+   "durationMs": 4281946,
+   "requiredSuites": 46,
+   "freshSuites": 123
+  }
+ ]
+}

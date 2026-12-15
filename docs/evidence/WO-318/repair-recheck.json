@@ -1,0 +1,381 @@
+{
+  "date": "2026-12-14",
+  "reviewedTree": "2ca4241a9f3143a09f4604e28deedbc3fb6cda0c",
+  "source": "The isolated probes and cases from repair-checks.json, with the added missing newline case, followed by ver-001/run-plants.mjs on a fresh scratch copy. The synthetic grants and counters are from the two admission fixtures.",
+  "sha256": {
+    "scripts/lib/dispatch-bound.mjs": "6a1752a3193de258fb67f1f65ebc190a4e165362a82e6f65fce5d60ddeb3cb4e",
+    "scripts/lib/review-worker.mjs": "2b36ee8ce092dfe5642a0cb64278ab71d82e117fe11b3f4c888ab17dfac2ab82",
+    "packages/skeleton/dist/src/subagent-budget.js": "478bc53b7dfe9298e168d44a6297a0e6ac702d63fac288acf36e9d3a45d2261c",
+    "scripts/test-dispatch-bound.mjs": "5ca7f43a36a0c7142baf4407e8c9d1bab48cd6c68575c5ee345c09d05d01d335"
+  },
+  "cases": [
+    {
+      "name": "F1 reproduction: after resume: status, planning: and plan start open the pass",
+      "exit": 0
+    },
+    {
+      "name": "F1 reproduction: after resume: release close, planning: and plan start open the pass",
+      "exit": 0
+    },
+    {
+      "name": "F2 publication after an unreadable row in the opening session's journal",
+      "exit": 0
+    },
+    {
+      "name": "F3 a stop between the opening row and the branch switch",
+      "exit": 0
+    },
+    {
+      "name": "F4 planning commands from a session that holds another role",
+      "exit": 0
+    },
+    {
+      "name": "F1 control: a session whose first phrase is planning: opens the pass",
+      "exit": 0
+    },
+    {
+      "name": "V1 Claude path: grant through the installed prompt hook, re-entry from a second session",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap startup after another role",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap startup preserves another open pass",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap native admission",
+      "exit": 0,
+      "observations": [
+        {
+          "branch": "planning/2026-12-14-fixture",
+          "before": "1774d00e000049d51a51428a76eab6e2aaed0b14ef61edcc91f0e9c65daf2f11",
+          "after": "1774d00e000049d51a51428a76eab6e2aaed0b14ef61edcc91f0e9c65daf2f11",
+          "observed": {
+            "count": 20,
+            "cap": 23,
+            "remaining": 3,
+            "countKind": "exact-observed",
+            "unresolvedAdmissions": 19,
+            "unlinkedChildren": 0,
+            "uncountedRemainder": "unknown",
+            "launched": 19,
+            "launchedByHost": {
+              "claude": 19,
+              "codex": 0,
+              "unattributed": 0
+            },
+            "retasked": 1
+          },
+          "acceptance": {
+            "type": "DispatchBoundAccepted",
+            "phase": "planner",
+            "metric": "subagentCap",
+            "capture": "docs/intake/fixture.txt",
+            "captureHash": "sha256:9fa121bcebb3ea4f832dab26b3c0b1a312d941b8f5b4f72ac29536c8f3562dd2",
+            "ceiling": 23,
+            "reason": "Review the remaining criteria",
+            "actor": {
+              "harness": "claude-code",
+              "harnessVersion": "unknown",
+              "model": "unknown",
+              "effort": "unknown",
+              "source": "terminal"
+            },
+            "sessionKey": "5337cc43c3831a1b00babc448d7dec4554500c785e6e3f36af8d3865ab85d36e",
+            "messageAt": "2026-12-14T07:08:50.485Z",
+            "branch": "planning/2026-12-14-fixture",
+            "phaseBoundary": "planning:ac741159-edd8-4b16-bd88-a3ac5e3b9026",
+            "recordedAt": "2026-12-14T07:08:51.181Z"
+          }
+        },
+        {
+          "native": {},
+          "usage": {
+            "count": 21,
+            "cap": 23,
+            "remaining": 2,
+            "countKind": "exact-observed",
+            "unresolvedAdmissions": 20,
+            "unlinkedChildren": 0,
+            "uncountedRemainder": "unknown",
+            "launched": 20,
+            "launchedByHost": {
+              "claude": 20,
+              "codex": 0,
+              "unattributed": 0
+            },
+            "retasked": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "WO-318 planning cap helper admission",
+      "exit": 0,
+      "observations": [
+        {
+          "branch": "planning/2026-12-14-fixture",
+          "before": "1774d00e000049d51a51428a76eab6e2aaed0b14ef61edcc91f0e9c65daf2f11",
+          "after": "1774d00e000049d51a51428a76eab6e2aaed0b14ef61edcc91f0e9c65daf2f11",
+          "observed": {
+            "count": 20,
+            "cap": 23,
+            "remaining": 3,
+            "countKind": "exact-observed",
+            "unresolvedAdmissions": 19,
+            "unlinkedChildren": 0,
+            "uncountedRemainder": "unknown",
+            "launched": 19,
+            "launchedByHost": {
+              "claude": 19,
+              "codex": 0,
+              "unattributed": 0
+            },
+            "retasked": 1
+          },
+          "acceptance": {
+            "type": "DispatchBoundAccepted",
+            "phase": "planner",
+            "metric": "subagentCap",
+            "capture": "docs/intake/fixture.txt",
+            "captureHash": "sha256:9fa121bcebb3ea4f832dab26b3c0b1a312d941b8f5b4f72ac29536c8f3562dd2",
+            "ceiling": 23,
+            "reason": "Review the remaining criteria",
+            "actor": {
+              "harness": "claude-code",
+              "harnessVersion": "unknown",
+              "model": "unknown",
+              "effort": "unknown",
+              "source": "terminal"
+            },
+            "sessionKey": "5337cc43c3831a1b00babc448d7dec4554500c785e6e3f36af8d3865ab85d36e",
+            "messageAt": "2026-12-14T07:08:55.950Z",
+            "branch": "planning/2026-12-14-fixture",
+            "phaseBoundary": "planning:ff0a7461-fbab-4d8d-b59d-8207d1aa959f",
+            "recordedAt": "2026-12-14T07:08:56.550Z"
+          }
+        },
+        {
+          "helper": 21,
+          "calls": 1,
+          "usage": {
+            "count": 21,
+            "cap": 23,
+            "remaining": 2,
+            "countKind": "exact-observed",
+            "unresolvedAdmissions": 19,
+            "unlinkedChildren": 0,
+            "uncountedRemainder": "unknown",
+            "launched": 20,
+            "launchedByHost": {
+              "claude": 19,
+              "codex": 1,
+              "unattributed": 0
+            },
+            "retasked": 1
+          }
+        },
+        {
+          "helper": 24,
+          "calls": 0,
+          "output": "DOTLN_SUBAGENT_CAP_REFUSED: count 23, cap 23"
+        }
+      ]
+    },
+    {
+      "name": "WO-318 planning cap owner and scope",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap Codex attribution",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap cutoff",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap publication",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap publication after a torn append",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap publication after a missing newline",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap command remedies",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap attached reads use only the original journal",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap re-entry checks all origins",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap overlapping recordings",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap live writer",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap durable opening",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap retry before the switch",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap interrupted switch",
+      "exit": 0
+    },
+    {
+      "name": "WO-318 planning cap qualified directions",
+      "exit": 0
+    }
+  ],
+  "controls": {
+    "clean": [
+      {
+        "case": "native admission",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      },
+      {
+        "case": "helper admission",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      },
+      {
+        "case": "owner and scope",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      },
+      {
+        "case": "publication",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      },
+      {
+        "case": "cutoff",
+        "exit": 0,
+        "passed": true,
+        "assertion": null
+      }
+    ],
+    "plants": [
+      {
+        "row": "1.3",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: recovered uses"
+      },
+      {
+        "row": "1.4",
+        "case": "helper admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: launcher at 24"
+      },
+      {
+        "row": "1.5",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: unlimited grant"
+      },
+      {
+        "row": "1.6",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: same invocation"
+      },
+      {
+        "row": "1.7",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: unknown remainder"
+      },
+      {
+        "row": "2.1",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: one acceptance"
+      },
+      {
+        "row": "2.2",
+        "case": "native admission",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: unchanged budgets"
+      },
+      {
+        "row": "2.3",
+        "case": "owner and scope",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: foreign acceptance"
+      },
+      {
+        "row": "2.4",
+        "case": "publication",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /planning dispatch ended/"
+      },
+      {
+        "row": "2.5",
+        "case": "cutoff",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: expired grant"
+      },
+      {
+        "row": "2.6",
+        "case": "owner and scope",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /planning dispatch ended/"
+      },
+      {
+        "row": "2.7",
+        "case": "owner and scope",
+        "applied": true,
+        "exit": 1,
+        "passed": false,
+        "assertion": "AssertionError [ERR_ASSERTION]: worker return"
+      }
+    ]
+  }
+}

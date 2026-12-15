@@ -1,4 +1,4 @@
-# WO-318 — A planning dispatch keeps an accepted worker cap (version assigned at activation)
+# WO-318 — A planning dispatch keeps an accepted worker cap (v1.15.0)
 
 **Model:** Each role may use any capable model. Each role records the model and effort used for its run.  
 **Effort:** executor xhigh, verifier xhigh, reviewer high.  

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "final-review",
+  "workOrderId": "WO-318",
+  "id": "FINAL-002",
+  "verdict": "pass",
+  "subject": {
+    "tree": "655a606bb4e0aaa585a1ea77469a203bd9a1333b",
+    "codeIdentity": "be36b780fac7925afa587e98c1aba914ef3e35379ca1e9d8c61d7b749ee975cd"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.347",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 106859,
+    "handoff": 33001127,
+    "source": "claude-transcript-message-usage, dispatch scope, readings on 2026-12-14 at 23:30:56 UTC and 2026-12-15 at 00:11:09 UTC, before the document gate and the completion"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The named evidence holds at code identity be36b780fac7 and no ground applies. VER-003 ran all 28 WO-318 planning cap cases alone at that identity, and its V3-1 and V3-4 took a grant through the installed native hook: launch 21 refused at cap 20, launches 21 to 23 admitted after the grant, launch 24 refused, and re-entry carried the count and the ceiling. The complete review row passed there on 2026-12-14 at 21:29 UTC. This review changed no source or test byte and did not run the cases again.",
+        "This review read the cap fold and both adapters: the native hook and the helper's own launch reach dispatchSubagentBudget and one counter keyed by the session that opened the pass, and the counter's other readers keep the session's own key.",
+        "Integration took in nothing: main is still 75aaa41fb, and VER-003 judged an integrated tree."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "docs/evidence/WO-318/final-001/probe-live-order.mjs, the kept F1 reproduction, alone under the bounded wrapper: exit 0, one DispatchBoundAccepted, cap 23, and the hook observation still unattributed by host-route-unavailable.",
+        "docs/evidence/WO-318/final-002/replay-delivery.mjs asks the candidate's planningPromptDelivery about each prompt a session's hook journaled with a transcript extent, at that extent. Main checkout, four sessions from 2026-12-03 to 2026-12-14 on Claude Code 2.1.335 to 2.1.346: 62 of 62 prompts the owner typed or queued are confirmed, 61 of them in planner sessions (7 typed rows, 44 queued user rows, 11 queued commands in prompt mode), and 40 of 40 task notifications are refused. This worktree, five sessions on 2.1.346 and 2.1.347 under the candidate's hooks: 5 of 5 typed prompts confirmed and 18 of 18 task notifications refused (docs/evidence/WO-318/final-002/results.json).",
+        "VER-003's cases and plants hold the seven rows at this identity: recorded once, budget digest unchanged, another dispatch at 20, ended after publication, cutoff and cancellation, and a worker's return with the same text and hash recording nothing.",
+        "F1 reaches no row of the criterion: the prompt hook attributes another session's hand-back envelope to the host, so the grant route asks the delivery check about none, and grantsWorkers refuses the envelope's text."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "planningOwnerRow reads no origin on a queued command, so the delivery check alone confirms another session's queued command as it does the owner's; the hook's attribution of the hand-back envelope and the grant grammar keep it from becoming a grant on the rows the host writes (WO-318-D021, docs/evidence/WO-318/final-002/probe-owner-mark.mjs O2)."
+    }
+  ],
+  "unread": [
+    "A grant typed by the owner in a live planner session under the new hooks; no planner session ran under them.",
+    "The rows the host writes for a message a remote client sends; the recorded sessions hold no row with an origin kind other than human, task notification and peer.",
+    "Live Codex and Copilot planner sessions.",
+    "The request bundles of the repair's combined review and recut rounds, and the round reports of both executions.",
+    "The bytes of the generated surfaces beyond the three runtime modules compared with the current build (harness-host.js, subagent-budget.js, observed-facts.js); they are current by harness check, sync, publication:check, release check-surfaces --local and format:check.",
+    "The evidence editions authority, artifact-identity, verification/001 and feedback-001; they are current by npm run sync.",
+    "The 28 WO-318 planning cap cases were not run again at this identity; VER-003 ran each alone there."
+  ],
+  "report": "docs/final-reviews/WO-318/FINAL-002.md"
+}

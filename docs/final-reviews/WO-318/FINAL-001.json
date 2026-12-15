@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "final-review",
+  "workOrderId": "WO-318",
+  "id": "FINAL-001",
+  "verdict": "fail",
+  "subject": {
+    "tree": "29ce285baadd560bbe7333d7c2cfa02dec040a00",
+    "codeIdentity": "b6be5b09b4d749abde9c94945220193d076b933909a96ba4ad8ec5ea0ca41d44"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.346",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 111998,
+    "handoff": 30512416,
+    "source": "claude-transcript-message-usage, dispatch scope, readings on 2026-12-14 at 16:58:57 UTC and 17:32:39 UTC, before the document gate and the completion"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The named evidence holds at code identity b6be5b09b4d7 and no ground applies to this criterion. VER-002 ran all 19 WO-318 planning cap cases alone at that identity and the complete review row passed there; this review read the seven rows' cases, the cap fold and both adapters and did not run the cases again.",
+        "The fold and both adapters admit launches up to an accepted ceiling once an acceptance exists. In a live Claude Code session none can exist until F1 is repaired; recording the acceptance is criterion 2's subject, so F1 is grounded there.",
+        "Integration: main moved 28 documents and no code between cc3c6fe41 and 75aaa41fb, both verifications judged integrated trees, and this review's integration took in nothing."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "unmet",
+      "evidence": [
+        "F1: docs/evidence/WO-318/final-001/probe-live-order.mjs, reproduction case. The installed prompt hook ran before the host's transcript row was written and journaled the owner's grant message as unattributed by host-route-unavailable; accept-overrun subagentCap --planning --ceiling 23 exited 1 with 'planning cap requires a host-attributed owner message accepting this worker ceiling for this planning dispatch' while the transcript held the typed row; no DispatchBoundAccepted was recorded and usage read cap 20.",
+        "Control case of the same file, differing only in writing the row before the hook: journaled operator by transcript-user, exit 0, one DispatchBoundAccepted, cap 23.",
+        "The reproduction's order is the live one on Claude Code 2.1.346: for this review's typed dispatch phrase the hook recorded a transcript extent of 3,548 bytes and the host wrote the typed row at byte 3,889; of 450 Claude prompt-hook rows in the main checkout's journals since 2026-11-01, the 346 planner rows of 14 sessions among them, none is attributed to the operator (docs/evidence/WO-318/final-001/results.json).",
+        "The seven rows hold on the order's fixtures, which write the transcript row before the prompt recorder runs (scripts/test-dispatch-bound.mjs prompt(), docs/evidence/WO-318/ver-001/probe-role.mjs V1)."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "A grant message typed in a live Claude Code planner session cannot be recorded: the host runs the prompt hook before it writes the typed row, the hook journals the message unattributed, and accept-overrun subagentCap --planning refuses it although the transcript holds the owner's row when the command runs.",
+      "ground": { "criterion": "2" },
+      "reproduction": "docs/evidence/WO-318/final-001/probe-live-order.mjs"
+    }
+  ],
+  "unread": [
+    "The review request bundles and the round reports of both executions.",
+    "The bytes of the generated surfaces (the .claude/hooks bundles, the harness manifest, the console's expected selfhost outputs, package-lock.json and the projections); they are current by harness check, sync, publication:check, release check-surfaces --local and format:check.",
+    "The evidence editions authority, artifact-identity and verification/001 beyond authority/002/authority.ref.json; feedback-001/edition.json was read.",
+    "A live Claude Code planner session, a live Codex planner session and the Copilot host; the live evidence is this reviewer session's first prompt and journal counts.",
+    "The rows the host writes when it delivers a message queued during a turn; no fixture was built for that delivery.",
+    "The 32 pending register rows that match this change by text; none was disposed because the order returns."
+  ],
+  "report": "docs/final-reviews/WO-318/FINAL-001.md"
+}

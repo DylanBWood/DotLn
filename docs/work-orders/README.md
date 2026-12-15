@@ -4,7 +4,7 @@
 
 ## Proposed order
 
-- [ ] [WO-318] — A planning dispatch keeps an accepted worker cap · **queued**
+- [x] [WO-318] — A planning dispatch keeps an accepted worker cap · **final-reviewed**
 - [ ] [WO-344] — A message the host holds reaches the session at its next tool call · **queued**
 - [ ] [WO-345] — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped · **queued**
 - [ ] [WO-346] — Test files chained inside two gate suites run as rows of their own · **queued**
@@ -48,23 +48,6 @@ None.
 None.
 
 ## Open
-
-### WO-318
-
-[WO-318 — A planning dispatch keeps an accepted worker cap (version assigned at activation)](WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: Each role may use any capable model. Each role records the model and effort used for its run.
-- Effort: executor xhigh, verifier xhigh, reviewer high.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md](WO-318-a-planning-dispatch-keeps-an-accepted-worker-cap.md)
 
 ### WO-344
 

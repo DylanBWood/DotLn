@@ -193,7 +193,9 @@ const output = await (async function codexContinuation(input, operatorControl, c
             return control ?? {};
         const { root, directory } = found;
         const journal = join(directory, `${key}.jsonl`);
-        if (!session || !/^WO-\d{3}$/.test(session.workOrder ?? "")) {
+        const planning = session?.role === "planner" && session.boundDispatch?.planning;
+        if (!session ||
+            (!planning && !/^WO-\d{3}$/.test(session.workOrder ?? ""))) {
             try {
                 append(journal, { event, codexPromptObserved: true });
             }
@@ -212,6 +214,9 @@ const output = await (async function codexContinuation(input, operatorControl, c
             append(journal, {
                 event,
                 typedEvent: "OperatorMessageObserved",
+                ...(planning
+                    ? { planningBoundary: session.boundDispatch.phaseBoundary }
+                    : {}),
                 workOrder: session.workOrder,
                 role: session.role ?? "unknown",
                 phase: typeof phaseOf === "function"
@@ -229,6 +234,9 @@ const output = await (async function codexContinuation(input, operatorControl, c
         catch {
             // The journal row is an observation; the capture and the writer remain.
         }
+        // Planning needs the host's message digest. It has no order to restore.
+        if (planning)
+            return control ?? {};
         try {
             // The text itself stays out of the metadata journal, in its own lane
             // file, bounded as an override capture is.

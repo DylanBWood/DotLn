@@ -1,11 +1,35 @@
+import { execFile, spawnSync } from "node:child_process";
+import { makeRepo, commit } from "./test-plan-order-fixture.mjs";
+import { installLaunchpadForge } from "./test-target-publication-fixture.mjs";
+import { runGit } from "./lib/git.mjs";
+import { harnessInstallation, preserveHarnessRuntime } from "./lib/harness.mjs";
+import { admitCodexLaunch } from "./lib/review-worker.mjs";
+
 import {
+  admitSubagentTool,
+  subagentUsage,
+} from "../packages/skeleton/dist/src/subagent-budget.js";
+import { readJournalRows } from "../packages/skeleton/src/dispatch-journal.mjs";
+
+import {
+  beginHarnessSessionOnce,
   bindDispatchBound,
   recordCodexDispatch,
+  recordOperatorMessage,
+  seedHarnessWriter,
 } from "../packages/skeleton/dist/src/harness-host.js";
 import { operationalFailures, failureWindow } from "./lib/plan-failures.mjs";
 import test from "./lib/test-shards.mjs";
 import assert from "node:assert/strict";
-import { readFileSync, statSync } from "node:fs";
+import {
+  readFileSync,
+  statSync,
+  realpathSync,
+  renameSync,
+  symlinkSync,
+  appendFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
@@ -1932,4 +1956,1069 @@ test("WO-287 criterion A4: with the dispatch bound spent, the probe wrapper and 
     silent.lines.filter((line) => line.startsWith("DotLn advisory: ")),
     [],
   );
+});
+
+// The commands run in an isolated pass with no work order selected. Shells
+// see only the synthetic session and the review transport is always a fake.
+const sha = (value) => createHash("sha256").update(value).digest("hex");
+function planningFixture(t, extra = []) {
+  const parent = realpathSync(
+    createFixtureRoot(join(tmpdir(), "dotln-plan-cap-")),
+  );
+  t.after(() => removeTemporaryPath(parent, { recursive: true, force: true }));
+  const root = makeRepo(parent, "launchpad");
+  const git = (...args) => runGit(root, args);
+  git("branch", "-M", "main");
+  const directory = join(root, "docs/control/local/harness");
+  const original = "planner-original";
+  const session = "planner-fixture";
+  const log = (name = original) => join(directory, sha(name) + ".jsonl");
+  const rows = () => readJournalRows(log());
+  const budgets = "docs/control/budgets.json";
+  const read = (p) => readFileSync(join(root, p), "utf8");
+  const digest = () => sha(read(budgets));
+  const budget = JSON.parse(
+    readFileSync(join(source, "scripts/kit/budgets.template.json")),
+  );
+  write(root, budgets, JSON.stringify({ ...budget, subagentCap: 20 }));
+  write(
+    root,
+    "dotln.config.json",
+    JSON.stringify({ version: 1, stops: { "worker-cap": "refuse" } }),
+  );
+  write(
+    root,
+    ".gitignore",
+    read(".gitignore") +
+      "/packages\n/scripts/lib\n/scripts/resume.mjs\n.runtime/\n/cli\n",
+  );
+  write(
+    root,
+    "package.json",
+    JSON.stringify({
+      private: true,
+      scripts: {
+        plan: "node cli/refute-plan.mjs",
+        resume: "node cli/resume.mjs",
+        worker: "node cli/worker.mjs",
+      },
+    }),
+  );
+  commit(root, "fixture budget");
+  for (const [to, from] of [
+    ["packages", "packages"],
+    ["cli", "scripts"],
+    ["scripts/resume.mjs", "scripts/resume.mjs"],
+    ["scripts/lib", "scripts/lib"],
+  ])
+    symlinkSync(join(source, from), join(root, to));
+  const env = {
+    ...process.env,
+    DOTLN_LAUNCHPAD: root,
+    DOTLN_PRUNE_SCOPE: "repository",
+    DOTLN_WORKER_FIXTURE: "none",
+    CODEX_THREAD_ID: original,
+  };
+  for (const name of [
+    "CLAUDE_EFFORT",
+    "CLAUDE_SESSION_ID",
+    "CLAUDE_CODE_SESSION_ID",
+    "COPILOT_AGENT_SESSION_ID",
+    "DOTLN_DRIVEN_WORKER",
+    "DOTLN_ACCOUNT_LABEL",
+    "DOTLN_WORKER_FIXTURE_TOUCH",
+    "NODE_TEST_CONTEXT",
+  ])
+    delete env[name];
+  const call = (args, failure) => {
+    const r = spawnSync(args[0], args.slice(1), {
+      cwd: root,
+      encoding: "utf8",
+      env,
+    });
+    const output = r.stdout + r.stderr;
+    if (failure) {
+      assert.notEqual(r.status, 0, "expected refusal " + failure);
+      assert.match(output, failure);
+    } else assert.equal(r.status, 0, output);
+    return failure ? output : r.stdout;
+  };
+  const plan = (args, failure) =>
+    call(["npm", "run", "plan", "--silent", "--", ...args], failure);
+  plan(["start", "fixture", ...extra]);
+  const branch = git("branch", "--show-current");
+  const capture = "docs/intake/fixture.txt";
+  const prompt = (words, worker = false) => {
+    write(root, capture, words);
+    const transcript = join(parent, "prompt.jsonl");
+    write(
+      parent,
+      "prompt.jsonl",
+      JSON.stringify({
+        type: "user",
+        message: { role: "user", content: words },
+      }) + "\n",
+    );
+    recordOperatorMessage(root, {
+      session_id: env.CODEX_THREAD_ID,
+      hook_event_name: "UserPromptSubmit",
+      cwd: root,
+      prompt: words,
+      transcript_path: transcript,
+      ...(worker ? { agent_id: "worker" } : {}),
+    });
+  };
+  const grant = (n) =>
+    "I authorize " + n + " workers for this planning dispatch.";
+  const acceptArgs = (n) => [
+    "npm",
+    "run",
+    "resume",
+    "--silent",
+    "--",
+    "accept-overrun",
+    "subagentCap",
+    "--planning",
+    "--ceiling",
+    String(n),
+    "--reason",
+    "Review the remaining criteria",
+    "--capture",
+    capture,
+    "--capture-hash",
+    "sha256:" + sha(read(capture)),
+    "--harness",
+    "claude-code",
+    "--harness-version",
+    "unknown",
+    "--model",
+    "unknown",
+    "--effort",
+    "unknown",
+    "--source",
+    "terminal",
+  ];
+  const accept = (n, failure) => call(acceptArgs(n), failure);
+  const usage = () => subagentUsage(root, directory, env.CODEX_THREAD_ID);
+  const resume = (failure) => plan(["start", "fixture", "--resume"], failure);
+  const admit = (id, options = {}) =>
+    admitSubagentTool(
+      root,
+      directory,
+      { session_id: env.CODEX_THREAD_ID, tool_use_id: id },
+      !options.kit && !options.retask,
+      options,
+    );
+  const reenter = () => {
+    for (let i = 0; i < 19; i++)
+      assert.equal(admit("use-" + i).usage.count, i + 1);
+    assert.equal(admit("again", { retask: true }).usage.count, 20);
+    const before = digest();
+    prompt(grant(23));
+    assert.match(accept(23), /Recorded DispatchBoundAccepted/);
+    assert.match(accept(23), /Already recorded/);
+    assert.equal(
+      rows().filter((row) => row.type === "DispatchBoundAccepted").length,
+      1,
+      "one acceptance",
+    );
+    assert.equal(digest(), before, "unchanged budgets");
+    env.CODEX_THREAD_ID = session;
+    const reply = resume();
+    assert.doesNotMatch(reply, /^Prune:|^census:/mu);
+    assert.match(reply, /"resumed":\s*true/);
+    const observed = JSON.parse(
+      call(["node", "cli/harness.mjs", "usage", session]),
+    ).subagents;
+    assert.equal(observed.count, 20, "recovered uses");
+    assert.equal(observed.retasked, 1);
+    assert.equal(observed.cap, 23, "accepted cap");
+    assert.equal(
+      subagentUsage(root, directory, original).cap,
+      20,
+      "detached planner",
+    );
+    console.log(
+      JSON.stringify({
+        branch,
+        before,
+        after: digest(),
+        observed,
+        acceptance: rows().find((row) => row.type === "DispatchBoundAccepted"),
+      }),
+    );
+  };
+  return {
+    parent,
+    root,
+    env,
+    branch,
+    log,
+    rows,
+    plan,
+    git,
+    call,
+    usage,
+    prompt,
+    grant,
+    accept,
+    acceptArgs,
+    admit,
+    resume,
+    reenter,
+    session,
+  };
+}
+
+test("WO-318 planning cap startup after another role", (t) => {
+  const f = planningFixture(t);
+  f.plan(["cancel", "fixture"]);
+  commit(f.root, "finished pass");
+  f.git("switch", "-q", "main");
+  f.env.CODEX_THREAD_ID = f.session;
+  beginHarnessSessionOnce(f.root, f.session, "verifier");
+  f.admit("earlier-use");
+  const state = () => readFileSync(f.log(f.session).slice(0, -1), "utf8");
+  const before = state();
+  const allowance = () =>
+    dispatchSubagentCap(f.root, 20, {
+      session: f.session,
+      journal: { ...JSON.parse(before).boundDispatch, workOrder: "WO-999" },
+      events: [
+        {
+          type: "DispatchBoundAccepted",
+          phase: "verifying",
+          metric: "subagentCap",
+          ceiling: 30,
+        },
+      ],
+    });
+  assert.equal(allowance(), 30);
+  f.plan(["start", "next"]);
+  assert.match(
+    f.git("branch", "--show-current"),
+    /^planning\/\d{4}-\d\d-\d\d-next$/u,
+  );
+  assert.equal(
+    state(),
+    before,
+    "opening preserves the earlier role and observations",
+  );
+  assert.equal(f.usage().count, 1);
+  assert.equal(f.usage().cap, 20);
+  assert.equal(
+    allowance(),
+    20,
+    "a grant for verification stays with that order",
+  );
+  assert.equal(
+    readJournalRows(f.log(f.session)).some(
+      (row) => row.type === "PlanningDispatchStarted",
+    ),
+    false,
+  );
+  f.env.CODEX_THREAD_ID = "another-planner";
+  f.plan(["start", "next", "--resume"], /no planning dispatch/);
+});
+
+test("WO-318 planning cap startup preserves another open pass", (t) => {
+  const f = planningFixture(t);
+  f.prompt(f.grant(23));
+  f.accept(23);
+  commit(f.root, "open pass");
+  f.git("switch", "-q", "main");
+  f.plan(["start", "second"]);
+  assert.equal(f.usage().cap, 20);
+  f.plan(["start", "second", "--resume"], /no planning dispatch/);
+  commit(f.root, "second pass");
+  f.git("switch", "-q", f.branch);
+  assert.equal(f.usage().cap, 23);
+});
+
+test("WO-318 planning cap native admission", async (t) => {
+  const f = planningFixture(t);
+  f.reenter();
+  const installation = harnessInstallation();
+  preserveHarnessRuntime(f.root, installation);
+  const hook = installation.files.find(
+    (row) => row.path === ".claude/hooks/permissions.mjs",
+  );
+  write(f.root, hook.path, hook.contents);
+  const permission = (name, id, tool_input) => {
+    const input = {
+      cwd: f.root,
+      session_id: f.session,
+      hook_event_name: "PreToolUse",
+      tool_name: name,
+      tool_use_id: id,
+      tool_input,
+    };
+    const out = spawnSync(process.execPath, [hook.path], {
+      cwd: f.root,
+      env: { ...f.env, CODEX_THREAD_ID: "" },
+      input: JSON.stringify(input),
+      encoding: "utf8",
+    });
+    assert.equal(out.status, 0, out.stderr);
+    return JSON.parse(out.stdout);
+  };
+  const launch = permission("Agent", "use-21", {
+    subagent_type: "dotln-worker",
+    prompt: "Review.",
+  });
+  assert.notEqual(launch.hookSpecificOutput?.permissionDecision, "deny");
+  assert.equal(f.usage().count, 21, "native launch");
+  console.log(JSON.stringify({ native: launch, usage: f.usage() }));
+  const command =
+    "npm run worker -- review --kind criteria --host codex --subject planning";
+  permission("Bash", "shared", { command });
+  assert.equal(f.usage().count, 22);
+  const helper = (id) =>
+    admitCodexLaunch(f.root, "codex", {
+      session_id: f.session,
+      tool_use_id: id,
+    });
+  assert.equal((await helper("shared")).usage.count, 22, "same invocation");
+  assert.equal((await helper("distinct")).usage.count, 23);
+  assert.match(
+    f.admit("use-24").refusal,
+    /count 23, cap 23.*accept-overrun subagentCap --planning --ceiling/u,
+  );
+  const missing = f.admit(undefined);
+  assert.match(missing.advisory, /cannot attribute/);
+  assert.equal(f.usage().uncountedRemainder, "unknown", "unknown remainder");
+  f.prompt(f.grant("unlimited"));
+  f.accept("unlimited");
+  assert.equal(f.usage().cap, null, "unlimited grant");
+  assert.equal(f.admit("use-24").usage.count, 24);
+});
+
+test("WO-318 planning cap helper admission", (t) => {
+  const f = planningFixture(t);
+  f.reenter();
+  commit(f.root, "fixture pass");
+  write(
+    f.parent,
+    "review.json",
+    JSON.stringify({
+      answerAssignments: true,
+      result: {
+        schemaVersion: 2,
+        requestId: "fixture-request",
+        items: [],
+        tracedConsumers: [],
+        findings: [],
+        rechecks: [],
+        filesRead: ["docs/planning/work-order-map.md"],
+        report: "Reviewed the fixture pass.",
+      },
+    }),
+  );
+  f.env.DOTLN_WORKER_FIXTURE = join(f.parent, "review.json");
+  const review = (kind, failure) =>
+    f.call(
+      [
+        "npm",
+        "run",
+        "worker",
+        "--",
+        "review",
+        "--kind",
+        kind,
+        "--host",
+        "codex",
+        "--subject",
+        "planning",
+      ],
+      failure,
+    );
+  const launches = () =>
+    readJournalRows(f.log(f.session)).filter(
+      (row) => row.event === "WorkerLaunched",
+    ).length;
+  review("criteria");
+  assert.equal(launches(), 1, "launcher at 21");
+  assert.equal(f.usage().count, 21);
+  console.log(
+    JSON.stringify({ helper: 21, calls: launches(), usage: f.usage() }),
+  );
+  for (const name of ["next", "last"]) f.admit(name);
+  const before = launches();
+  let output;
+  try {
+    output = review("design", /DOTLN_SUBAGENT_CAP_REFUSED: count 23, cap 23/);
+  } finally {
+    assert.equal(launches() - before, 0, "launcher at 24");
+  }
+  console.log(
+    JSON.stringify({
+      helper: 24,
+      calls: launches() - before,
+      output: output.match(/DOTLN_SUBAGENT_CAP_REFUSED: [^;]+/u)?.[0],
+    }),
+  );
+});
+
+test("WO-318 planning cap owner and scope", (t) => {
+  const f = planningFixture(t);
+  const refused = /host-attributed owner message/;
+  f.prompt(f.grant(23), true);
+  try {
+    f.accept(23, refused);
+  } finally {
+    assert.equal(
+      f.rows().filter((row) => row.type === "DispatchBoundAccepted").length,
+      0,
+      "worker return",
+    );
+  }
+  f.prompt(f.grant(22));
+  f.accept(23, refused);
+  f.prompt("I authorize 23 workers for planning/2030-01-02-other.");
+  f.accept(23, refused);
+  f.prompt("Do not authorize 23 workers for this planning dispatch.");
+  f.accept(23, refused);
+  f.prompt("I authorize 23 for this planning dispatch.");
+  f.accept(23, refused);
+  f.prompt("I authorize 23 workers for Planning/2030-01-02-other.");
+  f.accept(23, refused);
+  f.prompt(f.grant(20));
+  f.accept(20, /must extend/);
+  f.prompt(f.grant(23));
+  f.accept(23);
+  assert.equal(f.usage().cap, 23);
+  const acceptance = f
+    .rows()
+    .find((row) => row.type === "DispatchBoundAccepted");
+  f.git("switch", "-q", "-c", "planning/2030-01-02-other");
+  assert.equal(f.usage().cap, 20, "different branch");
+  f.resume(/original planning branch/);
+  f.git("switch", "-q", f.branch);
+  f.plan(["cancel", "fixture"]);
+  f.resume(/planning dispatch ended/);
+  assert.equal(f.usage().cap, 20);
+  commit(f.root, "cancelled pass");
+  f.git("switch", "-q", "main");
+  f.env.CODEX_THREAD_ID = "later-planner";
+  f.plan(["start", "other"]);
+  appendFileSync(f.log("later-planner"), JSON.stringify(acceptance) + "\n");
+  assert.equal(f.usage().cap, 20, "foreign acceptance");
+  f.accept(23, refused);
+});
+
+// A prompt and its delivery are separate host actions. Exercise the installed
+// session hook so the saved file identity and offset come from the real reader.
+function claudePlanningFixture(t) {
+  const f = planningFixture(t);
+  const installation = harnessInstallation();
+  preserveHarnessRuntime(f.root, installation);
+  const hook = installation.files.find(
+    (file) => file.path === ".claude/hooks/session.mjs",
+  );
+  write(f.root, hook.path, hook.contents);
+  const transcript = join(f.parent, "private-transcript.jsonl");
+  const append = (row) =>
+    appendFileSync(transcript, JSON.stringify(row) + "\n");
+  const user = (content, extra = {}) =>
+    append({ type: "user", message: { role: "user", content }, ...extra });
+  const reply = () =>
+    append({
+      type: "assistant",
+      message: { role: "assistant", content: "OK" },
+    });
+  const submit = (prompt, extra = {}) => {
+    write(f.root, "docs/intake/fixture.txt", prompt);
+    const r = spawnSync(process.execPath, [hook.path], {
+      cwd: f.root,
+      env: { ...f.env, CODEX_THREAD_ID: "" },
+      input: JSON.stringify({
+        hook_event_name: "UserPromptSubmit",
+        session_id: f.env.CODEX_THREAD_ID,
+        cwd: f.root,
+        prompt,
+        transcript_path: transcript,
+        ...extra,
+      }),
+      encoding: "utf8",
+    });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const grants = () =>
+    f.rows().filter((r) => r.type === "DispatchBoundAccepted");
+  const refused = (n) => {
+    f.accept(n, /host-attributed owner message/);
+    assert.equal(grants().length, 0);
+    assert.equal(f.usage().cap, 20);
+  };
+  reply();
+  return { ...f, transcript, append, user, reply, submit, grants, refused };
+}
+
+test("WO-318 planning cap typed grant after the hook", (t) => {
+  const f = claudePlanningFixture(t);
+  const words = f.grant(23);
+  // An old copy, even in the same transcript, cannot prove a new submission.
+  f.user(words);
+  f.reply();
+  f.submit(words);
+  f.refused(23);
+  f.append({ type: "progress" });
+  f.user(words, { promptSource: "typed" });
+  f.reply();
+  assert.match(f.accept(23), /Recorded DispatchBoundAccepted/);
+  assert.match(f.accept(23), /Already recorded/);
+  assert.equal(f.grants().length, 1);
+  assert.equal(f.usage().cap, 23);
+  const observed = f
+    .rows()
+    .findLast((r) => r.typedEvent === "OperatorMessageObserved");
+  assert.equal(
+    observed.attribution,
+    "unattributed",
+    "hook observation is immutable",
+  );
+  const journal = readFileSync(f.log(), "utf8");
+  assert.ok(!journal.includes(words) && !journal.includes(f.transcript));
+});
+
+test("WO-318 planning cap queued grant needs delivery", (t) => {
+  const f = claudePlanningFixture(t);
+  const words = f.grant(23);
+  f.append({ type: "queue-operation", operation: "enqueue", content: words });
+  f.submit(words);
+  f.refused(23);
+  f.append({ type: "queue-operation", operation: "dequeue" });
+  f.user([{ type: "text", text: words }], { promptSource: "queued" });
+  f.accept(23);
+  assert.equal(f.usage().cap, 23);
+  assert.equal(f.grants().length, 1);
+  const next = f.grant(25);
+  f.append({ type: "queue-operation", operation: "enqueue", content: next });
+  f.submit(next);
+  f.append({
+    type: "attachment",
+    attachment: { type: "queued_command", commandMode: "prompt", prompt: next },
+  });
+  f.accept(25);
+  assert.equal(f.usage().cap, 25);
+  assert.deepEqual(
+    f.grants().map((row) => row.delivery),
+    ["transcript-user", "transcript-queued-command"],
+  );
+});
+
+test("WO-318 planning cap a pending repeat preserves a delivered grant", (t) => {
+  const f = claudePlanningFixture(t);
+  const words = f.grant(23);
+  f.submit(words);
+  f.user(words, { promptSource: "typed" });
+  f.reply();
+  f.append({ type: "queue-operation", operation: "enqueue", content: words });
+  f.submit(words);
+  const prompts = f
+    .rows()
+    .filter((row) => row.typedEvent === "OperatorMessageObserved");
+  assert.equal(prompts.length, 2);
+  f.accept(23);
+  assert.equal(f.grants()[0].messageAt, prompts[0].recordedAt);
+  assert.equal(f.usage().cap, 23);
+  f.user(words, { promptSource: "queued" });
+  assert.match(f.accept(23), /Already recorded/);
+  assert.equal(f.grants().length, 1);
+});
+
+test("WO-318 planning cap correlates two queued deliveries", (t) => {
+  const f = claudePlanningFixture(t);
+  const direction = "Please read the plan.";
+  const words = f.grant(23);
+  for (const content of [direction, words]) {
+    f.append({ type: "queue-operation", operation: "enqueue", content });
+    f.submit(content);
+  }
+  f.append({ type: "queue-operation", operation: "dequeue" });
+  f.append({ type: "queue-operation", operation: "dequeue" });
+  f.user(direction, { promptSource: "queued" });
+  f.refused(23);
+  f.user(words, { promptSource: "queued" });
+  f.accept(23);
+  assert.equal(f.usage().cap, 23);
+});
+
+test("WO-318 planning cap compares all typed words beside attachments", (t) => {
+  const f = claudePlanningFixture(t);
+  const words = f.grant(23);
+  const mixed = [
+    { type: "text", text: words },
+    {
+      type: "image",
+      source: { type: "base64", media_type: "image/png", data: "AA==" },
+    },
+  ];
+  f.submit(words);
+  f.user([...mixed, { type: "text", text: "Only after the review." }]);
+  f.refused(23);
+  f.reply();
+  f.submit(words);
+  f.user(mixed);
+  f.accept(23);
+  assert.equal(f.usage().cap, 23);
+  const next = f.grant(25);
+  f.reply();
+  f.user([
+    { type: "text", text: next },
+    { type: "document", source: {} },
+  ]);
+  f.submit(next);
+  f.accept(25);
+  assert.equal(f.usage().cap, 25);
+});
+
+test("WO-318 planning cap needs a complete delivery in an intact interval", (t) => {
+  const f = claudePlanningFixture(t);
+  const words = f.grant(23);
+  f.submit(words);
+  appendFileSync(f.transcript, "{\n");
+  f.user(words);
+  f.refused(23);
+  f.reply();
+  f.submit(words);
+  f.append({ type: "queue-operation", operation: "enqueue", content: words });
+  const content = [
+    { type: "text", text: words },
+    { type: "image", source: { data: "A".repeat(1024 * 1024) } },
+  ];
+  const row = {
+    type: "user",
+    promptSource: "queued",
+    message: { role: "user", content },
+  };
+  appendFileSync(f.transcript, JSON.stringify(row));
+  f.refused(23);
+  appendFileSync(f.transcript, "\n");
+  f.accept(23);
+  assert.equal(f.grants().length, 1);
+  assert.equal(f.usage().cap, 23);
+});
+
+test("WO-318 planning cap excludes host deliveries already visible at the hook", (t) => {
+  const f = claudePlanningFixture(t);
+  const words = f.grant(23);
+  f.user(words, {
+    promptSource: "system",
+    origin: { kind: "task-notification" },
+  });
+  f.submit(words);
+  f.refused(23);
+  f.user(words, { isSidechain: true });
+  f.submit(words);
+  f.refused(23);
+});
+
+test("WO-318 planning cap delayed worker and host copies grant nothing", (t) => {
+  const f = claudePlanningFixture(t);
+  const words = f.grant(23);
+  f.submit(words, { agent_id: "worker" });
+  f.user(words);
+  f.refused(23);
+  for (const extra of [
+    { isMeta: true },
+    { isSidechain: true },
+    { sessionId: "different-session" },
+    { promptSource: "system", origin: { kind: "task-notification" } },
+  ]) {
+    f.reply();
+    f.submit(words);
+    f.user(words, extra);
+    f.refused(23);
+  }
+  f.reply();
+  f.submit(words);
+  f.append({
+    type: "attachment",
+    attachment: {
+      type: "queued_command",
+      commandMode: "task-notification",
+      prompt: words,
+    },
+  });
+  f.refused(23);
+});
+
+test("WO-318 planning cap rejects a different occurrence or file", (t) => {
+  const f = claudePlanningFixture(t);
+  const words = f.grant(23);
+  f.submit(words);
+  f.user(f.grant(24));
+  f.user(words);
+  f.refused(23);
+  f.reply();
+  f.submit(words);
+  const old = f.transcript + ".old";
+  renameSync(f.transcript, old);
+  writeFileSync(f.transcript, readFileSync(old));
+  f.user(words);
+  f.refused(23);
+});
+
+test("WO-318 planning cap Codex attribution", (t) => {
+  const f = planningFixture(t);
+  const hook = harnessInstallation().files.find(
+    (file) => file.path === ".codex/hooks/continuation.mjs",
+  );
+  write(f.root, hook.path, hook.contents);
+  const prompt = "I approve a worker cap of 25 for " + f.branch + ".";
+  write(f.root, "docs/intake/fixture.txt", prompt);
+  const submit = (extra) => {
+    const r = spawnSync(process.execPath, [hook.path], {
+      cwd: f.root,
+      env: f.env,
+      input: JSON.stringify({
+        hook_event_name: "UserPromptSubmit",
+        session_id: f.env.CODEX_THREAD_ID,
+        cwd: f.root,
+        prompt,
+        ...extra,
+      }),
+      encoding: "utf8",
+    });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  submit({ subagent: true });
+  f.accept(25, /host-attributed owner message/);
+  submit({});
+  f.accept(25);
+  assert.equal(f.usage().cap, 25);
+  assert.equal(readFileSync(f.log(), "utf8").includes(prompt), false);
+});
+
+test("WO-318 planning cap cutoff", (t) => {
+  const cutoff = new Date(Date.now() + 3600000).toISOString();
+  const f = planningFixture(t, ["--cutoff", cutoff]);
+  assert.equal(
+    f.rows().find((row) => row.type === "PlanningDispatchStarted").cutoff,
+    cutoff,
+  );
+  f.prompt(f.grant(23));
+  f.accept(23);
+  assert.equal(f.usage().cap, 23);
+  const old = f
+    .rows()
+    .map((row) =>
+      row.type === "PlanningDispatchStarted"
+        ? { ...row, cutoff: "2000-01-01T00:00:00.000Z" }
+        : row,
+    );
+  writeFileSync(
+    f.log(),
+    old.map((row) => JSON.stringify(row)).join("\n") + "\n",
+  );
+  assert.equal(f.usage().cap, 20, "expired grant");
+  f.resume(/planning dispatch ended/);
+  commit(f.root, "expired pass");
+  f.git("switch", "-q", "main");
+  f.plan(["start", "later"]);
+  assert.equal(f.usage().cap, 20, "same session, new dispatch");
+  assert.notEqual(
+    f.rows().findLast((row) => row.type === "PlanningDispatchStarted")
+      .phaseBoundary,
+    old.find((row) => row.type === "PlanningDispatchStarted").phaseBoundary,
+  );
+});
+
+test("WO-318 planning cap publication", (t) => checkPublication(t));
+test("WO-318 planning cap publication after a torn append", (t) =>
+  checkPublication(t, "torn"));
+test("WO-318 planning cap publication after a missing newline", (t) =>
+  checkPublication(t, "unterminated"));
+
+function checkPublication(t, tail) {
+  const f = planningFixture(t);
+  const url = "https://github.invalid/dotln-fixture/launchpad.git";
+  const forge = installLaunchpadForge(f.parent, f.env, url);
+  write(
+    f.root,
+    "scripts/refute-plan.mjs",
+    readFileSync(join(source, "scripts/refute-plan.mjs")),
+  );
+  f.git("remote", "add", "origin", url);
+  write(f.root, "docs/control/local/terms.txt", "");
+  write(f.parent, "body.md", "## The pass\n\nReview the planning fixture.\n");
+  commit(f.root, "pass");
+  f.prompt(f.grant(23));
+  f.accept(23);
+  const publish = [
+    "node",
+    "scripts/refute-plan.mjs",
+    "publish",
+    "--title",
+    ":memo: Plan the fixture pass",
+    "--body-file",
+    join(f.parent, "body.md"),
+  ];
+  forge.script({ createFails: true });
+  f.call(publish, /no pull request was opened/);
+  assert.equal(f.usage().cap, 23, "failed publish keeps grant");
+  f.resume();
+  const session = f.env.CODEX_THREAD_ID;
+  if (tail === "torn") {
+    appendFileSync(f.log(), "{torn");
+    assert.equal(f.usage().cap, 20, "a damaged journal grants nothing");
+    f.resume(/incomplete planning journal/);
+  } else if (tail === "unterminated") {
+    const original = readFileSync(f.log(), "utf8");
+    assert.ok(original.endsWith("\n"));
+    writeFileSync(f.log(), original.slice(0, -1));
+    assert.equal(f.usage().cap, 23, "the last grant is still readable");
+    // A terminal publish has no session hook to append another row first.
+    delete f.env.CODEX_THREAD_ID;
+  }
+  forge.script({});
+  f.call(publish);
+  f.env.CODEX_THREAD_ID = session;
+  const completed = f
+    .rows()
+    .find((row) => row.type === "PlanningDispatchPublished");
+  assert.ok(completed, "successful publication has a scoped result row");
+  assert.equal(completed.branch, f.branch);
+  assert.equal(completed.commit, f.git("rev-parse", "HEAD"));
+  f.resume(/planning dispatch ended/);
+  assert.equal(f.usage().cap, 20);
+}
+
+test("WO-318 planning cap command remedies", (t) => {
+  const f = planningFixture(t);
+  f.env.CODEX_THREAD_ID = f.session;
+  beginHarnessSessionOnce(f.root, f.session, "reviewer");
+  f.prompt(f.grant(23));
+  f.accept(
+    23,
+    /accept-overrun subagentCap --planning.*attached planner session/,
+  );
+  f.plan(["cancel", "fixture"], /plan cancel.*attached planner session/);
+  f.resume(/plan start .*--resume.*fresh planner session/);
+  assert.deepEqual(
+    f
+      .rows()
+      .filter(
+        (row) =>
+          row.type === "DispatchBoundAccepted" ||
+          row.type === "PlanningDispatchCancelled",
+      ),
+    [],
+  );
+});
+
+test("WO-318 planning cap attached reads use only the original journal", (t) => {
+  const f = planningFixture(t);
+  f.reenter();
+  // Scanning this unrelated journal would trip the regular-file check.
+  symlinkSync(f.log(), f.log("unrelated"));
+  assert.equal(f.usage().cap, 23);
+  assert.equal(f.admit("use-21").usage.count, 21);
+  assert.equal(f.usage().count, 21);
+});
+
+test("WO-318 planning cap re-entry checks all origins", (t) => {
+  const f = planningFixture(t);
+  const opening = f
+    .rows()
+    .find((row) => row.type === "PlanningDispatchStarted");
+  writeFileSync(
+    f.log("conflict"),
+    JSON.stringify({
+      ...opening,
+      sessionKey: sha("conflict"),
+      phaseBoundary: "planning:conflict",
+    }) + "\n",
+  );
+  f.env.CODEX_THREAD_ID = f.session;
+  f.resume(/ambiguous planning dispatch/);
+  assert.equal(f.usage().cap, 20);
+});
+
+test("WO-318 planning cap overlapping recordings", async (t) => {
+  const f = planningFixture(t);
+  f.call(
+    [
+      "npm",
+      "run",
+      "resume",
+      "--silent",
+      "--",
+      "accept-overrun",
+      "subagentCap",
+      "--planning",
+      "--ceiling",
+      "23",
+    ],
+    /usage: npm run resume -- accept-overrun subagentCap --planning/,
+  );
+  f.prompt(f.grant(23) + " Please finish the remaining review.");
+  const [command, ...args] = f.acceptArgs(23);
+  const record = () =>
+    new Promise((resolve) =>
+      execFile(
+        command,
+        args,
+        { cwd: f.root, env: f.env },
+        (error, stdout, stderr) => resolve({ error, stdout, stderr }),
+      ),
+    );
+  const replies = await Promise.all([record(), record()]);
+  assert.equal(
+    f.rows().filter((row) => row.type === "DispatchBoundAccepted").length,
+    1,
+    "one concurrent recording",
+  );
+  for (const { error, stdout, stderr } of replies) {
+    assert.equal(error, null, stderr);
+    assert.match(stdout, /Recorded|Already recorded/);
+  }
+  assert.match(f.accept(23), /Already recorded/);
+  f.prompt(f.grant(25) + " Actually, use 22 workers.");
+  f.accept(25, /host-attributed owner message/);
+  f.prompt("For this planning pass, I approve unlimited worker uses.");
+  f.accept("unlimited");
+  assert.equal(f.usage().cap, null);
+});
+
+test("WO-318 planning cap live writer", (t) => {
+  const f = planningFixture(t);
+  f.prompt(f.grant(23));
+  f.accept(23);
+  const first = f.env.CODEX_THREAD_ID;
+  seedHarnessWriter(f.root, {
+    actorId: sha(first),
+    worktree: f.root,
+    owner: { pid: process.pid, source: "parent" },
+    reservedAt: new Date().toISOString(),
+  });
+  f.env.CODEX_THREAD_ID = f.session;
+  f.resume(/writer --show/);
+  assert.equal(
+    f.rows().some((row) => row.type === "PlanningDispatchResumed"),
+    false,
+  );
+  assert.equal(f.usage().cap, 20);
+  f.env.CODEX_THREAD_ID = first;
+  assert.equal(f.usage().cap, 23);
+});
+
+test("WO-318 planning cap durable opening", (t) => {
+  const f = planningFixture(t);
+  const stateFile = f.log().slice(0, -1);
+  const state = JSON.parse(readFileSync(stateFile, "utf8"));
+  // A branch switch completed, but the opening command never wrote the
+  // matching binding into its session snapshot.
+  delete state.boundDispatch.planning;
+  writeFileSync(stateFile, JSON.stringify(state));
+  f.resume();
+  f.reenter();
+  const original = JSON.parse(readFileSync(stateFile, "utf8"));
+  bindDispatchBound(f.root, original, "executor", "resume: next", "WO-999");
+  original.role = "executor";
+  writeFileSync(stateFile, JSON.stringify(original));
+  assert.equal(f.usage().count, 20);
+  assert.equal(f.usage().cap, 23);
+  f.resume();
+  const opening = f
+    .rows()
+    .find((row) => row.type === "PlanningDispatchStarted");
+  appendFileSync(
+    f.log(),
+    JSON.stringify({ ...opening, phaseBoundary: "planning:conflict" }) + "\n",
+  );
+  assert.equal(f.usage().cap, 20, "ambiguous dispatch");
+  f.resume(/ambiguous planning dispatch/);
+});
+
+test("WO-318 planning cap retry before the switch", (t) => {
+  const f = planningFixture(t);
+  f.plan(["cancel", "fixture"]);
+  commit(f.root, "finished pass");
+  f.git("switch", "-q", "main");
+  const opening = f
+    .rows()
+    .find((row) => row.type === "PlanningDispatchStarted");
+  const branch = f.branch.replace(/-fixture$/u, "-retry");
+  const phaseBoundary = "planning:interrupted";
+  appendFileSync(
+    f.log(),
+    JSON.stringify({ ...opening, branch, phaseBoundary }) + "\n",
+  );
+  f.env.CODEX_THREAD_ID = f.session;
+  f.plan(["start", "retry"]);
+  assert.equal(f.git("branch", "--show-current"), branch);
+  const last = f.rows().at(-1);
+  assert.equal(last.type, "PlanningDispatchCancelled");
+  assert.equal(last.phaseBoundary, phaseBoundary);
+  f.plan(["start", "retry", "--resume"]);
+  f.prompt(f.grant(23));
+  f.accept(23);
+  assert.equal(f.usage().cap, 23);
+  commit(f.root, "open pass");
+  f.git("switch", "-q", "main");
+  f.plan(["start", "retry"], /planning dispatch already open/);
+  f.git("switch", "-q", branch);
+  assert.equal(f.usage().cap, 23);
+});
+
+test("WO-318 planning cap interrupted switch", (t) => {
+  const f = planningFixture(t);
+  f.plan(["cancel", "fixture"]);
+  commit(f.root, "finished pass");
+  f.git("switch", "-q", "main");
+  // End the opening process immediately after its switch, before it can
+  // attach the session or run any finally handlers.
+  write(
+    f.parent,
+    "interrupt.mjs",
+    `
+ import {startPlanning} from "./launchpad/cli/lib/dispatch-bound.mjs";
+ import {runGit} from "./launchpad/cli/lib/git.mjs";
+ const root=process.cwd(),branch="planning/2030-01-02-interrupted";
+ await startPlanning(root,branch,{},()=>{
+   runGit(root,["switch","-c",branch]);
+   process.exit(17);
+ });
+ `,
+  );
+  f.env.CODEX_THREAD_ID = "interrupted";
+  const out = spawnSync(process.execPath, [join(f.parent, "interrupt.mjs")], {
+    cwd: f.root,
+    encoding: "utf8",
+    env: f.env,
+  });
+  assert.equal(out.status, 17, out.stderr);
+  f.env.CODEX_THREAD_ID = "replacement";
+  assert.match(
+    f.plan(["start", "interrupted", "--resume"]),
+    /"resumed":\s*true/,
+  );
+  f.prompt(f.grant(23));
+  f.accept(23);
+  assert.equal(f.usage().cap, 23);
+});
+
+test("WO-318 planning cap qualified directions", (t) => {
+  const f = planningFixture(t);
+  for (const tail of [
+    "Please proceed with that authorization contingent on verification passing.",
+    "Please proceed with the previous limit. Read my approval above as withdrawn.",
+    "Continue with a ceiling of twenty.",
+    "Please proceed with at most twenty.",
+  ]) {
+    f.prompt(f.grant(23) + " " + tail);
+    f.accept(23, /host-attributed owner message/);
+  }
+  assert.equal(
+    f.rows().filter((row) => row.type === "DispatchBoundAccepted").length,
+    0,
+  );
+  f.prompt(f.grant(23) + " Please finish reviewing criteria 1 and 2.");
+  f.accept(23);
+  assert.equal(f.usage().cap, 23);
+  f.prompt(f.grant(24) + " Please review the revised plan.");
+  f.accept(24);
+  assert.equal(f.usage().cap, 24);
 });

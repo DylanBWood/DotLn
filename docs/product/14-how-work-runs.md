@@ -300,10 +300,13 @@ A room the owner commissions closes when every seat has signed the digest of
 one manifest of the final files. A later round admits only resolved blocks,
 changed text and new evidence.
 
-A default limit does not end a pass whose owner has set the budget. His
-acceptance is recorded against that dispatch and ends with it (WO-318). A
-standing change to a limit is reviewed text, and a planning pull request
-carries no change to a limit that its own dispatch made for itself.
+A default limit does not end a pass whose owner has set the budget. The
+host attributes his acceptance to the original planning dispatch. A planner
+who resumes that pass keeps the worker count and the accepted ceiling.
+The grant ends at the recorded cutoff, cancellation or successful
+publication. A standing change to a limit is reviewed text, and a planning
+pull request carries no change to a limit that its own dispatch made for
+itself. [Planning dispatch decision](../evidence/WO-318/decisions.md#wo-318-d004 "Core evidence").
 
 A directive that pauses, stops or steers takes effect at once. A directive
 that would change a standing rule is assessed: what the record supports, what

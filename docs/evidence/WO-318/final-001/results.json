@@ -1,0 +1,174 @@
+{
+  "review": "FINAL-001",
+  "date": "2026-12-14",
+  "host": "Claude Code 2.1.346",
+  "finding": "F1",
+  "probe": {
+    "file": "docs/evidence/WO-318/final-001/probe-live-order.mjs",
+    "words": "I authorize 23 workers for this planning dispatch.",
+    "difference": "The two cases differ only in when the host's transcript row for the typed message is written: before the installed prompt hook runs, or after it.",
+    "cases": [
+      {
+        "case": "F1 control",
+        "command": "node scripts/harness.mjs bounded -- node --test --test-name-pattern '^F1 control' docs/evidence/WO-318/final-001/probe-live-order.mjs",
+        "exit": 0,
+        "observed": {
+          "order": "row, then hook",
+          "status": 0,
+          "journaled": {
+            "source": "claude-prompt-hook",
+            "attribution": "operator",
+            "routeSource": "transcript-user",
+            "role": "planner",
+            "class": "unclassified",
+            "planningBoundary": true
+          },
+          "transcriptHoldsTypedRow": true,
+          "acceptances": 1,
+          "cap": 23
+        },
+        "output": [
+          "✔ F1 control: the typed row is on disk before the hook, and the grant is recorded (3828.837333ms)",
+          "ℹ pass 1",
+          "ℹ fail 0"
+        ]
+      },
+      {
+        "case": "F1 reproduction",
+        "command": "node scripts/harness.mjs bounded -- node --test --test-name-pattern '^F1 reproduction' docs/evidence/WO-318/final-001/probe-live-order.mjs",
+        "exit": 1,
+        "observed": {
+          "order": "hook, then row",
+          "status": 1,
+          "refusal": "error: planning cap requires a host-attributed owner message accepting this worker ceiling for this planning dispatch",
+          "journaled": {
+            "source": "claude-prompt-hook",
+            "attribution": "unattributed",
+            "routeSource": "host-route-unavailable",
+            "role": "planner",
+            "class": "unclassified",
+            "planningBoundary": true
+          },
+          "transcriptHoldsTypedRow": true,
+          "acceptances": 0,
+          "cap": 20
+        },
+        "output": [
+          "✖ F1 reproduction: the hook runs before the host writes the typed row, and the grant is recorded (3730.609833ms)",
+          "ℹ pass 0",
+          "ℹ fail 1"
+        ]
+      }
+    ]
+  },
+  "liveOrder": {
+    "session": "The session that ran this review. Its first prompt is the owner's typed dispatch phrase.",
+    "journaled": {
+      "recordedAt": "2026-12-14T16:58:46.717Z",
+      "source": "claude-prompt-hook",
+      "attribution": "unattributed",
+      "route": "unknown",
+      "routeSource": "host-route-unavailable",
+      "digestEqualsTypedPhrase": true
+    },
+    "transcript": {
+      "extentWhenTheHookRead": 3548,
+      "typedRowOffset": 3889,
+      "typedRowTimestamp": "2026-12-14T16:58:34.334Z",
+      "typedRow": "a user row that is not meta, whose string content equals the typed phrase"
+    },
+    "reading": "The hook's recorded transcript extent ends before the typed row begins, so the host had not written the row when the hook read the transcript. The row was on disk afterwards."
+  },
+  "census": {
+    "script": "docs/evidence/WO-318/final-001/live-attribution-census.mjs",
+    "note": "Counts of journal metadata only. Each lane is docs/control/local/harness of the checkout named.",
+    "lanes": [
+      {
+        "label": "this order's worktree",
+        "journals": 5,
+        "promptRows": {
+          "rows": 3,
+          "first": "2026-12-14",
+          "last": "2026-12-14"
+        },
+        "byRouteSource": {
+          "host-route-unavailable": 3
+        },
+        "byAttribution": {
+          "unattributed": 3
+        },
+        "byRouteSourceAndAttribution": {
+          "host-route-unavailable, unattributed": 3
+        },
+        "operator": {
+          "rows": 0,
+          "first": null,
+          "last": null
+        },
+        "sinceNovember": {
+          "from": "2026-11-01",
+          "rows": 3,
+          "operator": 0,
+          "plannerRows": 0,
+          "plannerSessions": 0,
+          "plannerOperator": 0,
+          "byRouteSourceAndAttribution": {
+            "host-route-unavailable, unattributed": 3
+          }
+        }
+      },
+      {
+        "label": "the main checkout",
+        "journals": 330,
+        "promptRows": {
+          "rows": 968,
+          "first": "2026-10-01",
+          "last": "2026-12-14"
+        },
+        "byRouteSource": {
+          "host-route-unavailable": 868,
+          "transcript-enqueue": 99,
+          "transcript-user": 1
+        },
+        "byAttribution": {
+          "unattributed": 888,
+          "(no field)": 65,
+          "operator": 15
+        },
+        "byRouteSourceAndAttribution": {
+          "host-route-unavailable, unattributed": 823,
+          "host-route-unavailable, (no field)": 45,
+          "transcript-enqueue, (no field)": 19,
+          "transcript-enqueue, unattributed": 65,
+          "transcript-enqueue, operator": 15,
+          "transcript-user, (no field)": 1
+        },
+        "operator": {
+          "rows": 15,
+          "first": "2026-10-11",
+          "last": "2026-10-22"
+        },
+        "sinceNovember": {
+          "from": "2026-11-01",
+          "rows": 450,
+          "operator": 0,
+          "plannerRows": 346,
+          "plannerSessions": 14,
+          "plannerOperator": 0,
+          "byRouteSourceAndAttribution": {
+            "host-route-unavailable, unattributed": 391,
+            "transcript-enqueue, unattributed": 59
+          }
+        }
+      }
+    ]
+  },
+  "orderFixtures": [
+    "scripts/test-dispatch-bound.mjs, prompt() at line 2050: writes the user row to the transcript, then calls recordOperatorMessage.",
+    "docs/evidence/WO-318/ver-001/probe-role.mjs, V1: writes the user row, then runs the installed prompt hook."
+  ],
+  "untried": [
+    "A grant message queued while the planner is working. The hook then finds an enqueue row. In the main checkout 99 of the 968 rows had that route source: 15 were attributed to the operator, all in October, 19 predate the attribution field, and 65 are unattributed. Since 2026-11-01 all 59 are unattributed. This review has no faithful sample of the rows the host writes when it delivers such a message.",
+    "A live Codex planner session and the Copilot host."
+  ]
+}

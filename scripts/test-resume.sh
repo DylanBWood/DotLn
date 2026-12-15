@@ -198,6 +198,10 @@ printf '%s\n' '# missing effort' '' '**Model:** fixture-model.' '**Objective:** 
 assert_refusal 'missing **Effort:** line' activate WO-097 docs/work-orders/WO-097-missing-effort.md
 printf '%s\n' '# malformed effort' '' '**Model:** fixture-model.' '**Effort:** executor high+; verifier any.' '**Objective:** fixture.' >"$fixture_repo/docs/work-orders/WO-098-malformed-effort.md"
 assert_refusal 'malformed **Effort:** line' activate WO-098 docs/work-orders/WO-098-malformed-effort.md
+for effort in 'executor high, verifier any; reviewer high' 'executor high, verifier any' 'executor high, verifier unknown, reviewer high'; do
+  printf '%s\n' '# malformed effort' '' '**Model:** fixture-model.' "**Effort:** $effort." '**Objective:** fixture.' >"$fixture_repo/docs/work-orders/WO-098-malformed-effort.md"
+  assert_refusal 'malformed **Effort:** line' activate WO-098 docs/work-orders/WO-098-malformed-effort.md
+done
 printf '%s\n' '# buried model' '' '**Objective:** fixture.' '**Model:** fixture-model.' '**Effort:** executor high+; verifier any; reviewer any.' >"$fixture_repo/docs/work-orders/WO-094-buried-model.md"
 assert_refusal 'leading metadata header' activate WO-094 docs/work-orders/WO-094-buried-model.md
 printf '%s\n' '# h2 buried model' '' '## Body' '' '**Model:** fixture-model.' '**Effort:** executor high+; verifier any; reviewer any.' >"$fixture_repo/docs/work-orders/WO-090-h2-buried-model.md"
@@ -265,7 +269,7 @@ printf '%s\n' \
   '# WO-904 — Quoted examples (version assigned at activation)' \
   '' \
   '**Model:** fixture-model.' \
-  '**Effort:** executor high; verifier high; reviewer any.' \
+  '**Effort:** executor xhigh, verifier xhigh, reviewer high.' \
   '**Objective:** fixture draft.' \
   '' \
   '> **Model:** quoted-example.' \
@@ -280,6 +284,7 @@ fi
 test -s "$quoted_repo/docs/control/orders/WO-904.jsonl"
 quoted_status="$(node "$quoted_repo/scripts/resume.mjs" status --json)"
 grep -Eq '"workOrder": ?"WO-904"' <<<"$quoted_status"
+node "$quoted_repo/scripts/resume.mjs" next | grep -F '**Effort:** executor xhigh, verifier xhigh, reviewer high.'
 grep -Eq '"effortDrift": ?\[\]' <<<"$quoted_status"
 activate_warning="$(node "$fixture_repo/scripts/resume.mjs" activate WO-099 docs/work-orders/WO-099-fixture.md 2>&1 >/dev/null)"
 assert_status_read_only
