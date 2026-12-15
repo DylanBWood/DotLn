@@ -1,0 +1,149 @@
+{
+  "instruction": {
+    "path": "CLAUDE.md",
+    "bytes": 7943,
+    "previousBytes": 7943
+  },
+  "profiles": [
+    {
+      "role": "executor",
+      "skillsRoot": ".claude/skills",
+      "skillBytes": 44119,
+      "bytes": 52062,
+      "previousBytes": 52062,
+      "ceiling": 29246,
+      "acceptedCeiling": 55607,
+      "verdict": "accepted"
+    },
+    {
+      "role": "verifier",
+      "skillsRoot": ".claude/skills",
+      "skillBytes": 34028,
+      "bytes": 41971,
+      "previousBytes": 41971,
+      "ceiling": 29831,
+      "acceptedCeiling": 42811,
+      "verdict": "accepted"
+    },
+    {
+      "role": "reviewer",
+      "skillsRoot": ".claude/skills",
+      "skillBytes": 38004,
+      "bytes": 45947,
+      "previousBytes": 45947,
+      "ceiling": 28884,
+      "acceptedCeiling": 50086,
+      "verdict": "accepted"
+    },
+    {
+      "role": "release-close",
+      "skillsRoot": ".claude/skills",
+      "skillBytes": 19655,
+      "bytes": 27598,
+      "previousBytes": 27598,
+      "ceiling": 21266,
+      "acceptedCeiling": 32734,
+      "verdict": "accepted"
+    },
+    {
+      "role": "planner",
+      "skillsRoot": ".claude/skills",
+      "skillBytes": 28025,
+      "bytes": 35968,
+      "previousBytes": 35632,
+      "ceiling": 24576,
+      "acceptedCeiling": 39444,
+      "verdict": "accepted"
+    },
+    {
+      "role": "refuter",
+      "skillsRoot": ".claude/skills",
+      "skillBytes": 21752,
+      "bytes": 29695,
+      "previousBytes": 29695,
+      "ceiling": null,
+      "acceptedCeiling": null,
+      "verdict": "unset"
+    },
+    {
+      "role": "router",
+      "skillsRoot": ".claude/skills",
+      "skillBytes": 12500,
+      "bytes": 20443,
+      "previousBytes": 20443,
+      "ceiling": 21220,
+      "acceptedCeiling": 21220,
+      "verdict": "within"
+    },
+    {
+      "role": "executor",
+      "skillsRoot": ".agents/skills",
+      "skillBytes": 44119,
+      "bytes": 52062,
+      "previousBytes": 52062,
+      "ceiling": 29246,
+      "acceptedCeiling": 55607,
+      "verdict": "accepted"
+    },
+    {
+      "role": "verifier",
+      "skillsRoot": ".agents/skills",
+      "skillBytes": 34028,
+      "bytes": 41971,
+      "previousBytes": 41971,
+      "ceiling": 29831,
+      "acceptedCeiling": 42811,
+      "verdict": "accepted"
+    },
+    {
+      "role": "reviewer",
+      "skillsRoot": ".agents/skills",
+      "skillBytes": 38004,
+      "bytes": 45947,
+      "previousBytes": 45947,
+      "ceiling": 28884,
+      "acceptedCeiling": 50086,
+      "verdict": "accepted"
+    },
+    {
+      "role": "release-close",
+      "skillsRoot": ".agents/skills",
+      "skillBytes": 19655,
+      "bytes": 27598,
+      "previousBytes": 27598,
+      "ceiling": 21266,
+      "acceptedCeiling": 32734,
+      "verdict": "accepted"
+    },
+    {
+      "role": "planner",
+      "skillsRoot": ".agents/skills",
+      "skillBytes": 28025,
+      "bytes": 35968,
+      "previousBytes": 35632,
+      "ceiling": 24576,
+      "acceptedCeiling": 39444,
+      "verdict": "accepted"
+    },
+    {
+      "role": "refuter",
+      "skillsRoot": ".agents/skills",
+      "skillBytes": 21752,
+      "bytes": 29695,
+      "previousBytes": 29695,
+      "ceiling": null,
+      "acceptedCeiling": null,
+      "verdict": "unset"
+    },
+    {
+      "role": "router",
+      "skillsRoot": ".agents/skills",
+      "skillBytes": 12500,
+      "bytes": 20443,
+      "previousBytes": 20443,
+      "ceiling": 21220,
+      "acceptedCeiling": 21220,
+      "verdict": "within"
+    }
+  ]
+}

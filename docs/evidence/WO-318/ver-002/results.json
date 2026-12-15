@@ -1,0 +1,628 @@
+{
+ "date": "2026-12-14",
+ "subjectCodeIdentity": "b6be5b09b4d749abde9c94945220193d076b933909a96ba4ad8ec5ea0ca41d44",
+ "sha256": {
+  "scripts/lib/dispatch-bound.mjs": "6a1752a3193de258fb67f1f65ebc190a4e165362a82e6f65fce5d60ddeb3cb4e",
+  "scripts/lib/review-worker.mjs": "2b36ee8ce092dfe5642a0cb64278ab71d82e117fe11b3f4c888ab17dfac2ab82",
+  "packages/skeleton/dist/src/subagent-budget.js": "478bc53b7dfe9298e168d44a6297a0e6ac702d63fac288acf36e9d3a45d2261c",
+  "scripts/test-dispatch-bound.mjs": "5ca7f43a36a0c7142baf4407e8c9d1bab48cd6c68575c5ee345c09d05d01d335"
+ },
+ "source": "Each case and probe ran alone under node scripts/harness.mjs bounded from the order worktree. The plants ran through ver-001/run-plants.mjs on a fresh scratch copy built with the zsh replay in WO-318-D015; the copy's four judged files match the digests above. The corpus timing read the main checkout's harness directory and printed counts, megabytes and milliseconds only.",
+ "cases": [
+  {
+   "case": "WO-318 planning cap startup after another role",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 2407
+  },
+  {
+   "case": "WO-318 planning cap startup preserves another open pass",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 2090
+  },
+  {
+   "case": "WO-318 planning cap native admission",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 3293
+  },
+  {
+   "case": "WO-318 planning cap helper admission",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 3656
+  },
+  {
+   "case": "WO-318 planning cap owner and scope",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 5020
+  },
+  {
+   "case": "WO-318 planning cap Codex attribution",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 1660
+  },
+  {
+   "case": "WO-318 planning cap cutoff",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 2083
+  },
+  {
+   "case": "WO-318 planning cap publication",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 3477
+  },
+  {
+   "case": "WO-318 planning cap publication after a torn append",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 3664
+  },
+  {
+   "case": "WO-318 planning cap publication after a missing newline",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 3342
+  },
+  {
+   "case": "WO-318 planning cap command remedies",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 2103
+  },
+  {
+   "case": "WO-318 planning cap attached reads use only the original journal",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 2288
+  },
+  {
+   "case": "WO-318 planning cap re-entry checks all origins",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 1211
+  },
+  {
+   "case": "WO-318 planning cap overlapping recordings",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 2367
+  },
+  {
+   "case": "WO-318 planning cap live writer",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 1680
+  },
+  {
+   "case": "WO-318 planning cap durable opening",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 3091
+  },
+  {
+   "case": "WO-318 planning cap retry before the switch",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 3085
+  },
+  {
+   "case": "WO-318 planning cap interrupted switch",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 2486
+  },
+  {
+   "case": "WO-318 planning cap qualified directions",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 2793
+  }
+ ],
+ "retainedProbes": [
+  {
+   "file": "docs/evidence/WO-318/ver-001/probe-role.mjs",
+   "pattern": "^F1 reproduction: after resume: status, ",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 1588,
+   "observed": {
+    "case": "F1 reproduction",
+    "first": "resume: status",
+    "role": "executor",
+    "toldPlanner": true,
+    "status": 0,
+    "branch": "planning/2026-12-14-next",
+    "refusal": ""
+   }
+  },
+  {
+   "file": "docs/evidence/WO-318/ver-001/probe-role.mjs",
+   "pattern": "^F1 reproduction: after resume: release close, ",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 1692,
+   "observed": {
+    "case": "F1 reproduction",
+    "first": "resume: release close",
+    "role": "release-close",
+    "toldPlanner": true,
+    "status": 0,
+    "branch": "planning/2026-12-14-next",
+    "refusal": ""
+   }
+  },
+  {
+   "file": "docs/evidence/WO-318/ver-001/probe-role.mjs",
+   "pattern": "^F1 control: ",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 1430,
+   "observed": {
+    "case": "F1 control",
+    "status": 0,
+    "branch": "planning/2026-12-14-next"
+   }
+  },
+  {
+   "file": "docs/evidence/WO-318/ver-001/probe-role.mjs",
+   "pattern": "^V1 ",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 3320,
+   "observed": {
+    "case": "V1",
+    "accept": "Recorded DispatchBoundAccepted for planning/2026-12-14-next subagentCap=23.",
+    "before": {
+     "count": 2,
+     "cap": 23
+    },
+    "admitted": "allow",
+    "after": {
+     "count": 3,
+     "cap": 23
+    }
+   }
+  },
+  {
+   "file": "docs/evidence/WO-318/ver-001/probe-planning.mjs",
+   "pattern": "^F2 ",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 1907,
+   "observed": {
+    "case": "F2",
+    "status": 0,
+    "last": "https://github.invalid/dotln-fixture/launchpad/pull/7"
+   }
+  },
+  {
+   "file": "docs/evidence/WO-318/ver-001/probe-planning.mjs",
+   "pattern": "^F3 ",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 1661,
+   "observed": {
+    "case": "F3",
+    "branch": "planning/2026-12-14-later",
+    "retry": {
+     "status": 0,
+     "last": "}"
+    },
+    "resume": {
+     "status": 0,
+     "last": "}"
+    },
+    "cancel": {
+     "status": 0,
+     "last": "}"
+    }
+   }
+  },
+  {
+   "file": "docs/evidence/WO-318/ver-001/probe-planning.mjs",
+   "pattern": "^F4 ",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 1483,
+   "observed": {
+    "case": "F4",
+    "accept": {
+     "status": 1,
+     "last": "error: accept-overrun subagentCap --planning requires the attached planner session. Resume the open pass on its original branch with plan start <slug> --resume."
+    },
+    "cancel": {
+     "status": 1,
+     "last": "plan cancel requires the attached planner session. Resume the open pass on its original branch with plan start <slug> --resume."
+    }
+   }
+  }
+ ],
+ "plants": {
+  "clean": [
+   {
+    "case": "native admission",
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   },
+   {
+    "case": "helper admission",
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   },
+   {
+    "case": "owner and scope",
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   },
+   {
+    "case": "publication",
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   },
+   {
+    "case": "cutoff",
+    "exit": 0,
+    "passed": true,
+    "assertion": null
+   }
+  ],
+  "plants": [
+   {
+    "row": "1.3",
+    "case": "native admission",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: recovered uses"
+   },
+   {
+    "row": "1.4",
+    "case": "helper admission",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: launcher at 24"
+   },
+   {
+    "row": "1.5",
+    "case": "native admission",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: unlimited grant"
+   },
+   {
+    "row": "1.6",
+    "case": "native admission",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: same invocation"
+   },
+   {
+    "row": "1.7",
+    "case": "native admission",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: unknown remainder"
+   },
+   {
+    "row": "2.1",
+    "case": "native admission",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: one acceptance"
+   },
+   {
+    "row": "2.2",
+    "case": "native admission",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: unchanged budgets"
+   },
+   {
+    "row": "2.3",
+    "case": "owner and scope",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: foreign acceptance"
+   },
+   {
+    "row": "2.4",
+    "case": "publication",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /planning dispatch ended/"
+   },
+   {
+    "row": "2.5",
+    "case": "cutoff",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: expired grant"
+   },
+   {
+    "row": "2.6",
+    "case": "owner and scope",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: expected refusal /planning dispatch ended/"
+   },
+   {
+    "row": "2.7",
+    "case": "owner and scope",
+    "applied": true,
+    "exit": 1,
+    "passed": false,
+    "assertion": "AssertionError [ERR_ASSERTION]: worker return"
+   }
+  ]
+ },
+ "repairProbes": [
+  {
+   "case": "R1",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 2584,
+   "observed": {
+    "case": "R1",
+    "stranded": [
+     {
+      "type": "PlanningDispatchStarted",
+      "branch": "planning/2026-12-14-later",
+      "phaseBoundary": "planning:3e9b5b4b-56ec-4f77-bd31-d8e42c4bc933",
+      "sessionKey": "50edc721814d"
+     }
+    ],
+    "retry": {
+     "status": 0,
+     "last": "}"
+    },
+    "branch": "planning/2026-12-14-later",
+    "first": [
+     {
+      "type": "PlanningDispatchStarted",
+      "branch": "planning/2026-12-14-later",
+      "phaseBoundary": "planning:3e9b5b4b-56ec-4f77-bd31-d8e42c4bc933",
+      "sessionKey": "50edc721814d"
+     },
+     {
+      "type": "PlanningDispatchCancelled",
+      "branch": "planning/2026-12-14-later",
+      "phaseBoundary": "planning:3e9b5b4b-56ec-4f77-bd31-d8e42c4bc933"
+     }
+    ],
+    "second": [
+     {
+      "type": "PlanningDispatchStarted",
+      "branch": "planning/2026-12-14-later",
+      "phaseBoundary": "planning:2f6b00b2-8110-46e3-a99a-450ddc251de9",
+      "sessionKey": "809042dadb10"
+     }
+    ],
+    "reentry": {
+     "status": 0,
+     "last": "}"
+    },
+    "usage": {
+     "count": 0,
+     "cap": 20
+    }
+   }
+  },
+  {
+   "case": "R2",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 3146,
+   "observed": {
+    "case": "R2",
+    "opened": {
+     "status": 0,
+     "last": "}"
+    },
+    "branch": "planning/2026-12-14-next",
+    "unbound": [],
+    "accept": {
+     "status": 1,
+     "last": "error: accept-overrun subagentCap --planning requires the attached planner session. Resume the open pass on its original branch with plan start <slug> --resume."
+    },
+    "cancel": {
+     "status": 1,
+     "last": "plan cancel requires the attached planner session. Resume the open pass on its original branch with plan start <slug> --resume."
+    },
+    "resume": {
+     "status": 1,
+     "last": "no planning dispatch for this branch"
+    },
+    "usage": {
+     "status": 1,
+     "error": "Usage attribution requires a work order or named planning pass and dispatch kind"
+    }
+   }
+  },
+  {
+   "case": "R3",
+   "tests": 1,
+   "pass": 1,
+   "fail": 0,
+   "exit": 0,
+   "durationMs": 5867,
+   "observed": {
+    "case": "R3",
+    "opened": {
+     "status": 0,
+     "last": "}"
+    },
+    "bound": [
+     {
+      "type": "PlanningDispatchStarted",
+      "branch": "planning/2026-12-14-fixture",
+      "phaseBoundary": "planning:468030c6-7224-420e-84b8-116df3750ece",
+      "sessionKey": "d8c85b54131a"
+     }
+    ],
+    "usage": {
+     "count": 0,
+     "cap": 20
+    },
+    "accept": {
+     "status": 1,
+     "last": "error: incomplete planning journal, use the configured worker cap"
+    },
+    "resume": {
+     "status": 1,
+     "last": "incomplete planning journal, use the configured worker cap"
+    },
+    "cancel": {
+     "status": 1,
+     "last": "incomplete planning journal, use the configured worker cap"
+    },
+    "published": {
+     "status": 0,
+     "last": "https://github.invalid/dotln-fixture/launchpad/pull/7"
+    },
+    "after": [
+     {
+      "type": "PlanningDispatchStarted",
+      "branch": "planning/2026-12-14-fixture",
+      "phaseBoundary": "planning:468030c6-7224-420e-84b8-116df3750ece",
+      "sessionKey": "d8c85b54131a"
+     },
+     {
+      "type": "PlanningDispatchPublished",
+      "branch": "planning/2026-12-14-fixture",
+      "phaseBoundary": "planning:468030c6-7224-420e-84b8-116df3750ece"
+     }
+    ],
+    "reentry": {
+     "status": 1,
+     "last": "the planning dispatch ended"
+    }
+   }
+  }
+ ],
+ "corpus": {
+  "directory": "main checkout docs/control/local/harness",
+  "files": 330,
+  "totalMegabytes": 100.3,
+  "largestMegabytes": 10.62,
+  "medianKilobytes": 29.5,
+  "largestReadMs": [
+   51,
+   47,
+   46
+  ],
+  "medianReadMs": [
+   0,
+   0,
+   0
+  ],
+  "fullScanMs": [
+   348,
+   341,
+   338
+  ]
+ },
+ "roots": {
+  "instructionBytes": 7943,
+  "plannerSkillBytes": 28025,
+  "plannerRootBytes": 35968,
+  "acceptedCeiling": 39444,
+  "rootsIdentical": true
+ },
+ "formatCheck": "npm run format:check: All matched files use Prettier code style!",
+ "gateRows": [
+  {
+   "checkId": "npm test",
+   "gateSelection": "review",
+   "exitCode": 0,
+   "requiredSuites": 46,
+   "unrunSuites": 0,
+   "durationMs": 4422157,
+   "recordedAt": "2026-12-14T08:28:20.176Z"
+  },
+  {
+   "checkId": "structural",
+   "gateSelection": "structural",
+   "exitCode": 0,
+   "requiredSuites": 7,
+   "unrunSuites": 0,
+   "durationMs": 84645,
+   "recordedAt": "2026-12-14T08:28:17.891Z"
+  }
+ ]
+}

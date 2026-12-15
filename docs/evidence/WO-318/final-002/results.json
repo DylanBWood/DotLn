@@ -1,0 +1,569 @@
+{
+  "reviewed": "WO-318 FINAL-002",
+  "candidate": {
+    "codeIdentity": "be36b780fac7925afa587e98c1aba914ef3e35379ca1e9d8c61d7b749ee975cd",
+    "treeWhenRun": "1bc998ab09f3bbdf714f76b58058ab2653d37213",
+    "note": "The replay, census and probe ran before this review wrote its records. The code identity is the one FINAL-002 judges."
+  },
+  "recorded": "2026-12-14",
+  "note": "Counts, journal fields, row marks and host versions only. No message text, path or session identifier.",
+  "replay": {
+    "command": "TMPDIR=<private directory> node docs/evidence/WO-318/final-002/replay-delivery.mjs <candidate root> <transcripts> <journals>",
+    "mainCheckout": {
+      "subject": "The main checkout sessions whose journals hold a prompt observation with a transcript extent. That checkout does not hold this order, so its hooks journaled the extents and the candidate check is asked about them afterwards. Every plain prompt was delivered in a row the host marked with origin kind human.",
+      "summary": {
+        "ownerPrompts": 62,
+        "ownerPromptsConfirmed": 62,
+        "ownerPromptsJournaledUnattributed": 62,
+        "taskNotifications": 40,
+        "taskNotificationsRefused": 40,
+        "taskNotificationsJournaledUnattributed": 9,
+        "peerMessages": 18,
+        "peerMessagesJournaledAsHost": 18,
+        "peerMessagesTheCheckAloneWouldConfirm": 15,
+        "extentsOffARecordBoundary": 0,
+        "submissionsNotFound": 0
+      },
+      "sessions": 4,
+      "firstObservation": "2026-12-03T00:57:03.743Z",
+      "lastObservation": "2026-12-14T00:36:39.585Z",
+      "deliveryRowVersions": [
+        "2.1.335",
+        "2.1.337",
+        "2.1.346"
+      ],
+      "observations": [
+        {
+          "source": "claude-prompt-hook",
+          "route": "host-route-unavailable",
+          "attribution": "unattributed",
+          "role": "executor",
+          "words": "plain",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=typed origin=human",
+          "check": "transcript-user",
+          "count": 1
+        },
+        {
+          "source": "claude-prompt-hook",
+          "route": "host-route-unavailable",
+          "attribution": "unattributed",
+          "role": "planner",
+          "words": "plain",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "attachment commandMode=prompt origin=human",
+          "check": "transcript-queued-command",
+          "count": 11
+        },
+        {
+          "source": "claude-prompt-hook",
+          "route": "host-route-unavailable",
+          "attribution": "unattributed",
+          "role": "planner",
+          "words": "plain",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=queued origin=human",
+          "check": "transcript-user",
+          "count": 44
+        },
+        {
+          "source": "claude-prompt-hook",
+          "route": "host-route-unavailable",
+          "attribution": "unattributed",
+          "role": "planner",
+          "words": "plain",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=typed origin=human",
+          "check": "transcript-user",
+          "count": 6
+        },
+        {
+          "source": "claude-prompt-hook",
+          "route": "transcript-enqueue",
+          "attribution": "unattributed",
+          "role": "planner",
+          "words": "task-notification",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=system origin=task-notification",
+          "check": "refused",
+          "count": 9
+        },
+        {
+          "source": "host-agent-handback",
+          "route": "host-agent-handback-envelope",
+          "attribution": "host",
+          "role": "planner",
+          "words": "agent-message",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "attachment commandMode=prompt origin=peer",
+          "check": "transcript-queued-command",
+          "count": 15
+        },
+        {
+          "source": "host-agent-handback",
+          "route": "host-agent-handback-envelope",
+          "attribution": "host",
+          "role": "planner",
+          "words": "agent-message",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "not delivered",
+          "check": "refused",
+          "count": 3
+        },
+        {
+          "source": "host-task-notification",
+          "route": "host-task-notification-envelope",
+          "attribution": "host-task-notification",
+          "role": "planner",
+          "words": "task-notification",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "attachment commandMode=task-notification origin=task-notification",
+          "check": "refused",
+          "count": 25
+        },
+        {
+          "source": "host-task-notification",
+          "route": "host-task-notification-envelope",
+          "attribution": "host-task-notification",
+          "role": "planner",
+          "words": "task-notification",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=system origin=task-notification",
+          "check": "refused",
+          "count": 2
+        },
+        {
+          "source": "host-task-notification",
+          "route": "transcript-enqueue",
+          "attribution": "host-task-notification",
+          "role": "planner",
+          "words": "task-notification",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=system origin=task-notification",
+          "check": "refused",
+          "count": 4
+        }
+      ]
+    },
+    "orderWorktree": {
+      "subject": "The sessions of this order worktree whose journals hold a prompt observation with a transcript extent: its verifier and reviewer sessions, under the candidate hooks.",
+      "summary": {
+        "ownerPrompts": 5,
+        "ownerPromptsConfirmed": 5,
+        "ownerPromptsJournaledUnattributed": 5,
+        "taskNotifications": 18,
+        "taskNotificationsRefused": 18,
+        "taskNotificationsJournaledUnattributed": 0,
+        "peerMessages": 0,
+        "peerMessagesJournaledAsHost": 0,
+        "peerMessagesTheCheckAloneWouldConfirm": 0,
+        "extentsOffARecordBoundary": 0,
+        "submissionsNotFound": 0
+      },
+      "sessions": 5,
+      "firstObservation": "2026-12-14T05:28:18.693Z",
+      "lastObservation": "2026-12-14T23:32:23.949Z",
+      "deliveryRowVersions": [
+        "2.1.346",
+        "2.1.347"
+      ],
+      "observations": [
+        {
+          "source": "claude-prompt-hook",
+          "route": "host-route-unavailable",
+          "attribution": "unattributed",
+          "role": "reviewer",
+          "words": "plain",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=typed origin=human",
+          "check": "transcript-user",
+          "count": 2
+        },
+        {
+          "source": "claude-prompt-hook",
+          "route": "host-route-unavailable",
+          "attribution": "unattributed",
+          "role": "verifier",
+          "words": "plain",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=typed origin=human",
+          "check": "transcript-user",
+          "count": 3
+        },
+        {
+          "source": "host-task-notification",
+          "route": "host-task-notification-envelope",
+          "attribution": "host-task-notification",
+          "role": "reviewer",
+          "words": "task-notification",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "attachment commandMode=task-notification origin=task-notification",
+          "check": "refused",
+          "count": 3
+        },
+        {
+          "source": "host-task-notification",
+          "route": "host-task-notification-envelope",
+          "attribution": "host-task-notification",
+          "role": "verifier",
+          "words": "task-notification",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "attachment commandMode=task-notification origin=task-notification",
+          "check": "refused",
+          "count": 8
+        },
+        {
+          "source": "host-task-notification",
+          "route": "transcript-enqueue",
+          "attribution": "host-task-notification",
+          "role": "reviewer",
+          "words": "task-notification",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=system origin=task-notification",
+          "check": "refused",
+          "count": 1
+        },
+        {
+          "source": "host-task-notification",
+          "route": "transcript-enqueue",
+          "attribution": "host-task-notification",
+          "role": "verifier",
+          "words": "task-notification",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "attachment commandMode=task-notification origin=task-notification",
+          "check": "refused",
+          "count": 2
+        },
+        {
+          "source": "host-task-notification",
+          "route": "transcript-enqueue",
+          "attribution": "host-task-notification",
+          "role": "verifier",
+          "words": "task-notification",
+          "extentOnRecordBoundary": true,
+          "deliveredAs": "user promptSource=system origin=task-notification",
+          "check": "refused",
+          "count": 4
+        }
+      ]
+    }
+  },
+  "census": {
+    "command": "node docs/evidence/WO-318/final-002/census-delivery-rows.mjs <transcripts>",
+    "mainCheckout": {
+      "transcripts": 15,
+      "firstRow": "2026-11-14",
+      "lastRow": "2026-12-14",
+      "hostVersions": [
+        "2.1.325",
+        "2.1.328",
+        "2.1.330",
+        "2.1.332",
+        "2.1.335",
+        "2.1.337",
+        "2.1.346"
+      ],
+      "shapes": [
+        {
+          "row": "queue-operation enqueue",
+          "commandMode": "none",
+          "words": "plain",
+          "count": 204
+        },
+        {
+          "row": "queue-operation enqueue",
+          "commandMode": "none",
+          "words": "task-notification",
+          "count": 185
+        },
+        {
+          "row": "queue-operation dequeue",
+          "commandMode": "none",
+          "words": "no text",
+          "count": 151
+        },
+        {
+          "row": "queue-operation remove",
+          "commandMode": "none",
+          "words": "plain",
+          "count": 145
+        },
+        {
+          "row": "attachment queued_command",
+          "commandMode": "prompt",
+          "origin": "human",
+          "words": "plain",
+          "count": 145
+        },
+        {
+          "row": "queue-operation remove",
+          "commandMode": "none",
+          "words": "task-notification",
+          "count": 124
+        },
+        {
+          "row": "attachment queued_command",
+          "commandMode": "task-notification",
+          "origin": "task-notification",
+          "words": "task-notification",
+          "count": 121
+        },
+        {
+          "row": "queue-operation enqueue",
+          "commandMode": "none",
+          "words": "agent-message",
+          "count": 82
+        },
+        {
+          "row": "user",
+          "promptSource": "queued",
+          "origin": "human",
+          "turnOrigin": "human",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "plain",
+          "count": 61
+        },
+        {
+          "row": "user",
+          "promptSource": "system",
+          "origin": "task-notification",
+          "turnOrigin": "task_notification",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "task-notification",
+          "count": 58
+        },
+        {
+          "row": "queue-operation remove",
+          "commandMode": "none",
+          "words": "agent-message",
+          "count": 52
+        },
+        {
+          "row": "attachment queued_command",
+          "commandMode": "prompt",
+          "origin": "peer",
+          "words": "agent-message",
+          "count": 52
+        },
+        {
+          "row": "user",
+          "promptSource": "typed",
+          "origin": "human",
+          "turnOrigin": "human",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "plain",
+          "count": 30
+        },
+        {
+          "row": "user",
+          "promptSource": "none",
+          "origin": "none",
+          "turnOrigin": "none",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "command-name",
+          "count": 18
+        },
+        {
+          "row": "user",
+          "promptSource": "none",
+          "origin": "none",
+          "turnOrigin": "none",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "local-command-stdout",
+          "count": 18
+        },
+        {
+          "row": "user",
+          "promptSource": "none",
+          "origin": "none",
+          "turnOrigin": "human",
+          "sidechain": false,
+          "compactSummary": true,
+          "words": "plain",
+          "count": 11
+        },
+        {
+          "row": "user",
+          "promptSource": "none",
+          "origin": "none",
+          "turnOrigin": "task_notification",
+          "sidechain": false,
+          "compactSummary": true,
+          "words": "plain",
+          "count": 7
+        },
+        {
+          "row": "user",
+          "promptSource": "none",
+          "origin": "none",
+          "turnOrigin": "peer",
+          "sidechain": false,
+          "compactSummary": true,
+          "words": "plain",
+          "count": 3
+        },
+        {
+          "row": "user",
+          "promptSource": "none",
+          "origin": "none",
+          "turnOrigin": "none",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "plain",
+          "count": 2
+        },
+        {
+          "row": "user",
+          "promptSource": "system",
+          "origin": "task-notification",
+          "turnOrigin": "none",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "task-notification",
+          "count": 2
+        },
+        {
+          "row": "queue-operation enqueue",
+          "commandMode": "none",
+          "words": "no text",
+          "count": 2
+        }
+      ]
+    },
+    "orderWorktree": {
+      "transcripts": 5,
+      "firstRow": "2026-12-14",
+      "lastRow": "2026-12-14",
+      "hostVersions": [
+        "2.1.346",
+        "2.1.347"
+      ],
+      "shapes": [
+        {
+          "row": "queue-operation enqueue",
+          "commandMode": "none",
+          "words": "task-notification",
+          "count": 18
+        },
+        {
+          "row": "queue-operation remove",
+          "commandMode": "none",
+          "words": "task-notification",
+          "count": 13
+        },
+        {
+          "row": "attachment queued_command",
+          "commandMode": "task-notification",
+          "origin": "task-notification",
+          "words": "task-notification",
+          "count": 13
+        },
+        {
+          "row": "user",
+          "promptSource": "none",
+          "origin": "none",
+          "turnOrigin": "none",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "command-name",
+          "count": 5
+        },
+        {
+          "row": "user",
+          "promptSource": "none",
+          "origin": "none",
+          "turnOrigin": "none",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "local-command-stdout",
+          "count": 5
+        },
+        {
+          "row": "user",
+          "promptSource": "typed",
+          "origin": "human",
+          "turnOrigin": "human",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "plain",
+          "count": 5
+        },
+        {
+          "row": "queue-operation dequeue",
+          "commandMode": "none",
+          "words": "no text",
+          "count": 5
+        },
+        {
+          "row": "user",
+          "promptSource": "system",
+          "origin": "task-notification",
+          "turnOrigin": "task_notification",
+          "sidechain": false,
+          "compactSummary": false,
+          "words": "task-notification",
+          "count": 5
+        },
+        {
+          "row": "user",
+          "promptSource": "none",
+          "origin": "none",
+          "turnOrigin": "human",
+          "sidechain": false,
+          "compactSummary": true,
+          "words": "plain",
+          "count": 3
+        }
+      ]
+    },
+    "pairing": {
+      "note": "In both transcript directories together, every queued_command attachment follows an enqueue row of the same message in its file.",
+      "queuedCommands": 331,
+      "afterAnEnqueueOfTheSameMessage": 331,
+      "byCommandModeAndOrigin": {
+        "prompt/human": 145,
+        "prompt/peer": 52,
+        "task-notification/task-notification": 134
+      }
+    }
+  },
+  "probe": {
+    "command": "node scripts/harness.mjs bounded -- node --test --test-name-pattern <case> docs/evidence/WO-318/final-002/probe-owner-mark.mjs",
+    "cases": [
+      {
+        "case": "O1 the owner queued command is confirmed",
+        "result": "pass, exit 0"
+      },
+      {
+        "case": "O2 a peer queued command with the same words is confirmed too",
+        "result": "pass, exit 0"
+      },
+      {
+        "case": "O3 a task notification with the same words is refused",
+        "result": "pass, exit 0"
+      }
+    ]
+  },
+  "keptReproductions": [
+    {
+      "finding": "FINAL-001 F1",
+      "command": "node scripts/harness.mjs bounded -- node --test --test-name-pattern \"^F1 reproduction\" docs/evidence/WO-318/final-001/probe-live-order.mjs",
+      "result": "pass, exit 0: one acceptance, cap 23"
+    },
+    {
+      "finding": "VER-001 F1, after resume: status",
+      "command": "node scripts/harness.mjs bounded -- node --test --test-name-pattern \"^F1 reproduction: after resume: status\" docs/evidence/WO-318/ver-001/probe-role.mjs",
+      "result": "pass, exit 0"
+    },
+    {
+      "finding": "VER-001 F1, after resume: release close",
+      "command": "node scripts/harness.mjs bounded -- node --test --test-name-pattern \"^F1 reproduction: after resume: release close\" docs/evidence/WO-318/ver-001/probe-role.mjs",
+      "result": "pass, exit 0"
+    }
+  ]
+}

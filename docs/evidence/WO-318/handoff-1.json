@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "implementation",
+  "workOrderId": "WO-318",
+  "id": "handoff-1",
+  "verdict": "ready",
+  "subject": {
+    "tree": "74d9803f025847c4b8978030839179a21823c6b1",
+    "codeIdentity": "0d786809df4f9f56aa260b14d8f6b2d4ed8c6024d904b1bc77e50a433ca1bb01"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.177.4",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 135413,
+    "handoff": 57635518,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "docs/evidence/WO-318/native.json and helper.json show both base refusals at count 20 and cap 20, including zero helper calls.",
+        "docs/evidence/WO-318/qualified.json records 19 launches and one re-task on re-entry. Both adapters admitted use 21 under 23. The helper made one call at 21 and zero at 24. The unlimited ceiling read as null.",
+        "The native admission case in scripts/test-dispatch-bound.mjs charged one use for a shared stable invocation ID and left the unattributed remainder unknown. The five corresponding planted defects failed their assertions.",
+        "docs/evidence/WO-318/roots.json measures both installed planner roots including their common floor. WO-318-D010 and D011 cover ordinary and planning refusals and the passing 46-suite complete review run."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "docs/evidence/WO-318/qualified.json shows one scoped acceptance on replay, unchanged budget digests, and seven detected faults in recording, attribution, isolation and expiry.",
+        "The owner and scope, Codex attribution, overlapping recordings and qualified directions cases reject a worker copy, competing scope and conditional grants. A concurrent replay yields one event.",
+        "The publication and cutoff cases and the cancellation check in scripts/test-dispatch-bound.mjs end the allowance for the original branch and boundary. Failed publication keeps the pass open. Later dispatches use their ordinary limits.",
+        "docs/evidence/WO-318/handoff.md records host coverage, the passing complete review and the 29-suite document run at the briefed subject. WO-318-D012 records the document repair."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 14,
+    "fixed": 13,
+    "recorded": 1,
+    "rounds": 3,
+    "unreviewedLines": 44,
+    "reason": "Local WO-318 reports round-1-{criteria,design,consistency,combined}.md found 2, 4, 4 and 6 items, consolidated into 10 fixes and one recorded coverage limit in D006. The corresponding round-2 reports found 1, 1, 1 and 2 items, consolidated into two fixes in D007. The round-3-combined.md report found one, fixed in D008. After that last independent read, the direction repair changed 24 code and test lines and eight guide lines. The failed complete run led to 12 more code and test lines in D010. Counts include additions and removals, excluding regenerated outputs, main's changes and the order's own records. The executor checked this delta and reran both gates."
+  },
+  "report": "docs/evidence/WO-318/handoff.md"
+}

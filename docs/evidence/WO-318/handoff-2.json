@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-318",
+  "id": "handoff-2",
+  "verdict": "ready",
+  "subject": {
+    "tree": "2f4b0f9234b181e5cca9d64c1d3c04a2bcad8f21",
+    "codeIdentity": "b6be5b09b4d749abde9c94945220193d076b933909a96ba4ad8ec5ea0ca41d44"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.177.4",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 50431,
+    "handoff": 22807548,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "docs/evidence/WO-318/repair-recheck.json records the two VER-001 startup reproductions, the earlier verifier role and a planner already attached elsewhere. All opened the requested branch. The earlier role kept its observations and could not carry its grant to the new pass.",
+        "The native and helper cases in scripts/test-dispatch-bound.mjs recovered 19 launches and one re-task. Both admitted use 21 under 23. The helper recorded one call at 21 and zero at 24. An unlimited grant read as null, the shared stable invocation charged once and the unobserved remainder stayed unknown. All five counter and admission faults failed at their intended assertions.",
+        "The original controls in native.json and helper.json refused 21 at 20. Both installed roots in repair-checks.json measured 35,968 bytes including the common floor, within 39,444. WO-318-D014 explains the session rule and the comparison of journal reads."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "docs/evidence/WO-318/repair-recheck.json records matching standing budget digests, one scoped grant on replay, the owner and worker distinction, isolation by dispatch and all seven authority faults caught at their assertions.",
+        "Failed publication preserves the allowance. Cancellation, cutoff and successful publication end it. The original branch can resume after an interrupted switch. A stopped opening with no branch can retry. A torn row withholds the grant and a missing final newline preserves the last complete object. The local forge tests read the successful publication record in both cases.",
+        "WO-318-D015 records the combined review and its correction. The complete npm test -- --review run passed all 46 suites with 123 fresh tasks at the recorded code identity on 2026-12-14 at 08:28 UTC. The product guide and kit now cover opening and recovery."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 2,
+    "fixed": 1,
+    "recorded": 1,
+    "rounds": 1,
+    "unreviewedLines": 45,
+    "reason": "The single combined repair review in docs/control/local/reviews/WO-318/repair-2/round-3-combined.md judged the change from VER-001. The publication correction after that read changed 25 source lines and 20 test lines counting additions and removals. The executor checked those lines and reran the isolated cases, fault controls and full product run. The filed zsh helper was preserved with a tested replay command in WO-318-D015. Generated projections and order records are excluded from the line count."
+  },
+  "report": "docs/evidence/WO-318/repair-handoff.md"
+}

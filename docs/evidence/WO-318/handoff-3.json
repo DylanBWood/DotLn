@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-318",
+  "id": "handoff-3",
+  "verdict": "ready",
+  "subject": {
+    "tree": "20430132671c128f3577a190f3dce77fdfcd0830",
+    "codeIdentity": "be36b780fac7925afa587e98c1aba914ef3e35379ca1e9d8c61d7b749ee975cd"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.177.4",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 42608,
+    "handoff": 28505852,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "docs/evidence/WO-318/delivery-recheck.json retains both admission paths. Each recovered 19 launches and one re-task at re-entry and admitted use 21 under 23. The helper ran once at 21 and zero times at 24. The original native.json and helper.json controls refused use 21 under 20.",
+        "The planning cases also cover unlimited, the single charge for a shared invocation, the unknown remainder and the earlier role and startup cases from VER-001. Each of the five planted counter or admission faults tripped its intended assertion.",
+        "Both installed planner roots use 35,968 bytes with the common floor, within 39,444. The full npm test -- --review run passed all 46 suites with 123 fresh tasks at this code identity on 2026-12-14 at 21:29 UTC."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The two isolated final-001/probe-live-order.mjs cases in delivery-recheck.json each recorded one scoped acceptance and reported 23. The hook-first observation stayed unattributed. With delayed confirmation disabled, only that case failed and reported zero acceptances at 20.",
+        "The installed hook tests cover repeated and queued prompts, both orders for mixed content, a partial delivery, worker and host copies, stale text and replacement files. WO-318-D018 and WO-318-D019 explain the owner check and the corrections. The kit and product 07 give the retry and re-entry rules.",
+        "Replaying the grant recorded it once and both standing budget digests were unchanged. A different dispatch, cutoff, cancellation and successful publication end access. Failed publication preserves the allowance. All seven planted authority faults failed at the intended assertions."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 3,
+    "fixed": 3,
+    "recorded": 0,
+    "rounds": 1,
+    "unreviewedLines": 302,
+    "reason": "The single combined repair review in docs/control/local/reviews/WO-318/repair-3/round-3-combined.md judged 16eac1861 against FINAL-001. I reproduced and fixed all three refusals. The repair ends after one combined review. I checked the subsequent 169 source, 93 test and 40 guide lines by reading the changes and rerunning isolated cases, fault controls and the full product run. Counts include additions and removals, excluding generated projections and order records."
+  },
+  "report": "docs/evidence/WO-318/delivery-handoff.md"
+}
