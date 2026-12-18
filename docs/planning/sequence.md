@@ -250,11 +250,9 @@ The room drafted 23 more orders and filed none of them. Each is kept as a
 record with the observation that files it
 ([the drafts](passes/archive/data-is-the-record-2026-11-25/README.md)),
 and [how work runs](../product/14-how-work-runs.md#1-what-programs-read)
-says why. None is an order, and none has a line below. Three passes since
-record what they declined: those of
-[2026-12-03](passes/standard-pass-2026-12-03.md#noops),
-[2026-12-13](passes/standard-pass-instance-returns-2026-12-13.md#noops) and
-[2026-12-15](passes/every-document-says-what-it-holds-2026-12-15.md#declined).
+says why. None is an order, and none has a line below. Each pass since
+records what it declined in its own document, under _NoOps_ or _Declined_,
+and [the ledger](../lineage/idea-ledger.md) links each pass by its date.
 
 <!-- dotln-work-order-sequence:start -->
 - WO-344 — A message the host holds reaches the session at its next tool call

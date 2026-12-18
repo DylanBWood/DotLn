@@ -234,9 +234,9 @@ the fixtures are the rows that criterion lists.
 A blocking finding's reproduction shows where each of its inputs came from:
 a path at the tree, the recording, what an earlier run left and which run,
 the command that wrote it, or the invocation that gave a caller's value to
-its command. WO-344 was returned
-five times on six findings. Its judges wrote the rows of all six,
-and every row the order lists passed in each of its six judgments
+its command. WO-344 was returned five times on six findings. Its judges
+wrote the rows of all six, and every row the order lists passed in each of
+its six judgments
 ([the pass of 2026-12-18](../planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md#why-wo-344-did-not-end "Core evidence")).
 
 A refusal that names its remedy returns nothing where the contract permits

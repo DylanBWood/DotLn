@@ -17,8 +17,9 @@
 - A case that a judge writes by hand in a program's shapes returns an order
   only where the order lists it or an earlier return kept it, and is
   otherwise a follow-up.
-- No order is filed or changed, and the pass adds no command, record, stop or
-  role.
+- No order is filed, and no command, record, stop or role is added. WO-183 and
+  WO-083 change in the roadmap rung's number alone, which answers the
+  refutation's one hold.
 - WO-344 keeps its text. After the merge the owner types `resume: fix` in its
   worktree, and the session there records the release of the hold at a
   ceiling of 6, then repairs.
@@ -98,7 +99,8 @@ it.
 | --- | --- | --- | --- |
 | Where a release's capture must be | `requireOperatorCapture` in `scripts/lib/off-ramps.mjs` | An ignored file under the intake directory of the order's own root | Read the function |
 | This session's write of that file into WO-344's worktree | The hook's answer on 2026-12-18 | Refused by the stop `outside-write`. A grant to an order's worktree is resolved from the session's own order, and a planner has none (`packages/skeleton/src/harness-host.ts:7460`) | Try the write |
-| The router's grants | Its role text | None, and a drive stops at a held order | Read `.claude/skills/dotln-router/SKILL.md` |
+| Where the release command may be run | `node scripts/drive.mjs status WO-344`, and `judgmentReleaseCommand` in `scripts/lib/drive-route.mjs` | From any checkout, as `npm --prefix` of the order's worktree with `--work-order WO-344`. The capture that it names must still be in that worktree, so what this session lacks is the capture and not the command | Run the status command |
+| The router's grants | Its role text | None, and a drive stops at a held order and prints the release command | Read `.claude/skills/dotln-router/SKILL.md` |
 | Who recorded the 2 earlier releases | The 2 `DispatchBoundAccepted` events in the order's control log | A session in the order's worktree each time, from the owner's `resume: fix` | Read the events |
 | What the session that gets `resume: fix` at the hold does | Product 07, on an order at its failed-judgment ceiling, and the captures of the 2 earlier releases | The phrase is not legal at a hold and makes no transition. The session keeps the owner's words in ignored intake, records `accept-overrun failedJudgments` at a ceiling of 6, confirms that status reads `needs-fix`, and starts the repair | Read the passage and the 2 captures |
 
@@ -132,7 +134,17 @@ product 14 §5 has the plan carry the recommendation.
 | --- | --- | --- |
 | `npm run plan -- failures` since 2026-12-15 | 0 items. WO-344's 5 failed judgments are in its worktree and reach this reading when the order is published | Nothing. The count in _Why WO-344 did not end_ is read from the worktree |
 | `npm run plan -- conditions` | 4 hold, all on the gate's time. 7 could not be measured | Nothing. The gate's time is WO-346's subject, and WO-346 is queued |
-| `npm run plan -- followups` | 406 pending. 1 names WO-344 or a file this pass changes, the replay command of 2026-12-15, and the condition of a second, the regression loop of 2026-10-10, occurred | Both have a new disposition in the register, with the 9 rows this pass adds. The other 404 were not read |
+| `npm run plan -- followups`, and its `--touching` form for WO-344 and the 10 files changed before the refutation | 406 pending at the start and 409 at the end. The search listed 10: the 5 rows this pass defers, the replay command of 2026-12-15, the rename of the roadmap rung (`FUP-f8e6fa8027f0bc3b`), and 3 that name a changed file on another subject (`FUP-04e9da194ae081ea`, `FUP-17ea51254e5a7256`, `FUP-c9f0abd84470425d`). The condition of one more, the regression loop of 2026-10-10, had occurred | The replay command, the regression loop and the rename have a new disposition, with the 9 rows this pass adds. The 3 keep theirs, and the other 400 were not read |
+
+### What the refutation held
+
+| What was read | Where | Result | How to read it again |
+| --- | --- | --- | --- |
+| The one hold | [Receipt 079](../refutations/2026-12-18-planning-1d96ac52bcacdb8d-079.md), on WO-183's criterion 5 | The criterion sends a write-back to product 06 §v1.0.0 — Teammate-ready, and the vision names that rung v2.0.0 | Read the receipt |
+| Who set the number | [WO-276-D073](../../evidence/WO-276/decisions.md#wo-276-d073--this-orders-release-is-v100-and-the-roadmaps-teammate-ready-rung-is-v200-on-the-operators-word) | The operator on 2026-11-11, who left the places that kept the old number to a later planning pass. The pass of 2026-11-14 changed the standing pages and deferred the 2 orders | Read the decision and `FUP-f8e6fa8027f0bc3b` |
+| The places that kept the old number | `grep -n 'v1\.0\.0'` over WO-183 and WO-083 | 10 lines in WO-183 and 1 in WO-083 before. After, 1 line in WO-183, in the observed gap dated 2026-09-30, which product 06 says how to read | Run the command |
+| How the change is recorded | `docs/control/plan-refutations.jsonl` | 1 disposition bound to the repaired text of criterion 5 and to the Cost line, and 2 amendments bound to WO-183-D001 and WO-083-D001 | Read its last 3 rows |
+| The 24 known issues | Receipt 079 | On 17 of the 30 orders. Each is a case that no record shows yet, with the observation that reopens it. None is repaired | Read the receipt |
 
 ## Earlier fixes
 
@@ -155,7 +167,10 @@ it was for came back.
 
 ## Orders
 
-None.
+| Order | What changes | Why it stands where it does |
+| --- | --- | --- |
+| WO-183 | It names the roadmap's Teammate-ready rung v2.0.0 in 9 places, as the operator renumbered it on 2026-11-11 (WO-183-D001) | Unmoved under _Not now_. The rename reopens nothing |
+| WO-083 | Its non-goal on the stranger test names the same rung v2.0.0 (WO-083-D001) | Unmoved under _Not now_, on the operator's word of 2026-11-09 |
 
 ## Answers for the instances
 
@@ -277,9 +292,9 @@ None.
 | 1. Each message of the operator's is answered | Done, late: the session ended 2 turns before it acted, and _Readings_ says why |
 | 2. Each claim about the code has its line or output | Done: each count in _Readings_ names its record, its line or its command |
 | 3. Each earlier fix has a verdict | Done, in _Earlier fixes_ |
-| 4. Each failure, condition, follow-up and instance entry has a disposition | Done for the 2 follow-ups on its subject and the 4 conditions that hold. 404 other pending rows were not read |
+| 4. Each failure, condition, follow-up and instance entry has a disposition | Done for the 2 follow-ups on its subject and the 4 conditions that hold. 400 other pending rows were not read |
 | 5. Each control that can run ran | Done: the 5 kept reproductions at `d4605d17f`. The pass files no criterion |
-| 6. The criteria review and the refutation | Round 1 done: 3 reviews found 21 things and each is taken. Round 2 and the refutation follow this commit |
+| 6. The criteria review and the refutation | Done: 2 rounds of 3 reviews found 31 things and each is taken, and the refutation's 1 hold is answered by a repair |
 | 7. What the pass delivers is compared with what was asked | Done: each of the 4 things asked has its answer here. Each instance's orders stay queued behind WO-344 |
 
 ## Validation and cost
@@ -290,7 +305,11 @@ None.
 | The design review, round 1, by `gpt-6.3-astra` pinned at `max`, with no readback printed | 5 findings, 0 blocking, each taken: the guide points to §3, a suite and a boundary keep their grounds, a role's record is a caller's value, and a caller's value has its source |
 | The criteria review, round 1, by the same worker | 8 findings, 1 blocking, each taken. The blocking one: the sentence left a role's own record outside supported input |
 | The consistency review, round 1, by the same worker | 8 findings, 2 blocking, each taken. The blocking ones: a stale source lock in the software-engineer edition, and a link that an exported instance could not follow |
-| Round 2 of the reviews, the refutation, the plan check, the document gate and the terms screen | Not run at this commit |
+| The design review, round 2, by the same worker | 2 notes, 0 blocking, each taken. The 5 earlier fixes held |
+| The criteria review, round 2, by the same worker | 4 findings, 1 blocking, each taken. The blocking one: the sentence left out what an earlier real run left outside the tree, such as a release tag. 7 of the 8 earlier fixes held, and the eighth now names the steps of the release |
+| The consistency review, round 2, by the same worker | 4 notes, 0 blocking, each taken. The 8 earlier fixes held |
+| The refutation | [Receipt 079](../refutations/2026-12-18-planning-1d96ac52bcacdb8d-079.md), `gpt-6.3-astra` at `max` over the 30 orders of the horizon, 0 h 8 min: 1 hold and 24 known issues. The hold, on WO-183's criterion 5, is answered by the rename of the rung, and the planner alone read that repair |
+| `npm run plan -- check` after the repair | Passes: 79 receipts, 7 rules recorded and 0 advisories. Its 2 criteria advisories and 52 preflight advisories name file paths and figures in 17 orders, none of them the rung's number |
 | Workers | 4 uses of the cap of 20 |
 | Tokens | 40,036,396 in this session at 2026-12-18T17:02Z, from the host's transcript by `node scripts/harness.mjs usage`, and 15,295,031 in the 3 reviews, from their reports |
 | Time | 1 h 25 min from the dispatch to this reading |

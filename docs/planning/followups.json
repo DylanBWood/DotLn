@@ -58556,6 +58556,14 @@
           "reopenWhen": "A pass reopens or amends WO-183 or WO-083, or a reader takes a dated record's v1.0.0 for the Teammate-ready rung.",
           "targets": [],
           "at": "2026-11-15T00:32:41.757Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "Done after receipt 079 held WO-183 on criterion 5: WO-183 names the rung v2.0.0 in 9 places (WO-183-D001) and WO-083 in 1 (WO-083-D001). The observed gap of WO-183 dated 2026-09-30 and the map's dated notes keep the old number, as records. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "The operator renumbers the rung again, or a planning pass re-cuts the rung or its exit.",
+          "targets": [],
+          "at": "2026-12-18T17:35:58.300Z"
         }
       ]
     },
