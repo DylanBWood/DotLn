@@ -11,21 +11,22 @@
   shapes, and each named an arrangement that no earlier return had.
 - Product 14 §3 called supported input what a kit writer produces, so a judge
   could always write one more case, and no earlier pass changed that sentence.
-- Supported input is now what its writer wrote: for a program a file at the
-  tree, a recording or a real run, and for a caller any value its command
-  takes.
+- Supported input is now what its writer wrote: for a program what the
+  program itself wrote, in the tree, a recording or a run, and for a caller
+  any value its command takes.
 - A case that a judge writes by hand in a program's shapes returns an order
   only where the order lists it or an earlier return kept it, and is
   otherwise a follow-up.
 - No order is filed or changed, and the pass adds no command, record, stop or
   role.
-- WO-344 keeps its text: after the merge the owner types `resume: fix` in its
-  worktree, because the kit lets only a session there record the release of
-  its hold.
+- WO-344 keeps its text. After the merge the owner types `resume: fix` in its
+  worktree, and the session there records the release of the hold at a
+  ceiling of 6, then repairs.
 - This session ended 2 turns before it opened a pass, and the kit's send-back
   leaves a planner out and would have reached neither turn.
 - The owner's acts are the merge of this pass, that phrase, `drive: WO-344`
-  when the repair is handed off, and the merge of WO-344's pull request.
+  at the repair's handoff, the merge of WO-344's pull request, and the same
+  drive phrase to close the release.
 
 ## Readings
 
@@ -87,8 +88,9 @@ Of the 9 findings, 4 become follow-ups, 4 return only if a recording or a
 run shows the failure, and 1 returns as it did. WO-344 would have come back 2
 times at most. The 5 reproductions that its returns kept are a different
 case: each is the kept reproduction of an earlier blocking finding, so
-WO-344's next judgment returns it unless all 43 of their cases pass, and 4 of
-VER-005's 12 fail today.
+WO-344's next judgment returns it where one of them still shows its
+violation. 39 of their 43 cases pass today, and 4 of VER-005's 12 still show
+it.
 
 ### What releases the hold on WO-344
 
@@ -98,6 +100,7 @@ VER-005's 12 fail today.
 | This session's write of that file into WO-344's worktree | The hook's answer on 2026-12-18 | Refused by the stop `outside-write`. A grant to an order's worktree is resolved from the session's own order, and a planner has none (`packages/skeleton/src/harness-host.ts:7460`) | Try the write |
 | The router's grants | Its role text | None, and a drive stops at a held order | Read `.claude/skills/dotln-router/SKILL.md` |
 | Who recorded the 2 earlier releases | The 2 `DispatchBoundAccepted` events in the order's control log | A session in the order's worktree each time, from the owner's `resume: fix` | Read the events |
+| What the session that gets `resume: fix` at the hold does | Product 07, on an order at its failed-judgment ceiling, and the captures of the 2 earlier releases | The phrase is not legal at a hold and makes no transition. The session keeps the owner's words in ignored intake, records `accept-overrun failedJudgments` at a ceiling of 6, confirms that status reads `needs-fix`, and starts the repair | Read the passage and the 2 captures |
 
 ### Why this session stopped and asked
 
@@ -193,7 +196,7 @@ None.
 ```json
 [
   {
-    "rule": "Supported input is what its writer wrote. For an input that a program writes, it is a file at the judged tree, a session's rows in a recording the report names, or what the program writes in a run the judge makes from a state the kit's commands left. For an input that a person or a session gives to a documented command, it is any value, and the command's contract says what becomes of it.",
+    "rule": "Supported input is what its writer wrote. For an input that a program writes, it is what the program itself wrote, named so that a reader can find it: a file at the judged tree, a session's rows in a recording, what an earlier run left outside the tree, or what the program writes in a run the judge makes from a state that documented commands left. For an input that a person or a session gives to a documented command, it is any value, and the command's contract says what becomes of it.",
     "document": "docs/product/14-how-work-runs.md",
     "section": "3. What ends an order",
     "message": {
@@ -223,7 +226,7 @@ None.
     "captureDigest": "sha256:7edb62fd0ae2423bc69473d0e0f278be06368b18f169a5c3d6b954fc800b4a86"
   },
   {
-    "rule": "A blocking finding's reproduction shows where each of its inputs came from: a path at the tree, the recording, the command that wrote it, or the invocation that gave a caller's value to its command.",
+    "rule": "A blocking finding's reproduction shows where each of its inputs came from: a path at the tree, the recording, what an earlier run left and which run, the command that wrote it, or the invocation that gave a caller's value to its command.",
     "document": "docs/product/14-how-work-runs.md",
     "section": "3. What ends an order",
     "message": {
@@ -253,7 +256,7 @@ None.
     "captureDigest": "sha256:7edb62fd0ae2423bc69473d0e0f278be06368b18f169a5c3d6b954fc800b4a86"
   },
   {
-    "rule": "A criterion's first paragraph names the source of its supported input: a recording, a file at the tree or the values a caller gives the command. Of rows written by hand in a program's shapes, it takes the rows it lists and no others.",
+    "rule": "A criterion's first paragraph names the source of its supported input, one that How work runs section 3 admits. Of rows written by hand in a program's shapes, it takes the rows it lists and no others.",
     "document": "docs/work-orders/TEMPLATE.md",
     "section": "WO-NNN — Reader outcome",
     "message": {

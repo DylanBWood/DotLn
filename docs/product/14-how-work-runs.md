@@ -209,15 +209,17 @@ open order, stays parked as it was filed.
 Supported input is what its writer wrote, and the writer decides how far it
 reaches. A program writes some inputs: a hook its journal rows, a host its
 transcript and its payloads, the gate its run records and a lifecycle command
-its events. Of these, supported input is a file at the judged tree, a
-session's rows in a recording that the report names, and what the program
-writes in a run that the judge makes from a state the kit's commands left. A
-person or a session writes the others and gives them to a documented command:
-an argument, a setting, an order's text, a record that a role hands over. Of
-these, supported input is any value, and the command's contract says what
-becomes of it. A row, record, event or payload that a judge or a test writes
-by hand in a program's shapes is composed, however exact the shapes, and so
-is a state that the judge arranges by hand.
+its events. Of these, supported input is what the program itself wrote,
+named so that a reader can find it: a file at the judged tree, a session's
+rows in a recording, what an earlier run left outside the tree, such as a
+tag, a ref or a receipt, and what the program writes in a run that the judge
+makes from a state that documented commands left. A person or a session
+writes the others and gives them to a documented command: an argument, a
+setting, an order's text, a record that a role hands over. Of these,
+supported input is any value, and the command's contract says what becomes
+of it. A row, record, event or payload that a judge or a test writes by hand
+in a program's shapes is composed, however exact the shapes, and so is a
+state that the judge arranges by hand.
 
 A composed input that a judge adds cannot return an order by itself. Its
 criterion stays met and it is a follow-up whose reproduction is kept, which
@@ -230,8 +232,9 @@ criterion names its supported input as what a program writes "in fixtures",
 the fixtures are the rows that criterion lists.
 
 A blocking finding's reproduction shows where each of its inputs came from:
-a path at the tree, the recording, the command that wrote it, or the
-invocation that gave a caller's value to its command. WO-344 was returned
+a path at the tree, the recording, what an earlier run left and which run,
+the command that wrote it, or the invocation that gave a caller's value to
+its command. WO-344 was returned
 five times on six findings. Its judges wrote the rows of all six,
 and every row the order lists passed in each of its six judgments
 ([the pass of 2026-12-18](../planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md#why-wo-344-did-not-end "Core evidence")).
