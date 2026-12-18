@@ -7145,3 +7145,18 @@ and not filed.
 4. **The final-review briefing offers a waiver for a criterion that a later verification met.** An instance's entry of 2026-12-14. Not filed: the status line beside it is right, and the route cost one reading. Reopen: an instance records it a second time, or a reviewer records a waiver for a met criterion.
 5. **The records step names none of the links it leaves to the files it moved.** An instance's entry of 2026-12-15. Not filed: the document check names each one. Reopen: an instance records it a second time, or a link is found dead after a merge.
 6. **A kit command that replays a recorded session through the installed hooks.** The critic's recommendation from WO-318's second final review, whose own scripts did it. Not filed: [how work runs](../product/14-how-work-runs.md#2-what-a-criterion-is) now asks a criterion for recorded rows. Reopen: an order on what a host delivers returns on the shape of the host's rows.
+
+## Candidates — returns from the pass on what returns an order (recorded 2026-12-18)
+
+Recorded by the [2026-12-18 pass](passes/orders-return-on-what-a-writer-wrote-2026-12-18.md), whose document holds the
+evidence for each. The pass filed no order. These were weighed and not filed.
+
+1. **An amendment to criterion 1 of WO-344.** Declined: [how work runs](../product/14-how-work-runs.md#3-what-ends-an-order) now reads the clause on fixtures as the 13 rows the criterion lists, and a started order keeps its text. Reopen: a judgment after the merge returns WO-344 on the words of that clause.
+2. **A check that refuses a blocking finding on an input written by hand.** Not filed: the sentence is untried, and no record holds where a finding's input came from, so a check needs a new field first. Reopen: a judgment after the merge returns an order on an input that its own reproduction writes.
+3. **The end of the two workers at the second return.** Not filed: 7 pairs changed no word of WO-344, and the stop `judgment-bound` holds them with the ceiling, at a level that is the owner's. Reopen: a second order runs the pairs and no word of it changes.
+4. **A withdrawal of WO-344.** Declined: the host held a message through 23 calls (WO-301-D023), and 7 of 29 replayed messages reached the turn before the host's copy. Reopen: a recorded series in which the host delivers every held message with the next call's result.
+5. **New text for the queued orders.** Declined: how work runs §3 covers every order that has not closed, and the 2 clauses of WO-345 that name journals in fixtures are read as its rows. Reopen: a queued order is returned on a clause of its own.
+6. **Orders that run side by side.** Declined: two run together on the owner's word alone, and WO-356 to WO-358 edit the file WO-344 edits. Reopen: the owner names the two.
+7. **An order that sends a planner's unfinished turn back.** Not filed: as built the send-back reaches 2 of the 10 turns that planning sessions ended with the pass open and nothing running since 2026-12-03, and one that goes on after a message it cannot class works past a stop until WO-344 delivers held messages. Reopen: WO-344 is released.
+8. **A way for a session outside an order's worktree to release its hold.** Not filed: WO-345 leaves the hold as it is by design, `resume: fix` in the worktree released WO-344 twice, and the sentence on supported input is meant to make a hold rare. Reopen: an order is held after the merge.
+9. **New wording for the review brief's blocking sentence.** Not filed: a review round holds a handoff and returns no order, and the execution guide now says so. Reopen: an executor's review round holds a handoff on an input written by hand.

@@ -35,7 +35,8 @@ in [How work runs §3](../product/14-how-work-runs.md#3-what-ends-an-order).
    scenarios, as below; an invariant held by construction, with its one
    choke point and the check that bans the raw call; or a list frozen at a
    named revision, built from a source independent of the code. Supported
-   input: what a kit writer produces or the command's contract admits.
+   input: its source by name, one that section 3 admits; of rows written
+   by hand in a program's shapes, the rows listed below and no others.
    The lifecycle binds this paragraph alone, up to the first blank line,
    so the behavior, the input and the command stand in it.
 

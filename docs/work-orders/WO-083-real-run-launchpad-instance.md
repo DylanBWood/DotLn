@@ -723,7 +723,7 @@ console v1 beyond the slice; any external organization's fork; the work
 instance (WO-193 serves it, and WO-192 drives orders in either
 instance; core is never installed there); the
 stranger test (register row FUP-0073, which the planning map's catalog row
-reopens at this order's close: the roadmap's v1.0.0 exit is a witnessed run
+reopens at this order's close: the roadmap's v2.0.0 exit is a witnessed run
 by a non-author).
 
 **Operator-review assumptions**

@@ -40,6 +40,23 @@ are now declared above. The [decision record](../evidence/WO-084/decisions.md)
 records the legacy ledger write-back; `node scripts/lineage.mjs index` generates
 the index and `index --check` enforces this rule in `npm run test:docs`.
 
+## 2026-12-18 — Planning pass: an order returns only on what a writer wrote (no order filed; how work runs §3 changed); registration only; the record is the planning document
+
+Dispatch: the `planning:` dispatch of 2026-12-18, which the prompt hook
+journaled at 2026-12-18T15:37:37.979Z, and 21 messages that followed it the
+same day. The host was Claude Code 2.1.352, and the operator had selected
+Fable 5.2 at `max`. The messages are captured in ignored intake (SHA-256
+`4339e48a4cbab6dea7b409ee6d0dc26c1392251b16acfd5bfacc379768f8191a`). The
+operator said that for the fifth planning session in two weeks an order does
+not end and that each remedy made things worse, asked why a session still
+stops and waits, told the session to fix the order, and asked that GPT Astra
+6.3 be consulted on the work at three levels. The pass found the sentence
+that let a judge return an order on rows it wrote by hand, changed it, and
+filed no order. Clean-room screen: the readings are this repository's
+sources and records, the uncommitted records of WO-344's worktree and this
+machine's session journals. Record:
+[the planning document](../planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md).
+
 ## 2026-12-15 — Planning pass: every document a role writes has a form, code has one standard, and the kit returns each command whole (WO-353 to WO-359 filed); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-12-15, which the prompt hook

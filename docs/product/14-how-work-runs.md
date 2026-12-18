@@ -143,8 +143,12 @@ A control built on a planted fault passes on its clean arm first.
 
 **What a host writes is read as the host wrote it.** A criterion on rows,
 events or messages that come from a host takes recorded ones as its supported
-input, with their words replaced, and names the recording. Rows that a test
-composes come second. WO-318 passed its cases, a verification and a complete
+input, with their words replaced, and names the recording. A replacement
+keeps equal messages equal and different ones different. Rows that a test
+composes are the scenarios a criterion lists, and section 3 says what a
+composed row can return. A criterion never names its supported input as
+whatever can be written in a program's shapes, because every judge can add a
+member to that set. WO-318 passed its cases, a verification and a complete
 run on an order of rows that the host had written once in 968, and only its
 final review met the usual one
 ([the finding](../final-reviews/WO-318/FINAL-001.md "Core evidence")).
@@ -183,7 +187,9 @@ output.
 **From the merge:** the form, in the order template; the planner's runs; the
 criteria review. **From the merge of the pass of 2026-12-06:** the rule on a
 verdict and on live runs. **From the merge of the pass of 2026-12-15:** the
-rule on what a host writes. **Not filed:** a filing check that refuses a formless
+rule on what a host writes. **From the merge of the pass of 2026-12-18:**
+what supported input is, here and in section 3, for every order that has not
+closed. **Not filed:** a filing check that refuses a formless
 criterion, and the blind prediction of each control as mechanism. WO-295, an
 open order, stays parked as it was filed.
 
@@ -200,11 +206,42 @@ open order, stays parked as it was filed.
 - a regression against `main` on supported input;
 - a breach of the clean-room floor or of an authority or credential boundary.
 
-Supported input is what a kit writer produces or a documented command's
-contract admits. A refusal that names its remedy returns nothing where the
-contract permits it. A check that could not run neither passes nor returns,
-and counts as no failed judgment. Anything else is a follow-up with what
-reopens it.
+Supported input is what its writer wrote, and the writer decides how far it
+reaches. A program writes some inputs: a hook its journal rows, a host its
+transcript and its payloads, the gate its run records and a lifecycle command
+its events. Of these, supported input is what the program itself wrote,
+named so that a reader can find it: a file at the judged tree, a session's
+rows in a recording, what an earlier run left outside the tree, such as a
+tag, a ref or a receipt, and what the program writes in a run that the judge
+makes from a state that documented commands left. A person or a session
+writes the others and gives them to a documented command: an argument, a
+setting, an order's text, a record that a role hands over. Of these,
+supported input is any value, and the command's contract says what becomes
+of it. A row, record, event or payload that a judge or a test writes by hand
+in a program's shapes is composed, however exact the shapes, and so is a
+state that the judge arranges by hand.
+
+A composed input that a judge adds cannot return an order by itself. Its
+criterion stays met and it is a follow-up whose reproduction is kept, which
+the next repair or a passing final review may fix. Two composed inputs do
+return one: a scenario that the order lists, and the kept reproduction of an
+earlier blocking finding. A required suite that fails returns the order
+whatever its tests compose, and so does a breach of the clean-room floor or
+of an authority or credential boundary, however it is shown. Where a
+criterion names its supported input as what a program writes "in fixtures",
+the fixtures are the rows that criterion lists.
+
+A blocking finding's reproduction shows where each of its inputs came from:
+a path at the tree, the recording, what an earlier run left and which run,
+the command that wrote it, or the invocation that gave a caller's value to
+its command. WO-344 was returned five times on six findings. Its judges
+wrote the rows of all six, and every row the order lists passed in each of
+its six judgments
+([the pass of 2026-12-18](../planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md#why-wo-344-did-not-end "Core evidence")).
+
+A refusal that names its remedy returns nothing where the contract permits
+it. A check that could not run neither passes nor returns, and counts as no
+failed judgment. Anything else is a follow-up with what reopens it.
 
 **What is run and read again.** A new code identity gets the full product gate
 under the kit's existing rules on identity, and a change to documents alone
@@ -346,7 +383,7 @@ the refuter is asked whether it did.
 | Part | Reversal |
 | --- | --- |
 | A records move | A reviewed delivery restores the earlier writer and its reader together for new work. Records already accepted keep the version they were filed under, and their reader stays |
-| The criterion form and the grounds for return | Revert sections 2 and 3 of this page. Orders already filed keep the text they were judged with |
+| The criterion form and the grounds for return | Revert sections 2 and 3 of this page and the sentence on supported input in the order template. Orders already filed keep the text they were judged with |
 | The count and the hold | An owner sets the stop's level, which changes what later judgments do. An order already held is released by his recorded ceiling. A reviewed delivery may remove the enforcement, and it keeps the reader for every failure, hold and release already recorded |
 | The sequence and the standings | Revert the commit |
 | A parked order | He retires it: a pass moves its file to `docs/retired/` with its bytes intact and he merges that. Moving the file back and restoring its line reverses it |

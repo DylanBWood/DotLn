@@ -251,157 +251,157 @@
       "reason": "WO-342 rewrites the author's rule on the operator's messages under its id question-pathways (answer first, once, then go on) and adds one clause to blocked-turn, on every role; the order's Design fixes both texts. The reviewer root measures 45,990 bytes in each installed skill root (CLAUDE.md 7,943 plus the reviewer skill 38,047), from 45,511 at the order's base, which already stood above its acceptance of 45,385 with no acceptance recorded; WO-342 VER-001 names the three breaches. Under product 07's standing 2026-09-17 route, preserve the reviewed rule and accept the measured bytes plus one 4,096-byte step. The byte-reduction question stays with FUP-293f524fe933d1d1. Reassess when another reviewed rule needs more. Decision: docs/evidence/WO-342/decisions.md#wo-342-d019."
     }
   ],
-  "observedAt": "2026-12-15T22:45:59.450Z",
-  "subjectRevision": "258a575892f8b6b5310d9c9f56a6f4d1d8b48b10",
+  "observedAt": "2026-12-18T17:16:40.495Z",
+  "subjectRevision": "aa631db84619a130b70694dd9fd196e328fe0bac",
   "rows": [
     {
       "workOrder": "WO-344",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-353",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-354",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-355",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-356",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-357",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-358",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-345",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-346",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-359",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-307",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-348",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-347",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-349",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-350",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-351",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-352",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-317",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-315",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-288",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-295",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-083",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-207",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-193",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-183",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-088",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-091",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-096",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-244",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     },
     {
       "workOrder": "WO-014",
-      "observedAt": "2026-12-15T22:45:59.450Z",
+      "observedAt": "2026-12-18T17:16:40.495Z",
       "metrics": null
     }
   ],
@@ -997,6 +997,11 @@
       "reopenCandidate": false,
       "planningCaptures": [
         {
+          "pass": "planning-1d96ac52bcacdb8d",
+          "date": "2026-12-18",
+          "captures": 0
+        },
+        {
           "pass": "planning-e353a4bd21c35d57",
           "date": "2026-12-15",
           "captures": 0
@@ -1504,7 +1509,7 @@
             "path": ".claude/skills/dotln-verifier/SKILL.md",
             "skillBytes": 34028,
             "bytes": 41971,
-            "fixedReadBytes": 30681,
+            "fixedReadBytes": 31143,
             "fixedReads": [
               {
                 "selector": "package.json",
@@ -1515,8 +1520,8 @@
               {
                 "selector": "docs/product/07-execution-guide.md#Verification review and attack",
                 "startLine": 4093,
-                "endLine": 4482,
-                "bytes": 27833
+                "endLine": 4489,
+                "bytes": 28295
               }
             ],
             "fixedReadCause": null,
@@ -1542,7 +1547,7 @@
             "path": ".claude/skills/dotln-reviewer/SKILL.md",
             "skillBytes": 38004,
             "bytes": 45947,
-            "fixedReadBytes": 41306,
+            "fixedReadBytes": 41768,
             "fixedReads": [
               {
                 "selector": "package.json",
@@ -1559,8 +1564,8 @@
               {
                 "selector": "docs/product/07-execution-guide.md#Verification review and attack",
                 "startLine": 4093,
-                "endLine": 4482,
-                "bytes": 27833
+                "endLine": 4489,
+                "bytes": 28295
               }
             ],
             "fixedReadCause": null,
@@ -1731,7 +1736,7 @@
             "path": ".agents/skills/dotln-verifier/SKILL.md",
             "skillBytes": 34028,
             "bytes": 41971,
-            "fixedReadBytes": 30681,
+            "fixedReadBytes": 31143,
             "fixedReads": [
               {
                 "selector": "package.json",
@@ -1742,8 +1747,8 @@
               {
                 "selector": "docs/product/07-execution-guide.md#Verification review and attack",
                 "startLine": 4093,
-                "endLine": 4482,
-                "bytes": 27833
+                "endLine": 4489,
+                "bytes": 28295
               }
             ],
             "fixedReadCause": null,
@@ -1769,7 +1774,7 @@
             "path": ".agents/skills/dotln-reviewer/SKILL.md",
             "skillBytes": 38004,
             "bytes": 45947,
-            "fixedReadBytes": 41306,
+            "fixedReadBytes": 41768,
             "fixedReads": [
               {
                 "selector": "package.json",
@@ -1786,8 +1791,8 @@
               {
                 "selector": "docs/product/07-execution-guide.md#Verification review and attack",
                 "startLine": 4093,
-                "endLine": 4482,
-                "bytes": 27833
+                "endLine": 4489,
+                "bytes": 28295
               }
             ],
             "fixedReadCause": null,

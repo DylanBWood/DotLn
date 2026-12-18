@@ -18,11 +18,11 @@ durable derived order (WO-120) and returns a receipt naming the order,
 where its progress can be watched (the live console, WO-117) and the one
 question the loop may ask; one `IntentDeclared` event; fixtures with
 doubles; one witnessed run by a non-author on the starter instance WO-118
-exports, recorded with shapes and the person's own words paraphrased; about 300 bytes in product 06 §v1.0.0 and 200 in product 04 in place (the
+exports, recorded with shapes and the person's own words paraphrased; about 300 bytes in product 06 §v2.0.0 and 200 in product 04 in place (the
 planner's estimates, never bounds).
 Removes: the hand-written work order as the only way an intent enters
 this repository (the map's candidate since 2026-09-06), and the absence
-of any order for the `v1.0.0` exit. Re-mints: none unless step 2's `intent-source.ts` is registered or enters a
+of any order for the `v2.0.0` exit. Re-mints: none unless step 2's `intent-source.ts` is registered or enters a
 registered import closure (then each edition whose check it stales, through
 `npm run sync`); `dotln.ts` and `console-commands.ts` are not registered
 evidence sources, and the executor checks `FEEDBACK_SOURCE_PATHS` (corrected
@@ -36,7 +36,7 @@ product orders missing?), captured in ignored intake (SHA-256 in the
 ledger section); the map's candidate "Intent declaration and the stranger
 test" (named 2026-09-06 by the redirect's final refutation receipt),
 whose precondition, the parity contract, closed with WO-115; product 06
-§v1.0.0 — Teammate-ready ("a person who has never read these docs declares
+§v2.0.0 — Teammate-ready ("a person who has never read these docs declares
 one bounded intent and receives a verifiable result, without learning the
 taxonomy and without a giant transcript; exit: witnessed run by a
 non-author"); product 12's journeys as the scenarios. Planner-synthesized.
@@ -81,7 +81,7 @@ recommendation, not a dependency token.
 ]
 <!-- dotln-dependencies:end -->
 
-**Cites (read these sections):** product 06 §v1.0.0 — Teammate-ready;
+**Cites (read these sections):** product 06 §v2.0.0 — Teammate-ready;
 product 12 §Arriving at the desk and §One outcome from request to return;
 product 04 §Console parity contract v1; product 00 §Mission and §Three
 horizons; `docs/planning/work-order-map.md` (the candidate "Intent
@@ -183,7 +183,7 @@ a new contract vocabulary (the StoryContract's).
    text; write `docs/evidence/WO-183/witness.json`
    `{ run: "witnessed" | "substitute", readDocs: false, typedShape, neededBeyondScreen, understood: { order, watch, decision } }`
    and `witness.md` rendering it with the paraphrase.
-10. Write-backs: product 06 §"## v1.0.0 — Teammate-ready" (the command and the run, in place);
+10. Write-backs: product 06 §"## v2.0.0 — Teammate-ready" (the command and the run, in place);
     product 04 §"### Console parity contract v1" (the receipt and `--target` on the
     `dotln.intent` row); `docs/evidence/WO-183/decisions.md`; `node scripts/meta.mjs`;
     `node scripts/check-publication.mjs --print-locks`; `npm run publication:check`.
@@ -220,9 +220,9 @@ product write-backs; the decisions.
 4. One witnessed run by a non-author on the exported instance, recorded
    in `docs/evidence/WO-183/witness.md` with shapes and the person's
    paraphrased reading, or the fallback substitute run with the pending
-   observation named. A substitute run (`witness.json` `run: "substitute"`) leaves the v1.0.0
+   observation named. A substitute run (`witness.json` `run: "substitute"`) leaves the v2.0.0
    exit and FUP-0073 open (receipts 036 and 045).
-5. Write-backs: product 06 §v1.0.0 — Teammate-ready states the command and
+5. Write-backs: product 06 §v2.0.0 — Teammate-ready states the command and
    the run's kind, and states the exit met only when `witness.json` records
    `run: "witnessed"` (after a substitute run no product section, capability
    row or release claims it); product 04 §Console parity contract v1 states
@@ -258,7 +258,7 @@ episode only if a judged feedback source changes.
   WO-118's run or the substitute record (typed, prose-parsing screen).
   Reopen: a fork needs the intent filed as a forge issue.
 - Blocked on WO-118 for the starter and the admission path without an
-  issue binding (met: WO-118 closed at v0.80.0 on 2026-10-13); WO-190 closed (v0.71.1); the heading reads `## v1.0.0 — Teammate-ready`.
+  issue binding (met: WO-118 closed at v0.80.0 on 2026-10-13); WO-190 closed (v0.71.1); the heading reads `## v2.0.0 — Teammate-ready`.
 - FUP-0073 (the stranger test) is allocated here by the 2026-09-30 pass;
   this order is its exit's shape.
 - FUP-eeb25ea9315438ad and FUP-2b9a8e696b38fb97 (WO-118 D013 and D018: live
@@ -281,7 +281,7 @@ receipt hides it); running the target's own release.
 
 **Operator-review assumptions**
 
-1. The stranger test is the `v1.0.0` exit and belongs after WO-118, the
+1. The stranger test is the `v2.0.0` exit and belongs after WO-118, the
    product exit of the critical path; filing it now gives the run its
    name and shape without moving it ahead of the loop.
 2. A non-author's run is the operator's to arrange; the substitute run is
