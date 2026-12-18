@@ -36483,6 +36483,14 @@
           "reopenWhen": "an order pays more than three verifications whose failures are all regression-clause findings outside its criteria, or the operator names the loop",
           "targets": [],
           "at": "2026-10-11T00:22:28.844Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "The operator named the loop on 2026-12-18. How work runs section 3 lists what returns an order, and from this pass a regression returns one only where a probe on supported input shows it, which is what its writer wrote. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "An order pays more than three verifications whose failures are all regressions shown on supported input.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.369Z"
         }
       ]
     },
@@ -68219,6 +68227,230 @@
           "reopenWhen": "An order on what a host delivers returns on the shape of the host's rows.",
           "targets": [],
           "at": "2026-12-15T21:42:37.509Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its condition occurred in WO-344's VER-005. Not filed: 2 judges of WO-344 wrote a replay of recorded sessions unaided and a third counted over 41 recordings, so no judgment lacked one. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "A judgment says that it could not show a failure on a recording for want of a replayer.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.356Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-209032e830660121",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18::024b92ca40ccdcfbc3aba32837533fb19fe661fadc91eb7c740e4e1e04eb2fbf",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "dd4f8f77d4f9897bacd4e34824885ba9c37f6a64f064a9e982e37048d999d1c7",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18",
+          "title": "A way for a session outside an order's worktree to release its hold.",
+          "summary": "8. **A way for a session outside an order's worktree to release its hold.** Not filed: WO-345 leaves the hold as it is by design, `resume: fix` in the worktree released WO-344 twice, and the sentence on supported input is meant to make a hold rare. Reopen: an order is held after the merge.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "WO-345 leaves the hold as it is by design, resume: fix in the worktree released WO-344 twice, and the sentence on supported input is meant to make a hold rare. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "An order is held after the merge.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.327Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-df452764ac437040",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18::46c1aab2dcfd2f275e508f513ff49061423f15da0f72e82290574ac79d90eb66",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "2d8a02b96750ede17a3697da17284b1c01ca592e595aa68919e9d9f15881b21a",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18",
+          "title": "An amendment to criterion 1 of WO-344.",
+          "summary": "1. **An amendment to criterion 1 of WO-344.** Declined: [how work runs](../product/14-how-work-runs.md#3-what-ends-an-order) now reads the clause on fixtures as the 13 rows the criterion lists, and a started order keeps its text. Reopen: a judgment after the merge returns WO-344 on the words of that clause.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "How work runs section 3 reads the clause on fixtures as the 13 rows the criterion lists, and a started order keeps its text. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "A judgment after the merge returns WO-344 on the words of that clause.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.218Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-816edb90c8784b09",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18::8b0037bcb2fc733d9dd6a366d483f5762ff6c0082847dc274ee0e98caf803891",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "2704c125532ec0d4da7aad41d28230f488ea9e92c74af215bdd032723a35f514",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18",
+          "title": "An order that sends a planner's unfinished turn back.",
+          "summary": "7. **An order that sends a planner's unfinished turn back.** Not filed: as built the send-back reaches 2 of the 10 turns that planning sessions ended with the pass open and nothing running since 2026-12-03, and one that goes on after a message it cannot class works past a stop until WO-344 delivers held messages. Reopen: WO-344 is released.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "As built the send-back reaches 2 of the 10 turns that planning sessions ended with the pass open and nothing running since 2026-12-03. One that goes on after a message it cannot class works past a stop until WO-344 delivers held messages. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "WO-344 is released.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.314Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-d1acae3ff6d7e3c5",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18::ce45ff00267328d6ee20279fa019acc2638a5909a83234f37377441d820a437c",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "ff9de5ad719de8499c0b505a93676daa0d59a83cd17c9d71c4b21cbb2b0092f0",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18",
+          "title": "The end of the two workers at the second return.",
+          "summary": "3. **The end of the two workers at the second return.** Not filed: 7 pairs changed no word of WO-344, and the stop `judgment-bound` holds them with the ceiling, at a level that is the owner's. Reopen: a second order runs the pairs and no word of it changes.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "7 pairs changed no word of WO-344. The stop judgment-bound holds them with the ceiling, and its level is the owner's. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "A second order runs the pairs and no word of it changes.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.253Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-da00cfc27439be0a",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18::e1d5340bdb8e547eed3ecd3fe2ce02970c2ec9add30d474955e62365fe070e3a",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "db4204cca018b43c9a7be52ff16ffe01c5b4b54c8f588b9aadaed953af8e1a6e",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18",
+          "title": "A check that refuses a blocking finding on an input written by hand.",
+          "summary": "2. **A check that refuses a blocking finding on an input written by hand.** Not filed: the sentence is untried, and no record holds where a finding's input came from, so a check needs a new field first. Reopen: a judgment after the merge returns an order on an input that its own reproduction writes.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The sentence on supported input is untried, and no record holds where a finding's input came from, so a check needs a new field first. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "A judgment after the merge returns an order on an input that its own reproduction writes.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.235Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-100aa96427550f9d",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18::e404e4924533100fa4f6a1b21740bcf673c04f1adbfce4c22923f3e7a7f2b5fa",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "3193aabfedb06db24b94a27898ff352560cd140fce10f99fa109f914f3ba820b",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18",
+          "title": "Orders that run side by side.",
+          "summary": "6. **Orders that run side by side.** Declined: two run together on the owner's word alone, and WO-356 to WO-358 edit the file WO-344 edits. Reopen: the owner names the two.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Two orders run together on the owner's word alone, and WO-356 to WO-358 edit the file WO-344 edits. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "The owner names the two.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.298Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-c8d2d70cca7237e5",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18::f497fb7ada3e9a0c9bf1edaf14b8ec3cce04ad572c8669f429c89454e61c4409",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "1a9433bed2df1ba4ca809ede5a80acfbd3689067ee50f4019afb1fe9b7648885",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18",
+          "title": "New wording for the review brief's blocking sentence.",
+          "summary": "9. **New wording for the review brief's blocking sentence.** Not filed: a review round holds a handoff and returns no order, and the execution guide now says so. Reopen: an executor's review round holds a handoff on an input written by hand.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "A review round holds a handoff and returns no order, and the execution guide now says so. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "An executor's review round holds a handoff on an input written by hand.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.341Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-a869d197e3097074",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18::fea00757eedc8a17c8bb034baf0dce0302ac4790dd00b37769b811edb34185cb",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "d923fee9690bac08ea1ed4ab5b24e26359b7a889a11febabda4a05ddfdb00dbe",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18",
+          "title": "New text for the queued orders.",
+          "summary": "5. **New text for the queued orders.** Declined: how work runs §3 covers every order that has not closed, and the 2 clauses of WO-345 that name journals in fixtures are read as its rows. Reopen: a queued order is returned on a clause of its own.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "How work runs section 3 covers every order that has not closed, and the 2 clauses of WO-345 that name journals in fixtures are read as its rows. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "A queued order is returned on a clause of its own.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.282Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-4616c977e52a72f4",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18::feb0d37ad22a98df6d23a29a472128c2716b8c28625392bf4a4ec8433d77c277",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "8e168019c2fcfcfefc4557e7f2c8dfb3d893cc6872997ab4bd0109ee9e3e457b",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-what-returns-an-order-recorded-2026-12-18",
+          "title": "A withdrawal of WO-344.",
+          "summary": "4. **A withdrawal of WO-344.** Declined: the host held a message through 23 calls (WO-301-D023), and 7 of 29 replayed messages reached the turn before the host's copy. Reopen: a recorded series in which the host delivers every held message with the next call's result.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "The host held a message through 23 calls (WO-301-D023), and 7 of 29 replayed messages reached the turn before the host's copy. [the 2026-12-18 planning pass (docs/planning/passes/orders-return-on-what-a-writer-wrote-2026-12-18.md)]",
+          "reopenWhen": "A recorded series in which the host delivers every held message with the next call's result.",
+          "targets": [],
+          "at": "2026-12-18T17:02:27.268Z"
         }
       ]
     }

@@ -4142,8 +4142,8 @@ what verification missed; the report's prose and the order's decision record
 its repair.
 
 Every finding takes a route: `blocking` when an acceptance criterion is
-unmet, or when the change breaks behavior `main` had and a probe or fixture
-shows it (fail the verdict); `follow-up` for every other defect, reproduced
+unmet, or when the change breaks behavior `main` had and a probe on
+supported input shows it (fail the verdict); `follow-up` for every other defect, reproduced
 and boarded, a defect in the declared surfaces that breaks no criterion
 among them; or `operator` for a decision packet that names the choice only
 the operator can make, evidence, alternatives and consequence. The verdict
@@ -4160,9 +4160,12 @@ immutable report, never the implementation it judges.
 
 A blocking finding names the criterion it fails and the supported input
 that reproduces it, or the behavior `main` had and the probe that shows
-the change broke it. An input the verifier constructed outside the
-supported vocabulary, a hardening wish or a design preference is a
-follow-up: WO-247's verifier announced that an injected status string would
+the change broke it.
+[How work runs §3](14-how-work-runs.md#3-what-ends-an-order) says what
+supported input is and which input that a judge writes by hand returns an
+order, and a judge reads it before routing a finding. A finding on an input
+that the section does not let return the order, a hardening wish or a design
+preference is a follow-up: WO-247's verifier announced that an injected status string would
 block criterion 1 before any supported input reproduced it, corrected the
 classification before filing and boarded the hardening (D014), and the
 operator's direction of 2026-11-01 is that more findings take that funnel
@@ -4370,7 +4373,11 @@ failure on an input no writer produces, with no code. A reviewer's
 round-one finding blocks on the verifier's standard above: the criterion it
 fails with a supported input, a leak, or behavior `main` had. The brief of
 every round states that standard, and a round-one brief asks each finding to
-say which writer produces the input it names or that it found none. A parsed
+say which writer produces the input it names or that it found none. A review
+worker's label sorts findings for the executor before a handoff and returns
+no order: the judgment above decides what is fixed, and a judge returns an
+order only on the grounds of
+[How work runs §3](14-how-work-runs.md#3-what-ends-an-order). A parsed
 structure is preferred to a new scanner of source text. WO-259's executor
 wrote and then reverted a second JSON reader for a key spelling no writer
 produces because its reviewer had marked the finding blocking, and thirteen
