@@ -144,7 +144,7 @@ product 14 §5 has the plan carry the recommendation.
 | Who set the number | [WO-276-D073](../../evidence/WO-276/decisions.md#wo-276-d073--this-orders-release-is-v100-and-the-roadmaps-teammate-ready-rung-is-v200-on-the-operators-word) | The operator on 2026-11-11, who left the places that kept the old number to a later planning pass. The pass of 2026-11-14 changed the standing pages and deferred the 2 orders | Read the decision and `FUP-f8e6fa8027f0bc3b` |
 | The places that kept the old number | `grep -n 'v1\.0\.0'` over WO-183 and WO-083 | 10 lines in WO-183 and 1 in WO-083 before. After, 1 line in WO-183, in the observed gap dated 2026-09-30, which product 06 says how to read | Run the command |
 | How the change is recorded | `docs/control/plan-refutations.jsonl` | 1 disposition bound to the repaired text of criterion 5 and to the Cost line, and 2 amendments bound to WO-183-D001 and WO-083-D001 | Read its last 3 rows |
-| The 24 known issues | Receipt 079 | On 17 of the 30 orders. Each is a case that no record shows yet, with the observation that reopens it. None is repaired | Read the receipt |
+| The 24 known issues | Receipt 079 | On 19 of the 30 orders. 23 are cases that no record shows yet, each with the observation that reopens it, and the other repeats the hold. None is repaired beyond the hold | Read the receipt |
 
 ## Earlier fixes
 
@@ -190,6 +190,7 @@ None.
 | An order that sends a planner's unfinished turn back | As built it reaches 2 of 10 such turn-ends since 2026-12-03. One that goes on after an unclassed message works past a stop until WO-344 delivers held messages | WO-344 is released |
 | A way for a session outside an order's worktree to release its hold | WO-345 leaves the hold as it is by design, and `resume: fix` in the worktree released WO-344 2 times. The new sentence is meant to make a hold rare | An order is held after the merge |
 | New wording for the review brief's blocking sentence (`contributor.ts:104`) | A review round holds a handoff and returns no order, and product 07 now says so | An executor's review round holds a handoff on an input written by hand |
+| A repair for the refutation's 24 known issues | Receipt 079 names no record of any of them. 23 are cases that could occur, and the other repeats the hold on WO-183, which is answered | The observation that the receipt gives for each |
 
 ## Red tags
 
@@ -310,6 +311,8 @@ None.
 | The consistency review, round 2, by the same worker | 4 notes, 0 blocking, each taken. The 8 earlier fixes held |
 | The refutation | [Receipt 079](../refutations/2026-12-18-planning-1d96ac52bcacdb8d-079.md), `gpt-6.3-astra` at `max` over the 30 orders of the horizon, 0 h 8 min: 1 hold and 24 known issues. The hold, on WO-183's criterion 5, is answered by the rename of the rung, and the planner alone read that repair |
 | `npm run plan -- check` after the repair | Passes: 79 receipts, 7 rules recorded and 0 advisories. Its 2 criteria advisories and 52 preflight advisories name file paths and figures in 17 orders, none of them the rung's number |
-| Workers | 4 uses of the cap of 20 |
-| Tokens | 40,036,396 in this session at 2026-12-18T17:02Z, from the host's transcript by `node scripts/harness.mjs usage`, and 15,295,031 in the 3 reviews, from their reports |
-| Time | 1 h 25 min from the dispatch to this reading |
+| `npm run test:docs` at `d6f156f1f`, the commit before these last rows | 29 of 29 tasks passed in 0 h 3 min |
+| `node scripts/terms.mjs branch` | 19 changed files screened, and 0 lines listed to read |
+| Workers | 8 uses of the cap of 20: 6 reviews, 1 launch refused for its flags, and the refutation, which the hook did not count |
+| Tokens | 77,804,380 in this session at 2026-12-18T17:47Z, from the host's transcript by `node scripts/harness.mjs usage`. 31,708,833 in the 6 reviews, from their reports, and 128,731 in the refutation, from its usage row |
+| Time | 2 h 10 min from the dispatch to this reading |
