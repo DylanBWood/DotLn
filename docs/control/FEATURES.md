@@ -50,6 +50,7 @@ An author rule is removed by its id in the `unequip` list of the build overlay (
 | no-partial-completion | feedback unit | author | a sentence in the role's text and an advisory when a session stops | yes | the kit | "unequip": ["no-partial-completion"] |
 | bounded-boy-scout-cleanup | feedback unit | author | a sentence in the role's text | yes | the kit | "unequip": ["bounded-boy-scout-cleanup"] |
 | operator-controls | shared rule | platform | a sentence in the role's text | yes | the kit | none: every build carries it |
+| publish-command | shared rule | platform | a sentence in the role's text | yes | the kit | none: every build carries it |
 | browser-verification | shared rule | author | a sentence in the role's text | yes | the kit | "unequip": ["browser-verification"] |
 | session-commands | shared rule | platform | a sentence in the role's text | yes | the kit | none: every build carries it |
 | quality-pass | shared rule | platform | a sentence in the role's text; the session hook's context on a &#96;quality pass:&#96; prompt | yes | the kit | none: every build carries it |

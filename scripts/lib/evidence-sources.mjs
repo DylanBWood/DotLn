@@ -43,6 +43,7 @@ const commonSources = [
   "packages/compiler/package.json",
   "packages/compiler/src/artifact-identity.ts",
   "packages/compiler/src/attribution.mjs",
+  "packages/compiler/src/publish-helpers.mjs",
   "packages/compiler/src/authority.ts",
   "packages/compiler/src/compile.ts",
   "packages/compiler/src/feedback.ts",

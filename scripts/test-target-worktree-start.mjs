@@ -756,11 +756,7 @@ test("target gate runs selected commands with failures, deadlines and tree mutat
     assert.deepEqual(readFileSync(checksPath(f.orderRoot)), recorded);
   }));
 
-const postReviewCommands = [
-  "scripts/resume.mjs target-records",
-  "scripts/worktree.mjs publish",
-  "scripts/worktree.mjs publish",
-];
+const postReviewCommands = ["scripts/resume.mjs target-records"];
 const documentGate = "scripts/test-runner.mjs --document";
 // The closeout selection an executor or reviewer briefing prints last: its
 // re-read command, then the checks. This fixture's launchpad holds the queue
@@ -1041,16 +1037,16 @@ test("target briefings name a missing repository throughout dispatch and print l
       ...postReviewCommands,
       ...closeoutPrinted,
     ]);
-    const [gate, , records, ...rest] = printed.slice(unmetRoutes.length + 1);
-    const publications = rest.slice(0, postReviewCommands.length - 1);
+    const [gate, , records] = printed.slice(unmetRoutes.length + 1);
+    const publishLine = `node ${f.orderRoot}/scripts/worktree.mjs publish WO-999`;
+    assert.ok(briefing.split("\n").includes(publishLine), briefing);
     assert.match(
       briefing,
       /scripts\/worktree\.mjs' integrate WO-999, directly from this target root/u,
     );
     // Run from the target worktree, each reaches the launchpad's own script:
     // the document gate reports what it reports from the launchpad itself,
-    // the records action refuses the phase, and both publications refuse the
-    // order worktree's uncommitted records.
+    // the records action and the short publish both refuse this phase.
     assert.equal(
       comparableGateResult(gate.run()),
       comparableGateResult(
@@ -1067,10 +1063,14 @@ test("target briefings name a missing repository throughout dispatch and print l
       recordsRun.stderr,
       /cannot perform action in phase final-review/u,
     );
-    for (const publication of publications) {
-      const result = publication.run();
+    {
+      const result = spawnSync("/bin/sh", ["-c", publishLine], {
+        cwd: f.target,
+        env: f.env,
+        encoding: "utf8",
+      });
       assert.notEqual(result.status, 0);
-      assert.match(result.stderr, /working tree is not clean/u);
+      assert.match(result.stderr, /no committed passing final review/u);
     }
     // A refusal's hint prints the legal command in the same form.
     const hint = f.resume(["verify"]);
@@ -1389,7 +1389,12 @@ test("WO-210 target final review binds clean commits through both launchpad rout
         output,
         /Commit the instance records \(the order's records and evidence\) first, then run .*target-records <actor flags>, whose footer names that commit, then commit the moved records' removal\./u,
       );
-      assert.match(output, /publish WO-999 --target-worktree --branch/u);
+      assert.ok(
+        output
+          .split("\n")
+          .includes(`node ${f.orderRoot}/scripts/worktree.mjs publish WO-999`),
+        output,
+      );
       // The closed order's hint qualifies what the session runs from its
       // worktree and keeps the main-checkout commands in npm form, saying so.
       const hint = routed.resume(["verify"]);
@@ -1480,7 +1485,7 @@ const targetReviewPrinted = () =>
     return {
       briefing: f.ok(f.resume(["briefing"])),
       pass: f.ok(f.resume(["final-review-result", "pass", ...actorArgs])),
-      targetPublish: `${launchpadInvocation(f.orderRoot, "worktree")} publish WO-999 --target-worktree`,
+      targetPublish: `node ${f.orderRoot}/scripts/worktree.mjs publish WO-999`,
     };
   }));
 const relativePublish = "node scripts/worktree.mjs publish";
@@ -1490,7 +1495,10 @@ for (const [rows, label, text] of [
 ]) {
   test(`WO-343 criterion 2 row ${rows[0]}: ${label} gives the target's publish as the launchpad's script under its absolute path`, () => {
     const printed = targetReviewPrinted();
-    assert.ok(printed[text].includes(printed.targetPublish), printed[text]);
+    assert.ok(
+      printed[text].split("\n").includes(printed.targetPublish),
+      printed[text],
+    );
   });
   test(`WO-343 criterion 2 row ${rows[1]}: ${label} holds no publish in the launchpad checkout's relative spelling`, () => {
     const printed = targetReviewPrinted();

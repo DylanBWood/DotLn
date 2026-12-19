@@ -776,6 +776,16 @@ test("WO-293 simultaneous results record a single hold and only its acceptance r
   });
 });
 
+test("a passing launchpad review prints one complete publication line", (t) => {
+  const f = checkout(t);
+  f.result("VER-001", "pass");
+  const { stdout } = f.result("FINAL-001", "pass");
+  assert.deepEqual(
+    stdout.split("\n").filter((line) => line.includes("publish WO-999")),
+    ["node scripts/worktree.mjs publish WO-999"],
+  );
+});
+
 test("WO-293 final-review retries require the same record, actor and verdict", (t) => {
   const f = checkout(t);
   f.result("VER-001", "pass");

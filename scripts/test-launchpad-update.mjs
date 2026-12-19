@@ -767,7 +767,19 @@ test("WO-246 update --publish opens the update branch's pull request on origin's
   );
 
   const head = git(destination, ["rev-parse", "HEAD"]).stdout.trim();
-  const opened = ok(publish(refusedBody), "publish the update branch");
+  mkdirSync(join(destination, "docs/control/local/plan"), { recursive: true });
+  writeFileSync(
+    join(destination, "docs/control/local/plan/update-body.md"),
+    readFileSync(refusedBody, "utf8").replace("## The update", `# ${title}`),
+  );
+  const opened = ok(
+    run(
+      process.execPath,
+      [join(destination, "scripts/launchpad.mjs"), "update", "--publish"],
+      { cwd: destination, env: publishEnv },
+    ),
+    "publish the update branch",
+  );
   assert.match(
     opened.stdout,
     /^CONTEXT docs\/carried-term\.md:3: a local term in context mode\nCONTEXT pr-body:3: a local term in context mode$/mu,

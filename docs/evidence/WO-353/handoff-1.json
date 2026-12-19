@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "implementation",
+  "workOrderId": "WO-353",
+  "id": "handoff-1",
+  "verdict": "ready",
+  "subject": {
+    "tree": "f7bce698cb6c3d0d97c3a2928824cf4dd4cc6ff0",
+    "codeIdentity": "7604d3d795def98c58f276e8eba2cc3400499bf5685f77855879b925b82a3a61"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.179.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 37411,
+    "handoff": 59858796,
+    "source": "codex-transcript-counter, dispatch scope, entry 2026-12-19T00:28:52.813Z and handoff 2026-12-19T05:23:05.785Z"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-worktree.sh recorded the PR title :bug: A drive starts off main. The worktree suite passed.",
+        "scripts/test-target-worktree-publish.mjs exercised the derived feat/scene-courses branch, the recorded feat/older-name branch and both records locations. A reviewed target precedes the order branch. An exact open request ends the sequence.",
+        "The review-word refusal ended with the runnable command and its sha256 digest. The flagged retry also preserved the caller's arguments. D001 and D003 record the base and planted failures."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-plan-refutation.mjs and scripts/test-launchpad-update.mjs passed the short planning and update calls against a local recording forge. Each title came from its opening heading. A missing plan body named docs/control/local/plan/pr-body.md before any push.",
+        "D001 records the three former usage responses. D010 covers the shared opening-heading rule, including empty, late, quoted and underlined heading refusals."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-judgments.mjs and scripts/test-resume.sh checked the launchpad line. scripts/test-drive.mjs checked awaiting-publish. The WO-999 command occupies its own line.",
+        "scripts/test-target-worktree-publish.mjs invoked final-review-result pass in both checkouts and executed the printed command and digest retry from the target using the absolute launchpad script. D003 records each failure when a relative path was substituted."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-harness.mjs replayed scripts/fixtures/hook-input/altered-publish.json through an emitted hook for the order, flagged draft, reviewed target, pass, update and close. It checked the command, preserved fields including timeout, dropped output context including out.txt and redundant cd.",
+        "docs/evidence/WO-353/host-session.md records Claude Code 2.1.353 in a disposable starter. PreToolUse returned the bare planning command with allow. The call succeeded, one fixture push and PR creation were observed and the turn continued. No independent shell trace or classifyAllShell observation was available."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The three passing harness-fixtures shards include the altered publication and registered-target cases. No updated input was returned for a preceding commit, following push, failed review, different order, assignment, changed directory, target checkout or typed correction.",
+        "D005 records the unsafe outputs from the planted faults. D007 and D008 preserve the withholding diagnostics and both journal observations. D011 checks the permitted separators."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-harness.mjs checked all fourteen emitted roots. Reviewer and planner each carry the common decline direction once per host and the complete command. The former end-turn direction is absent.",
+        "The skeleton-docs check reproduced the missing six reasons, then passed the regenerated rule table for the same two roles. D013 records its provenance."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "The execution guide, KIT, OPERATOR and PLAYBOOK describe the publication paths. docs/evidence/WO-353/decisions.md contains D001 through D013, including the initial controls, expected-data changes, failure corrections and the Read before upgrading text in D003 for final review.",
+        "npm run sync refreshed the decision index and generated outputs. npm run publication:check indexed 278 of 278 headings. The console maturity input matched this order's feedback-001/feedback.json byte for byte."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "npm test -- --review --keep-going passed 47 suites with 124 fresh tasks and no unrun suites in 1 h 14 min at 2026-12-19T05:12:11.939Z. This complete review row covers npm test and all seven declared preflight suites. D009 to D012 trace the earlier failures and checks.",
+        "npm run test:docs passed 29 suites in 0 h 3 min at 2026-12-19T05:22:02.646Z. Only documentation changed after the passing complete run. D013 records the first document failure.",
+        "node scripts/terms.mjs branch screened 109 files before the final document run. Zero refuse-mode matches and zero context-mode lines to read. Read 0 context lines. git diff --check passed."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 37,
+    "fixed": 23,
+    "recorded": 14,
+    "rounds": 3,
+    "unreviewedLines": 260,
+    "reason": "Reports under docs/control/local/reviews/WO-353 are round-1-criteria.md (5), round-1-design.md (9), round-1-consistency.md (2) and round-1-combined.md (6), with 22 findings, 18 fixed and 4 recorded. D006 groups these into 17 distinct judgments. Round 2 has round-2-criteria.md (1), round-2-design.md (5), round-2-consistency.md (2) and round-2-combined.md (3), with 11 findings, 3 fixed and 8 recorded in D007. Round 3 has round-3-combined.md (4), 2 fixed and 2 recorded in D008. The ladder ended at 8322a1e6d7a80313b99c594d8aad9cee1a17fc7e. The executor inspected the remaining 260 added and deleted lines, including 122 in source and tests, 124 in standing guides and 14 in the document table generator. This excludes generated artifacts and the order's own evidence. The final advice and journal changes and the repairs in D009 through D013 were judged by the focused checks and the applicable complete review and document runs. No further reviewer ran."
+  },
+  "report": "docs/evidence/WO-353/README.md"
+}

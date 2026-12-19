@@ -44,6 +44,7 @@
       "scripts/temporary-root.mjs",
       "packages/skeleton/src/worker-catalog.mjs",
       "packages/skeleton/src/worker-models.mjs",
+      "packages/compiler/src/publish-helpers.mjs",
       "packages/skeleton/src/stops.mjs",
       "packages/skeleton/src/runtime-inputs.mjs"
     ]

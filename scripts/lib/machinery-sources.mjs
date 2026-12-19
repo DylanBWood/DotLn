@@ -219,6 +219,8 @@ export const machinerySources = {
     "scripts/refute-plan.mjs",
     "scripts/worker.mjs",
     "scripts/lib/launchpad-publish.mjs",
+    "scripts/lib/publish-command.mjs",
+    "packages/compiler/src/publish-helpers.mjs",
     "scripts/lib/review-worker.mjs",
     "scripts/lib/review-worker-fake.mjs",
     "scripts/lib/review-record.mjs",
@@ -264,6 +266,7 @@ export const machinerySources = {
     "packages/skeleton/src/gate-evidence.mjs",
     "packages/skeleton/src/runtime-inputs.mjs",
     "scripts/test-harness.mjs",
+    "scripts/fixtures/hook-input/altered-publish.json",
     "scripts/operator-turn-episode.mjs",
     "scripts/lib/operator-turn-judge.mjs",
     "scripts/fixtures/operator-turn/recording.json",
@@ -419,6 +422,8 @@ export const machinerySources = {
     // which screens the branch's change with the local-terms list (WO-259).
     "scripts/test-target-publication-fixture.mjs",
     "scripts/lib/launchpad-publish.mjs",
+    "scripts/lib/publish-command.mjs",
+    "packages/compiler/src/publish-helpers.mjs",
     "scripts/lib/branch-terms.mjs",
     "scripts/lib/branch-changes.mjs",
     // Plan failures, which the refutation fixtures import, reads the close's

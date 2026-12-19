@@ -92,6 +92,7 @@ import {
   applyFeedbackCorrection,
   compileFeedbackUnits,
   COMPILER_PACKAGE_VERSION,
+  PUBLISH_HELPERS,
   fnv1a64,
   canonicalStringify,
   showHarnessAdvisory,
@@ -886,6 +887,7 @@ interface HookConfig {
   >;
 }
 interface ControlView {
+  readonly repositoryId?: string;
   readonly workOrder: string | null;
   readonly workOrderPath: string | null;
   readonly phase: string;
@@ -3304,7 +3306,7 @@ type RegisteredTargetCommand =
       base?: string;
       bodyFile?: string;
     }
-  | { kind: "helper"; workOrder: string; draft: boolean; branch?: string };
+  | { kind: "helper"; workOrder: string; draft?: boolean; branch?: string };
 /** Split one plain command into words: single and double quotes group, no
  * expansion, operator or redirect is admitted, and anything else is `null`.
  * The shell reader splits the words. The command is plain where its text is
@@ -3347,66 +3349,258 @@ function plainShellWords(command: string, limit = Infinity): string[] | null {
   const plain = words.map((word) => writtenText(word.text));
   return plain.length && !plain[0]!.includes("=") ? plain : null;
 }
-/** Diagnose a recognizable helper without interpreting or admitting its shell.
- * Only this advisory strips prefixes; the permission parsers never do. */
-function registeredTargetNearMiss(
-  root: string,
-  input: HarnessInput,
-  session?: HarnessSession,
-) {
+/** Keep the helper's original span, including quoted flags. The rest must
+ * account for every character. Never drop a conditional predecessor, an
+ * expansion, an input redirect, a substitution or another piece of work. */
+function alteredHelper(command: string, root: string) {
+  const read = readShellText(command);
   if (
-    input.tool_name !== "Bash" ||
-    typeof input.tool_input?.command !== "string"
+    !read ||
+    read.incomplete ||
+    read.syntaxFaults.length ||
+    read.background ||
+    read.comments.length ||
+    read.heredocs.length ||
+    read.arithmetic.length ||
+    read.words.some((w) => w.scope || w.text.includes("\0"))
   )
     return null;
-  const command = input.tool_input.command.trimStart();
-  let helper = command;
-  helper = helper
-    .replace(/^![ \t]*/u, "")
-    .replace(/^cd[ \t]+(?:'[^']*'|"[^"]*"|[^ \t;&|<>]+)[ \t]*&&[ \t]*/u, "")
-    .replace(/^env[ \t]+/u, "")
-    .replace(
-      /^(?:[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|"[^"]*"|[^ \t;&|<>]+)[ \t]+)+/u,
-      "",
+  const words = read.words;
+  const start = words.findIndex((word, i) => {
+    if (
+      word.position !== "head" ||
+      !["node", process.execPath].includes(writtenText(word.text))
+    )
+      return false;
+    const script =
+      /(?:^|\/)scripts\/(worktree|release|refute-plan|launchpad)\.mjs$/u.exec(
+        words[i + 1]?.text ?? "",
+      )?.[1];
+    const operation = words[i + 2]?.text;
+    if (script === "launchpad")
+      return operation === "update" && words[i + 3]?.text === "--publish";
+    return (
+      !!script && operation === (script === "release" ? "close" : "publish")
     );
-  const prefixed = helper !== command;
-  if (!prefixed && plainShellWords(command)) return null;
-  const words = plainShellWords(helper, 3);
-  if (!words || !["node", process.execPath].includes(words[0] ?? ""))
+  });
+  if (start < 0) return null;
+  const head = words[start]!;
+  let at = start + 1;
+  while (
+    words[at]?.position === "argument" &&
+    words[at]?.command === head.command
+  )
+    at++;
+  const end = words[at - 1]!.end;
+  const bare = command.slice(head.start, end);
+  const argv = plainShellWords(bare);
+  if (
+    !argv ||
+    (start === 0 && at === words.length && !command.slice(end).trim())
+  )
     return null;
-  const script = words[1] && resolve(root, words[1]);
-  if (!(
-    (script === join(root, "scripts/worktree.mjs") && words[2] === "publish") ||
-    (script === join(root, "scripts/release.mjs") && words[2] === "close")
-  ))
-    return null;
-  const unquoted = helper.replace(
-    /'(?:[^']|'\\'')*'|"(?:\\.|[^"\\])*"|\\[\s\S]/gu,
-    "",
-  );
-  const syntax = prefixed
-    ? "prefix"
-    : /\|/u.test(unquoted)
-      ? "pipe"
-      : /[<>]/u.test(unquoted)
-        ? "redirect"
-        : null;
-  if (!syntax) return null;
-  // A hidden release-close helper of the dispatched order is told the
-  // shell-operator class and both exact spellings, as releaseCloseAdmission
-  // tells a visible one (WO-226-D021).
-  const dispatched = session?.releaseCloseDispatch?.workOrder;
-  if (script === join(root, "scripts/release.mjs") && dispatched) {
-    const exact = `${shellWord(process.execPath)} ${shellWord(join(root, "scripts/release.mjs"))} close ${dispatched}`;
-    return {
-      journal: { kind: "near-miss", syntax },
-      advisory: `Release-close admission withheld: byte-exact helper spelling missing (${syntax === "prefix" && !/&&|;/u.test(command) ? "extra or non-canonical words or whitespace before the helper" : "shell operator or redirect"}); expected ${exact} --publish OR ${exact} --dry-run; host permissions decide.`,
-    };
+  const before = command.slice(0, head.start).trim();
+  const after = command.slice(end).trim();
+  let safe = !before;
+  if (
+    start === 2 &&
+    words[0]?.raw === "cd" &&
+    words[1]?.position === "argument" &&
+    /^\s*&&\s*$/u.test(command.slice(words[1].end, head.start))
+  ) {
+    const cd = plainShellWords(command.slice(0, words[1].end));
+    safe = false;
+    const dir = cd?.[1];
+    if (dir && !dir.startsWith("-") && resolve(root, dir) === root) {
+      try {
+        const physical = realpathSync.native(
+          dir.startsWith("/") ? dir : `${root}/${dir}`,
+        );
+        safe = physical === realpathSync(root);
+      } catch {
+        // A failed cd would have skipped the helper.
+      }
+    }
   }
+  // Give a redirect or printer argument a dummy command head so the same
+  // plain-word check applies. Only the printed exit status ($?) is allowed
+  // to expand. The substitution is for validation, never execution.
+  let previous = end;
+  let printing = false;
+  for (const word of words.slice(at)) {
+    const gap = command.slice(previous, word.start);
+    if (word.position === "redirect") {
+      safe &&=
+        /^[ \t]*(?:\d*>>?|&>|\d*>&)[ \t]*$/u.test(gap) &&
+        !!plainShellWords("out " + word.raw);
+    } else if (word.position === "head") {
+      printing = true;
+      safe &&=
+        /^[ \t]*(?:[|;]|&&)[ \t]*$/u.test(gap) &&
+        ["echo", "cat", "head", "tail", "cut"].includes(word.raw);
+    } else {
+      safe &&=
+        printing &&
+        word.position === "argument" &&
+        /^[ \t]+$/u.test(gap) &&
+        !!plainShellWords("print " + word.raw.replaceAll("$?", "0"));
+    }
+    previous = word.end;
+  }
+  safe &&= !command.slice(previous).trim() && !!(before || after);
   return {
-    journal: { kind: "near-miss", syntax },
-    advisory: `Registered-target admission not judged: shell syntax (${syntax}) hides the helper; run the plain spelling; host permissions decide.`,
+    bare,
+    argv,
+    safe,
+    prefixed: !!before && !/[;&|]/u.test(before),
+    dropped: [before, after].filter(Boolean).join(" and "),
   };
+}
+
+/** The emitted rules admit only these three prefixes. A registered target
+ * and a release close still have to pass their own full admission. */
+function alteredPublication(
+  root: string,
+  input: HarnessInput,
+  session: HarnessSession,
+) {
+  const command = input.tool_input?.command;
+  if (
+    input.tool_name !== "Bash" ||
+    typeof command !== "string" ||
+    harnessInputHarness(input) !== "claude-code" ||
+    !/\b(?:publish|close)\b/u.test(command)
+  )
+    return null;
+  const helper = alteredHelper(command, root);
+  if (!helper) return null;
+  const { bare, argv, dropped } = helper;
+  const updatedInput = { ...input.tool_input, command: bare };
+  const plain = { ...input, tool_input: updatedInput };
+  let reason: string | undefined;
+  let journal: Record<string, unknown> = {};
+  const admitted = () => {
+    if (
+      !helper.safe ||
+      session.correction ||
+      emittedDenyMatches(root, bare, argv) ||
+      realpathSync(input.cwd) !== realpathSync(root)
+    )
+      return false;
+    for (const dir of [input.tool_input?.cwd, input.tool_input?.workdir])
+      if (
+        dir !== undefined &&
+        (typeof dir !== "string" ||
+          realpathSync(resolve(root, dir)) !== realpathSync(root))
+      )
+        return false;
+    if (argv[2] === "close") {
+      const close = releaseCloseAdmission(root, plain, session);
+      reason = close?.advisory;
+      journal = {
+        releaseCloseAdmission:
+          session.releaseCloseDispatch?.workOrder ?? "pending",
+      };
+      return !!close?.response;
+    }
+    if (argv[2] === "publish" && /\/worktree\.mjs$/u.test(argv[1] ?? "")) {
+      const id = argv[3];
+      if (
+        !id ||
+        !/^WO-\d{3}$/u.test(id) ||
+        (session.workOrder && session.workOrder !== id)
+      )
+        return false;
+      const control = harnessControl(root);
+      if (control.workOrder !== id) return false;
+      if (
+        argv[4] === "--target-worktree" ||
+        (control.repositoryId &&
+          argv[4] !== "--title" &&
+          argv[4] !== "--body-file")
+      ) {
+        const target = registeredTargetAdmission(root, plain, session);
+        reason = target?.advisory;
+        journal = { registeredTargetAdmission: target?.journal };
+        return !!target?.response;
+      }
+      if (
+        session.workOrder !== id ||
+        control.phase !== "closed" ||
+        control.latestVerdict !== "pass"
+      )
+        return false;
+      // The request-file target route has its own authority. It never
+      // inherits admission from a reviewed launchpad branch.
+      if (
+        argv.length !== 4 &&
+        !(
+          argv.length === 8 &&
+          argv[4] !== argv[6] &&
+          [argv[4], argv[6]].every(
+            (flag) => flag === "--title" || flag === "--body-file",
+          ) &&
+          argv[5] &&
+          argv[7]
+        )
+      )
+        return false;
+    }
+    const prefix = Object.values(PUBLISH_HELPERS).find(
+      (p) => bare === p || bare.startsWith(p + " "),
+    );
+    if (!prefix) return false;
+    const settings = readJson<{ permissions?: { allow?: string[] } }>(
+      join(root, ".claude/settings.json"),
+      {},
+    );
+    if (!settings.permissions?.allow?.includes(`Bash(${prefix} *)`))
+      return false;
+    if (prefix === PUBLISH_HELPERS.order) return true;
+    const branch = git(root, ["symbolic-ref", "--short", "HEAD"]).trim();
+    return prefix === PUBLISH_HELPERS.planning
+      ? /^planning\/\d{4}-\d{2}-\d{2}-[a-z][a-z0-9-]*$/u.test(branch)
+      : /^chore\/[a-z0-9][a-z0-9._-]*$/u.test(branch);
+  };
+  try {
+    if (admitted()) {
+      record(root, input, { publicationCommand: "updated", ...journal });
+      return {
+        hookSpecificOutput: {
+          hookEventName: "PreToolUse",
+          permissionDecision: "allow",
+          permissionDecisionReason:
+            "The plain publication helper passed its admission. Host deny and ask rules still apply.",
+          updatedInput,
+          additionalContext: `DotLn removed ${dropped} from the publication command.`,
+        },
+      };
+    }
+  } catch {
+    // Missing checkout or control facts confer no permission.
+  }
+  // A relative close or an unsupported pipeline can miss the exact
+  // admission entirely. Keep both spellings for the recorded dispatch.
+  const dispatched = session.releaseCloseDispatch?.workOrder;
+  if (
+    !reason &&
+    dispatched &&
+    argv[2] === "close" &&
+    resolve(root, argv[1]!) === join(root, "scripts/release.mjs")
+  ) {
+    const exact = `${shellWord(process.execPath)} ${shellWord(join(root, "scripts/release.mjs"))} close ${dispatched}`;
+    const syntax = helper.prefixed
+      ? "extra or non-canonical words or whitespace before the helper"
+      : "shell operator or redirect";
+    reason = `Release-close admission withheld: byte-exact helper spelling missing (${syntax}); expected ${exact} --publish OR ${exact} --dry-run`;
+    if (
+      argv[3] === dispatched &&
+      argv.length === 5 &&
+      (argv[4] === "--publish" || argv[4] === "--dry-run")
+    )
+      return { reason, bare: `${exact} ${argv[4]}` };
+  }
+  return { reason, bare };
 }
 const BRANCH_NAME = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 const COMMIT_SHA = /^[0-9a-f]{40}$/;
@@ -3534,9 +3728,16 @@ function registeredTargetCommand(
       return null;
     rest = words.slice(2);
   }
-  if (rest[0] !== "publish" || rest[2] !== "--target-worktree") return null;
+  if (rest[0] !== "publish") return null;
   const workOrder = rest[1];
   if (!workOrder || !/^WO-\d{3}$/.test(workOrder)) return null;
+  if (
+    rest.at(-2) === "--confirm-terms" &&
+    /^sha256:[0-9a-f]{64}$/u.test(rest.at(-1)!)
+  )
+    rest = rest.slice(0, -2);
+  if (rest.length === 2) return { kind: "helper", workOrder };
+  if (rest[2] !== "--target-worktree") return null;
   let draft = false;
   let branch: string | undefined;
   for (let at = 3; at < rest.length; at += 1) {
@@ -3920,14 +4121,19 @@ function registeredTargetAdmission(
   });
   // The helper owns a controlled push lane. Raw git and gh commands run the
   // clone's mutable configuration; npm additionally runs lifecycle scripts.
-  if (requested && (requested.kind !== "helper" || words[0] === "npm"))
-    return withheld(
-      "use the node spelling of worktree publish; raw git, gh and npm receive no registered-target admission",
-    );
-  if (session.correction)
-    return withheld("typed correction freezes destructive effects");
+  const nodeOnly =
+    "use the node spelling of worktree publish; raw git, gh and npm receive no registered-target admission";
+  if (requested.kind !== "helper") return withheld(nodeOnly);
   try {
-    const control = harnessControl(root);
+    // Only the implicit form needs a repository lookup to distinguish an
+    // order's own branch from a target before the spelling checks.
+    const implicit =
+      requested.draft === undefined ? harnessControl(root) : null;
+    if (implicit && !implicit.repositoryId) return null;
+    if (words[0] === "npm") return withheld(nodeOnly);
+    if (session.correction)
+      return withheld("typed correction freezes destructive effects");
+    const control = implicit ?? harnessControl(root);
     const order = control.workOrder;
     if (!order || !/^WO-\d{3}$/.test(order))
       return withheld("helper does not name the dispatched order");
@@ -4033,6 +4239,8 @@ function registeredTargetAdmission(
         `no single recorded target worktree for ${order} in main's registry`,
       );
     const entry = entries[0]!;
+    if (control.repositoryId && entry.repositoryId !== control.repositoryId)
+      return withheld("target differs from the order's repository");
     comparePublication(entry.repositoryId);
     const rootEntries = Object.values(
       readJson<Record<string, RegisteredTargetEntry>>(
@@ -4209,7 +4417,8 @@ function registeredTargetAdmission(
       )
         return withheld("--body-file is ignored or intake material");
     }
-    const legal = shape.draft
+    const draft = shape.draft ?? control.phase === "verified";
+    const legal = draft
       ? control.phase === "verified"
       : control.phase === "closed" && control.latestVerdict === "pass";
     if (!legal)
@@ -9283,15 +9492,12 @@ async function evaluateExistingHarnessHook(
       });
     }
     if (scopeResult) return protocolAdvisory(scopeResult.reason);
-    const nearMiss = registeredTargetNearMiss(root, input, session);
-    if (nearMiss) {
-      record(root, input, {
-        registeredTargetAdmission: nearMiss.journal,
-        advisory: nearMiss.advisory,
-      });
-      return protocolAdvisory(nearMiss.advisory);
-    }
-    const close = releaseCloseAdmission(root, input, session);
+    const publication = alteredPublication(root, input, session);
+    if (publication && "hookSpecificOutput" in publication) return publication;
+    // An unchanged call still goes through the original authority check.
+    const close = publication
+      ? null
+      : releaseCloseAdmission(root, input, session);
     if (close) {
       if (close.advisory) {
         record(root, input, { advisory: close.advisory });
@@ -9303,7 +9509,9 @@ async function evaluateExistingHarnessHook(
       });
       return close.response!;
     }
-    const target = registeredTargetAdmission(root, input, session);
+    const target = publication
+      ? null
+      : registeredTargetAdmission(root, input, session);
     if (target?.response) {
       record(root, input, { registeredTargetAdmission: target.journal });
       return target.response;
@@ -9323,7 +9531,20 @@ async function evaluateExistingHarnessHook(
       effect,
       Date.now(),
     );
-    record(root, input, { effect, allowed: decision.authorized });
+    record(root, input, {
+      effect,
+      allowed: decision.authorized,
+      ...(publication ? { publicationCommand: "unchanged" } : {}),
+    });
+    if (publication) {
+      const advice = protocolAdvisory(
+        publication.reason ?? "Run the publication helper by itself",
+      );
+      if (!decision.authorized)
+        advice.systemMessage += ` Compiled authority does not permit ${effect}.`;
+      advice.systemMessage += `\n${publication.bare}`;
+      return advice;
+    }
     return decision.authorized
       ? ghAdvisory
         ? protocolAdvisory(ghAdvisory)

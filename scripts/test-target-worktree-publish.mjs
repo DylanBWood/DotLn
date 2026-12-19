@@ -1,3 +1,5 @@
+import { publicationBranch, publicationTitle } from "./lib/publish-command.mjs";
+import { spawnSync } from "node:child_process";
 import { absoluteBodyLinks, relativeLinkFailures } from "./lib/github-body.mjs";
 import { readDecisions, writeDecisionsIndex } from "./lib/meta.mjs";
 import { syncFollowups } from "./lib/planning-followups.mjs";
@@ -42,6 +44,7 @@ import {
   commitInstanceRecords,
   plannedRecordsOrder,
   reviewedRecordsOrder,
+  releaseSurfaces,
   publishRecordsTarget,
   publishRecordsOrder,
   publicationSetup,
@@ -49,6 +52,163 @@ import {
   fixtureForgeUrl,
   assertNoResolvableFixtureRemote,
 } from "./lib/target-worktree-fixture.mjs";
+
+test("publication takes the title from the first block under the stored body heading rule", () => {
+  assert.equal(
+    publicationTitle("\n# :bug: Keep `courses` ###\n\nBody.\n", "PR.md"),
+    ":bug: Keep `courses`",
+  );
+  for (const body of [
+    "",
+    "#",
+    "## Other",
+    "Title\n=====",
+    "Text\n\n# Late",
+    "> # Quoted",
+  ])
+    assert.throws(
+      () => publicationTitle(body, "PR.md"),
+      /PR\.md: open the body/u,
+    );
+});
+
+test("a branch keeps the heading's conventional type and equivalent gitmoji agree", () => {
+  const branch = (title) =>
+    publicationBranch({ orderPath: "WO-999-scene-courses.md" }, title);
+  for (const title of [
+    "fix(courses)!: Add courses",
+    "fix: Add courses",
+    ":lock: Add courses",
+    "🔒 Add courses",
+    "🚑️ Add courses",
+  ])
+    assert.equal(branch(title), "fix/scene-courses");
+  assert.equal(branch("feat: Add courses"), "feat/scene-courses");
+  assert.equal(branch("📦 Add courses"), "build/scene-courses");
+});
+
+// Execute the kit's own output, including its retry, in the shell that
+// received it. All repository operations stay on the two local remotes.
+for (const mode of ["derived", "recorded", "clean"]) {
+  test(`finished publication command follows the reviewed head and then the records (${mode})`, () =>
+    withFixture((f) => {
+      const id = "WO-999";
+      const relative = "node scripts/worktree.mjs publish " + id;
+      const draft = "records/evidence/WO-999/draft-body.md";
+      const review = "records/final-reviews/WO-999";
+      const cwd = mode === "derived" ? f.orderRoot : f.target;
+      const command =
+        cwd === f.target
+          ? `node ${f.orderRoot}/scripts/worktree.mjs publish ${id}`
+          : relative;
+      const run = (line) =>
+        spawnSync("/bin/sh", ["-c", line], {
+          cwd,
+          env: f.env,
+          encoding: "utf8",
+        });
+      const ref = (remote, branch) =>
+        runGit(
+          join(f.base, remote + ".git"),
+          ["rev-parse", "--verify", "--quiet", "refs/heads/" + branch],
+          { onFailure: () => null },
+        );
+      const branch =
+        mode === "recorded" ? "feat/older-name" : "feat/scene-courses";
+      if (mode !== "clean") f.config.repositories.target.records = "instance";
+      f.config.contributions = {
+        operatorAuthor: "Fixture <fixture@example.invalid>",
+      };
+      releaseSurfaces(f);
+      const file = f.order.replace("fixture", "scene-courses");
+      renameSync(join(f.main, f.order), join(f.main, file));
+      const forge = publicationSetup(f, { launchpadForge: true });
+      f.mapClone();
+      f.ok(f.worktree("start", id, file));
+      write(f.target, "reviewed.txt", "Reviewed change.\n");
+      const gate = () =>
+        f.ok(f.call(f.orderRoot, f.orderRoot, "target-gate", [id, "--review"]));
+      gate();
+      f.ok(f.resume(["implementation-ready", ...actorArgs]));
+      f.ok(f.resume(["verify"]));
+      f.ok(f.resume(["verification-result", "pass", ...actorArgs]));
+      if (mode !== "clean") {
+        write(f.orderRoot, draft, "# :sparkles: Add courses\n\nAdd courses.\n");
+        const flags =
+          mode === "recorded"
+            ? [
+                "--target-worktree",
+                "--draft",
+                "--branch",
+                branch,
+                "--title",
+                ":sparkles: Add courses",
+                "--body-file",
+                draft,
+              ]
+            : [];
+        f.ok(f.worktree("publish", id, ...flags));
+        assert.ok(ref("target", branch), branch);
+      }
+      git(f.target, "add", "-A");
+      git(f.target, "commit", "-qm", "feat: add courses");
+      gate();
+      f.ok(f.resume(["final-review"]));
+      const pass = f.ok(
+        f.resume(["final-review-result", "pass", ...actorArgs], {}, cwd),
+      );
+      const line = pass.split("\n").find((s) => s.includes("publish WO-999"));
+      assert.equal(line, command);
+      const title =
+        mode === "clean" ? ":sparkles: Add courses" : ":bug: Keep courses";
+      write(
+        f.orderRoot,
+        review + "/TARGET-PR.md",
+        `# ${title}\n\n${mode === "clean" ? "A course" : "A gem"} for every student.\n`,
+      );
+      write(
+        f.orderRoot,
+        review + "/PR.md",
+        "# :memo: File records\n\nRecord the reviewed courses.\n",
+      );
+      if (mode === "clean") {
+        write(
+          f.orderRoot,
+          "records/evidence/WO-999/decisions.md",
+          "# Decisions\n\nKeep the reviewed courses.\n",
+        );
+        commitInstanceRecords(f);
+        f.ok(f.resume(["target-records", ...actorArgs]));
+      }
+      const records = commitInstanceRecords(f);
+      let published = run(line);
+      if (mode !== "clean") {
+        assert.notEqual(published.status, 0);
+        const retry = published.stderr.trimEnd().split("\n").at(-1);
+        assert.equal(retry.slice(0, command.length), command, published.stderr);
+        assert.match(
+          retry.slice(command.length),
+          /^ --confirm-terms sha256:[a-f0-9]{64}$/u,
+        );
+        published = run(retry);
+      }
+      f.ok(published);
+      assert.equal(ref("target", branch), git(f.target, "rev-parse", "HEAD"));
+      assert.equal(ref("launchpad", "wo-999"), null);
+      f.ok(run(line));
+      assert.equal(ref("launchpad", "wo-999"), records);
+      write(f.orderRoot, "unfinished.txt", "A later local edit.\n");
+      assert.match(f.ok(run(line)), /Already published wo-999/u);
+      const { pulls } = JSON.parse(readFileSync(forge.state, "utf8"));
+      assert.deepEqual(
+        Object.values(pulls).map((p) => [p.head, p.title, p.draft]),
+        [
+          [branch, title, false],
+          ["wo-999", ":memo: File records", false],
+        ],
+      );
+    }));
+}
 
 test("publication setup applies listed-term refusals under a configured control root", () =>
   withFixture(
@@ -2816,11 +2976,20 @@ test("WO-227 criteria 2 to 4: a target publication checks private terms on kit p
       /vocabulary\.local: context \(line \d+, Change table\)/u,
     );
     assert.match(pending.stderr, /path fixtures\/launchpad-board\.json/u);
+    // Only the retry names the order. Its arguments must be exactly the
+    // caller's flags and the digest from the redacted diagnostic.
+    const diagnostic = pending.stderr.trimEnd().split("\n");
+    const retry = diagnostic.pop();
+    const message = diagnostic.join("\n");
     assert.doesNotMatch(
-      pending.stderr,
+      message,
       /fixture md|WO-999|work-orders|decisions\.md/u,
     );
-    const reviewedDigest = /sha256:[0-9a-f]{64}/u.exec(pending.stderr)[0];
+    const reviewedDigest = /sha256:[0-9a-f]{64}/u.exec(message)[0];
+    assert.equal(
+      retry,
+      `node scripts/worktree.mjs publish WO-999 --target-worktree --branch feat/board --title 'feat: add the board' --body-file reviewed-body.md --confirm-terms ${reviewedDigest}`,
+    );
     assert.notEqual(reviewedDigest, digest);
     const published = f.ok(publish("--confirm-terms", reviewedDigest));
     assert.match(published, /Review items confirmed: 3 matches under/u);

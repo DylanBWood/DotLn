@@ -3146,7 +3146,7 @@ test("the installed router can start in the primary checkout when no checkout ho
 });
 
 for (const [role, phrase] of [
-  ["reviewer", "A publish that a stop or the host declines is not tried again"],
+  ["reviewer", "Run the publish command the kit printed"],
   ["router", "awaiting-publish"],
 ]) {
   test(`reviewed publication: emitted ${role} root`, () => {
@@ -3180,8 +3180,7 @@ const emittedShellPatterns = () =>
       return pattern;
     },
   );
-// The command a root names is the code span that ends with the publish's
-// flags, whatever program the root spells before them.
+// Read the whole code span ending in the order's publish verb and id.
 const namedPublish = (root, flags) => {
   const spans = root
     .split(flags)
@@ -3211,74 +3210,43 @@ const typedPublish = (command, values) => {
 const assertAdmitted = (typed) => {
   const patterns = emittedShellPatterns();
   assert.equal(
-    patterns.filter((pattern) => typed.startsWith(pattern)).length,
+    patterns.filter(
+      (pattern) => typed === pattern.trimEnd() || typed.startsWith(pattern),
+    ).length,
     1,
     `${JSON.stringify(typed)} begins with the shell pattern of one emitted rule of ${JSON.stringify(patterns)}`,
   );
 };
-const reviewerPublishFlags =
-  " publish <id> --title <reviewed-title> --body-file <contained-committed-PR.md>";
-const reviewerPublish = `node scripts/worktree.mjs${reviewerPublishFlags}`;
-const declinedPublishOpening =
-  "A publish that a stop or the host declines is not tried again";
-
-for (const [row, host, label] of [
-  [1, ".claude", "Claude"],
-  [2, ".agents", "Codex"],
-])
-  test(`WO-343 criterion 1 row ${row}: the reviewer's root for ${label} names the reviewed branch's publish in the node spelling`, () => {
-    const root = emittedRoleRoot(host, "reviewer");
-    assert.ok(root.includes(`\`${reviewerPublish}\``), reviewerPublish);
-  });
-
-test("WO-343 criterion 1 row 3: none of the fourteen role roots names the reviewed branch's publish in the npm spelling", () => {
-  const roots = harnessInstallation().files.filter((file) =>
+test("the fourteen role roots give the finished publish spelling and share the direction for a declined command", () => {
+  const roles = harnessInstallation().files.filter((file) =>
     file.path.endsWith("/SKILL.md"),
   );
-  assert.equal(roots.length, 14);
-  assert.deepEqual(
-    roots
-      .filter((file) => file.contents.includes("npm run worktree -- publish"))
-      .map((file) => file.path),
-    [],
-  );
-});
-
-test("WO-343 criterion 1 row 4: the publish the reviewer's root names, typed for an order, begins with the shell pattern of one emitted allow rule", () => {
-  for (const host of [".claude", ".agents"])
-    assertAdmitted(
-      typedPublish(
-        namedPublish(emittedRoleRoot(host, "reviewer"), reviewerPublishFlags),
-        {
-          "<id>": "WO-999",
-          "<reviewed-title>": "'A reviewed title'",
-          "<contained-committed-PR.md>": "docs/final-reviews/WO-999/PR.md",
-        },
-      ),
+  assert.equal(roles.length, 14);
+  for (const file of roles)
+    assert.doesNotMatch(
+      file.contents,
+      /npm run worktree -- publish|then end the turn/u,
+      file.path,
     );
-});
-
-test("WO-343 criterion 1 row 5: the publish the planner's root names, typed for a pass, begins with the shell pattern of one emitted allow rule", () => {
-  for (const host of [".claude", ".agents"])
-    assertAdmitted(
-      typedPublish(
-        namedPublish(
-          emittedRoleRoot(host, "planner"),
-          " publish --title <title> --body-file <path>",
-        ),
-        {
-          "<title>": "'A planning pass'",
-          "<path>": "docs/planning/passes/PR.md",
-        },
-      ),
-    );
-});
-
-test("WO-343 criterion 1 row 6: the reviewer's root for Claude holds the sentence on a declined publish once", () => {
+  const rule = sharedRuleText("publish-command");
   assert.equal(
-    emittedRoleRoot(".claude", "reviewer").split(declinedPublishOpening).length,
-    2,
+    rule,
+    "Run the publish command the kit printed, with nothing added. If the host declines that command, say so in the host's words, give the operator the command, and go on with every step that does not need it.",
   );
+  for (const host of [".claude", ".agents"]) {
+    const reviewer = emittedRoleRoot(host, "reviewer"),
+      planner = emittedRoleRoot(host, "planner");
+    for (const text of [reviewer, planner])
+      assert.equal(text.split(rule).length, 2);
+    assert.ok(reviewer.includes("`node scripts/worktree.mjs publish <id>`"));
+    assert.ok(planner.includes("`node scripts/refute-plan.mjs publish`"));
+    assertAdmitted(
+      typedPublish(namedPublish(reviewer, " publish <id>"), {
+        "<id>": "WO-999",
+      }),
+    );
+    assertAdmitted(namedPublish(planner, "refute-plan.mjs publish"));
+  }
 });
 
 test("WO-281 criterion 3: the final reviewer's root, as emit installs it on each host, says once and in the rule record's words that a changed standing passage its reader cannot follow returns to repair, and product 07 states the same clause", () => {
@@ -5695,71 +5663,156 @@ test("WO-226 pasted prefixes select one role and retain the first content line",
   }
 });
 
-test("WO-226 helper shell syntax is journaled as a near miss without a decision", () => {
+const alteredPayload = JSON.parse(
+  readFileSync(
+    new URL("./fixtures/hook-input/altered-publish.json", import.meta.url),
+    "utf8",
+  ),
+);
+const pipeSuffix = " 2>&1 | tail -20";
+const bareOrder = "node scripts/worktree.mjs publish WO-999";
+function alteredCall(
+  root,
+  command,
+  { cwd = root, fields = {}, env = {} } = {},
+) {
+  const payload = {
+    ...alteredPayload,
+    cwd,
+    transcript_path: join(root, "transcript.jsonl"),
+    tool_input: { ...alteredPayload.tool_input, command, ...fields },
+  };
+  return invoke(root, "permissions", payload, false, env);
+}
+function expectUpdated(root, command, expected, fields = {}) {
+  const result = alteredCall(root, command, { fields });
+  const output = result.hookSpecificOutput;
+  assert.equal(
+    output?.permissionDecision,
+    "allow",
+    JSON.stringify({ command, result }),
+  );
+  assert.deepEqual(output.updatedInput, {
+    ...alteredPayload.tool_input,
+    ...fields,
+    command: expected,
+  });
+  return output.additionalContext;
+}
+
+test("altered publication keeps the helper, drops only output handling and preserves all other tool fields", () => {
   const root = fixture();
   try {
-    const helpers = [
-      `node ${join(root, "scripts/worktree.mjs")} publish WO-999 --target-worktree --draft --branch feat/x --title 'pipe | literal' --body-file b.md`,
-      releaseCloseCommand(root, "WO-999"),
-    ];
-    for (const helper of helpers) {
-      for (const [command, syntax] of [
-        [helper + " | cat", "pipe"],
-        [helper + " > captured.log", "redirect"],
-        ["MODE=fixture " + helper, "prefix"],
-        [`cd ${shellQuote(root)} && ${helper}`, "prefix"],
-      ]) {
-        const response = invoke(
-          root,
-          "permissions",
-          input(root, "PreToolUse", {
-            tool_name: "Bash",
-            tool_input: { command },
-          }),
-        );
-        assert.equal(
-          response.hookSpecificOutput?.permissionDecision,
-          undefined,
-        );
-        const row = wo178Rows(root).findLast(
-          (row) => row.registeredTargetAdmission,
-        );
-        assert.deepEqual(row.registeredTargetAdmission, {
-          kind: "near-miss",
-          syntax,
-        });
-        assert.match(
-          row.advisory,
-          /Registered-target admission not judged: shell syntax .*run the plain spelling; host permissions decide/,
-        );
-        if (response.systemMessage)
-          assert.match(response.systemMessage, /not judged/);
-      }
-    }
-    for (const command of [
-      "git push origin main | cat",
-      "gh pr create > captured.log",
-      "npm run worktree -- publish WO-999 | cat",
-      helpers[0],
-      "echo 'node scripts/worktree.mjs publish WO-999' | cat",
-    ]) {
-      const before = wo178Rows(root).length;
-      invoke(
+    assert.equal(alteredPayload.tool_input.command, bareOrder + pipeSuffix);
+    const status = (verdict) =>
+      write(
         root,
-        "permissions",
-        input(root, "PreToolUse", {
-          tool_name: "Bash",
-          tool_input: { command },
-        }),
+        "docs/control/fixture-status.json",
+        json({ ...control, phase: "closed", latestVerdict: verdict }),
       );
+    const state = (extra = {}) =>
+      write(
+        root,
+        `docs/control/local/harness/${sha256(alteredPayload.session_id)}.json`,
+        json({ role: "reviewer", workOrder: "WO-999", reads: [], ...extra }),
+      );
+    const unchanged = (command, options) => {
+      const response = alteredCall(root, command, options);
       assert.equal(
-        wo178Rows(root)
-          .slice(before)
-          .some((row) => row.registeredTargetAdmission?.kind === "near-miss"),
-        false,
+        response.hookSpecificOutput?.updatedInput,
+        undefined,
         command,
       );
-    }
+      assert.notEqual(
+        response.hookSpecificOutput?.permissionDecision,
+        "allow",
+        command,
+      );
+      return response;
+    };
+    status("pass");
+    unchanged(bareOrder + pipeSuffix);
+    state();
+    assert.match(
+      expectUpdated(root, alteredPayload.tool_input.command, bareOrder),
+      /tail -20/u,
+    );
+    expectUpdated(root, bareOrder + pipeSuffix, bareOrder, { timeout: 300000 });
+    assert.match(
+      expectUpdated(
+        root,
+        bareOrder + ' > out.txt 2>&1; echo "exit $?"',
+        bareOrder,
+      ),
+      /out\.txt/u,
+    );
+    expectUpdated(root, `cd ${shellQuote(root)} && ${bareOrder}`, bareOrder);
+    expectUpdated(root, bareOrder + " | head -20 | cut -c1-50", bareOrder);
+    expectUpdated(root, bareOrder + " && echo done", bareOrder);
+    const flagged = bareOrder + " --title 'A | B' --body-file PR.md";
+    expectUpdated(root, flagged + " | tail -1", flagged);
+    for (const command of [
+      "git commit -m x && " + bareOrder,
+      bareOrder + " && git push",
+      "MODE=fixture " + bareOrder,
+      bareOrder.replace("999", "998") + pipeSuffix,
+      "cd .. && " + bareOrder,
+      "cd missing/.. && " + bareOrder,
+      bareOrder + " --target request.json | cat",
+      bareOrder + " | tee out",
+      bareOrder + " | cat $(date)",
+      bareOrder + " > >(tee out)",
+      bareOrder + " | cat; git push",
+      bareOrder + " &",
+      bareOrder + " | cat && rm out",
+      bareOrder + " || echo failed",
+      bareOrder + " < in",
+    ])
+      unchanged(command);
+    const other = join(root, "other");
+    mkdirSync(other);
+    unchanged(`cd ${shellQuote(root)} && ${bareOrder}`, { cwd: other });
+    unchanged(bareOrder + pipeSuffix, { fields: { workdir: other } });
+    unchanged(bareOrder + pipeSuffix, { env: { COPILOT_PROJECT_DIR: root } });
+    status("fail");
+    unchanged(bareOrder + pipeSuffix);
+    status("pass");
+    const planning = "node scripts/refute-plan.mjs publish",
+      update = "node scripts/launchpad.mjs update --publish";
+    unchanged(planning + pipeSuffix);
+    assert.ok(unchanged(update + pipeSuffix).systemMessage?.includes(update));
+    runGit(
+      root,
+      ["switch", "-c", "planning/2030-01-02-fixture"],
+      fixtureGitOptions,
+    );
+    expectUpdated(root, planning + pipeSuffix, planning);
+    runGit(root, ["switch", "-c", "chore/update"], fixtureGitOptions);
+    expectUpdated(root, update + pipeSuffix, update);
+    unchanged(update + " && git push");
+    const finish = unchanged(
+      "node scripts/launchpad.mjs update --finish 2>&1 | grep publish",
+    );
+    assert.doesNotMatch(finish.systemMessage ?? "", /publication helper/u);
+    runGit(root, ["switch", "wo-999"], fixtureGitOptions);
+    emitHarness(root, {
+      program: { ...contributorProgram(), correctionToken: "correction:" },
+      feedback: compileFeedbackUnits(retainedFeedbackUnitsV1),
+    });
+    expectUpdated(root, bareOrder + pipeSuffix, bareOrder);
+    const corrected = invoke(
+      root,
+      "fail-conservative-correction",
+      input(root, "UserPromptSubmit", {
+        session_id: alteredPayload.session_id,
+        prompt: "correction: freeze destructive effects",
+      }),
+    );
+    assert.match(
+      corrected.hookSpecificOutput.additionalContext,
+      /Compiled typed-correction response/u,
+    );
+    unchanged(bareOrder + pipeSuffix);
   } finally {
     removeFixture(root, { recursive: true, force: true });
   }
@@ -5839,6 +5892,26 @@ test("WO-178 exact close helper admission requires the recorded dispatch, main a
         "allow",
         command,
       );
+    // The captured session gets the same release-close dispatch.
+    invoke(
+      root,
+      "session",
+      input(root, "UserPromptSubmit", {
+        session_id: alteredPayload.session_id,
+        prompt: "resume: release close",
+      }),
+    );
+    const invalid = alteredCall(root, helper + " --publish --force | cat");
+    assert.match(
+      invalid.systemMessage,
+      /words or whitespace after the helper/u,
+    );
+    for (const suffix of [" | cat", " > close.log"])
+      expectUpdated(
+        root,
+        helper + " --publish" + suffix,
+        helper + " --publish",
+      );
     for (const [suffix, mismatch] of [
       [
         "--publish --material 'fixture=preserve' --force",
@@ -5848,11 +5921,6 @@ test("WO-178 exact close helper admission requires the recorded dispatch, main a
         "--dry-run --material 'fixture=preserve'",
         "material arguments require --publish",
       ],
-      // A hidden spelling of the dispatched order's helper is told the
-      // shell-operator class and both spellings (WO-226-D021, carried in by
-      // WO-258).
-      ["--publish > close.log", "shell operator or redirect"],
-      ["--publish | cat", "shell operator or redirect"],
       ["--publish --force", "words or whitespace after the helper"],
       [
         '--publish --material "fixture=preserve"',
@@ -6098,6 +6166,10 @@ test("WO-221 registered-target admission admits only the bound publication helpe
     status("verified", "pass");
     withheld(push);
     withheld(helper);
+    assert.equal(
+      alteredCall(root, helper + pipeSuffix).hookSpecificOutput?.updatedInput,
+      undefined,
+    );
     write(
       mainCheckout,
       "packages/skeleton/loadouts/grants.json",
@@ -6216,6 +6288,25 @@ test("WO-221 registered-target admission admits only the bound publication helpe
       },
     );
     allowed(helper);
+    expectUpdated(root, helper + pipeSuffix, helper);
+    write(
+      root,
+      "docs/control/fixture-status.json",
+      json({
+        ...control,
+        repositoryId: "target",
+        phase: "closed",
+        latestVerdict: "pass",
+      }),
+    );
+    expectUpdated(root, bareOrder + pipeSuffix, bareOrder);
+    assert.equal(
+      alteredCall(root, `cd ${shellQuote(root)} && ${bareOrder}`, {
+        cwd: target,
+      }).hookSpecificOutput?.updatedInput,
+      undefined,
+    );
+    status("verified", "pass");
     withheld(
       helper.replace(
         `node ${join(mainCheckout, "scripts/worktree.mjs")}`,
@@ -8638,10 +8729,9 @@ test("WO-252 a snapshot carries the input its name hashes, so a later runtime pr
     rmSync(record);
     preserveHarnessRuntime(root, installed);
     assert.equal(existsSync(record), false);
-    // Without its record, a snapshot proves itself when its own package files
-    // reproduce its name with a pinned list: a serving runtime's, or one a
-    // release before records pinned, as this runtime's list is.
-    assert.deepEqual(provenRuntimeSnapshot(root, snapshot), input);
+    // The publish helper belongs to the serving runtime's pins. Neither
+    // historical list can prove this snapshot once its record is gone.
+    assert.equal(provenRuntimeSnapshot(root, snapshot), null);
     assert.deepEqual(
       provenRuntimeSnapshot(root, snapshot, [installed.runtimeFiles]),
       input,
@@ -27261,29 +27351,43 @@ test("WO-258 a resume: release close phrase typed in main before the merge reach
       recorded.hookSpecificOutput.permissionDecisionReason,
       /recorded release-close dispatch for WO-999/u,
     );
-    // A hidden spelling of that helper is told the shell-operator class and
-    // both exact spellings for the dispatched order (WO-226-D021).
-    const helper = releaseCloseCommand(root, "WO-999").replace(
-      / --publish$/u,
-      "",
+    const exact = releaseCloseCommand(root, "WO-999");
+    assert.equal(
+      permission(exact + " > close.log").hookSpecificOutput?.updatedInput
+        ?.command,
+      exact,
     );
-    for (const hidden of [
-      `${releaseCloseCommand(root, "WO-999")} | tee close.log`,
-      `${releaseCloseCommand(root, "WO-999")} > close.log`,
+    const helper = exact.replace(/ --publish$/u, "");
+    for (const command of [
+      exact + " | tee close.log",
+      "node scripts/release.mjs close WO-999 --publish | cat",
     ]) {
-      const advised = permission(hidden);
-      assert.notEqual(advised.hookSpecificOutput?.permissionDecision, "allow");
-      // The advisory is journaled with the near miss; the host may show it.
-      const row = rows().findLast((row) => row.registeredTargetAdmission);
-      assert.equal(row.registeredTargetAdmission.kind, "near-miss");
-      assert.match(row.advisory, /shell operator or redirect/u);
+      const before = rows().length;
+      const advice = permission(command);
+      assert.equal(advice.hookSpecificOutput?.updatedInput, undefined);
+      assert.notEqual(advice.hookSpecificOutput?.permissionDecision, "allow");
+      // The two inputs now have identical advice. Only the first is shown,
+      // but the journal must record both.
+      const recorded = rows()
+        .slice(before)
+        .findLast((row) => row.advisory)?.advisory;
       assert.ok(
-        row.advisory.includes(
+        recorded?.includes(
           `expected ${helper} --publish OR ${helper} --dry-run`,
         ),
-        row.advisory,
+        command,
       );
+      assert.match(recorded, /shell operator or redirect/u);
+      assert.equal(recorded.split("\n").at(-1), exact);
+      if (command.startsWith(exact))
+        assert.equal(advice.systemMessage, recorded);
     }
+    const prefixed = permission("FLAG=1 " + exact);
+    assert.equal(prefixed.hookSpecificOutput?.updatedInput, undefined);
+    assert.match(
+      prefixed.systemMessage,
+      /words or whitespace before the helper/u,
+    );
     // Outside main the phrase still refuses with the lifecycle's actions.
     runGit(root, ["switch", "-c", "wo-998"], fixtureGitOptions);
     write(

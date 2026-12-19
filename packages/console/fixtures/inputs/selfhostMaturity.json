@@ -1,7 +1,7 @@
 {
   "contractVersion": "feedback-audit-v1",
-  "policyHash": "fnv1a64:214057aac113cb3d",
-  "subject": "sha256:2c527ba9f08c9d817d206296a26d9962880e5e2f39a244dcd734211c0b2a817e",
+  "policyHash": "fnv1a64:6a7ee927f089e9f6",
+  "subject": "sha256:01bea3930df30c5f5f53e5af58af1d0480adfdf6c786511b1b46fb288b5e74bb",
   "fixtures": [
     {
       "unitId": "anti-oscillation",

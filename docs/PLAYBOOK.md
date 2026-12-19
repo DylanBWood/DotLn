@@ -279,8 +279,9 @@ local clone with `worktree clone <repository-or-export-sibling-id> <absolute-pat
 An export sibling uses this mapping for release close’s starter refresh. The ignored clone map lives
 under the launchpad's control local directory; the id may be declared by the
 main checkout or by the running order checkout, so a registration order
-records its clone before its merge. For a registered target,
-`worktreeParent` resolves
+records its clone before its merge.
+
+For a registered target, `worktreeParent` resolves
 relative to the main launchpad and must already exist with its physical
 filesystem spelling. `worktree start` creates two `wo-NNN` branches: target
 code at the declared base and launchpad records in its usual order worktree.
@@ -288,20 +289,24 @@ On both the self and the target route it carries the main checkout's ignored
 local-terms list into the new worktree when one is registered there, or
 prints the registration step; an exported instance's order names in its
 Preflight line only suites the instance runs, never a core-only row.
+
 The target receives the ignored target-worker bundle and no role skill. The
 handoff echoes the authority profile and the launchpad command to invoke from
 the target. Use that order launchpad's scripts, or set `DOTLN_LAUNCHPAD` to it;
 the local registry selects the matching target branch. Unregistered target
-directories select no order. Draft evidence and reports in the launchpad;
-final review moves the filed records into the target's documentation root.
+directories select no order. Draft evidence and reports in the launchpad.
+At final review, file them in the target's documentation root when the
+registration calls for it. See [where the order's records go](KIT.md#where-the-orders-records-go).
+
 If preparation fails, correct the reported condition and repeat the printed
 start command; an ignored pending-start receipt resumes the same pair and
 preserves existing work.
+
 After both branches merge, target release close records `no-release`, removes
 the target bundle and merged worktree/branch, then cleans the launchpad
 worktree. It creates no tag in either repository. Target gate commands come
 from the registered `gate`; publication uses the registered profile and an
-operator grant through `worktree publish WO-NNN --target-worktree`.
+operator grant through `node scripts/worktree.mjs publish WO-NNN`.
 
 ```bash
 cd ~/Projects/DotLn
@@ -473,14 +478,20 @@ not require a single catch-all commit.
 Choose the title's gitmoji from the full catalog to suit the actual change;
 give specific, expressive choices consideration beyond the usual defaults.
 
-After the reviewed commit exists, the final reviewer invokes the bounded PR
-publisher with a committed body file inside the worktree. The command is
-written in the node spelling, which the emitted allow rule admits
-([decision](evidence/WO-343/decisions.md#wo-343-d002--the-publish-run-in-the-launchpad-checkout-is-written-in-the-node-spelling "Core evidence")):
+The final reviewer writes `PR.md` beside the final review and opens it with
+the title as a level-one heading. For a target change, prepare
+`TARGET-PR.md` there too. After committing the reviewed state, run the
+printed command. In the launchpad it takes this form.
 
 ```bash
-node scripts/worktree.mjs publish WO-NNN --title '<reviewed title>' --body-file <contained-reviewed-body-path>
+node scripts/worktree.mjs publish WO-NNN
 ```
+
+In the target checkout, use the absolute script path the kit prints. The
+first run publishes the reviewed target change, the next its records. If
+it lists terms to check, read the lines and use the complete retry command
+at the end of the refusal.
+[Publication decisions](evidence/WO-353/decisions.md#wo-353-d003 "Core evidence")
 
 The publisher runs the release-surface preflight, validates the subject's
 committed reviewed notes and GitHub-body profile, and only then may push. It
@@ -724,7 +735,7 @@ npm run resume -- fix                    # emits original WO + failing VER paths
 npm run resume -- repair-complete --harness <harness> --harness-version <version> --model <model> --effort <effort> --source <source>
 npm run resume -- final-review
 npm run resume -- final-review-result pass|fail --harness <harness> --harness-version <version> --model <model> --effort <effort> --source <source>
-node scripts/worktree.mjs publish WO-00N --title '<title>' --body-file <contained-reviewed-body-path> # the spelling the emitted allow rule admits
+node scripts/worktree.mjs publish WO-00N
 cd <main>
 npm run release -- close WO-00N --publish # run once; explicit tag + Release authority; also retry
 ```

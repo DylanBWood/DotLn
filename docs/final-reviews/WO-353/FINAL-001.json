@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "final-review",
+  "workOrderId": "WO-353",
+  "id": "FINAL-001",
+  "verdict": "pass",
+  "subject": {
+    "tree": "50cacff37013fb3b3a6297015255e5c30944c0c3",
+    "codeIdentity": "7604d3d795def98c58f276e8eba2cc3400499bf5685f77855879b925b82a3a61"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.353",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 108556,
+    "handoff": 59636946,
+    "source": "claude-transcript-message-usage, dispatch scope, entry cutoff 2026-12-19T14:46:56.320Z and handoff cutoff 2026-12-19T15:34:35.343Z"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "Row 1: scripts/test-worktree.sh, run bounded by the reviewer, passes in 2 min 5 s, and its recorded gh pr create holds --title :bug: A drive starts off main.",
+        "Rows 2 to 5: the 3 cases named finished publication command follows the reviewed head and then the records (derived, recorded, clean) of scripts/test-target-worktree-publish.mjs pass, run bounded by the reviewer."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "Rows 1 and 2: the case WO-246 plan publish lints of scripts/test-plan-refutation.mjs passes, run bounded by the reviewer; it asserts the refusal that names docs/control/local/plan/pr-body.md and the heading as the --title of the recorded gh pr create.",
+        "Row 3: the case WO-246 update --publish opens of scripts/test-launchpad-update.mjs passes, run bounded by the reviewer, with the bare command and the body at docs/control/local/plan/update-body.md."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Row 1: scripts/test-resume.sh --fixtures-only, run bounded by the reviewer, passes in 9 min 48 s; line 566 checks the whole line node scripts/worktree.mjs publish WO-099, and the case a passing launchpad review prints one complete publication line passes in it.",
+        "Rows 2 to 5: the 3 finished-publication cases of scripts/test-target-worktree-publish.mjs pass; they stand in the target-worktree suite, where the criterion's command line names resume for rows 2 and 3.",
+        "Row 6: the 8 cases named reviewed publication of scripts/test-drive.mjs pass, run bounded by the reviewer."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The case altered publication keeps the helper, drops only output handling and preserves all other tool fields of scripts/test-harness.mjs passes, run bounded by the reviewer; it holds the 9 rows.",
+        "docs/evidence/WO-353/final-review-hook-answers.mjs, run bounded twice, gives allow with the bare command for 20 altered forms that no listed row holds, with timeout, run_in_background and description kept.",
+        "docs/evidence/WO-353/host-session.md records Claude Code 2.1.353 in default permission mode running the returned command for a piped planning publish."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The same case of scripts/test-harness.mjs holds the 8 rows and passes, run bounded by the reviewer.",
+        "docs/evidence/WO-353/final-review-hook-answers.mjs gives no changed command for 61 altered forms: other work beside the publish, hidden characters, other spellings of the helper, a session or phase where the bare command is not legal, and a target's publish outside its admission.",
+        "The hook's allow reaches only a command that passes the admission the bare command meets: an emitted allow rule, the registered target's admission or the dispatched close."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "A search of the 14 emitted role roots under .claude/skills and .agents/skills finds then end the turn in none, and the shared sentence once in each of the 2 reviewer and 2 planner roots.",
+        "The case the fourteen role roots give the finished publish spelling and share the direction for a declined command of scripts/test-harness.mjs passes, run bounded by the reviewer."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "The diffs of docs/product/07-execution-guide.md, docs/KIT.md, docs/OPERATOR.md and docs/PLAYBOOK.md hold the finished commands where the order's write-back duty names them, each as a replacement of its passage.",
+        "docs/evidence/WO-353/decisions.md holds D001 to D017, and docs/lineage/decisions-index.md lists each once after npm run meta."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "The briefing reports a passing complete review row at code identity 7604d3d795de, recorded 2026-12-19T05:12:11.939Z, and this review changed no source.",
+        "git diff --check is clean, and npm run test:docs runs once after the last document edit, where the completion consumes its row for the exact tree."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "WO-353-D014: for a redirect between the helper's own words the hook's advice names the publish helper without its order.",
+      "reproduction": "docs/evidence/WO-353/altered-publication-advice.mjs"
+    },
+    {
+      "id": "F2",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "WO-353-D015: a Copilot CLI session gets no advice for a publish or a dispatched release close inside a pipe, where main advised any harness.",
+      "reproduction": "docs/evidence/WO-353/altered-publication-advice.mjs"
+    },
+    {
+      "id": "F3",
+      "route": "follow-up",
+      "class": "new-scope",
+      "summary": "WO-353-D016: the host-scratchpad grant refused this review's write into the scratchpad that Claude Code 2.1.353 printed, the defect of WO-342-D029."
+    },
+    {
+      "id": "F4",
+      "route": "follow-up",
+      "class": "new-scope",
+      "summary": "WO-353-D017: this order's handoff, verification and decisions D001 to D015 stand outside the forms of product 15, which no emitted role text names."
+    }
+  ],
+  "unread": [
+    "Auto mode and autoMode.classifyAllShell: the host could decline the returned command, or judge it again and ask.",
+    "Copilot CLI's handling of a hook's updatedInput and systemMessage: a Copilot session could run an altered publish as written, with no advice.",
+    "A live Claude Code session at this code identity, beyond the executor's 1 on record: a later host could apply updatedInput in another way.",
+    "The traces and file lists of the 9 worker reports, beyond every finding line: a reviewer could have met a case that its round's decision does not record.",
+    "11 of the 12 emitted hooks, the manifest, the console fixtures and the WO-276 rule table, line by line: a generated file could hold a line that its check does not compare.",
+    "The suites other than worktree and resume, as whole suites: a case outside the listed rows could fail when it runs alone.",
+    "An owner's second PreToolUse hook beside the kit's: it sees the command as the session wrote it and could refuse the altered spelling.",
+    "update --publish on a merge whose starter revision is ambiguous: the bare command refuses there until --from names the revision.",
+    "The order's count of 30 altered publishes in 56 runs: it rests on this machine's transcripts, and a recount could differ."
+  ],
+  "report": "docs/final-reviews/WO-353/FINAL-001.md"
+}
