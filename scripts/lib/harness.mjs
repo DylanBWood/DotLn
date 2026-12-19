@@ -368,6 +368,7 @@ export function harnessInstallation(options = {}) {
     "packages/compiler/dist/src/codex-continuation.mjs",
     "packages/compiler/dist/src/feedback.js",
     "packages/compiler/dist/src/attribution.mjs",
+    "packages/compiler/dist/src/publish-helpers.mjs",
     "packages/skeleton/dist/src/feedback-boundary.js",
     "packages/skeleton/dist/src/feedback-source-comments.js",
     "packages/skeleton/dist/src/harness-host.js",

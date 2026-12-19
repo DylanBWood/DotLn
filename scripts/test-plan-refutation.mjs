@@ -11043,7 +11043,7 @@ test("WO-246 plan publish lints, pushes to origin's repository only and opens th
           },
         )
         .stderr.trim(),
-      "usage: plan publish --title <title> --body-file <path>",
+      "usage: plan publish [--title <title> --body-file <path>]",
     );
 
     // Lint and repository pass: one push, one pull request on origin's
@@ -11053,7 +11053,22 @@ test("WO-246 plan publish lints, pushes to origin's repository only and opens th
       existsSync(join(repo, "docs/control/outward-vocabulary.json")),
       false,
     );
-    const opened = publish();
+    const automatic = () =>
+      childProcess.spawnSync(
+        process.execPath,
+        [join(root, "scripts/refute-plan.mjs"), "publish"],
+        {
+          cwd: repo,
+          encoding: "utf8",
+          env: { ...environment, DOTLN_LAUNCHPAD: repo },
+        },
+      );
+    const missing = automatic();
+    assert.notEqual(missing.status, 0);
+    assert.match(missing.stderr, /docs\/control\/local\/plan\/pr-body\.md/u);
+    const headed = ownBody.replace("## The pass", `# ${title}`);
+    write(repo, "docs/control/local/plan/pr-body.md", headed);
+    const opened = automatic();
     assert.equal(opened.status, 0, opened.stderr);
     // The context-mode matches, in a line the branch adds and in the body,
     // are listed by file and line before the push and refuse nothing.
@@ -11085,7 +11100,7 @@ test("WO-246 plan publish lints, pushes to origin's repository only and opens th
       "--body-file",
       bodyPath,
     ]);
-    assert.equal(readFileSync(forge.body, "utf8"), ownBody);
+    assert.equal(readFileSync(forge.body, "utf8"), headed);
     // The push leaves the checkout's refs and upstream configuration alone.
     assert.equal(git("rev-parse", "HEAD"), head);
     assert.equal(git("status", "--porcelain"), "");

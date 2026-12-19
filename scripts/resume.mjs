@@ -227,7 +227,12 @@ export {
   parseControlEvents,
 } from "./lib/control.mjs";
 
+import { hasTargetChange, orderCommand } from "./lib/publish-command.mjs";
 const repoRoot = findLaunchpad();
+const publishStep = (state, reviewed = state.targetSubject) => {
+  const order = state.workOrderId;
+  return `${state.repositoryId && hasTargetChange(reviewed) ? "Run once for the target and again for the instance records." : "Publish the reviewed branch."}\n${orderCommand(repoRoot, order)}\n`;
+};
 const effortLevels = ["low", "medium", "high", "xhigh", "max"];
 const effortDeclarations = new Set([
   "any",
@@ -1577,17 +1582,9 @@ const operatorMessageSentence =
 const gateClaimSentence =
   "A met criterion naming npm test or npm run test:docs stands on that gate's passing row at the subject; completion consumes rows and runs no gate.";
 const verifySentence = `A finding names its class and the rule a repair must hold. ${defectBoundarySentence} ${offRampSentence} ${operatorMessageSentence} ${gateClaimSentence}`;
-// A target session works in the target worktree, where `npm run` reads the
-// target's own package.json. A text a target order can be printed is written
-// in npm form, and each printed text passes once through briefingCommands,
-// which gives a target order every `npm run <script> --` form in the launchpad
-// form the start handoff prints. Apart from `node scripts/plan-first.mjs`, a
-// node spelling is left as written, and a target session would read its
-// relative path against the target worktree, so only a text no target order is
-// printed uses one: a launchpad order's publish does, because the emitted
-// allow rule admits that spelling. The claim text `npm run test:docs` takes no
-// `--` and stays as written. This map mirrors package.json's scripts entries
-// for the forms printed.
+// In a target checkout, npm would read the target's package.json. Use the
+// launchpad's scripts for the npm commands and plan-first. Publication
+// resolves its own script path. A test:docs claim with no -- stays verbatim.
 const launchpadScripts = {
   resume: "resume",
   worktree: "worktree",
@@ -1721,7 +1718,7 @@ const targetBriefing = (state, review = false) => {
     : repository.profile.split("/").includes("..")
       ? `${location}; repositories.${state.repositoryId} declares a profile outside the launchpad (${JSON.stringify(repository.profile)}), which is not read.`
       : `${location} and the registered profile ${join(repoRoot, repository.profile)}.`;
-  return `\nRepo-native authority includes ${profile} Target gate claims stand on ${review ? targetGateCommand(repoRoot, state.workOrderId, "review") : `${targetGateCommand(repoRoot, state.workOrderId, "plain")} [--review]`}; the instance document gate, which a criterion names as npm run test:docs, runs as ${launchpadInvocation(repoRoot, "test-runner")} --document. This target order records no release; release prepare returns that outcome without assigning a version.${review ? ` Integrate the paired launchpad records with npm run worktree -- integrate ${state.workOrderId}, directly from this target root; this does not merge the target branch. Commit the reviewed target change on wo-${state.workOrderId.slice(3)} before final-review-result pass; after the pass, ${recordsInInstance(state) ? `commit the instance records (the order's records and evidence): repositories.${state.repositoryId}.records keeps them in this instance, so no records step is owed and the target is published at the reviewed commit.` : "commit the instance records (the order's records and evidence), run npm run resume -- target-records <actor flags>, whose footer names that commit, then commit the moved records' removal."} Publish the target with npm run worktree -- publish ${state.workOrderId} --target-worktree --branch <type>/<slug> --title <title> --body-file <path>, and publish the instance records with npm run worktree -- publish ${state.workOrderId} --title <title> --body-file <path>.` : ""}${areaNoteBriefing(state, repository)}${workstreamBriefing(state)}`;
+  return `\nRepo-native authority includes ${profile} Target gate claims stand on ${review ? targetGateCommand(repoRoot, state.workOrderId, "review") : `${targetGateCommand(repoRoot, state.workOrderId, "plain")} [--review]`}; the instance document gate, which a criterion names as npm run test:docs, runs as ${launchpadInvocation(repoRoot, "test-runner")} --document. This target order records no release; release prepare returns that outcome without assigning a version.${review ? ` Integrate the paired launchpad records with npm run worktree -- integrate ${state.workOrderId}, directly from this target root; this does not merge the target branch. Commit the reviewed target change on wo-${state.workOrderId.slice(3)} before final-review-result pass; after the pass, ${recordsInInstance(state) ? `commit the instance records (the order's records and evidence): repositories.${state.repositoryId}.records keeps them in this instance, so no records step is owed and the target is published at the reviewed commit.` : "commit the instance records (the order's records and evidence), run npm run resume -- target-records <actor flags>, whose footer names that commit, then commit the moved records' removal."} ${publishStep(state)}` : ""}${areaNoteBriefing(state, repository)}${workstreamBriefing(state)}`;
 };
 /** Whether an order's standing file is there: a regular file, never a link
  * or a directory at its path. */
@@ -2937,17 +2934,12 @@ const run = async (argv) => {
         verdict,
         actor,
       });
-      // A passing order that names a repository has a subject here, because
-      // reviewedTargetSubject returns one or throws. The second passing text
-      // is therefore printed to a launchpad order alone and gives its publish
-      // in the node spelling the emitted allow rule admits; the target's text
-      // keeps the npm form, which briefingCommands gives the launchpad's path.
       message = briefingCommands(
         state,
         verdict === "pass"
           ? targetSubject
-            ? `Recorded final review pass for target change committed before this result at ${targetSubject.commit}. ${recordsInInstance(state) ? `Commit the instance records (the order's records and evidence): repositories.${state.repositoryId}.records keeps them in this instance, so no records step is owed and the target is published at the reviewed commit.` : "Commit the instance records (the order's records and evidence) first, then run npm run resume -- target-records <actor flags>, whose footer names that commit, then commit the moved records' removal."} Publish the target with npm run worktree -- publish ${state.workOrderId} --target-worktree --branch <type>/<slug> --title "<title>" --body-file <contained-reviewed-body-path>, and publish the records with npm run worktree -- publish ${state.workOrderId} --title "<title>" --body-file <contained-reviewed-body-path>.`
-            : `Recorded final review pass; commit the reviewed state, then run node scripts/worktree.mjs publish ${state.workOrderId} --title "<title>" --body-file <contained-reviewed-body-path>.`
+            ? `Recorded final review pass for target change committed before this result at ${targetSubject.commit}. ${recordsInInstance(state) ? `Commit the instance records (the order's records and evidence): repositories.${state.repositoryId}.records keeps them in this instance, so no records step is owed and the target is published at the reviewed commit.` : "Commit the instance records (the order's records and evidence) first, then run npm run resume -- target-records <actor flags>, whose footer names that commit, then commit the moved records' removal."} ${publishStep(state, targetSubject)}`
+            : `Recorded final review pass. Commit the reviewed state. ${publishStep(state)}`
           : `Recorded ${state.finalReviewId}: fail. ${heldMessage(state, fields) || "Return to bounded repair."}`,
       );
       break;
@@ -2984,7 +2976,7 @@ const run = async (argv) => {
         });
       }
       removeMovedTargetRecords(repoRoot, result.moved, state.workOrderId);
-      message = `${result.already ? "Already recorded" : "Recorded"} target records for ${state.repositoryId} at ${result.payload.commit}: ${result.payload.records.map((row) => row.path).join(", ")}. Run npm run meta and npm run plan -- followups --sync to refresh moved-decision indexes, then commit the instance's control segment, indexes and record removals before publishing both branches.`;
+      message = `${result.already ? "Already recorded" : "Recorded"} target records for ${state.repositoryId} at ${result.payload.commit}: ${result.payload.records.map((row) => row.path).join(", ")}. Run npm run meta and npm run plan -- followups --sync to refresh moved-decision indexes, then commit the instance's control segment, indexes and record removals before publishing both branches. ${publishStep(state)}`;
       break;
     }
     case "accept-overrun": {

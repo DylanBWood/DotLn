@@ -2,7 +2,7 @@
 
 Generated from `docs/KIT.md` by `node scripts/lib/operator-commands.mjs`; edit the kit guide's marked blocks, never this page.
 
-The lines an operator types through the cycle of the DotLn kit at `v1.16.0`, step by step: each step's sentence, then the command blocks [the kit guide](KIT.md) marks for it, byte for byte, in its order. `node scripts/launchpad.mjs commands` prints this page in an instance before any install. The kit guide's linked section says more about each block, and a release's Read before upgrading says what that release changed for an instance.
+The lines an operator types through the cycle of the DotLn kit at `v1.17.0`, step by step: each step's sentence, then the command blocks [the kit guide](KIT.md) marks for it, byte for byte, in its order. `node scripts/launchpad.mjs commands` prints this page in an instance before any install. The kit guide's linked section says more about each block, and a release's Read before upgrading says what that release changed for an instance.
 
 ## 1. A new instance
 
@@ -71,7 +71,7 @@ resume: release close
 
 ## 5. Taking a release
 
-Take a release on your own word, never in a planning pass, and read its Read before upgrading first: tell a plain session in `main` to take the starter update, or type these lines yourself, one at a time. The first block previews the starter's revision and changes nothing: read its rows, above all each `both changed:` file and each `refused` kit file. The second takes the update on a `chore/` branch, regenerates what this instance generates and opens the update's pull request, which you merge with a merge commit; the third finishes in `main`. Stop after the `git merge` line. For each `both changed:` file, whether or not the merge stopped on it, run `git checkout main -- <path>` to keep this instance's bytes; where that checkout says the path did not match any file known to Git, this instance deleted the file, so run `git rm <path>` to keep it deleted. If the merge stops on `.claude/harness-manifest.json`, as it can where this instance has a host the starter lacks, run `git checkout main -- .claude/harness-manifest.json`, which the next line's emit rewrites. Then go on from the emit. If the publish refuses, the refusal says what to do; if the finish refuses, it names the fact, and past its time bound it prints the lines that finish by hand.
+Take a release on your own word, never in a planning pass, and read its Read before upgrading first: tell a plain session in `main` to take the starter update, or type these lines yourself, one at a time. The first block previews the starter's revision and changes nothing: read its rows, above all each `both changed:` file and each `refused` kit file. The second takes the update on a `chore/` branch, regenerates what this instance generates and opens the update's pull request, which you merge with a merge commit; the third finishes in `main`. Stop after the `git merge` line. For each `both changed:` file, whether or not the merge stopped on it, run `git checkout main -- <path>` to keep this instance's bytes; where that checkout says the path did not match any file known to Git, this instance deleted the file, so run `git rm <path>` to keep it deleted. If the merge stops on `.claude/harness-manifest.json`, as it can where this instance has a host the starter lacks, run `git checkout main -- .claude/harness-manifest.json`, which the next line's emit rewrites. Then go on from the emit. Before publishing, write the body at `docs/control/local/plan/update-body.md` with the title as its opening level-one heading. If the publish refuses, the refusal says what to do; if the finish refuses, it names the fact, and past its time bound it prints the lines that finish by hand.
 
 In the kit guide: [Taking upstream updates](KIT.md#taking-upstream-updates).
 
@@ -91,7 +91,7 @@ node scripts/lineage.mjs index
 npm run sync
 git add -A
 git commit -m "Take the starter update"
-node scripts/launchpad.mjs update --publish --from upstream/main --title "<title>" --body-file <path>
+node scripts/launchpad.mjs update --publish
 ```
 
 ```sh

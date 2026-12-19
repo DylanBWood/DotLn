@@ -54,6 +54,7 @@ import {
   fetchIntoCheckout,
   executeGh,
   parseGitHubTarget,
+  publishedPullRequest,
   pushUrl,
   resolveGitHubPushTarget,
   HOST_GIT_READ,
@@ -106,6 +107,12 @@ import {
 } from "./lib/worktree-material.mjs";
 import { scratchMaterial } from "./lib/intake-reconciliation.mjs";
 import { parseRepositoryDeclaration } from "./lib/work-order-repository.mjs";
+import {
+  publishCommand,
+  publicationBranch,
+  publicationTitle,
+  orderCommand,
+} from "./lib/publish-command.mjs";
 import { takeConfirmTerms } from "./lib/confirm-terms.mjs";
 import { umbrellaRecord } from "./lib/dependencies.mjs";
 import {
@@ -1459,10 +1466,10 @@ const main = async () => {
   }
   const confirmTerms =
     action === "publish" &&
-    ["--target", "--target-worktree"].includes(actionArgs[0])
+    ["--target", "--target-worktree", "--confirm-terms"].includes(actionArgs[0])
       ? takeConfirmTerms(actionArgs)
       : undefined;
-  if (action === "publish") {
+  if (action === "publish" && actionArgs.length) {
     if (actionArgs[0] === "--target") {
       if (
         ![2, 3].includes(actionArgs.length) ||
@@ -1488,7 +1495,8 @@ const main = async () => {
         pairs.some((value, index) => index % 2 === 1 && !value)
       )
         throw new Error(
-          'usage: worktree publish WO-NNN --target-worktree [--draft] --branch <type>/<slug> --title "<title>" --body-file <contained reviewed path> [--confirm-terms sha256:<digest>]',
+          'usage: worktree publish WO-NNN --target-worktree [--draft] --branch <type>/<slug> --title "<title>" --body-file <contained reviewed path> [--confirm-terms sha256:<digest>]\nRun the finished command on its own line.\n' +
+            orderCommand(toolRoot, workOrderId),
         );
     } else if (
       actionArgs.length !== 4 ||
@@ -1499,7 +1507,8 @@ const main = async () => {
       !actionArgs[3]
     ) {
       throw new Error(
-        'usage: worktree publish WO-NNN --title "<title>" --body-file <contained regular-file path>; quote titles with spaces',
+        'usage: worktree publish WO-NNN --title "<title>" --body-file <contained regular-file path>; quote titles with spaces\nRun the finished command on its own line.\n' +
+          orderCommand(toolRoot, workOrderId),
       );
     }
   }
@@ -1517,6 +1526,23 @@ const main = async () => {
   const suffix = workOrderId.slice(workOrderId.indexOf("-") + 1);
   const branch = `wo-${suffix}`;
   const target = join(dirname(mainPath), `${basename(mainPath)}-wo${suffix}`);
+
+  // Both spellings use the same subject, body checks and publication lanes.
+  let subject, next;
+  if (action === "publish" && actionArgs[0] !== "--target") {
+    const item = parseWorktrees(repoRoot).find(
+      (candidate) => candidate.branch === `refs/heads/${branch}`,
+    );
+    if (!item?.worktree) throw new Error(`no worktree found for ${branch}`);
+    subject = resolve(item.worktree);
+    if (!actionArgs.length) next = publishCommand(subject, workOrderId);
+    if (
+      confirmTerms &&
+      (next?.kind === "order" ||
+        (!next && actionArgs[0] !== "--target-worktree"))
+    )
+      throw new Error("--confirm-terms requires a target publication");
+  }
 
   if (action === "start") {
     if (repoRoot !== mainPath)
@@ -1723,19 +1749,19 @@ const main = async () => {
       ),
       confirmTerms,
     });
-  } else if (action === "publish" && actionArgs[0] === "--target-worktree") {
-    const item = parseWorktrees(repoRoot).find(
-      (candidate) => candidate.branch === `refs/heads/${branch}`,
-    );
-    if (!item?.worktree) throw new Error(`no worktree found for ${branch}`);
-    const subject = resolve(item.worktree);
+  } else if (
+    action === "publish" &&
+    (actionArgs[0] === "--target-worktree" ||
+      next?.kind === "target" ||
+      next?.kind === "draft")
+  ) {
     // The draft form runs at verified, before the order worktree's records
     // are committed, so it reads the body's working bytes and needs no clean
     // launchpad; the final publish keeps both requirements (WO-221).
-    const draft = actionArgs[1] === "--draft";
+    const draft = next?.kind === "draft" || actionArgs[1] === "--draft";
     if (!draft) ensureClean(subject);
     const flag = (name) => actionArgs[actionArgs.indexOf(name) + 1];
-    const bodyFile = flag("--body-file");
+    const bodyFile = next?.bodyFile ?? flag("--body-file");
     const bodyPath = resolve(subject, bodyFile);
     if (
       !bodyPath.startsWith(`${subject}${sep}`) ||
@@ -1770,21 +1796,21 @@ const main = async () => {
     }
     const { publishTargetWorktree, publishTargetDraft } =
       await import("./lib/target-publish.mjs");
-    (draft ? publishTargetDraft : publishTargetWorktree)({
-      launchpad: subject,
-      workOrderId,
-      branch: flag("--branch"),
-      title: flag("--title"),
-      body,
-      confirmTerms,
-    });
+    const title = next ? publicationTitle(body, bodyFile) : flag("--title");
+    try {
+      (draft ? publishTargetDraft : publishTargetWorktree)({
+        launchpad: subject,
+        workOrderId,
+        branch: next ? publicationBranch(next, title) : flag("--branch"),
+        title,
+        body,
+        confirmTerms,
+      });
+    } catch (error) {
+      if (next && error?.confirmationDigest) error.retry = next.command;
+      throw error;
+    }
   } else if (action === "publish") {
-    const item = parseWorktrees(repoRoot).find(
-      (candidate) => candidate.branch === `refs/heads/${branch}`,
-    );
-    if (!item?.worktree) throw new Error(`no worktree found for ${branch}`);
-    const subject = resolve(item.worktree);
-    ensureClean(subject);
     // The order branch is published only after its final review passed, as
     // the order's committed control record shows, like the target forms.
     {
@@ -1800,6 +1826,30 @@ const main = async () => {
           `${workOrderId} has no committed passing final review: its committed control record reads phase ${phase}; record final-review-result pass and commit the reviewed state before publishing`,
         );
     }
+    // A successful push alone is not proof that gh opened the request.
+    if (next) {
+      const remote = runGit(
+        subject,
+        ["rev-parse", "--verify", `refs/remotes/origin/${branch}`],
+        { onFailure: () => null },
+      );
+      if (remote && remote === runGit(subject, ["rev-parse", "HEAD"])) {
+        const open = publishedPullRequest(
+          subject,
+          resolveGitHubPushTarget(subject),
+          branch,
+          remote,
+          "main",
+        );
+        if (open) {
+          process.stdout.write(
+            `Already published ${branch} at ${remote}: ${open}. No push needed.\n`,
+          );
+          return;
+        }
+      }
+    }
+    ensureClean(subject);
     // The files the branch carries are screened as the document gate's terms
     // task screens them, before anything reaches the remote: a refuse-mode
     // match refuses, and a context-mode match is listed for the stage to read.
@@ -1841,20 +1891,21 @@ const main = async () => {
     }
     const titleAt = actionArgs.indexOf("--title");
     const bodyAt = actionArgs.indexOf("--body-file");
-    const title = titleAt >= 0 ? actionArgs[titleAt + 1] : undefined;
-    const bodyFile = bodyAt >= 0 ? actionArgs[bodyAt + 1] : undefined;
+    const bodyFile = next?.bodyFile ?? actionArgs[bodyAt + 1];
     const bodyPath = bodyFile ? resolve(subject, bodyFile) : undefined;
     if (
-      !title ||
       !bodyPath ||
       !bodyPath.startsWith(`${subject}${sep}`) ||
       !containedRegularFile(bodyPath, subject)
     )
       throw new Error(
-        "usage: worktree publish WO-NNN --title <title> --body-file <contained regular-file path>",
+        `${bodyFile}: body must be a contained regular file of the order worktree`,
       );
     const bodyRelativePath = relative(subject, bodyPath);
     const body = readTrackedTextAtHead(subject, bodyRelativePath, bodyFile);
+    const title = next
+      ? publicationTitle(body, bodyFile)
+      : actionArgs[titleAt + 1];
     assertGitHubBodyProfile(body, bodyFile);
     assertPullRequestBodyShape(body, bodyFile);
     const { hasAiAttribution } =
@@ -2242,7 +2293,7 @@ const main = async () => {
     );
   } else {
     throw new Error(
-      "usage: worktree clone <repository-or-export-sibling-id> <absolute-path> | worktree start WO-NNN <work-order-path> | worktree integrate WO-NNN [--intake-backup <archive.zip>] [--continue] | worktree publish WO-NNN --title <title> --body-file <path> | worktree publish WO-NNN --target <request.json> [--require-deliverable-ready] [--confirm-terms sha256:<digest>] | worktree publish WO-NNN --target-worktree [--draft] --branch <type>/<slug> --title <title> --body-file <path> [--confirm-terms sha256:<digest>] | worktree observe-pr --store <episode-store> --number <N> [--repository HOST/OWNER/REPO] | worktree resolve-pr --request <review-loop-request.json> | worktree finish WO-NNN [--dry-run] [--list-material] | worktree settle WO-NNN [--dry-run] [--list-material]",
+      "usage: worktree clone <repository-or-export-sibling-id> <absolute-path> | worktree start WO-NNN <work-order-path> | worktree integrate WO-NNN [--intake-backup <archive.zip>] [--continue] | worktree publish WO-NNN [--confirm-terms sha256:<digest>] | worktree publish WO-NNN --title <title> --body-file <path> | worktree publish WO-NNN --target <request.json> [--require-deliverable-ready] [--confirm-terms sha256:<digest>] | worktree publish WO-NNN --target-worktree [--draft] --branch <type>/<slug> --title <title> --body-file <path> [--confirm-terms sha256:<digest>] | worktree observe-pr --store <episode-store> --number <N> [--repository HOST/OWNER/REPO] | worktree resolve-pr --request <review-loop-request.json> | worktree finish WO-NNN [--dry-run] [--list-material] | worktree settle WO-NNN [--dry-run] [--list-material]",
     );
   }
 };
@@ -2258,6 +2309,22 @@ if (isMainModule(import.meta.url))
     process.stderr.write(
       `error: ${error instanceof Error ? error.message : String(error)}\n`,
     );
+    if (error?.confirmationDigest) {
+      const [, , , id, ...flags] = process.argv;
+      takeConfirmTerms(flags);
+      const command = error.retry ?? orderCommand(toolRoot, id);
+      const original = flags.map((word) =>
+        /^[a-zA-Z0-9_./-]+$/u.test(word) ? word : shellQuote(word),
+      );
+      process.stderr.write(
+        [
+          command,
+          ...original,
+          "--confirm-terms",
+          error.confirmationDigest,
+        ].join(" ") + "\n",
+      );
+    }
     process.exitCode = 1;
   } finally {
     if (Object.keys(removalTimings).length)

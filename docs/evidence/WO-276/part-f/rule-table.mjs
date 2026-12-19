@@ -35,6 +35,20 @@ const REASONS = {
     "release-close":
       "absent at the base: the release close's compact root never held it (WO-179-D013), and the instruction file's floor, which every session loads, admits both controls; this part adds no rule to a role",
   },
+  "publish-command": {
+    executor:
+      "left out: hands the implementation or repair to verification before the reviewed branch can be published",
+    verifier:
+      "left out: records a verification verdict and leaves publication to the final reviewer",
+    reviewer:
+      "kept: runs the printed command for the reviewed branch, including the target and its records when both are due",
+    "release-close":
+      "left out: runs the separate release close after the order has merged and follows that helper's own recovery steps",
+    planner:
+      "kept: runs the pass publication command after refutation and document checks and can continue independent work if the host declines it",
+    refuter:
+      "left out: returns the independent judgment to the planner who publishes the pass",
+  },
   "browser-verification": {
     executor:
       "kept: verifies the application it changed before its completion, in a browser where a criterion names a page",

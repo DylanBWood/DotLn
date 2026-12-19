@@ -258,6 +258,7 @@ export const BUILD_FREE_MODULES = Object.freeze([
   // runner, the structural checks and the host modules read with no build.
   "packages/skeleton/src/time-limits.mjs",
   "packages/compiler/src/attribution.mjs",
+  "packages/compiler/src/publish-helpers.mjs",
   "packages/compiler/src/codex-continuation.mjs",
   "packages/compiler/src/operator-control.mjs",
   "packages/skeleton/src/correction-observation.mjs",
@@ -3656,7 +3657,7 @@ if (isMainModule(import.meta.url)) {
     const { args, operatorRequest } = takeOperatorRequest(given);
     const updating = args[0] === "--update";
     const [destination, ...rest] = updating ? args.slice(1) : args;
-    const usage = `usage: launchpad export <dir> [--license none] | launchpad export --update <dir> [--apply] [--preview] | launchpad update --finish [<dir>] [--fetch-timeout <seconds>] | launchpad update --publish --title <title> --body-file <path> [--from <revision>] [--take <path>]... | launchpad preview --from <ref> | launchpad verify [<dir>] | launchpad commands; an update under a journaled planning or entropy dispatch adds ${UPDATE_REQUEST_FLAGS}`;
+    const usage = `usage: launchpad export <dir> [--license none] | launchpad export --update <dir> [--apply] [--preview] | launchpad update --finish [<dir>] [--fetch-timeout <seconds>] | launchpad update --publish [--title <title> --body-file <path>] [--from <revision>] [--take <path>]... | launchpad preview --from <ref> | launchpad verify [<dir>] | launchpad commands; an update under a journaled planning or entropy dispatch adds ${UPDATE_REQUEST_FLAGS}`;
     if (action === "update" && args[0] === "--publish") {
       // Each --take names one file and --from the revision the branch
       // merged; the rest are the two paired flags.
@@ -3681,7 +3682,9 @@ if (isMainModule(import.meta.url)) {
             throw new Error(usage);
           takes.push(path);
         } else others.push(args[at]);
-      const values = pairedFlags(others, ["--title", "--body-file"]);
+      const values = others.length
+        ? pairedFlags(others, ["--title", "--body-file"])
+        : {};
       if (!values) throw new Error(usage);
       const { url } = await publishUpdate(findLaunchpad(), {
         title: values["--title"],

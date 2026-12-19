@@ -1,3 +1,5 @@
+import { PUBLISH_HELPERS } from "./publish-helpers.mjs";
+export { PUBLISH_HELPERS, orderPublish } from "./publish-helpers.mjs";
 import { COMPILER_PACKAGE_VERSION } from "./artifact-identity.js";
 import { operatorControl } from "./operator-control.mjs";
 import { codexContinuation } from "./codex-continuation.mjs";
@@ -1857,7 +1859,7 @@ export function verifyHarnessBundle(bundle: HarnessBundle): boolean {
 }
 
 /** The launchpad's own publish helpers by their node spelling: the update
- * and planning publishes (WO-246) and the target publish (WO-257). Claude
+ * and planning publishes and both the order and target branches. Claude
  * Code's auto-mode page says a narrow Bash allow rule is resolved before its
  * classifier and a wildcarded interpreter is suspended; that a rule naming one
  * script after node counts as narrow is an inference, never probed live. No
@@ -1866,9 +1868,9 @@ export function verifyHarnessBundle(bundle: HarnessBundle): boolean {
  * and a release that changes them says a new session reads the emitted
  * settings. */
 export const PUBLISH_HELPER_ALLOW_RULES = [
-  "Bash(node scripts/launchpad.mjs update --publish *)",
-  "Bash(node scripts/refute-plan.mjs publish *)",
-  "Bash(node scripts/worktree.mjs publish *)",
+  `Bash(${PUBLISH_HELPERS.update} *)`,
+  `Bash(${PUBLISH_HELPERS.planning} *)`,
+  `Bash(${PUBLISH_HELPERS.order} *)`,
 ] as const;
 
 /** Each enforced class owns one row, so the count and provenance follow it.

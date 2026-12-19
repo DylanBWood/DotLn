@@ -2054,12 +2054,15 @@ export function lintArtifacts(
   if (confirmTerms !== digest && preview)
     return { review: null, pending: { digest, items } };
   if (confirmTerms !== digest)
-    throw fail(
-      `outward lint: ${count} ${items.length === 1 ? "waits" : "wait"} for the reviewer: ${items.join("; ")}. ${
-        confirmTerms
-          ? `--confirm-terms names another body; the composed body is ${digest}`
-          : `Read them in the composed body, then rerun with --confirm-terms ${digest}`
-      }`,
+    throw Object.assign(
+      fail(
+        `outward lint: ${count} ${items.length === 1 ? "waits" : "wait"} for the reviewer: ${items.join("; ")}. ${
+          confirmTerms
+            ? `--confirm-terms names another body; the composed body is ${digest}`
+            : `Read them in the composed body, then rerun with --confirm-terms ${digest}`
+        }`,
+      ),
+      { confirmationDigest: digest },
     );
   return { review: { confirmedDigest: digest, matches: items.length } };
 }
@@ -2067,7 +2070,9 @@ export function lintArtifacts(
 function readPublication(publication, commit) {
   return decodeLog(publication.read()).find(
     (event) =>
-      event.type === "PullRequestOpened" && event.payload.headSha === commit,
+      event.type === "PullRequestOpened" &&
+      !event.payload.draft &&
+      event.payload.headSha === commit,
   );
 }
 

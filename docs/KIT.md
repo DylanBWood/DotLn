@@ -679,9 +679,9 @@ Execution, verification and review run in the order's registered worktree.
 
 At `awaiting-publish`, the launchpad has an `origin` and its local checks
 show no publication record for one or more reviewed branches. The stop names
-each branch and gives its `worktree publish` command. In the launchpad checkout,
-supply the reviewed title and body path and, for a target, the publication
-branch. After publishing, enter the same drive phrase.
+each branch and prints the complete command. Run the printed line in the
+launchpad checkout. If both the target and the order's records are due,
+run it once for each, target first. Then enter the same drive phrase.
 The guide to [how an order's pull requests merge](#how-an-orders-pull-requests-merge)
 explains what the drive reads.
 
@@ -852,26 +852,29 @@ is studied area by area.
 
 ### Publish a target order's change
 
-A target order that has passed its final review goes to the registered
-repository through one publish. The reviewer's session runs it from the
-launchpad root, in this order:
+Open each body with a level-one heading. Its text is the pull request
+title. Use the configured roots in place of the defaults below.
 
-1. Commit the instance records (the order's records and evidence) on the
-   order branch.
-2. Where the registration's `records` value is `target`, the value when
-   the key is absent, file the order's records in the target with
-   `npm run resume -- target-records`. With `instance` there is no such
-   step ([Where the order's records go](#where-the-orders-records-go)).
-3. Run the publish:
+1. Before committing the instance records, put the reviewed change in
+   `docs/final-reviews/WO-NNN/TARGET-PR.md` and the records pull request in
+   `docs/final-reviews/WO-NNN/PR.md`. A launchpad-only order uses just
+   `PR.md`. Commit the records after a passing final review.
+2. For a target whose `records` value is `target` (the default), file the
+   records with `npm run resume -- target-records`
+   ([Where the order's records go](#where-the-orders-records-go)).
+3. Run the line the kit prints. In the launchpad it looks like this.
 
    <!-- operator-commands aside: the reviewer's session runs a target order's publish; the operator does not type it -->
    ```sh
-   node scripts/worktree.mjs publish WO-NNN --target-worktree --branch <type>/<slug> --title <title> --body-file <committed-reviewed-body-path> [--confirm-terms sha256:<digest>]
+   node scripts/worktree.mjs publish WO-NNN
    ```
 
-4. Where the publish lists review words or context-mode terms, read each
-   listed line and run it again with the digest it printed
+4. If the helper lists review words or context-mode terms, read each line.
+   Run the complete command on the last line of the refusal
    ([Confirm the listed words](#confirm-the-listed-words)).
+5. After the target is published, the same command publishes the records
+   on the order's branch. A repeat reports an already open pull request for
+   the same committed head.
 
 The pull request the publish opens merges by the method that repository's
 team uses
@@ -935,16 +938,32 @@ which cites the decision).
 
 #### Which forms of the command run
 
-- Only the node spelling above. The hook withholds the
-  `npm run worktree -- publish` form, naming the admitted node spelling.
-- Trust for the target's publication commands comes from the registration
-  and the kit: the generated hook admits only the node spelling of the
-  publish helper for the recorded target worktree, under the merged
-  registration, clone map and authority grant at the phases the lifecycle
-  makes them legal.
-- `--draft` is opt-in. At `verified` it pushes the target's working tree
-  under a draft pull request that the final publish reuses. This instance's
-  order names the actor and the phrase for it; core declares neither.
+In the target checkout the line starts with `node` and the absolute path
+of the launchpad script. Run it there as printed. The host decides there.
+The hook admits a target publish only from the launchpad root, under the
+merged registration, clone map, operator grant and lifecycle checks.
+It withholds admission from `npm run worktree -- publish`. Commands with
+explicit title, branch and body flags still work.
+
+If the instance authorizes a draft at `verified`, put the draft in
+`docs/evidence/WO-NNN/draft-body.md` and run the same line. The helper
+pushes the target working tree. It reuses the recorded branch or derives
+one from the heading's gitmoji and the order filename. For example,
+`# :sparkles: Add courses` and `WO-999-scene-courses.md` give
+`feat/scene-courses`. An unmapped symbol uses `chore`. A conventional
+heading without a symbol keeps its own type. The reviewed
+change keeps the draft branch even when its title changes.
+
+Run the publish command the kit printed, with nothing added. If the host
+declines that command, say so in the host's words, give the operator the
+command, and go on with every step that does not need it.
+
+Claude's hook can remove output redirection, a pipe to a printer, a later
+print command or a redundant `cd` from an admitted helper. It tells you
+which parts it removed. It leaves other work in place. The host can still
+ask or decline. Codex relies on the printed command alone. See the
+[execution guide](product/07-execution-guide.md#operator-resume-phrases--how-you-get-dispatched)
+for the full sequence.
 
 #### How a session reaches the target
 
@@ -2090,8 +2109,9 @@ Decisions:
 
 ### Publish the pass
 
-`node scripts/refute-plan.mjs publish --title <title> --body-file <path>`
-ends a pass; `npm run plan -- publish` takes the same flags.
+Write `docs/control/local/plan/pr-body.md` and open it with the pull
+request title as a level-one heading. Run `node scripts/refute-plan.mjs publish`.
+The explicit title and body flags still work.
 
 What it does, on a `planning/<date>-<slug>` branch with a clean tree and
 its planning document committed:
@@ -2131,7 +2151,8 @@ Which publish commands a session may run:
 
 Decisions:
 [where each screen lists a context-mode match](evidence/WO-276/decisions.md#wo-276-d010--where-each-screen-lists-a-context-mode-match-steps-a2-to-a4),
-[the reviewed branch's publish in the node spelling](evidence/WO-343/decisions.md#wo-343-d002--the-publish-run-in-the-launchpad-checkout-is-written-in-the-node-spelling "Core evidence").
+[the reviewed branch's publish in the node spelling](evidence/WO-343/decisions.md#wo-343-d002--the-publish-run-in-the-launchpad-checkout-is-written-in-the-node-spelling "Core evidence"),
+[how the kit completes each publish command](evidence/WO-353/decisions.md#wo-353-d003 "Core evidence").
 
 ### The seeds a pass reads
 
@@ -4125,7 +4146,7 @@ opens the pull request without the publish
    of its export and refuses a manifest naming a later one; the incoming
    launchpad knows every path it ships.
 
-   <!-- operator-commands take-release: Take a release on your own word, never in a planning pass, and read its Read before upgrading first: tell a plain session in `main` to take the starter update, or type these lines yourself, one at a time. The first block previews the starter's revision and changes nothing: read its rows, above all each `both changed:` file and each `refused` kit file. The second takes the update on a `chore/` branch, regenerates what this instance generates and opens the update's pull request, which you merge with a merge commit; the third finishes in `main`. Stop after the `git merge` line. For each `both changed:` file, whether or not the merge stopped on it, run `git checkout main -- <path>` to keep this instance's bytes; where that checkout says the path did not match any file known to Git, this instance deleted the file, so run `git rm <path>` to keep it deleted. If the merge stops on `.claude/harness-manifest.json`, as it can where this instance has a host the starter lacks, run `git checkout main -- .claude/harness-manifest.json`, which the next line's emit rewrites. Then go on from the emit. If the publish refuses, the refusal says what to do; if the finish refuses, it names the fact, and past its time bound it prints the lines that finish by hand. -->
+   <!-- operator-commands take-release: Take a release on your own word, never in a planning pass, and read its Read before upgrading first: tell a plain session in `main` to take the starter update, or type these lines yourself, one at a time. The first block previews the starter's revision and changes nothing: read its rows, above all each `both changed:` file and each `refused` kit file. The second takes the update on a `chore/` branch, regenerates what this instance generates and opens the update's pull request, which you merge with a merge commit; the third finishes in `main`. Stop after the `git merge` line. For each `both changed:` file, whether or not the merge stopped on it, run `git checkout main -- <path>` to keep this instance's bytes; where that checkout says the path did not match any file known to Git, this instance deleted the file, so run `git rm <path>` to keep it deleted. If the merge stops on `.claude/harness-manifest.json`, as it can where this instance has a host the starter lacks, run `git checkout main -- .claude/harness-manifest.json`, which the next line's emit rewrites. Then go on from the emit. Before publishing, write the body at `docs/control/local/plan/update-body.md` with the title as its opening level-one heading. If the publish refuses, the refusal says what to do; if the finish refuses, it names the fact, and past its time bound it prints the lines that finish by hand. -->
    ```sh
    git config remote.upstream.tagOpt --no-tags
    git fetch --no-tags upstream
@@ -4171,8 +4192,10 @@ opens the pull request without the publish
       branch. This includes a lineage index missing from an older export,
       and the derived pages a release changes, which the instance's first
       document gate otherwise fails naming the sync;
-   5. publishes the branch with
-      `node scripts/launchpad.mjs update --publish --from <revision> --title <title> --body-file <path>`.
+   5. writes `docs/control/local/plan/update-body.md` with the title as
+      its opening level-one heading and publishes the branch with
+      `node scripts/launchpad.mjs update --publish`. Explicit flags such
+      as `--from <revision>` remain available.
 
    The block below is those sub-steps as commands, with one pause: stop
    after the `git merge` line, do sub-step 3 for each `both changed:`
@@ -4187,7 +4210,7 @@ opens the pull request without the publish
    npm run sync
    git add -A
    git commit -m "Take the starter update"
-   node scripts/launchpad.mjs update --publish --from upstream/main --title "<title>" --body-file <path>
+   node scripts/launchpad.mjs update --publish
    ```
 
    The publish refuses until the branch is ready

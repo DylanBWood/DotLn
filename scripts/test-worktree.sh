@@ -242,7 +242,7 @@ git -C "$subject" add docs/control
 git -C "$subject" -c maintenance.auto=false commit -m complete >/dev/null
 publish_status="$("$node_bin" "$subject/scripts/resume.mjs" status)"
 grep -Fq 'Route for WO-099: awaiting-publish' <<<"$publish_status"
-grep -Fq 'node scripts/worktree.mjs publish WO-099 --title "<title>" --body-file <contained-reviewed-body-path>' <<<"$publish_status"
+grep -Fxq 'node scripts/worktree.mjs publish WO-099' <<<"$publish_status"
 
 if bad_title="$(node "$subject/scripts/worktree.mjs" publish WO-099 --title unquoted multiple words --body-file pr-body.md 2>&1)"; then
   printf 'error: surplus publish positionals accepted\n' >&2; exit 1
@@ -402,6 +402,9 @@ printf '%s\n' '- A code example `` [sample](file.md) ` literal `` keeps its byte
 # newline as well; the published body keeps those bytes and the code on such a
 # line, and writes the link on such a line absolute like any other.
 printf '\nIntro\r\r`` [crsample](cr-file.md) ` literal ``\r\rA carriage-return line links to [the notes](notes.md).\r\n' >>"$subject/pr-body.md"
+fixed_body="docs/final-reviews/WO-099/PR.md"
+sed -e '1s/.*/# :bug: A drive starts off main/' -e 's|(notes.md)|(../../../notes.md)|' "$subject/pr-body.md" > "$subject/$fixed_body"
+git -C "$subject" add "$fixed_body"
 git -C "$subject" add pr-body.md
 git -C "$subject" -c maintenance.auto=false commit --amend --no-edit >/dev/null
 printf 'GitHub body profile refused wrapped PR and release-note prose before publication\n'
@@ -553,9 +556,10 @@ git -C "$subject" config push.followTags true
 committed_body="$test_root/committed-pr-body.md"
 committed_notes="$test_root/committed-release-notes.md"
 published_body="$test_root/published-pr-body.md"
-cp "$subject/pr-body.md" "$committed_body"
+cp "$subject/$fixed_body" "$committed_body"
 cp "$subject/$notes_path" "$committed_notes"
-git -C "$subject" update-index --assume-unchanged pr-body.md "$notes_path"
+git -C "$subject" update-index --assume-unchanged pr-body.md "$fixed_body" "$notes_path"
+printf '# hidden uncommitted private body\n' >"$subject/$fixed_body"
 printf 'hidden uncommitted private body\n' >"$subject/pr-body.md"
 printf '<!-- hidden malformed notes -->\n' >"$subject/$notes_path"
 # The branch screen reads the local-terms list as the document gate's terms
@@ -583,7 +587,7 @@ printf 'context:\neighty characters\n' >"$subject/docs/control/local/terms.txt"
 original_origin_fetch="$(git -C "$subject" config --get remote.origin.fetch)"
 main_only_fetch='+refs/heads/main:refs/remotes/origin/main'
 git -C "$subject" config remote.origin.fetch "$main_only_fetch"
-publish_output="$(PATH="$test_root/bin:$PATH" DOTLN_GH_LOG="$gh_log" DOTLN_GH_BODY="$published_body" GH_REPO=wrong/target GH_HOST=wrong.example node "$subject/scripts/worktree.mjs" publish WO-099 --title ':sparkles: fixture' --body-file pr-body.md)"
+publish_output="$(PATH="$test_root/bin:$PATH" DOTLN_GH_LOG="$gh_log" DOTLN_GH_BODY="$published_body" GH_REPO=wrong/target GH_HOST=wrong.example node "$subject/scripts/worktree.mjs" publish WO-099)"
 test "$(git -C "$subject" rev-parse --verify refs/remotes/origin/wo-099)" = "$(git -C "$subject" rev-parse HEAD)"
 test "$(git -C "$subject" config --get-all remote.origin.fetch)" = "$main_only_fetch"
 git -C "$subject" config remote.origin.fetch "$original_origin_fetch"
@@ -604,7 +608,7 @@ const [committed, published] = process.argv
   .map((path) => readFileSync(path, "utf8"));
 const span = "`` [crsample](cr-file.md) ` literal ``";
 assert.ok(
-  committed.includes(`\nIntro\r\r${span}\r\rA carriage-return line links to [the notes](notes.md).\r\n`),
+  committed.includes(`\nIntro\r\r${span}\r\rA carriage-return line links to [the notes](../../../notes.md).\r\n`),
   "the committed body holds the carriage-return lines",
 );
 assert.ok(
@@ -617,16 +621,17 @@ assert.match(
   "the link on a carriage-return line is written absolute",
 );
 assert.ok(
-  !published.includes("[the notes](notes.md)"),
+  !published.includes("[the notes](../../../notes.md)"),
   "no relative link on a carriage-return line was published",
 );
 NODE
 if grep -Fq 'hidden uncommitted private body' "$published_body"; then printf 'error: private working body leaked\n' >&2; exit 1; fi
 grep -Fq 'dotln-product-gate:start' "$published_body"
 grep -Fq '"checkId": "npm test"' "$published_body"
-cp "$committed_body" "$subject/pr-body.md"
+cp "$committed_body" "$subject/$fixed_body"
+cp "$clean_attribution_body" "$subject/pr-body.md"
 cp "$committed_notes" "$subject/$notes_path"
-git -C "$subject" update-index --no-assume-unchanged pr-body.md "$notes_path"
+git -C "$subject" update-index --no-assume-unchanged pr-body.md "$fixed_body" "$notes_path"
 test "$(git -C "$subject" rev-parse wo-099)" = "$(git --git-dir="$test_root/origin.git" rev-parse refs/heads/wo-099)"
 remote_refs="$(git --git-dir="$test_root/origin.git" for-each-ref --format='%(refname)' | LC_ALL=C sort)"
 test "$remote_refs" = $'refs/heads/main\nrefs/heads/wo-099'
@@ -644,7 +649,7 @@ if grep -Fq "'$subject/scripts/release.mjs' close WO-099 --publish" <<<"$publish
 fi
 test "$(sed -n '1p' "$gh_log")" = '--version'
 test "$(sed -n '2p' "$gh_log")" = 'auth status --hostname github.com'
-grep -Eq '^pr create --repo github\.com/dotln-fixture/worktree --head wo-099 --base main --title :sparkles: fixture --body-file .+/PR\.md$' "$gh_log"
+grep -Eq '^pr create --repo github\.com/dotln-fixture/worktree --head wo-099 --base main --title :bug: A drive starts off main --body-file .+/PR\.md$' "$gh_log"
 test "$(wc -l <"$gh_log" | tr -d ' ')" = 3
 printf 'worktree gh stub transcript (temporary path normalized):\n'
 sed -E 's#--body-file [^ ]+/PR\.md#--body-file <committed-PR-body>#' "$gh_log"

@@ -19,6 +19,8 @@ import {
   branchTermFindings,
   branchTermLines,
 } from "./branch-terms.mjs";
+import { publishCommand, publicationTitle } from "./publish-command.mjs";
+import { containedRegularFile } from "./paths.mjs";
 import { docPath } from "./config.mjs";
 import { runGit } from "./git.mjs";
 import { assertGitHubBodyProfile, withTemporaryBody } from "./github-body.mjs";
@@ -28,6 +30,7 @@ import {
   HOST_GIT_READ,
   parseGitHubTarget,
   parsePullRequestUrl,
+  publishedPullRequest,
   pushObservedCommit,
   pushUrl,
   remoteBranchCommit,
@@ -112,10 +115,22 @@ export function publishLaunchpadBranch(
     );
   ready(branch, fail);
   const commit = read(["rev-parse", "HEAD^{commit}"]);
+  const automatic = bodyFile === undefined;
+  if (automatic) bodyFile = publishCommand(root, kind).bodyFile;
   const bodyPath = resolve(bodyFile);
-  if (!lstatSync(bodyPath, { throwIfNoEntry: false })?.isFile())
+  if (
+    !lstatSync(bodyPath, { throwIfNoEntry: false })?.isFile() ||
+    (automatic && !containedRegularFile(bodyPath, root))
+  )
     throw fail(`the body ${bodyFile} is not a regular file`);
   const body = readFileSync(bodyPath, "utf8");
+  if (automatic) {
+    try {
+      title = publicationTitle(body, bodyFile);
+    } catch (error) {
+      throw fail(error.message);
+    }
+  }
   // The files the branch carries are screened as the document gate's terms
   // task screens them: a refuse-mode term in a line the branch adds refuses
   // by file, line and mode, and a context-mode one is listed before the push
@@ -165,6 +180,13 @@ export function publishLaunchpadBranch(
       commit
     )
       pushObservedCommit(root, url, branch, commit);
+    else if (automatic) {
+      const open = publishedPullRequest(root, forge, branch, commit, base);
+      if (open) {
+        console.log(`Already published ${branch} at ${commit}: ${open}.`);
+        return { url: open, branch, commit, repository: forge.selector };
+      }
+    }
   } catch (error) {
     throw fail(error.reason ?? error.message);
   }
@@ -195,32 +217,12 @@ export function publishLaunchpadBranch(
   // The create failed or printed something else: a pull request that already
   // holds this head from this branch is this publication, from an earlier
   // attempt; a closed one or another's is not.
-  const found = executeGh(root, [
-    "pr",
-    "view",
-    branch,
-    "--repo",
-    forge.selector,
-    "--json",
-    "url,state,headRefOid,headRefName,baseRefName",
-  ]);
-  let observed = null;
-  try {
-    if (found.status === 0) observed = JSON.parse(found.stdout);
-  } catch {
-    /* An unreadable answer adopts nothing. */
-  }
-  if (
-    observed?.state === "OPEN" &&
-    observed.headRefOid === commit &&
-    observed.headRefName === branch &&
-    observed.baseRefName === base &&
-    parsePullRequestUrl(String(observed.url), forge) !== null
-  ) {
+  const observed = publishedPullRequest(root, forge, branch, commit, base);
+  if (observed) {
     console.log(
-      `${branch} at ${commit} is on origin; pull request ${observed.url} was already open on ${forge.selector} and keeps its title and body, which this command does not edit.`,
+      `${branch} at ${commit} is on origin; pull request ${observed} was already open on ${forge.selector} and keeps its title and body, which this command does not edit.`,
     );
-    return { url: observed.url, branch, commit, repository: forge.selector };
+    return { url: observed, branch, commit, repository: forge.selector };
   }
   const said = String(created.stderr || created.stdout || "").trim();
   throw fail(

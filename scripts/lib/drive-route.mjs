@@ -1,11 +1,9 @@
 import {
-  existsSync,
-  lstatSync,
-  readFileSync,
-  realpathSync,
-  writeFileSync,
-} from "node:fs";
-import { createRequire } from "node:module";
+  hasTargetChange,
+  orderCommand,
+  targetPublication,
+} from "./publish-command.mjs";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import {
   basename,
   dirname,
@@ -14,7 +12,6 @@ import {
   relative,
   resolve,
 } from "node:path";
-import { fileURLToPath } from "node:url";
 import { archivedCloseAttempts } from "./close-history.mjs";
 import { checkoutDocPath, docPath, stopLevel } from "./config.mjs";
 import { DEFAULT_JUDGMENT_CEILING, isFailedJudgment } from "./control.mjs";
@@ -68,13 +65,14 @@ export const judgmentReleaseCommand = (
 export const refusalWithReason = (refused, reason) =>
   reason ? `${refused} The kit's reason: ${reason}` : refused;
 
-const requireRuntime = createRequire(import.meta.url);
 const localReadTimeout = 10000;
 
-const publishStep = (order, { branch, target }) => {
-  const targetFlags = target ? " --target-worktree --branch <type>/<slug>" : "";
-  return `${target ? "Target" : "Launchpad"} branch ${branch} has no record in this clone. In the launchpad checkout, supply the reviewed values and run:
-  node scripts/worktree.mjs publish ${order}${targetFlags} --title "<title>" --body-file <contained-reviewed-body-path>`;
+const publishStep = (order, missing) => {
+  const branches = missing.map(
+    ({ branch, target }) =>
+      `${target ? "Target" : "Launchpad"} branch ${branch} has no record in this clone.`,
+  );
+  return `${branches.join(" ")} In the launchpad checkout, run${missing.length > 1 ? " once for the target and again for the records" : ""}\n${orderCommand(null, order)}`;
 };
 
 // A close the host declined is not retried. The stop names the attended
@@ -212,9 +210,7 @@ export function routeOrder(state, events = [], facts = {}) {
   if (awaitingPublication)
     return stopped(
       "awaiting-publish",
-      facts.unpublished
-        .map((branch) => publishStep(state.workOrderId, branch))
-        .join("\n"),
+      publishStep(state.workOrderId, facts.unpublished),
     );
   if (state.phase === "closed" && !orderMerged(state, facts))
     return stopped(
@@ -493,28 +489,9 @@ function launchpadPublicationMissing(main, branch) {
   );
 }
 
-function targetPublicationMissing(main, order) {
-  const directory = docPath(
-    main,
-    "control",
-    "local/target-publications",
-    order,
-  );
+function targetPublicationMissing(main, order, head) {
   try {
-    // The control plane starts without a build. Only a store to inspect
-    // needs the publication runtime.
-    const store = lstatSync(directory, { throwIfNoEntry: false });
-    if (!store) return true;
-    if (!store.isDirectory()) return false;
-    const { WorkerStore } = requireRuntime(
-      "../../packages/skeleton/dist/src/worker-store.js",
-    );
-    const { decodeLog } = requireRuntime(
-      fileURLToPath(import.meta.resolve("@dotln/kernel")),
-    );
-    return !decodeLog(new WorkerStore(directory).read()).some(
-      (event) => event.type === "PullRequestOpened",
-    );
+    return !targetPublication(main, order, head).published;
   } catch {
     // An unreadable publication record cannot establish absence.
     return false;
@@ -819,11 +796,14 @@ export function routeFacts(root, state, events = [], context = {}) {
       if (
         target &&
         activationAncestry === 1 &&
-        (!reviewedTarget ||
-          reviewedTarget.commit !== reviewedTarget.baseCommit) &&
+        hasTargetChange(reviewedTarget) &&
         !inBase.merged &&
         !inBase.unread &&
-        targetPublicationMissing(trees.main, state.workOrderId)
+        targetPublicationMissing(
+          trees.main,
+          state.workOrderId,
+          state.targetRecords?.commit ?? reviewedTarget?.commit,
+        )
       )
         unpublished.push({ branch: target.branch, target: true });
       if (unpublished.length) facts.unpublished = unpublished;

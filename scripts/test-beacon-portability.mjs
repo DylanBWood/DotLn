@@ -104,6 +104,13 @@ test("WO-070 copied control plane emits a decoded Beacon without TypeScript sour
   cpSync(join(repository, "packages/beacons"), join(root, "packages/beacons"), {
     recursive: true,
   });
+  // The lifecycle command prints the compiler's build-free publish spelling.
+  const publishHelper = "packages/compiler/src/publish-helpers.mjs";
+  cpSync(join(repository, publishHelper), join(root, publishHelper));
+  assert.deepEqual(readdirSync(join(root, "packages/compiler/src")), [
+    "publish-helpers.mjs",
+  ]);
+  assert.ok(!existsSync(join(root, "packages/compiler/dist")));
   cpSync(join(repository, ".gitignore"), join(root, ".gitignore"));
   mkdirSync(join(root, "docs/work-orders"), { recursive: true });
   writeFileSync(

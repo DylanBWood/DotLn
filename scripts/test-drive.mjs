@@ -2021,10 +2021,8 @@ const publicationPass = {
   verdict: "pass",
   recordedAt: "2026-11-25T00:00:00.000Z",
 };
-const launchpadPublish =
-  'node scripts/worktree.mjs publish WO-999 --title "<title>" --body-file <contained-reviewed-body-path>';
-const targetPublish =
-  'node scripts/worktree.mjs publish WO-999 --target-worktree --branch <type>/<slug> --title "<title>" --body-file <contained-reviewed-body-path>';
+const launchpadPublish = "node scripts/worktree.mjs publish WO-999";
+const targetPublish = launchpadPublish;
 
 function assertPublicationStop(label, stop, command) {
   process.stdout.write(`${label}: ${stop.reason}\n${stop.next}\n`);
@@ -2036,7 +2034,7 @@ function assertPublicationStop(label, stop, command) {
   if (command) {
     assert.match(stop.next, /wo-999/u);
     assert.match(stop.next, /no record in this clone/u);
-    assert.ok(stop.next.includes(command), stop.next);
+    assert.ok(stop.next.split("\n").includes(command), stop.next);
     assert.doesNotMatch(stop.next, /merge/iu);
     assert.equal(stopNeedsAccount(stop), true);
   }
