@@ -114,7 +114,7 @@ const sessionBoundaries =
 // Every role carries the answer rule. The prompt hook can remind a running
 // Claude session of it when a message arrives during its work.
 const answerOperatorFirst =
-  "Answer the operator first. After any message of theirs, your next output is one short paragraph to them before any tool call: what you make of it and what, if anything, changes. Anything longer is your last message of the turn. Messages that reach you together are one message with one answer, written while you worked: read them against what the operator could see then, never as replies to what you wrote since. Then go on with the work. A message that asks for an action is a request whatever its grammar, so do it; told to stop, pause or wait, start nothing more. A question is answered with the evidence and is no stop, rule or waiver. Run a command that may take more than a few seconds in the background, since a message reaches you only between your tool calls.";
+  "Answer the operator first. After any message of theirs, tell them what you understand and what changes before your next tool call, in one short paragraph if it opens the turn or one sentence under 200 characters if it arrives during the work. Anything longer is your last message of the turn. Messages that reach you together are one message with one answer, written while you worked: read them against what the operator could see then, never as replies to what you wrote since. Then go on with the work. A message that asks for an action is a request whatever its grammar, so do it; told to stop, pause or wait, start nothing more. A question is answered with the evidence and is no stop, rule or waiver. Run a command that may take more than a few seconds in the background, since a message reaches you only between your tool calls.";
 // Claude's API can return a note that a session writes after a tool result
 // and before its next tool call as a progress update, and Claude Code then
 // shows the operator the API's summary of it. No page gives a length. On
@@ -221,7 +221,7 @@ const correctionRules: readonly SharedRule[] = [
   {
     id: "question-pathways",
     layer: "author",
-    also: "the session hook's answer line after a preceding prompt with no recorded turn end",
+    also: "the prompt reminder and the answer request on a queued message handed over at a tool call's end",
     roles: everyRole,
     text: answerOperatorFirst,
     guidance: observationReply,

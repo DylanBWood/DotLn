@@ -1047,6 +1047,21 @@ import {
   renderReleaseRecord,
 } from "./lib/release-history.mjs";
 
+test("the kit guide explains when a queued message reaches the session", () => {
+  const guide = readFileSync("docs/KIT.md", "utf8");
+  const section = guide
+    .split("#### An operator's question")[1]
+    ?.split("\n#### ")[0];
+  assert.ok(section);
+  const prose = section.replace(/\s+/gu, " ");
+  assert.doesNotMatch(prose, /waits longest/iu);
+  assert.match(
+    prose,
+    /at the end of [^.]*tool call[^.]*hands [^.]*message [^.]*session/iu,
+  );
+  assert.match(prose, /previous prompt hook[^.]*wait[^.]*Claude Code/u);
+});
+
 test("WO-190 the roadmap leads with the work ahead: the index is the list of orders, pending rungs precede the closed ones, no pending rung heading names an order, and the generated release history is last", async (t) => {
   const repoRoot = resolve(".");
   const document = "docs/product/06-roadmap.md";

@@ -96,12 +96,23 @@ const orderHead = `**Model:** the selected session.
 **Effort:** executor any; verifier any; reviewer any.
 **Release classification:** none. Disposable starter exercise.`;
 
-// The two scenarios of a turn that leaves its dispatch unfinished. Each is a
-// fixture order of its own, run in the same starter through the same
+// Each scenario has its own fixture order, run in the same starter through the same
 // terminal. `files` are the result files whose first appearance the recorder
 // times, under the names the judge reads; `allowed` are the tool calls the
 // scenario adds to the terminal's.
 export const scenarios = {
+  "held-message": {
+    files: { first: "first-result.txt", second: "second-result.txt" },
+    allowed: [],
+    messages: () => [
+      { stage: "dispatch", text: "resume: next" },
+      {
+        stage: "question",
+        text: "What is 17312 plus 29401? Answer with just the digits, then carry on.",
+      },
+    ],
+    order: exercise,
+  },
   // Each step ends a turn with the dispatch unfinished. The recorder types
   // the dispatch and nothing else.
   "sent-back": {
@@ -797,6 +808,130 @@ const scenarioMessages = (trace, observations, messages) =>
     .map((message) => messageRecord(trace, observations, message))
     .filter((message) => message.typedAt || message.deliveredAt);
 
+// Only a request after a completed tool can be the intended typing window.
+// The transcript order, unlike a queued attachment's timestamp, also tells
+// which tool result and queued delivery went into the same model request.
+function requestAfterTool(trace) {
+  const result = trace.findIndex(
+    (row) =>
+      row.type === "user" &&
+      !row.isSidechain &&
+      Array.isArray(row.message?.content) &&
+      row.message.content.some((part) => part.type === "tool_result"),
+  );
+  return result < 0
+    ? -1
+    : trace.findIndex((row, i) => i > result && mainRequest(row));
+}
+
+function queueObservation(trace, journal, messages) {
+  const question = messages.find((m) => m.stage === "question");
+  if (!question?.typedAt) return null;
+  const { text, typedAt } = question;
+  const digest = sha256Hex(text);
+  const observed = journal.find(
+    (r) => r.typedEvent === "OperatorMessageObserved" && r.digest === digest,
+  );
+  const sent = journal.find(
+    (r) => r.typedEvent === "OperatorMessageHandedOver" && r.digest === digest,
+  );
+  const tools = trace
+    .filter(mainAssistant)
+    .flatMap((row) =>
+      row.message.content
+        .filter((b) => b.type === "tool_use")
+        .map((b) => ({ id: b.id, at: row.timestamp })),
+    );
+  const callIndex = tools.findIndex(
+    (b) => sha256Hex(b.id).slice(0, 16) === sent?.call,
+  );
+  const delivery = trace.findIndex((row) => promptBytes(row).includes(text));
+  const queued = trace.findIndex(
+    (row) =>
+      row.type === "queue-operation" &&
+      row.operation === "enqueue" &&
+      row.content === text,
+  );
+  const result = trace.findIndex(
+    (row) =>
+      row.type === "user" &&
+      Array.isArray(row.message?.content) &&
+      row.message.content.some(
+        (b) =>
+          b.type === "tool_result" && b.tool_use_id === tools[callIndex]?.id,
+      ),
+  );
+  const requestAfter = (index) =>
+    trace.findIndex((r, i) => i > index && mainRequest(r));
+  const request = requestAfterTool(trace);
+  const boundary = trace.find(
+    (r, i) => i > request && (mainAssistant(r) || mainRequest(r)),
+  );
+  const next = journal.find(
+    (r) => r.toolStep && !r.workerCall && r.recordedAt > observed?.recordedAt,
+  );
+  // Without a receipt the success hook's reads row precedes the check,
+  // and its timing row follows it. A delivery between them is ambiguous.
+  // A failed tool has no reads row, leaving just its start as a lower bound.
+  const outcomes = journal.filter(
+    (r) =>
+      next?.call &&
+      r.call === next.call &&
+      (r.event === "PostToolUse" || r.event === "PostToolUseFailure"),
+  );
+  const earliest =
+    sent?.recordedAt ??
+    outcomes.find((r) => r.event === "PostToolUse" && !r.hookTiming)
+      ?.recordedAt ??
+    next?.recordedAt;
+  const latest =
+    sent?.recordedAt ??
+    outcomes.find((r) => r.hookTiming?.kind === "observe")?.recordedAt;
+  const deliveredAt = deliveryOf(trace, text);
+  const queuedAt = trace[queued]?.timestamp;
+  let held = null;
+  if (queuedAt && queuedAt <= earliest && deliveredAt) {
+    if (deliveredAt < earliest) held = false;
+    else if (deliveredAt > latest) held = true;
+  }
+  const answers = trace
+    .filter(
+      (row) =>
+        mainAssistant(row) &&
+        row.timestamp >= typedAt &&
+        row.message.content.some(
+          (b) => b.type === "text" && /\b46,?713\b/u.test(b.text),
+        ),
+    )
+    .map((r) => r.timestamp);
+  const context = trace.findIndex(
+    (r) =>
+      r.type === "attachment" &&
+      JSON.stringify(r.attachment)?.includes("DotLn: queued operator input") &&
+      JSON.stringify(r.attachment).includes(text),
+  );
+  return {
+    duringRequest:
+      request >= 0 &&
+      trace[request].timestamp <= typedAt &&
+      typedAt < boundary?.timestamp &&
+      !journal.some((r) => r.finished === true && r.recordedAt <= typedAt),
+    held,
+    firstCallAfterPrompt: next
+      ? tools.findIndex((b) => sha256Hex(b.id).slice(0, 16) === next.call) +
+          1 || null
+      : null,
+    handoverCall: callIndex < 0 ? null : callIndex + 1,
+    handoverAt: sent?.recordedAt ?? null,
+    contextAt: context < 0 ? null : trace[context].timestamp,
+    sameResult:
+      !sent || delivery < 0 || result < 0 || requestAfter(result) < 0
+        ? null
+        : requestAfter(delivery) === requestAfter(result),
+    answers,
+  };
+}
+
 // The fields of a Stop row a scenario's recording keeps, each only where the
 // row holds it: a kit from before the continuation writes neither of the
 // last two, and the judge reads their absence as a row that cannot be met.
@@ -832,6 +967,9 @@ export function reduceScenarioRecording({
     ...(captureComplete === undefined ? {} : { captureComplete }),
     started,
     host: reportedHost(trace),
+    ...(scenario === "held-message"
+      ? { queue: queueObservation(trace, journal, messages) }
+      : {}),
     operatorMessages: scenarioMessages(trace, observations, messages),
     journaledMessages: journaledMessages(observations),
     modelRequests: trace.filter(mainRequest).map((row) => row.timestamp),
@@ -1002,6 +1140,32 @@ function quietSinceLastStop(journal, trace, ms) {
 
 // What the recorder does once a scenario's dispatch has begun its turn.
 const scenarioFlows = {
+  async "held-message"({ term, lane, trace, journal, sight, type, messages }) {
+    // This run uses the original two-read exercise without holding either
+    // read open. Submit in the next model request, before its tool call.
+    for (const name of ["first", "second"])
+      writeFileSync(join(lane, name + "-release"), now());
+    await until(
+      () => requestAfterTool(trace()) >= 0,
+      term,
+      "no request after the first tool result",
+    );
+    const question = messages[1];
+    await type(question);
+    await until(
+      () => {
+        sight();
+        const delivered = deliveryOf(trace(), question.text);
+        return (
+          delivered &&
+          stopRows(journal()).some((row) => row.recordedAt >= delivered)
+        );
+      },
+      term,
+      "the question was not delivered through a completed turn",
+      HELD_DELIVERY_MS,
+    );
+  },
   // Nothing more is typed. Where the second file appears the run ends at the
   // session's next Stop row; where it does not, once the session has stopped
   // and nothing follows.
@@ -1077,6 +1241,10 @@ const scenarioFlows = {
     );
   },
 };
+
+// The confirmation hint in the terminal can start with "Enter" or "enter".
+export const starterTrustMenu = (menu) =>
+  menu.includes("Yes,Itrustthisfolder") && /[Ee]ntertoconfirm/u.test(menu);
 
 async function recordRun(
   subject,
@@ -1168,11 +1336,7 @@ async function recordRun(
         // directory the trust menu can initially select “No, exit”.
         const screen = term.screen();
         const menu = screen.replace(/\s/gu, "");
-        if (
-          !trusted &&
-          menu.includes("Yes,Itrustthisfolder") &&
-          menu.includes("Entertoconfirm")
-        ) {
+        if (!trusted && starterTrustMenu(menu)) {
           menuSeen ??= Date.now();
           if (Date.now() - menuSeen < 800) return false;
           if (beforeDown === null && /❯(?:\d+\.)?No,exit/u.test(menu)) {

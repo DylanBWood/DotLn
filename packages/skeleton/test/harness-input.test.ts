@@ -128,6 +128,57 @@ test("WO-045 hook decoder accepts native metadata and all declared effort levels
   }
 });
 
+const ended = {
+  ...valid,
+  hook_event_name: "PostToolUse",
+  tool_name: "mcp__fixture__lookup",
+};
+
+for (const [form, result] of [
+  ["a list", [{ type: "text", text: "fixture" }]],
+  ["a string", "fixture"],
+  ["null", null],
+] as const)
+  test(`a tool's result keeps its value when it is ${form}`, () => {
+    assert.deepEqual(decodeHarnessInput({ ...ended, tool_response: result }), {
+      ok: true,
+      value: { ...ended, tool_response: { content: result } },
+    });
+  });
+
+test("a patch stays decoded when its result is a string", () => {
+  const patch =
+    "*** Begin Patch\n*** Add File: fixture.txt\n+line\n*** End Patch";
+  const call = { ...ended, tool_name: "Edit", tool_input: patch };
+  assert.deepEqual(decodeHarnessInput({ ...call, tool_response: "Done" }), {
+    ok: true,
+    value: {
+      ...call,
+      tool_name: "apply_patch",
+      tool_input: { patch },
+      tool_response: { content: "Done" },
+    },
+  });
+});
+
+test("a Copilot result keeps its value when it is a string", (t) => {
+  process.env.COPILOT_PROJECT_DIR = "/fixture";
+  t.after(() => delete process.env.COPILOT_PROJECT_DIR);
+  const call = { ...ended, tool_name: "Read", tool_input: { path: "a.txt" } };
+  assert.deepEqual(decodeHarnessInput({ ...call, tool_response: "text" }), {
+    ok: true,
+    value: {
+      ...call,
+      tool_input: { path: "a.txt", file_path: "a.txt" },
+      tool_response: { content: "text" },
+    },
+  });
+});
+
+test("a call's input is refused when it is a list", () => {
+  assert.equal(decodeHarnessInput({ ...ended, tool_input: [] }).ok, false);
+});
+
 test("WO-045 wrapper rejects malformed supplied and raw input before runtime or host effects", async () => {
   const config = {
     compilerPackageVersion: "unavailable",

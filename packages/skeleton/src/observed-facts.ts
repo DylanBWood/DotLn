@@ -559,8 +559,24 @@ interface TranscriptInspection {
   from: (file: Stats) => number;
   /** Inspect only an appended interval, retaining no transcript history. */
   scanFrom?: number;
-  row: (row: Row, position: number, terminated: boolean) => void;
-  unreadable: (position: number) => void;
+  /** Starts with the whole row that scanFrom cuts through. */
+  wholeRows?: boolean;
+  row: (row: Row, position: number, terminated: boolean, end: number) => void;
+  /** Reports an unreadable row, partial where scanFrom or the end cuts it. */
+  unreadable: (position: number, partial?: boolean) => void;
+}
+
+function rowStart(fd: number, position: number): number {
+  const buffer = Buffer.alloc(65536);
+  let end = position;
+  while (end > 0) {
+    const from = Math.max(0, end - buffer.length);
+    const length = readSync(fd, buffer, 0, end - from, from);
+    const newline = buffer.subarray(0, length).lastIndexOf(10);
+    if (newline >= 0) return from + newline + 1;
+    end = from;
+  }
+  return 0;
 }
 
 // Ordinary consumers retain only bounded message rows. A prompt judging an
@@ -579,17 +595,21 @@ export function transcriptMessages(
     const size = file.size;
     const buffer = Buffer.alloc(65536);
     const result: Row[] = [];
-    let position = inspection?.scanFrom ?? 0,
-      lineStart = position,
-      pending = Buffer.alloc(0),
-      oversized = false;
+    const scanFrom = inspection?.scanFrom ?? 0;
+    let position = scanFrom;
     if (
       position &&
       (readSync(fd, buffer, 0, 1, position - 1) !== 1 || buffer[0] !== 10)
-    )
-      throw new Error(
-        "Transcript interval does not start at a record boundary",
-      );
+    ) {
+      if (!inspection?.wholeRows)
+        throw new Error(
+          "Transcript interval does not start at a record boundary",
+        );
+      position = rowStart(fd, position);
+    }
+    let lineStart = position,
+      pending = Buffer.alloc(0),
+      oversized = false;
 
     const finishLine = (end: number, terminated: boolean) => {
       if (oversized && lineStart < largeFrom) return;
@@ -618,11 +638,11 @@ export function transcriptMessages(
       try {
         row = JSON.parse(bytes.toString("utf8"));
       } catch {
-        inspection?.unreadable(lineStart);
+        inspection?.unreadable(lineStart, !terminated || lineStart < scanFrom);
         return;
       }
       if (row === null || typeof row !== "object") return;
-      inspection?.row(row, lineStart, terminated);
+      inspection?.row(row, lineStart, terminated, end);
       if (
         inspection?.scanFrom === undefined &&
         terminated &&
