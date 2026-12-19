@@ -2517,7 +2517,14 @@ test("WO-221 the draft form at verified pushes the working tree under a draft pu
       "refs/heads/feat/reviewed-behavior",
       f.baseCommit,
     );
-    const movedDraft = f.worktree(...publishArgs("feat/reviewed-behavior"));
+    const trace = join(f.base, "moved-draft.jsonl");
+    const movedDraft = f.call(
+      f.main,
+      f.main,
+      "worktree",
+      publishArgs("feat/reviewed-behavior"),
+      { GIT_TRACE2_EVENT: trace },
+    );
     assert.notEqual(movedDraft.status, 0);
     assert.match(
       movedDraft.stderr,
@@ -2529,6 +2536,29 @@ test("WO-221 the draft form at verified pushes the working tree under a draft pu
       ),
       movedDraft.stderr,
     );
+    // A detached repack can race removal of the disposable lane and mask
+    // the refusal. Check the child launch even when cleanup wins the race.
+    const gitEvents = readFileSync(trace, "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    const fetches = gitEvents.filter(
+      (event) =>
+        event.event === "start" &&
+        event.argv.includes("fetch") &&
+        event.argv.some((arg) => arg.includes("/dotln-target-push-")),
+    );
+    assert.ok(fetches.length, "traced a publish lane fetch");
+    for (const fetch of fetches)
+      assert.ok(
+        !gitEvents.some(
+          (event) =>
+            event.sid === fetch.sid &&
+            event.event === "child_start" &&
+            event.argv.some((arg) => arg === "maintenance" || arg === "gc"),
+        ),
+        "a disposable publish fetch started automatic maintenance",
+      );
     git(remote, "update-ref", "refs/heads/feat/reviewed-behavior", draftHead);
     const published = f.ok(
       f.worktree(...publishArgs("feat/reviewed-behavior")),

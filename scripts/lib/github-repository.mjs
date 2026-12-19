@@ -269,13 +269,22 @@ function withHostLane(run, { name, prefix, refusal }, objectFormat) {
     if (init.status !== 0)
       throw refusal(`git init failed for the ${name}: ${init.stderr}`);
     const inLane = (args, { boundMs, ...options } = {}) => {
+      // A detached repack can recreate files while finally removes the lane,
+      // masking a refusal. These bare repositories last only for this call.
+      const command =
+        args[0] === "fetch"
+          ? ["fetch", "--no-auto-maintenance", ...args.slice(1)]
+          : args;
       // A time-limited read ends its transport helper with the limit; an
       // unlimited call, the publish push among them, keeps the caller's group.
-      const result = spawnGitLimited(["-C", lane, ...HOST_GIT_READ, ...args], {
-        encoding: "utf8",
-        maxBuffer: 16 * 1024 * 1024,
-        ...options,
-      });
+      const result = spawnGitLimited(
+        ["-C", lane, ...HOST_GIT_READ, ...command],
+        {
+          encoding: "utf8",
+          maxBuffer: 16 * 1024 * 1024,
+          ...options,
+        },
+      );
       // A call past its limit says so and carries the bound it was given, so a
       // caller can name it and its remedy instead of a failed transport.
       if (result.error?.code === "ETIMEDOUT") {
