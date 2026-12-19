@@ -1,0 +1,21 @@
+{
+  "session_id": "fixture-session_id",
+  "transcript_path": "/fixture/transcript.jsonl",
+  "cwd": "/fixture/launchpad",
+  "prompt_id": "fixture-prompt_id",
+  "permission_mode": "default",
+  "effort": {
+    "level": "xhigh"
+  },
+  "model": "claude-opus-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "node scripts/worktree.mjs publish WO-999 2>&1 | tail -20",
+    "description": "Run worktree publish script for WO-999"
+  },
+  "tool_use_id": "fixture-tool_use_id"
+}

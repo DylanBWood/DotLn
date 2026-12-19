@@ -5,6 +5,7 @@
   ],
   "files": [
     "packages/compiler/src/attribution.mjs",
+    "packages/compiler/src/publish-helpers.mjs",
     "packages/skeleton/src/gate-deadlines.mjs",
     "packages/skeleton/src/gate-evidence.mjs",
     "packages/skeleton/src/runtime-inputs.mjs",

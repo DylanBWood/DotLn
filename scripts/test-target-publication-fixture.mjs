@@ -87,6 +87,14 @@ if (args[0] === 'pr' && args[1] === 'create') {
   save(forge);
   console.log('https://' + flag('--repo') + '/pull/' + number); process.exit(0);
 }
+if (args[0] === 'pr' && args[1] === 'view') {
+  const pull = Object.values(read().pulls).find(p => p.head === args[2]);
+  if (!pull) process.exit(1);
+  const { runGit } = await import(${JSON.stringify(new URL("./lib/git.mjs", import.meta.url).href)});
+  const headRefOid = runGit(process.cwd(), ['rev-parse', 'refs/remotes/origin/' + pull.head]);
+  console.log(JSON.stringify({ state:'OPEN', headRefOid, headRefName: pull.head, baseRefName: pull.base, url: 'https://' + flag('--repo') + '/pull/' + pull.number }));
+  process.exit(0);
+}
 if (args[0] === 'pr' && (args[1] === 'edit' || args[1] === 'ready')) {
   const forge = read();
   const pull = forge.pulls[args[2]];

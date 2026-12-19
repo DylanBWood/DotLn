@@ -1360,6 +1360,15 @@ const hasProseParagraph = (node) => {
     (node.children ?? []).some(hasProseParagraph)
   );
 };
+// The first block is a level-one ATX heading with a title, opening its
+// line. A setext heading spans its underline too.
+export const isPullRequestHeading = (node) =>
+  node?.type === "heading" &&
+  node.depth === 1 &&
+  node.children.length > 0 &&
+  node.position.start.column === 1 &&
+  node.position.start.line === node.position.end.line;
+
 /** The structural shape of a stored pull-request body: its first
  * non-blank line is a level-one heading, a prose paragraph stands before the
  * process-meter block, and that block is the last block; the published body
@@ -1370,16 +1379,8 @@ export const pullRequestBodyShapeFailures = (
   { published = false } = {},
 ) => {
   const failures = [];
-  // The first block is a level-one ATX heading with a title, opening its
-  // line; a setext heading spans its underline too.
   const [first] = parseMarkdown(markdown).children;
-  if (!(
-    first?.type === "heading" &&
-    first.depth === 1 &&
-    first.children.length &&
-    first.position.start.column === 1 &&
-    first.position.start.line === first.position.end.line
-  ))
+  if (!isPullRequestHeading(first))
     failures.push({
       kind: "shape",
       rule: "heading-first",

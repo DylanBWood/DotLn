@@ -1,4 +1,4 @@
-# WO-353 — A publish is one command the kit finishes, and an altered one runs as the kit wrote it (version assigned at activation)
+# WO-353 — A publish is one command the kit finishes, and an altered one runs as the kit wrote it (v1.17.0)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

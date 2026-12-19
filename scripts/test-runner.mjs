@@ -712,6 +712,8 @@ export const suites = [
       "scripts/test-launchpad-",
       "scripts/lib/launchpad-fixture.mjs",
       "scripts/lib/launchpad-publish.mjs",
+      "scripts/lib/publish-command.mjs",
+      "packages/compiler/src/publish-helpers.mjs",
       "scripts/lib/branch-terms.mjs",
       "scripts/lib/branch-changes.mjs",
       "scripts/test-target-publication-fixture.mjs",

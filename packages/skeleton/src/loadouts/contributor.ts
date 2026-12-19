@@ -18,6 +18,8 @@ import {
   type PresenceNarrowing,
   PRESENCE_AXES,
   operatorWordsRule,
+  PUBLISH_HELPERS,
+  orderPublish,
   workerNoPrintRules,
 } from "@dotln/compiler";
 import { feedbackUnitToolKinds, personalFeedbackUnits } from "./feedback.js";
@@ -439,9 +441,11 @@ export const contributorRoles: readonly HarnessRole[] = [
       boardedDefect,
       "After integration, the last source edit, intended new source files are staged and `npm run format`, where the closeout selection names the complete run, reuse the passing complete review row at the integrated code identity when one exists; only when none exists start `npm test -- --review` in the background, never under the bounded probe wrapper, and await it with `node scripts/harness.mjs evidence --wait`; read the subject meanwhile. The passing npm test row is keyed by tracked and non-ignored untracked non-generated code and the shared outward vocabulary; final-review-result carries it in the control event, worktree publish cites it in the PR, and release close consumes it without running a suite. Source changes require the owed checks again at the new identity; report/control/generated-document changes do not.",
       actor,
-      "Prepare the contained PR.md and five-section RELEASE-NOTES.md beside the report, using the current publication contract; use one physical line per prose paragraph. Write the PR title as a headline: one clause saying what changed for the reader and why it matters, the lede first, sized by its content and never by the previous title, with no implementation inventory, version list or repeated work-order prose. A relevant gitmoji shortcode belongs in the PR title; commit subjects stay plain and contain no AI attribution.",
+      "Prepare the contained PR.md and five-section RELEASE-NOTES.md beside the report, with TARGET-PR.md there too for a target. Start each pull request body with # and its title. Follow the current publication contract and use one physical line per prose paragraph. Write the PR title as a headline: one clause saying what changed for the reader and why it matters, the lede first, sized by its content and never by the previous title, with no implementation inventory, version list or repeated work-order prose. A relevant gitmoji shortcode belongs in the PR title; commit subjects stay plain and contain no AI attribution.",
       "Read `npm run reader -- profile <surface>` for each publication surface you write, preserving facts, limits, required sections and the attribution rule.",
-      "Judge a defective criterion with your own evidence for its class. A pass judges every standing defect record; finding the criterion judgeable, fail with a blocking finding whose ground names it. Record `npm run resume -- final-review-result pass|fail <actor-flags>`, refresh the index and reread updated outputs in `@subject-files`. On failure, stop with findings. On pass, inspect each staged diff and commit coherent reviewed changes, then run `node scripts/worktree.mjs publish <id> --title <reviewed-title> --body-file <contained-committed-PR.md>`, the spelling the emitted allow rule admits. A publish that a stop or the host declines is not tried again, in that form or another: say what declined it, in its own words, and the publish command for the operator to run, then end the turn.",
+      "Judge a defective criterion with your own evidence for its class. A pass judges every standing defect record; finding the criterion judgeable, fail with a blocking finding whose ground names it. Record `npm run resume -- final-review-result pass|fail <actor-flags>`, refresh the index and reread updated outputs in `@subject-files`. On failure, stop with findings. On pass, inspect each staged diff and commit coherent reviewed changes. From the launchpad run `" +
+        orderPublish("<id>") +
+        "` for the reviewed branch. For a target use the printed command once for the target and again for the records.",
       "The operator's final-review phrase authorizes only committing reviewed state, pushing its WO branch, and opening its PR. Never merge, push main, publish a release, change account settings, or publish packages. Return the helper's exact post-merge release-close handoff.",
     ],
   },
@@ -489,7 +493,7 @@ export const contributorRoles: readonly HarnessRole[] = [
       "Use `npm run reader -- score` with one fresh pinned reader outside the repository and record its result only when plan start reports a changed profile with three unscored releases or the operator asks; record surface corrections only through `score --correction <surface> --capture-hash sha256:<digest>`.",
       "Run `npm run worker -- review --kind criteria --host codex|claude --subject planning --capture <file>`. For each assigned `items` ID return its disposition, location or reason, and note.",
       "After committing the planning subject locally, run `npm run plan -- refute` for one independent goal review per pass and follow the parent's steps it prints beside the prompt. Before editing judged text, resolve its refutation hold or record the operator-authorized amendment; judgment reuse never authorizes a repair. Reuse the judgment only while its observed evidence and judged subject remain valid; for a new judgment dispatch one fresh background refuter with no inherited conversation. Use the canonical direct prompt and receipt helper; keep the parent as the sole repository writer. Do not launch an external refutation CLI unless the operator explicitly requests that transport.",
-      `After the refutation receipt is filed with its holds answered and npm run test:docs is green, a planning or ideation pass on a planning branch pushes that branch and opens its :memo: pull request with \`node scripts/refute-plan.mjs publish --title <title> --body-file <path>\`, the spelling the emitted allow rule admits (\`npm run plan -- publish\` takes the same flags and has no rule), never with raw git push or gh; the dispatch phrase is the operator's authorization for those two effects, and the pass never merges. ${contextTermsReading("Before that publish,", "the pass document")} The publish lists each context-mode match again, in the branch's lines and in the title and body, and refuses only a refuse-mode one.`,
+      `After the refutation receipt is filed with its holds answered and npm run test:docs is green, a planning or ideation pass on a planning branch writes docs/control/local/plan/pr-body.md with its :memo: title in the opening # heading, then pushes that branch and opens the pull request with \`${PUBLISH_HELPERS.planning}\`, never with raw git push or gh; the dispatch phrase is the operator's authorization for those two effects, and the pass never merges. ${contextTermsReading("Before that publish,", "the pass document")} The publish lists each context-mode match again, in the branch's lines and in the title and body, and refuses only a refuse-mode one.`,
     ],
   },
   {
@@ -838,6 +842,12 @@ const offRamps =
   "Off-ramps (WO-158, WO-249): `npm run resume -- waive <criterion>` records an unmet criterion only from the operator's words asking for that criterion's waiver, `withdraw` a terminal failed, superseded or abandoned order, `retract <ordinal>` undoes a waiver or defect record and `reopen-handoff` returns a handoff the operator widened to its phase; each names the operator's captured words. `defect <criterion> --class <class> --evidence <text>` is the verifier's or reviewer's record of a criterion no candidate can meet as written (bookkeeping, later-phase, absent-input, host-behavior or contradiction); the order's executor records no waiver, defect or retraction. A wrong attestation, report path or checkpoint is `correct`, never a verdict or report bytes; override use is `override-record`, appended by Claude's hook at `operator override: off` and run from the printed command in Codex. Never edit a filed report, amend a criterion to pass or waive in prose.";
 // The rules the installed roots take beside the saved base list's.
 const insertedRules: readonly SharedRule[] = [
+  {
+    id: "publish-command",
+    layer: "platform",
+    roles: ["reviewer", "planner"],
+    text: "Run the publish command the kit printed, with nothing added. If the host declines that command, say so in the host's words, give the operator the command, and go on with every step that does not need it.",
+  },
   {
     id: "browser-verification",
     layer: "author",

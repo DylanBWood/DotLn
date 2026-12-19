@@ -65485,6 +65485,13 @@
           "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
           "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
           "missing": false
+        },
+        {
+          "hash": "e9cb66a3d1688f9ca6d8addedd5c7b6782e88b86e0249e094a76e2b544ad6bad",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -68930,6 +68937,51 @@
           "ref": "docs/evidence/WO-344/decisions.md#wo-344-d067--the-integration-records-carried-forward-claims-have-no-form",
           "title": "WO-344-D067: Give the carried-forward claims of an integration record a field in its JSON, or a part of the final review's form, when WO-356 renders decisions from records.",
           "summary": "{ \"id\": \"WO-344-D067\", \"date\": \"2026-12-18\", \"dispatch\": \"resume: final review\", \"decision\": \"FINAL-002 completed the carried-forward claims of WO-344-D061 as prose on the line that worktree integrate drafts, the nearest form, and names the gap here.\", \"because\": \"What each document says gives a decision its JSON alone, and the integration record asks its reviewer for prose beside it.\", \"evidence\": [ \"docs/product/15-what-each-document-says.md, Decision: the entry's JSON is the decision, and no prose stands beside it.\", \"docs/evidence/WO-344/decisions.md, WO-344-D061: worktree integrate wrote 8 prose lines under the JSON, 1 of them the claims a reviewer is to complete.\", \"The reviewer's role",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-04bcc03ee0534406",
+      "key": "decision:docs/evidence/WO-353/decisions.md#wo-353-d014",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "f4d1ede2ad8d53c1014ccad1a8db515907f7cfee04aacd8e524715189c11f888",
+          "ref": "docs/evidence/WO-353/decisions.md#wo-353-d014",
+          "title": "WO-353-D014: When the hook does not admit an altered publication helper, its advice names either the helper with every word it was given or no command. A redirect between the helper's words then…",
+          "summary": "{ \"id\": \"WO-353-D014\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the advice the hook gives when a redirect sits between the publication helper's own words. The hook correctly withholds the replacement, but the command its advice names ends before the order.\", \"evidence\": [ \"docs/evidence/WO-353/altered-publication-advice.mjs runs the emitted permissions hook in a fixture built from this checkout. For node scripts/worktree.mjs publish > out.txt WO-999 the hook returned no decision, and its advice ended with the line node scripts/worktree.mjs publish. In the control, the same redirect after WO-999 was admitted as node scripts/worktree.mjs publish",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-8c28d16234cce56d",
+      "key": "decision:docs/evidence/WO-353/decisions.md#wo-353-d015",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "2bcbe81bccb575996e36336959b5eac0e8adfbd647f8d603ddf90687f4ab5320",
+          "ref": "docs/evidence/WO-353/decisions.md#wo-353-d015",
+          "title": "WO-353-D015: A session on another hook host gets the advice the hook gives Claude Code for a publication helper it does not admit: that the command did not run as written, and the bare command, or…",
+          "summary": "{ \"id\": \"WO-353-D015\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the advice that a Copilot CLI session no longer gets for a publish or a dispatched release close hidden in a pipe. The order removes the near-miss advisory for a publish, and only Claude Code receives the answer that replaces it.\", \"evidence\": [ \"docs/evidence/WO-353/altered-publication-advice.mjs, with COPILOT_PROJECT_DIR set to the fixture root: node scripts/worktree.mjs publish WO-999 | tail -20 and the dispatched release.mjs close WO-999 --publish | cat each returned no decision and no advice. In a Claude Code session the piped publish was admitted as the bare command, and the",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-42aa2998fd5893f5",
+      "key": "decision:docs/evidence/WO-353/decisions.md#wo-353-d017",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "5a81dc6b4613acfa4d2f39b99e3ffb209bef2381e12a9d25d6d9deb6b0d87672",
+          "ref": "docs/evidence/WO-353/decisions.md#wo-353-d017--the-handoff-the-verification-and-14-decisions-of-this-order-depart-from-their-forms",
+          "title": "WO-353-D017: Until WO-356 renders them, the executor's and the verifier's role texts name product 15 as the form of a handoff, a verification and a decision.",
+          "summary": "{ \"id\": \"WO-353-D017\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: final review\", \"kind\": \"finding\", \"decision\": \"FINAL-001 boards that this order's handoff, verification and decisions D001 to D015 were written outside the forms of product 15, and rewrites none of them.\", \"because\": \"A record is never rewritten, no criterion of this order names a form, and WO-356 is filed to render these documents from their records.\", \"evidence\": [ \"docs/evidence/WO-353/README.md opens with # WO-353 implementation handoff and holds the parts Checks and limits and Review, where the handoff form has 8 parts from its first line to Process cost.\", \"docs/verifications/WO-353/VER-001.md opens with # WO-353 verific",
           "missing": false
         }
       ],

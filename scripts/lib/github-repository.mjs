@@ -482,6 +482,36 @@ export function parsePullRequestUrl(stdout, forge) {
     return null;
   return Number(url[4]);
 }
+/** An open pull request for this exact repository, head, branch and base. */
+export function publishedPullRequest(root, forge, branch, commit, base) {
+  const found = executeGh(root, [
+    "pr",
+    "view",
+    branch,
+    "--repo",
+    forge.selector,
+    "--json",
+    "url,state,headRefOid,headRefName,baseRefName",
+  ]);
+  let observed = null;
+  try {
+    if (found.status === 0) observed = JSON.parse(found.stdout);
+  } catch {
+    /* An unreadable answer adopts nothing. */
+  }
+  if (
+    observed?.state === "OPEN" &&
+    observed.headRefOid === commit &&
+    observed.headRefName === branch &&
+    observed.baseRefName === base &&
+    parsePullRequestUrl(String(observed.url), {
+      identity: forge.selector.toLowerCase(),
+    }) !== null
+  ) {
+    return observed.url;
+  }
+  return null;
+}
 /** The repository's GitHub Release for `tag`: current when one exists with
  * this title and body, created otherwise, refused when it differs. A Release
  * published under an earlier title or body shape stays current through

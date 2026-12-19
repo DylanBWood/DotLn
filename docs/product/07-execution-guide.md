@@ -668,23 +668,19 @@ external-effect authority. A passing final reviewer may commit the reviewed
 state, push only its work-order branch, and open the mergeable PR; it may never
 merge it. For a registered-target order the reviewer commits the reviewed
 target change on its `wo-NNN` branch before recording the passing result,
-commits the instance records on the order branch, then records the order's
-records in the target's documentation root as one records-only commit after
-it, and may push that commit to one conventional
-branch on the target's origin and open its pull request with `worktree publish
-WO-NNN --target-worktree` under an admitted operator grant, spelled
-`node scripts/worktree.mjs publish WO-NNN --target-worktree …` from the
-launchpad root (since v0.87.0 the hook admits only that spelling and
-withholds the `npm run worktree -- publish` form with an advisory naming
-it, WO-218 D062); it never merges either. An instance order may name an actor and the phrase for the opt-in
-`--draft` form at `verified`, which pushes the target worktree's working tree
-to that branch under a draft pull request the closed-phase publish reuses;
-core declares no draft step and no actor (WO-221). Its Change table describes
+commits the instance records on the order branch and, where the registration
+keeps records in the target, files one records-only commit there. Under the
+operator grant the reviewer may publish that head to a conventional branch
+on the target's origin and open its pull request. The operator merges both.
+
+An instance can authorize a draft at `verified` and name its actor. The
+same command then uses `draft-body.md` under the order's evidence and
+publishes the working tree. Core assigns no draft step. The Change table describes
 the subject against its merge base with the target's base branch fetched at
 publish, retaining the activation base when it is not an ancestor of that
 merge base and naming it beside the described base when the two differ.
-Release close of a target
-order fetches the target's base branch and
+
+Release close of a target order fetches the target's base branch and
 fast-forwards the clone's base branch before it judges containment. Release
 close may create and push only the validated annotated tag, create the
 matching GitHub Release as a projection of that tag's reviewed human layer, and
@@ -695,19 +691,23 @@ branch or repository, publish packages/binaries, or change repository settings. 
 authority and explicitly supplies the release-close phrase before tag and
 Release publication.
 
-After recording a passing final review and committing the reviewed state, the
-reviewer uses the durable publication mechanism below with a committed,
-contained PR body file. The kit writes this command one way wherever it is
-run in the launchpad checkout, in the reviewer's root, in the line a passing
-final review prints and in the route's `awaiting-publish` stop: the node
-spelling, which the emitted allow rule admits. A target order's reviewer works
-in the target worktree and is printed the launchpad's script under its
-absolute path instead
-([decision](../evidence/WO-343/decisions.md#wo-343-d002--the-publish-run-in-the-launchpad-checkout-is-written-in-the-node-spelling "Core evidence")):
+Put the launchpad pull request in `PR.md` beside the final review. For a
+target change put its own request in `TARGET-PR.md` there. Open each
+body with the title as a level-one heading. After recording a passing
+final review and committing the reviewed state, run the printed line.
 
 ```bash
-node scripts/worktree.mjs publish WO-NNN --title '<reviewed title>' --body-file <contained-reviewed-body-path>
+node scripts/worktree.mjs publish WO-NNN
 ```
+
+The reviewer and the drive use this spelling in the launchpad. Inside the
+target checkout the command uses the launchpad script's absolute path,
+with no environment prefix. The host decides there. Run the same line
+again for the records after publishing the target. The log must show the
+reviewed head (including a filed records commit where due) before the
+records become next. An open request for the published order head ends
+the sequence. The explicit flags on earlier orders still work.
+[Publication decisions](../evidence/WO-353/decisions.md#wo-353-d003 "Core evidence")
 
 The helper first runs the release-surface preflight and validates the committed
 five-section `RELEASE-NOTES.md` beside the final-review report. The current
@@ -2348,28 +2348,33 @@ details the result and provenance contracts.
 
 After the refutation receipt is filed with its holds answered and
 `npm run test:docs` is green, a planning or ideation pass on a planning branch
-pushes that branch and opens its `:memo:` pull request with `node
-scripts/refute-plan.mjs publish --title <title> --body-file <path>` (`npm run plan
--- publish` takes the same flags). The emitted `.claude/settings.json` allows
-three publish helpers by their node spelling, that one,
+writes `docs/control/local/plan/pr-body.md` with the title in the opening
+level-one heading and runs `node scripts/refute-plan.mjs publish` to push
+the branch and open its `:memo:` pull request.
+
+The emitted `.claude/settings.json` allows three publish helpers by their
+node spelling. They are the planning command above,
 `node scripts/launchpad.mjs update --publish` and
-`node scripts/worktree.mjs publish`, and nothing else, so that Claude Code
-resolves them before its auto-mode classifier
+`node scripts/worktree.mjs publish`. Unless `autoMode.classifyAllShell`
+is set, Claude Code resolves these rules before its auto-mode classifier
 ([decision](../evidence/WO-246/decisions.md#wo-246-d010--the-operator-authorizes-the-two-allow-rules);
 the third rule is WO-257's, authorized as the first two were,
 [D022](../evidence/WO-257/decisions.md#wo-257-d022--step-17-the-target-publish-helpers-allow-rule-and-the-new-session-line),
 and it also admits the publish of an order's reviewed branch, which the
 reviewer's root names in that spelling,
 [decision](../evidence/WO-343/decisions.md#wo-343-d002--the-publish-run-in-the-launchpad-checkout-is-written-in-the-node-spelling "Core evidence")).
-The helper admits a `planning/<date>-<slug>` branch
+
+The planning helper admits a `planning/<date>-<slug>` branch
 with a clean tree and its planning document committed. As the target publish does,
 it lints the title and body, refuses AI attribution, proves gh and its login for
 the repository `origin`'s push URL names, pushes from a host-created lane and
 opens the pull request with `--repo`; a failed create is followed by a lookup that
 adopts the open pull request whose head, branch and base match, so a retry repeats
 no push and opens no second one ([decision](../evidence/WO-246/decisions.md#wo-246-d004--one-helper-with-two-doors-linted-as-the-launchpads-own-text)).
+
 `node scripts/launchpad.mjs update --publish` is the same helper for an instance's
-update branch. The dispatch phrase is
+update branch. It takes the body and heading from
+`docs/control/local/plan/update-body.md`. The dispatch phrase is
 the operator's authorization for those two effects; the pass never merges.
 A target-scoped pass publishes its product and planning files with `plan
 target-publish` under the registered profile and operator grant, then records
@@ -3798,21 +3803,30 @@ criteria and declared references, omitting unmappable evidence with a count.
 The outward lint rejects runtime evidence identifiers in branches, commit
 messages, titles, bodies and replies; event payload references remain intact.
 
-For a session order, `worktree publish WO-NNN --target-worktree --branch
-<type>/<slug> --title <title> --body-file <path>` reads a committed contained
-regular body file from the clean order launchpad. Both session forms use
-the same publication base: the subject's merge
-base with the fetched target base branch when it descends from the activation
-base, otherwise the activation base; the Change table, existing-path exemptions
-and no-change check use that described base, and the closing sentence also
-names the activation base when different, without rebinding any record.
-Its opt-in `--draft` form
-is legal at `verified` with a passing verification: it reads the body's
-working bytes, writes a commit object from the target worktree's working tree
-through a temporary index (HEAD and the index unchanged), pushes it to the
-declared branch from the isolated lane, opens a draft pull request and records
-`DraftPrepared` before remote effects, then `PullRequestOpened` with `draft`,
-`branch` and `headSha`. Retries reuse a prepared commit while its tree, parent
+For a session order, `node scripts/worktree.mjs publish WO-NNN` reads
+the committed contained `TARGET-PR.md` from the clean order launchpad.
+It takes the branch from the draft record. Without one, the kind follows
+the title's gitmoji (`:sparkles:` gives `feat`, `:bug:` gives `fix`,
+an unmapped symbol gives `chore`) and the slug comes from the order
+filename after its number. A conventional heading without a symbol keeps
+its type. A refusal over review terms ends with the full
+command including its digest. Read the matches before running that line.
+
+Draft and reviewed publications use the subject's merge base with the
+fetched target base branch when that merge base descends from the activation
+base. Otherwise they use the activation base. The Change table, existing-path
+exemptions and no-change check use that described base. The closing sentence
+also names the activation base when different, without rebinding any record.
+
+At `verified` with a passing verification, an authorized draft uses
+`draft-body.md` in the order's evidence. The explicit `--draft` form still
+works. The helper reads the body's working bytes and uses a temporary
+index to commit the target's working tree without changing HEAD or the
+worktree's index. It records `DraftPrepared` before remote effects, pushes
+from the isolated lane to the selected branch, opens a draft pull request
+and records `PullRequestOpened` with `draft`, `branch` and `headSha`.
+
+Retries reuse a prepared commit while its tree, parent
 and title match. A failed PR edit may retry with a corrected title against any
 recorded preparation or pull-request head for the same order, repository and
 branch. An unexpected remote head refuses with commands to preserve that head
@@ -3821,13 +3835,16 @@ never created its branch may create it under an empty lease. Ignored and intake 
 those paths, refuse. A draft at `active`
 or `ready-to-verify` refuses naming the phase, a second draft at the same tree
 reports already published, and one at a new tree updates the same pull
-request. The closed-phase publish of the same order reuses that branch and
+request.
+
+The closed-phase publish of the same order reuses that branch and
 pull request: it pushes the reviewed commit with `--force-with-lease` against
 the recorded draft head, updates the title and body, marks the pull request
 ready and records the reuse; another `--branch` refuses. One pull request per
 order; core names no draft step and no actor, the instance's order does
-(WO-221). Trust for these commands comes from the registration and the kit:
-the emitted hook admits only the node spelling of the controlled publish helper
+(WO-221).
+
+The emitted hook admits only the node spelling of the controlled publish helper
 in main at the phases the lifecycle makes it legal, under main's committed
 registration, authority profile, operator grant and clone map, with host deny
 rules still applying. The helper's tracked source files in main are compared
@@ -3836,11 +3853,25 @@ with the command for main's copy. The comparison with both checkouts projects
 the configured roots and the selected registration's `baseBranch`,
 `authorityProfile` and `release`; gate commands and other operational fields
 may differ. A differing publication field is named, while the grants file
-still requires byte equality with main's committed file. A recognizable
-node publish or release-close helper hidden by a pipe, redirect or prefix
-gets a `registeredTargetAdmission` row with `kind: "near-miss"` and its
-`syntax`, plus an advisory to run the plain spelling; it gets no permission
-decision. Raw Git, gh and npm receive no automatic
+still requires byte equality with main's committed file.
+
+Claude's PreToolUse hook checks the bare helper
+before returning a changed Bash input. A target publish and a release
+close retain their admissions. A launchpad order must be the dispatched
+order with a passing final review. A pass or update must be on its own
+branch. A typed correction prevents substitution.
+
+For a single admitted helper the hook can drop output redirects, a
+redundant `cd` and output sent to or followed by `echo`, `cat`, `head`,
+`tail` or `cut`. Its `allow` returns the original input with only the
+command changed, keeps flags and describes what it dropped. Other work
+stays in place with advice to run the plain helper. Host deny and ask
+rules still apply. Other PreToolUse hooks see the original. Auto mode can
+still decline. With `autoMode.classifyAllShell` the outcome is unknown.
+Codex has no tool-call hook. On a decline, report the host's words and the
+command and continue independent work.
+
+Raw Git, gh and npm receive no automatic
 registered-target admission; `worktree start` prints launchpad-based sessions
 for Codex (`codex --add-dir <target>`), Copilot (`copilot --allow-tool …`)
 and Claude Code (`claude`, then `resume: next`). Claude's executor-only
@@ -3850,27 +3881,35 @@ only the registered target under the row's physical launchpad binding.
 Copilot reuses the same hook; host deny and ask rules still apply. The
 `Next (run manually)` block starts Codex from the launchpad and adds the
 target, consistently with these host lines; a session started inside the
-target uses the separate worker bundle. A registration's `hostRules: "literal"` writes that
+target uses the separate worker bundle.
+
+A registration's `hostRules: "literal"` writes that
 order's exact rules to the main checkout's untracked local settings and
 `.codex/rules/dotln-WO-NNN.rules` until the close removes them, `harness check`
-naming a stale one. The hook journals each admission it carries as a
+naming a stale one.
+
+The hook journals each admission it carries as a
 `registeredTargetAdmission` row (the order, the registration and the
 command's kind) and each withholding as an `advisory` row in the session's
 host observation log, `docs/control/local/harness/<session digest>.jsonl`
 under the launchpad root (the digest is the SHA-256 of the session id),
 which a session reads as a file; a host denial after the hook's allow is
 journaled as a `HostPermissionDenied` row, and a prompt the operator
-answers leaves no row (the 2026-10-19 fork-requests pass §6). A session that
-ran the npm spelling reads, at v0.85.0, the ordinary PreToolUse row with
+answers leaves no row (the 2026-10-19 fork-requests pass §6).
+
+A session that ran the npm spelling reads, at v0.85.0, the ordinary PreToolUse row with
 `effect: "lifecycle.run"` and `allowed: true` and no
 `registeredTargetAdmission` row, which is what the operator's instance
 observed for its WO-005 draft on 2026-10-20; since v0.87.0 it reads an
-`advisory` row naming the node spelling (the 2026-10-20 fork-answers pass §4). Claude ownership is held in an ignored per-order sidecar
+`advisory` row naming the node spelling (the 2026-10-20 fork-answers pass §4).
+
+Claude ownership is held in an ignored per-order sidecar
 under the configured control root's `local/host-rules/`, preserving rules the
 operator already held; JSON settings contain no comment markers and Codex's
 TOML configuration contains no prefix-rule table. A `host-rules --rewrite`
 requires the committed literal opt-in and matching target registration before
 changing any rules; `--remove` remains available after opt-out for recovery.
+
 Settings and sidecars are checked before start or close mutations. The Codex
 file hash and path are owned by that sidecar and its exact ignore line is
 removed at teardown. Rewrite removes retired owned prefixes; removal journals
@@ -3879,22 +3918,28 @@ a retry removes one owned occurrence and preserves duplicates. Intervening
 allow-list edits refuse for inspection, and an incomplete removal must finish
 before a rewrite. A removed and identically re-added
 sole operator rule is unobservable and remains an ownership limitation.
-Its latest passing final
-review must bind `targetSubject` and `targetGate`, and `TargetRecordsCommitted`
-must bind the target's current clean HEAD as a records-only child of the
-reviewed commit. It validates installed bundle ownership before reading its
+
+The latest passing final review must bind `targetSubject` and `targetGate`.
+When records are filed in the target, `TargetRecordsCommitted` must bind
+the target's clean HEAD as a records-only child of the reviewed commit.
+When records stay in the instance, the reviewed commit itself must be
+the target's clean HEAD.
+
+The publisher validates installed bundle ownership before reading its
 file list; a missing or drifted manifest cannot erase that ownership. It
 rechecks each recorded blob, path and mode, refuses bundle files and a reviewed base with no change, screens every pushed commit and the
 final body, and requires both effects in the registered profile and an
 operator grant for that repository. Session publication reads both from
 main's committed configuration and registry, requiring the working files to
-match those blobs; the publishing branch cannot authorize itself. It uses the same isolated push lane and
+match those blobs. The publishing branch cannot authorize itself.
+
+The publisher uses the same isolated push lane and
 forge identity check as the episode route. The body appends the change and
 target check results, never command text or runtime identifiers. The main
 checkout's ignored control-local `target-publications/WO-NNN` log records
-`PullRequestOpened`; a rerun reports the same commit's publication without
-pushing. No launchpad branch moves. Publish the launchpad's records branch
-separately with the self form: it carries the control segment and record
+`PullRequestOpened`. An explicit target retry reports that same commit's
+publication without pushing. Run the finished command again to publish
+the launchpad's records branch. It carries the control segment and record
 links, refuses re-added moved reports, and proves equal code identities at
 HEAD and its merge base with `origin/main` in place of a reviewer product gate.
 A changed code identity still requires that reviewed gate.
