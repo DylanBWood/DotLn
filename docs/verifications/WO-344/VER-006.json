@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-344",
+  "id": "VER-006",
+  "verdict": "pass",
+  "subject": {
+    "tree": "b71879dbfab72b560febc1565c6adf4782609aa7",
+    "codeIdentity": "2e218b7311e846bb1b975686c87c07a4d2da931d9a8637d700e382b449b2ff82"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.352",
+    "model": "claude-opus-5-5",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 105628,
+    "handoff": 19217785,
+    "source": "claude-transcript-message-usage"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "node scripts/harness.mjs bounded -- node --test --test-name-pattern '^(held prompt |WO-344 )' scripts/test-harness.mjs passed 144 of 144 cases at this tree, including held prompt 1.1 to 1.13, the 13 listed rows of criterion 1.",
+        "Each kept reproduction passed under node scripts/harness.mjs bounded at this tree: controlled-resume.mjs 12 of 12 (VER-005 F1, which failed 4 of 12 at c708be930608), held-message-counterexamples.mjs 12 of 12 (VER-001 F1 and F2), delivered-prompt-handed-over.mjs 2 of 2 (VER-002 F1), repeat-after-interrupt.mjs 8 of 8 (VER-003 F1) and observer-stops-before-hand-over.mjs 9 of 9 (FINAL-001 F1).",
+        "In controlled-resume.mjs every case recorded a reset and the first call gave 1 receipt for a new question and 0 for a delivered repeat, under analysis and operator override with the runtime absent at resume.",
+        "The complete npm test -- --review row at code identity 2e218b7311e8, recorded at 2026-12-18T20:30:01.637Z with exit 0, ran harness-fixtures among 44 required suites, with none stale or unrun.",
+        "The repair adds a catch to the controlled session path in packages/compiler/src/harness.ts that appends {recordedAt, event, turnReset} on startup, resume and clear when the runtime cannot load. .claude/hooks/session.mjs:195-212 carries it, and with snapshot paths and pins normalized the other 11 generated hooks match checkpoint 25 byte for byte.",
+        "The fallback writes the journal the runtime reads. dispatchJournalDirectory is docs/control/local/harness and a session start's key is the SHA-256 of its session id (packages/skeleton/src/harness-host.ts:960-984). The reader ends the turn on turnReset and takes recordedAt as the boundary (2070, 2267). Target worktree bundles emit no session or tool-end hook."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "held prompt 2.1 to 2.9 passed in the same focused run of 144 cases at this tree.",
+        "packages/skeleton/src/harness-host.ts, OPERATOR_ANSWER_CONTEXT at packages/compiler/src/harness.ts:191-192 and the generated roles are unchanged between checkpoint 25 and this tree, so VER-005's evidence carries. The complete review row at this code identity covers harness-fixtures."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "held prompt 3.1 digest and held prompt 3.2 no prose passed in the same focused run at this tree.",
+        "The repair's new journal row, at .claude/hooks/session.mjs:210, holds recordedAt, event and turnReset only, with no message text."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "node scripts/harness.mjs bounded -- node --test --test-name-pattern '^the kit guide explains when a queued message reaches the session$' scripts/test-docs-check.mjs passed 1 of 1.",
+        "docs/KIT.md holds no occurrence of waits longest, and in its section An operator's question (line 3267), line 3317 names the hand-over at the end of the first tool call.",
+        "This verification runs npm run test:docs on the exact candidate tree after writing its report and this record, and the completion consumes that row."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md, in its section on an operator's question, and docs/product/07-execution-guide.md:5448-5456 describe the reset on startup, resume and clear and the direct journal write under a recovery control without a runtime, each citing WO-344-D060.",
+        "docs/evidence/WO-344/decisions.md holds D059 to D063, and docs/lineage/decisions-index.md holds exactly one row for each of the 63 decisions D001 to D063.",
+        "docs/evidence/WO-344/README.md keeps the Read before upgrading note and the recorded sessions' rows. held prompt 2.8 and 2.9 show that every generated role carries the changed sentence."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "The structural row at code identity 2e218b7311e8 passed at 2026-12-18T20:29:58.977Z with exit 0.",
+        "The complete npm test -- --review row at the same identity passed at 2026-12-18T20:30:01.637Z with exit 0. It ran 44 required suites with none unrun or stale, including harness-fixtures, skeleton and codex-continuation.",
+        "npm run format:check passed under the bounded wrapper. git diff --check passed for unstaged and staged changes and for the tracked tree against main 66bb35569.",
+        "npm run test:docs runs after this record on the exact candidate tree, and the completion consumes that row."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [],
+  "unread": [
+    "No live Claude Code session ran on this build. The recorded sessions ran 2.1.347 on an earlier build, so how often a resume under recovery meets a missing runtime is unknown.",
+    "Private host transcripts and journals beyond the filed observations were not read.",
+    "The 37 generated surfaces were not read line by line. The hooks were compared after normalizing pins, and the rest rests on node scripts/harness.mjs check.",
+    "Review rounds of earlier executions and repairs were not reread. Only round 3 of repair 7 was read.",
+    "host-shape-delivery-ids.mjs, VER-004's follow-up, was not rerun because the reader it tests is unchanged since VER-005."
+  ],
+  "report": "docs/verifications/WO-344/VER-006.md"
+}

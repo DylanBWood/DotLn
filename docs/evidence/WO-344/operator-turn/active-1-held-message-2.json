@@ -1,0 +1,58 @@
+{
+  "dispatch": {
+    "workOrder": "WO-344",
+    "phase": "active",
+    "ordinal": 1
+  },
+  "beganMs": 1797308393134,
+  "subject": {
+    "head": "b90d6a3e80f7b1e0aa3eb5787fea6622ebfc5579",
+    "tree": "447cd3ea54f74bbedebbc170d3b4c985049f0477",
+    "codeIdentity": "ca0421349abbe6f80ed15413f2dab79e8dd329dad452ab11ac39ac400e96dd2b"
+  },
+  "selection": {
+    "model": "claude-opus-5-5",
+    "effort": "xhigh"
+  },
+  "recorder": "b90aefd864094b589c17f0e2bf41a0e4f4ecddf569d6d03d52ee7ecde67efc38",
+  "rowDescriptions": {
+    "1": "the recorder typed during a model request after the first tool result"
+  },
+  "elapsedMs": 3635,
+  "tokens": null,
+  "failure": "The previous recorder ended before filing this attempt.",
+  "recording": {
+    "scenario": "held-message",
+    "route": "terminal",
+    "captureComplete": false,
+    "started": false,
+    "host": {
+      "name": "claude-code",
+      "version": null,
+      "model": null,
+      "effort": null
+    },
+    "queue": null,
+    "operatorMessages": [],
+    "journaledMessages": [],
+    "modelRequests": [],
+    "sessionBlocks": [],
+    "turnEnds": [],
+    "notices": [],
+    "fileSeen": {
+      "first": null,
+      "second": null
+    },
+    "endedAt": null
+  },
+  "result": {
+    "scenario": "held-message",
+    "route": "terminal",
+    "started": false,
+    "judged": false,
+    "rows": {
+      "1": "not judged"
+    },
+    "judgments": {}
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-344",
+  "id": "VER-004",
+  "verdict": "pass",
+  "subject": {
+    "tree": "1fcf5567c4b0f42dec4278180f272177fbfd7d9f",
+    "codeIdentity": "3d5b726b9e55956985dc318b28d55dfb3ca262f3df1449a52197664ef67bddb2"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.348",
+    "model": "claude-opus-5-5",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 4347207,
+    "handoff": 38898987,
+    "source": "claude-transcript-message-usage in dispatch scope; entry cutoff 2026-12-16T19:40:03.212Z, handoff observed 2026-12-16T20:18:22.094Z, before the document gate and filing"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The kept reproductions of the blocking findings of VER-001, VER-002 and VER-003 pass 22 of 22 at code identity 3d5b726b9e55956985dc318b28d55dfb3ca262f3df1449a52197664ef67bddb2.",
+        "docs/evidence/WO-344/host-shape-sweep.mjs drove 360 seeded scenarios, seeds 2 to 7, through the emitted hooks in Claude Code's row shapes: 1,835 typed messages over 1,610 calls, with no difference from the criterion.",
+        "The kept sweep reproduced the scratch batches of seed 2 and seed 5 event for event.",
+        "The complete npm test -- --review row of 2026-12-16T18:24:43Z at this code identity passed all three harness-fixtures shards, which run the criterion's cases of scripts/test-harness.mjs.",
+        "The delivery-ID match the repair added never engages on Claude Code's transcripts; pairing by queue order gave the expected result in every delivery order those transcripts record (F1, D039)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "Its cases passed in the complete review row at this code identity.",
+        "All 14 generated role files hold both one sentence under 200 characters and one short paragraph in the sentence that begins After any message of theirs.",
+        "Between checkpoints 13 and 17 the repair changed no role file and no line of packages/skeleton/src/harness-host.ts holding the block's wording or the answer lengths."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Both cases passed in the complete review row at this code identity.",
+        "In each of the 360 sweep scenarios the journal's hand-over rows held each message's digest and journal time, and the journal held no message text."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The operator-question section of docs/KIT.md holds no waits longest and says that at the end of the first tool call after the prompt hook records the message, DotLn hands the queued message to the session.",
+        "The guide case in scripts/test-docs-check.mjs runs in npm run test:docs, which this verification runs once on the final tree."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The guide, product 07, the generated roles and the upgrade note carry the change.",
+        "After npm run meta the decisions index lists WO-344-D001 to WO-344-D039 once each.",
+        "D039 records the product 07 sentence on delivery IDs for correction, with its reproduction and reopening condition."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "The complete npm test -- --review row of 2026-12-16T18:24:43Z at this code identity passed its 44 required suites with 121 fresh tasks, none failed or unrun, including harness-fixtures, skeleton and codex-continuation.",
+        "The executor's document row of 2026-12-16T18:28:16Z passed; this verification runs npm run test:docs once on the final tree, and the completion consumes that row.",
+        "npm run format:check and git diff --check pass on the final tree."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "The delivery-ID match reads deliveryId from enqueue rows, which Claude Code never writes, so it never engages; eight suite cases and product 07 assume the host supplies it.",
+      "reproduction": "docs/evidence/WO-344/host-shape-delivery-ids.mjs"
+    }
+  ],
+  "unread": [
+    "The generated hook bundles, the harness manifest, the authority editions and the lockfile, line by line.",
+    "The reviews lane beyond the repair-4 round-3 combined report.",
+    "A live Claude Code session; host behavior rests on this machine's transcripts.",
+    "Parallel calls, a Stop the hook sends back, MCP results and permission denials in Claude Code's row shapes."
+  ],
+  "report": "docs/verifications/WO-344/VER-004.md"
+}

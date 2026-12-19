@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-344",
+  "id": "VER-003",
+  "verdict": "fail",
+  "subject": {
+    "tree": "6107545820853fc68bce75ffd5726360129bd0d6",
+    "codeIdentity": "75faca7525d8dca7013af6aaa9af6961fabed3e2d9ebadd9707beb8d499b909f"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.178.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 115066,
+    "handoff": 9111369,
+    "source": "codex-transcript-counter in dispatch scope at 2026-12-16T13:42:08.529Z and 2026-12-16T13:52:39.174Z, before filing and the document gate"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "unmet",
+      "evidence": [
+        "WO-344-D034 and docs/evidence/WO-344/repeat-after-interrupt.mjs show four failures and four passing controls. The opening consumes the new receipt when the repeat was enqueued before its prompt hook. Neither of two results contains the repeat, and a later question goes through alone.",
+        "Both earlier reproductions passed all 12 and 2 cases respectively. The 123 held-prompt and preceding-prompt tests passed with no skips, including all 13 filed examples."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "All nine instruction cases and the eight operator turn role tests passed. I checked both lengths in 14 generated role sentences and the absence of answer instructions when question-pathways is unequipped."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Both hand-over journal cases passed. The row uses the digest, prompt index and observation time. The text appears in the returned context and is absent from the journal."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The isolated kit guide case in scripts/test-docs-check.mjs passed. An operator's question names the hand-over at the first eligible call and removes the old longest-wait claim."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The write-backs in docs/KIT.md, product 07, the generated roles and the upgrade note describe hand-over and the later copy. The harness check covered 37 surfaces. After npm run meta the decisions index contains D001 through D034 once each."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "The standing npm test -- --review row of 2026-12-16T05:54:32.884Z at the recorded code identity covers npm test and all 44 selected checks. All 121 tasks passed including every Preflight suite. No task was displaced.",
+        "npm run format:check and git diff --check passed. The verification completion consumes the passing npm run test:docs row for the candidate including VER-003."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "After an interrupt, the hook loses a pending repeat of the queued opening's words when the host writes the repeat's enqueue before its prompt hook runs.",
+      "ground": { "criterion": "1" },
+      "reproduction": "docs/evidence/WO-344/repeat-after-interrupt.mjs"
+    }
+  ],
+  "unread": [
+    "Private host transcripts and a live session for this exact ordering. The evidence is a fixture combining recorded input forms.",
+    "Generated hook bundles and evidence editions line by line, and worker request logs. I used the generated-surface checks, recorded reductions and findings across the available review rounds."
+  ],
+  "report": "docs/verifications/WO-344/VER-003.md"
+}

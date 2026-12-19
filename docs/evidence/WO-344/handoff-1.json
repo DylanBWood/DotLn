@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "implementation",
+  "workOrderId": "WO-344",
+  "id": "handoff-1",
+  "verdict": "ready",
+  "subject": {
+    "tree": "581cc09ebd2829be42e9e2d6ce32b16b2946db05",
+    "codeIdentity": "3cc762e1b34baef126bfc180064551c96b1013334daeb797cacb0fe0159574ec"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.177.4",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 42503,
+    "handoff": 53469393,
+    "source": "codex-transcript-counter, dispatch scope, entry 2026-12-15T04:06:56.317Z and handoff 2026-12-15T06:34:12.427Z"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "All three harness-fixtures shards passed. The emitted observers in scripts/test-harness.mjs cover the thirteen rows, including failure diagnostics, held-message order, timing, exclusions, absence of a transcript and delivery by either native form. Foreground CLI binding still passes.",
+        "WO-344-D001 and D004 record the activation failures and planted controls. D008 through D011 cover counterexamples with overlapping calls, denial, interruptions, Stop and repeated words. The final 13-case group passed.",
+        "The terminal series and its two setup interruptions are in docs/evidence/WO-344/README.md. Each of three completed pre-review sessions received both copies at call 3 and answered once. The observations do not establish which copy caused the answer."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The nine reply cases, both hosts' generated roles and the prompt controls passed in harness-fixtures. The prompt and hand-over request one sentence under 200 characters during work. The opening keeps one short paragraph. The unequipped root retains the message and copy notice alone.",
+        "The generated router follows the existing removal behavior. D010 records the discrepancy in the design text. D004 records the negative controls."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "The journal digest and no-prose cases passed on emitted hooks. Replacing the digest with the synthetic message failed both assertions as recorded in D004. The matching code reads text from the host transcript."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The guide section passed the two assertions in scripts/test-docs-check.mjs in isolation and in docs-check-fixtures. D001 records the old claim and missing delivery sentence at activation. The new text describes the three sessions and measurement limits."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md, product 07, both sets of generated roles, the rule table and the handoff's Read before upgrading carry the revised guidance. The v1.16.0 release target is local. The release and pull request writers have the exact terminal rows in the handoff.",
+        "WO-344-D001 through D012 are in docs/evidence/WO-344/decisions.md and the refreshed decisions index. The generated evidence, console counts and publication checks passed. The first-turn scan at offset zero remains a measured cost limit."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "npm test -- --review recorded a complete npm test pass at 2026-12-15T06:25:38.435Z with 44 checks, 121 fresh tasks and zero failures. It covered harness-fixtures, skeleton and codex-continuation at this code identity.",
+        "The first document run failed the stale byte count recorded in D012. After regeneration npm run test:docs passed all 29 checks at 2026-12-15T06:33:09.555Z. The branch terms screen covered 88 files, with zero refused lines and zero context lines to read. git diff --check passed."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 19,
+    "fixed": 18,
+    "recorded": 1,
+    "rounds": 3,
+    "unreviewedLines": 27,
+    "reason": "Reports under docs/control/local/reviews/WO-344 count duplicate reports separately. Round 1 criteria, design, consistency and combined found 3, 4, 2 and 3, consolidated into seven judgments in D008. Round 2 found 1, 3, 0 and 2 respectively, retaining the first-turn scan cost note in D010. Round 3 combined found one, fixed in D011. The ladder ended there. The executor read the last nine source and 17 test lines and the complete run passed. The document gate judged the one regenerated table line in D012."
+  },
+  "report": "docs/evidence/WO-344/README.md"
+}

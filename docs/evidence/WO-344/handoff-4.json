@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-344",
+  "id": "handoff-4",
+  "verdict": "ready",
+  "subject": {
+    "tree": "ec951812606ebf2f12620873974a3d8a7a9713ef",
+    "codeIdentity": "3d5b726b9e55956985dc318b28d55dfb3ca262f3df1449a52197664ef67bddb2"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.178.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 59380,
+    "handoff": 33045166,
+    "source": "codex-transcript-counter in dispatch scope. Entry cutoff 2026-12-16T15:00:07.296Z and handoff cutoff 2026-12-16T18:28:47.158Z."
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "VER-003 F1 reproduced in four of eight cases. A queued opening had taken the later repeat's receipt. The repaired hook assigns a delivery to its own occurrence. It preserves the repeat's time and hands it over once, in order, at the first eligible result from this session, including a failed call.",
+        "An attachment with a delivery ID can arrive after a new repeat. It belongs to the matching enqueue. Without an ID the oldest eligible copy takes the delivery. A directly typed opening can cancel an earlier queue even when the words match. See WO-344-D036 and D037 in docs/evidence/WO-344/decisions.md.",
+        "Bounded runs of held-message-counterexamples.mjs, delivered-prompt-handed-over.mjs and repeat-after-interrupt.mjs in docs/evidence/WO-344 passed 12 of 12, 2 of 2 and 8 of 8 respectively. All 15 combined reviewer probes passed on replay. The 17 added cases in scripts/test-harness.mjs include typed openings without cursors and delayed attachments with distinct delivery IDs across Stop and interrupt.",
+        "All three harness fixture shards passed. They cover native delivery, call start time, order, the end of a turn, worker events, missing transcripts, shell diagnostics and CLI binding. D001 and D004 retain the baseline and planted controls. D025 records the historical row 10 annotation mismatch. The two-message order check passes here.",
+        "The original Claude Code 2.1.347 sessions are recorded in docs/evidence/WO-344/README.md and operator-turn/active-1-held-message-1.json through -5.json. Attempts 1 and 2 stopped in setup. Attempts 3, 4 and 5 each held the question at the check, handed it over at call 3, received the host copy with the same result and answered once. Those earlier sessions cannot establish a latency gain or which copy caused the answer. See D007."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The prompt and hand-over fixtures in scripts/test-harness.mjs pass with and without question-pathways. Equipped sessions get the single sentence under 200 characters and the reminder that a later copy needs no second answer. Unequipped sessions still receive the message without either instruction.",
+        "Generated role checks retain the short opening paragraph and the one-sentence instruction during work. D004 records the failures from replacing the reminder, ignoring the election or losing the opening rule."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-harness.mjs cases 3.1 and 3.2 check one hand-over row with the message digest and original observation time, and no message text in the journal. The hook uses delivery IDs only while matching the transcript. D004 records both planted failures."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-docs-check.mjs checks the operator question section of docs/KIT.md for the end-of-call hand-over and the absence of the obsolete wait claim. The guide also explains what happens if a turn ends without another call and when a repeated question is still waiting."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md and docs/product/07-execution-guide.md explain repeated questions, queued and typed openings and late deliveries. WO-344-D035 through D038 and the decisions index record the repair and the failed run. The earlier README preserves the upgrade notice and session rows for release.",
+        "npm run meta, npm run format, npm run sync and npm run publication:check passed. Both publication editions are current with 278 of 278 product headings indexed. The installed hook changes are recorded through authority edition 015. Local release preparation retained v1.16.0."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "The first complete run passed 43 checks and failed one. A disposable Git directory raised ENOTEMPTY during simulated publication. WO-344-D038 records the paired local fetch experiment, the failing child-process check and its passing rerun after disabling automatic maintenance only on fetches in disposable Git lanes.",
+        "npm test -- --review --keep-going passed all 44 checks in 1 h 22 min with 121 fresh tasks and none reused. This complete review run covers npm test, the harness fixture shards, skeleton, codex-continuation and the publication regression. The recorded code identity matches this handoff.",
+        "node scripts/terms.mjs branch screened 124 files. It reported zero refusals and zero context lines, so I read zero context lines.",
+        "npm run test:docs passed 29 of 29 checks in 0 h 3 min with all tasks fresh. Both gate rows were written on 2026-12-16 for the same code identity. git diff --check and git diff --check HEAD passed."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 1,
+    "fixed": 1,
+    "recorded": 0,
+    "rounds": 1,
+    "unreviewedLines": 254,
+    "reason": "One combined repair review is recorded at docs/control/local/reviews/WO-344/repair-4/round-3-combined.md. Worker model and effort readback were unavailable. I fixed its one finding and the typed opening case from the probe replay. Since reviewed tree c9a90d3910d3aeccf3861f58840e884afd9f4264 the hook and tests changed by 203 lines, and the failed gate's Git repair and regression changed by 51 more. I read those changes and checked them with focused cases and the fresh complete run. The repair procedure ends independent review after that one round."
+  }
+}

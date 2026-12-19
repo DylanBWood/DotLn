@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-344",
+  "id": "handoff-5",
+  "verdict": "ready",
+  "subject": {
+    "tree": "dbebba18bb309277b3a51a626da42cfbb49d7f11",
+    "codeIdentity": "c708be9306086188668eda6e29fe59357e14a9e6af517587c457fa92d8ddceb6"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.351",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "unknown": true,
+    "cause": "no-session"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The rule the repaired hook holds: every own call that ends hands a waiting message over once, whatever else about that call the hook cannot record. The hand-over is the last step of every path (WO-344-D042).",
+        "scripts/test-harness.mjs: FINAL-001's inputs pass, which are a Read of an image, a Read outside the worktree and a call below the root. So do the rows of the order's table, `held prompt 1.1` to `1.13`.",
+        "Inputs beyond its cases pass too: a missing before-tool snapshot, which FINAL-001 names and did not run, a notebook, another checkout, an unreadable session state, results that are lists or text, both recovery controls, rows half written, messages taken back, other openings and resumed sessions.",
+        "38 of the repair's 44 new cases fail on a build without their fix, and each of the other 6 fails under its own planted fault (WO-344-D047).",
+        "docs/evidence/WO-344/queue-shapes-sweep.mjs, seeds 41 to 50: 600 of 600 scenarios finish and none differs from the criterion. host-shape-sweep.mjs and overlapping-calls-sweep.mjs agree in 50 scenarios each. The edits after these runs changed comments and two test strings.",
+        "The filed reproductions show no counterexample: observer-stops-before-hand-over 9 cases, held-message-counterexamples 12, delivered-prompt-handed-over 2 and repeat-after-interrupt 8.",
+        "Limits: WO-344-D046 and WO-344-D055 name the calls that still leave a message to the next one."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-harness.mjs: `held prompt 2.1` to `2.9` pass, one for each row of the order's table.",
+        "Two new cases show that a root without `question-pathways` gets the text and no request for an answer while `analysis:` or `operator override:` is on."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-harness.mjs: `held prompt 3.1 digest` and `held prompt 3.2 no prose` pass, so the journal row holds the message's digest and none of its words."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-docs-check.mjs reads the section of docs/KIT.md on operator questions: it names the hand-over at a tool call's end and holds no `waits longest`. The case passes in npm run test:docs."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "docs/product/07-execution-guide.md and docs/KIT.md hold the rules for calls the hook cannot otherwise record, recovery controls, stale runtimes, messages taken back, half-written rows and resumed sessions.",
+        "docs/evidence/WO-344/decisions.md holds WO-344-D042 to WO-344-D057, and npm run meta refreshed docs/lineage/decisions-index.md."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "npm test -- --review at code identity c708be9306086188668eda6e29fe59357e14a9e6af517587c457fa92d8ddceb6: 44 passed, 0 failed, 121 fresh tasks, 1 h 11 min, recorded 2026-12-17T16:26:13.896Z.",
+        "npm run test:docs at the same code identity: exit 0, 29 fresh suites, 0 h 3 min, first recorded 2026-12-17T16:31:13.585Z.",
+        "git diff --check is clean. node scripts/terms.mjs branch screened 142 changed files and listed 0 lines, so 0 were read."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 3,
+    "fixed": 3,
+    "recorded": 0,
+    "rounds": 1,
+    "unreviewedLines": 679,
+    "reason": "One combined review is recorded at docs/control/local/reviews/WO-344/repair-6/round-3-combined.md. It read tree d577f5ea9abd488033d9028b9364ec4e6031fbb2, which an earlier stopped launch had pinned, and not the checkout it was launched on (WO-344-D053, WO-344-D057). Since that tree the hook and its tests changed by 679 lines: WO-344-D049 to D052, the fixes of the 3 findings and 2 more faults that the seeded sweep found. Two new evidence scripts of 637 lines, queue-shapes-sweep.mjs and queue-row-shapes.mjs, were not in it either. The executor read those changes and checked them with focused cases, planted faults, 600 seeded scenarios and the complete run. The repair procedure allows no second review."
+  },
+  "report": "docs/evidence/WO-344/handoff-5.md"
+}

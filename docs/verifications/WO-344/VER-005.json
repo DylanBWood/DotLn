@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-344",
+  "id": "VER-005",
+  "verdict": "fail",
+  "subject": {
+    "tree": "3f48c637019c52453ed329cd9ce9df1f1a713959",
+    "codeIdentity": "c708be9306086188668eda6e29fe59357e14a9e6af517587c457fa92d8ddceb6"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.179.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 120670,
+    "handoff": 11835169,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "unmet",
+      "evidence": [
+        "node scripts/harness.mjs bounded -- node docs/evidence/WO-344/controlled-resume.mjs exited 1 on the emitted hooks with 4 failures and 8 passing controls.",
+        "WO-344-D056 records Claude Code 2.1.351 leaving the enqueue in the transcript while dropping the queue on resume, and 51 starts without a runtime followed by calls with one.",
+        "The fixture crosses those conditions with each recovery control and restores the fixture runtime before the new turn's prompt and call.",
+        "With a new question the first call hands over both old and new observations, and with an attached repeat it logs the new time despite the delivery, contrary to criterion 1 row 5.",
+        "packages/compiler/src/harness.ts:1217-1228,1299-1305 and .claude/hooks/session.mjs:195,979 show why the controlled import failure skips the reset used at packages/skeleton/src/harness-host.ts:2267,2392.",
+        "WO-344-D058 requires a runtime-independent turn reset with the control response preserved and only undelivered current messages eligible.",
+        "The 13 listed rows pass within 182 focused tests, as do 10 decoder tests and 27 supporting checks covering CLI binding, roles, prompt guidance and recording.",
+        "Replaying held-message-counterexamples.mjs, delivered-prompt-handed-over.mjs, repeat-after-interrupt.mjs and observer-stops-before-hand-over.mjs passed 12, 2, 8 and 9 cases respectively.",
+        "host-shape-delivery-ids.mjs differs only on the 2 previously reported out-of-order cases, whose missing older attachment is outside the recorded host behavior in WO-344-D049."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "All 9 numbered cases passed, including the reply rule, the later copy notice, the opening paragraph in the generated role sentence and the prompt reminder.",
+        "All 14 installed role files carry both lengths and the recovery fixtures with question-pathways removed retain the text without requesting an answer."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Both digest and no-prose cases passed, and 8 extra cases split a multiline enqueue inside a UTF-8 character and checked the journal for text, receipt count and the digest and time of each hand-over."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The isolated guide case in scripts/test-docs-check.mjs passed on the current docs/KIT.md section, which describes delivery at the first eligible tool result and removes the superlative."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md and product 07 cover the repair, with the upgrade notice in docs/evidence/WO-344/README.md and the reopening conditions in D003 and D007.",
+        "The 3 completed recordings each show an answer once following both copies at call 3 on the earlier build, with 2 setup attempts excluded.",
+        "npm run meta indexed D001 through D058 once each and the harness check matched 37 generated surfaces."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "standingReviewRow confirmed the passing npm test -- --review row at this code identity from 2026-12-17T16:26:13.896Z, covering npm test, structural checks and all 3 Preflight suites.",
+        "The gate record shows 44 passing checks, 121 fresh tasks and no stale or unrun suites.",
+        "Both npm run format:check runs and git diff --check passed and the branch screen listed 0 lines for context review.",
+        "The repair's 29 document checks passed at 2026-12-17T16:36:43.183Z and the verification completion requires the npm run test:docs result for the new tree."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "A resume under analysis or operator override with the runtime unavailable loses the turn reset, so the next call can replay an abandoned question or an already delivered repeat.",
+      "ground": {
+        "criterion": "1"
+      },
+      "reproduction": "docs/evidence/WO-344/controlled-resume.mjs"
+    }
+  ],
+  "unread": [
+    "No new live Claude Code terminal combined recovery and a missing runtime on resume, so the frequency of F1 is unknown.",
+    "Private host transcripts were not examined beyond the filed observations and may contain additional delivery orders.",
+    "Generated bundles and authority editions were not read line by line, and worker request logs were outside the report review."
+  ],
+  "report": "docs/verifications/WO-344/VER-005.md"
+}

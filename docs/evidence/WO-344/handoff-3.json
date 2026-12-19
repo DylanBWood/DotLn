@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-344",
+  "id": "handoff-3",
+  "verdict": "ready",
+  "subject": {
+    "tree": "d43c9b729c42358cb5821e8eb20b8a8ad869f50f",
+    "codeIdentity": "75faca7525d8dca7013af6aaa9af6961fabed3e2d9ebadd9707beb8d499b909f"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.348",
+    "model": "claude-opus-5-5",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 2561586,
+    "handoff": 133015083,
+    "source": "claude-transcript-message-usage, dispatch scope, entry 2026-12-16T00:24:27.377Z and handoff 2026-12-16T05:59:32.143Z"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "VER-001's F2 and VER-002's finding are repaired with their classes. A queued message that opens a turn, alone, twice in the same words, after an interrupt, or journaled without a transcript cursor, leaves a question typed during that turn's first request to its first own call, and so does a question whose own receipt has no cursor. A repeat of the opening's words is handed over once, with its own time, at the first own call after its enqueue reaches the transcript. A typed opening takes only its own row. A receipt journaled without a transcript cursor is placed just past the last transcript row written by its journal time and passes over only the deliveries before that place. D026, D027, D029, D030 and D031 record the rules, the cases the reports did not quote, and the controls.",
+        "On the final build the held-prompt and preceding-prompt set passes 123 of 123; VER-001's reproduction prints cases 12, as the criterion says 12, counterexamples 0, and VER-002's cases 2, as the criterion says 2, counterexamples 0. Of twelve controls of 34 cases each, the unchanged build and the removal of the typed-opening branch fail none, as D030 explains, and each other planted rule fails only the cases it decides (D031's table).",
+        "The first re-cut pair, on Claude, returned criterion 1 only because its refuter could not read the planner's answer (D025). Pairs 2 to 6, on Codex, each returned criterion 1 on new cases, repaired in D026, D027, D029, D030 and D031; the combined review's two findings are repaired in D027 and D028. The seventh pair, on Codex, judged tree 4a383e4d, which holds D031: its planner found that criterion 1 stands, the recorder refused its first refuter's report for protected content with that judgment unseen, and a fresh refuter on the same planner answer admitted criterion 1, its one finding the row 10 note D025 records (D033).",
+        "The complete review run, npm test -- --review, passed at code identity 75faca75 after the integration with main: 121 fresh suites and none reused, among them the three harness-fixtures shards, skeleton and codex-continuation; exit 0 in 1 h 13 min, recorded 2026-12-16T05:54:32Z (gate 8ffce51a)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The nine reply cases are unchanged by this repair and pass in harness-fixtures in the complete review run at code identity 75faca75 (gate 8ffce51a)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "The hand-over row keeps the digest and no text; the cases pass in harness-fixtures in the complete review run at code identity 75faca75 (gate 8ffce51a). The repair adds no field to the journal."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md is unchanged by this repair and by the integration with main. Its guide case, the kit guide explains when a queued message reaches the session, passes in docs-check-fixtures in npm run test:docs on the candidate tree d43c9b72: 29 suites fresh, 0 failed, recorded 2026-12-16T05:58:35Z."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "Product 07's Host rows and Queued openings passages state the repaired rules and link this repair's decisions D024 and D026 to D031. The decisions index holds D001 to D033 after npm run meta. Sync regenerated the authority evidence and the publication check passed both editions.",
+        "Before the complete run, worktree integrate took in main's planning pass, base b90d6a3e to 2ae9131d, with no authored conflict; it regenerated the work-order index and the software-engineer contents page, which conflicted only as projections. D032 is its draft integration record, whose carried-forward claims are the final reviewer's to complete."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "npm test -- --review passed at code identity 75faca75 with all 121 suites run fresh (gate 8ffce51a, exit 0, 1 h 13 min), a complete row that covers npm test's structural and Preflight rows. git diff --check is clean, and completion runs it again.",
+        "npm run test:docs passed on the candidate tree d43c9b72 after the last write outside this order's evidence directory: 29 suites fresh, 0 failed, 0 h 3 min, recorded 2026-12-16T05:58:35Z. This record was written afterward, inside that directory."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 2,
+    "fixed": 2,
+    "recorded": 0,
+    "rounds": 1,
+    "unreviewedLines": 398,
+    "reason": "The combined review in repair-3/round-3-combined.md judged tree 354755f8 and was this repair's single review round; D028 records its two findings and their fixes. Since that tree, the hook changed by 79 added and 23 removed lines and the suite by 295 added and 1 removed, for the third re-cut pair's repair in D027, which also answers the combined review's first finding, D028's fix of its second, and the later pairs' repairs in D029, D030 and D031. The complete run judged them, and no reviewer ran after it."
+  }
+}
