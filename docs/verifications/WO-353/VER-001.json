@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-353",
+  "id": "VER-001",
+  "verdict": "pass",
+  "subject": {
+    "tree": "926246e9d92afff04c91cd91abf3e09172db36ad",
+    "codeIdentity": "7604d3d795def98c58f276e8eba2cc3400499bf5685f77855879b925b82a3a61"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.353",
+    "model": "claude-opus-5-5",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 223364,
+    "handoff": 42562901,
+    "source": "claude-transcript-message-usage, dispatch scope, entry cutoff 2026-12-19T05:43:37.846Z and handoff cutoff 2026-12-19T06:25:41.029Z"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "Rows 2 to 5: the five cases of scripts/test-target-worktree-publish.mjs (title rule, branch kinds, finished publication in derived, recorded and clean modes) pass, run bounded by the verifier.",
+        "Row 1: scripts/test-worktree.sh asserts the recorded gh pr create title :bug: A drive starts off main; read, not rerun, and covered by the complete review run at code identity 7604d3d7.",
+        "On this repository's orders, publishCommand gives kind order and docs/final-reviews/WO-34x/PR.md for WO-342, WO-343 and WO-344, and refuses WO-353 for want of a committed passing final review.",
+        "The title reader refuses a byte-order mark, an indented heading, a comment first, front matter, an empty body, # without a space and a setext heading; gitmoji shortcodes, Unicode and variation-selector forms map to the same branch types."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "Rows 1 and 2: scripts/test-plan-refutation.mjs 'WO-246 plan publish lints, pushes to origin's repository only…' passes, run bounded; the missing body's refusal names docs/control/local/plan/pr-body.md.",
+        "Row 3: scripts/test-launchpad-update.mjs 'WO-246 update --publish opens the update branch's pull request…' passes, run bounded.",
+        "The emitted rules Bash(node scripts/refute-plan.mjs publish *) and Bash(node scripts/launchpad.mjs update --publish *) also match the bare commands: a trailing space-star as the only wildcard matches the bare command (code.claude.com/docs/en/permissions, Wildcard patterns, read 2026-12-19)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Row 1: scripts/test-judgments.mjs 'a passing launchpad review prints one complete publication line' passes, run bounded; scripts/test-resume.sh asserts the whole line, read, not rerun.",
+        "Rows 2 to 5: the derived, recorded and clean finished-publication cases print the relative line in the launchpad and the launchpad's absolute scripts/worktree.mjs in the target's checkout, then run that line and the refusal's retry there; all pass.",
+        "Six scripts/test-target-worktree-start.mjs cases (target briefings, WO-210 both launchpad routes, WO-343 criterion 2 rows 5 to 8) pass, run bounded.",
+        "Row 6: the eight 'reviewed publication' cases of scripts/test-drive.mjs pass, run bounded."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-harness.mjs 'altered publication keeps the helper…', the WO-178 exact close helper admission and the WO-221 registered-target admission with three subtests pass, run bounded.",
+        "The emitted hook, probed by the verifier, returns the bare command with every other field kept for pipes to tail, head and cut, 2>/dev/null, >>, &>, ; echo, && echo \"exit $?\", cd . and cd to the root, printer chains and leading spaces, for the order, planning and update publishes.",
+        "Each admitted call journals publicationCommand updated and its additionalContext names what was removed; a dropped redirect's file is not written, the order's recorded known issue."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The eight rows are committed harness cases that pass in the same bounded run.",
+        "The verifier's probe gives no updatedInput for grep, less, sh, xargs, ; rm, a heredoc, a backquote, $HOME, &, a comment, a subshell, FOO=1, /usr/bin/tail, |&, ||, a newline, a second publish, an extra argument, env or export prefixes, ./scripts, process substitution, an input redirect, cd ~ and cd ;.",
+        "No updatedInput either for a session of another order, phase final-reviewing, the allow rule removed, a matching deny rule, a Copilot CLI session, an undated planning branch or an upper-case chore branch."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "Across the fourteen emitted roots no root holds 'then end the turn'; each reviewer root holds `node scripts/worktree.mjs publish <id>` once and the shared sentence once; each planner root holds `node scripts/refute-plan.mjs publish` once and the shared sentence once.",
+        "scripts/test-harness.mjs 'the fourteen role roots' passes, run bounded."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "Product 07, docs/KIT.md, docs/OPERATOR.md and docs/PLAYBOOK.md spell the finished commands, and product 07 describes the hook's answer in place of the near miss.",
+        "docs/evidence/WO-353/decisions.md holds D001 to D013, and the release's Read before upgrading copy is staged in D003; the verifier's D014 and D015 were added and npm run meta refreshed the decisions index and the follow-up registry."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "The complete review run of npm test passed at code identity 7604d3d7 with 47 required suites and none unrun, in 1 h 14 min; the review selection holds the product suites plus changed machinery, so it covers plain npm test, and the structural row passed there.",
+        "npm run test:docs ran once after the verifier's last document edit; its row binds the candidate tree that the completion checks.",
+        "git diff --check exited 0 with no output, and npm run format:check exited 0."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "WO-353-D014: for a redirect between the helper's own words the hook withholds the replacement, but its advice names the helper without the order.",
+      "reproduction": "docs/evidence/WO-353/altered-publication-advice.mjs"
+    },
+    {
+      "id": "F2",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "WO-353-D015: a Copilot CLI session's piped publish or dispatched release close gets no advice, where main's near-miss advisory told any harness to run the plain spelling.",
+      "reproduction": "docs/evidence/WO-353/altered-publication-advice.mjs"
+    }
+  ],
+  "unread": [
+    "scripts/test-worktree.sh, scripts/test-resume.sh and the whole suites were not rerun; they come from the executor's complete review run.",
+    "Auto mode and an instance's autoMode.classifyAllShell are unmeasured, as the order's known issues say.",
+    "Whether Copilot CLI runs a hook's updatedInput or shows its systemMessage is unobserved.",
+    "No live Claude Code session was started; the executor's host-session.md was read, not reproduced.",
+    "Hook admissions on the target route were not varied beyond the committed WO-221 subtests.",
+    "Generated outputs (emitted hooks and skills, docs/OPERATOR.md, console fixtures, the rule-table page) were judged through their checks and the criterion 6 count, not line by line.",
+    "The worker reports' findings and dispositions were read, not their full bodies.",
+    "A repeated --confirm-terms token was not tried."
+  ],
+  "report": "docs/verifications/WO-353/VER-001.md"
+}

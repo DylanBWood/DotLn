@@ -5,7 +5,7 @@
 ## Proposed order
 
 - [x] [WO-344] — A message the host holds reaches the session at its next tool call · **final-reviewed**
-- [ ] [WO-353] — A publish is one command the kit finishes, and an altered one runs as the kit wrote it · **queued**
+- [x] [WO-353] — A publish is one command the kit finishes, and an altered one runs as the kit wrote it · **final-reviewed**
 - [ ] [WO-354] — A pull request and its release notes are rendered from what the reviewer recorded · **queued**
 - [ ] [WO-355] — Code has one standard, and a check holds every changed line to it · **queued**
 - [ ] [WO-356] — The phase reports and the decisions are rendered from their records · **queued**
@@ -55,23 +55,6 @@ None.
 
 ## Open
 
-### WO-353
-
-[WO-353 — A publish is one command the kit finishes, and an altered one runs as the kit wrote it (version assigned at activation)](WO-353-a-publish-is-one-command-the-kit-finishes-and-an-altered-one-runs-as-the-kit-wrote-it.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-353-a-publish-is-one-command-the-kit-finishes-and-an-altered-one-runs-as-the-kit-wrote-it.md](WO-353-a-publish-is-one-command-the-kit-finishes-and-an-altered-one-runs-as-the-kit-wrote-it.md)
-
 ### WO-354
 
 [WO-354 — A pull request and its release notes are rendered from what the reviewer recorded (version assigned at activation)](WO-354-a-pull-request-and-its-release-notes-are-rendered-from-what-the-reviewer-recorded.md)
@@ -79,7 +62,7 @@ None.
 - State: draft.
 - Application target: unassigned.
 - Dependencies: conservative token view; does not block.
-- References: WO-353: not-control-closed.
+- References: WO-353: control-closed.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -147,7 +130,7 @@ None.
 - State: draft.
 - Application target: unassigned.
 - Dependencies: conservative token view; does not block.
-- References: WO-353: not-control-closed.
+- References: WO-353: control-closed.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
