@@ -19,7 +19,9 @@ import {
   readScenarioSeries,
   recoveredFixtureFiles,
   reduceOperatorRecording,
+  reduceScenarioRecording,
   scenarios as episodeScenarios,
+  starterTrustMenu,
   turnRequestAfter,
   typeOpening,
 } from "./operator-turn-episode.mjs";
@@ -20211,6 +20213,1916 @@ function openPromptFixture(t) {
   };
 }
 
+const heldText = "How many fixture rows remain?";
+const otherHeldText = "Also count the files.";
+
+// Drive the emitted hooks. In a live queue the prompt hook can see the
+// operator's words before the host appends the corresponding enqueue.
+function heldPromptFixture(t, { unequip = false } = {}) {
+  const f = openPromptFixture(t);
+  if (unequip) unequipAnswerRule(f.root);
+  f.open();
+  const queue = (text = heldText) => {
+    const prompt = f.submit(text).hookSpecificOutput?.additionalContext ?? "";
+    const receipt = wo178Rows(f.root).findLast(
+      (r) => r.typedEvent === "OperatorMessageObserved",
+    );
+    assert.equal(receipt.digest, sha256(text));
+    f.enqueue(text);
+    return { prompt, receipt };
+  };
+  let n = 0;
+  const start = ({
+    agent_id,
+    failed = false,
+    tool,
+    cwd = f.root,
+    advises = false,
+  } = {}) => {
+    const fields = {
+      cwd,
+      transcript_path: f.transcript,
+      tool_name: tool?.name ?? "Bash",
+      tool_input: tool?.input ?? {
+        command: failed ? "grep -rn pattern --include=*.nomatch ." : "true",
+      },
+      tool_use_id: "fixture-tool-" + ++n,
+      agent_id,
+    };
+    invoke(f.root, "write-observer", input(f.root, "PreToolUse", fields));
+    const event = failed ? "PostToolUseFailure" : "PostToolUse";
+    const payload = input(f.root, event, {
+      ...fields,
+      ...(failed
+        ? { error: "Exit code 1\nzsh:1: no matches found: --include=*.nomatch" }
+        : { tool_response: tool?.response ?? { stdout: "", stderr: "" } }),
+    });
+    const end = (environment) => {
+      const output = invoke(
+        f.root,
+        failed ? "failure-observer" : "read-observer",
+        payload,
+        false,
+        environment,
+      );
+      assert.equal(output.systemMessage, undefined);
+      assert.equal(
+        wo178Rows(f.root).at(-1).advisory !== undefined,
+        advises,
+        advises
+          ? "tool observation raised no advisory"
+          : "tool observation raised an advisory",
+      );
+      if (output.hookSpecificOutput)
+        assert.equal(output.hookSpecificOutput.hookEventName, event);
+      return output.hookSpecificOutput?.additionalContext ?? "";
+    };
+    return Object.assign(end, { payload });
+  };
+  return { ...f, queue, start, call: (options) => start(options)() };
+}
+
+function transcriptResult(f, id, is_error = false) {
+  f.append({
+    type: "user",
+    timestamp: new Date().toISOString(),
+    message: {
+      role: "user",
+      content: [
+        { type: "tool_result", tool_use_id: id, is_error, content: "" },
+      ],
+    },
+  });
+}
+
+for (const [name, check] of [
+  [
+    "1.1 text",
+    ({ context }) => assert.ok(context.includes(heldText), "missing held text"),
+  ],
+  [
+    "1.2 time",
+    ({ context, receipt }) =>
+      assert.ok(context.includes(receipt.recordedAt), "missing journal time"),
+  ],
+  [
+    "1.3 once",
+    ({ f }) =>
+      assert.equal(
+        f.call().includes(heldText),
+        false,
+        "second call repeated the message",
+      ),
+  ],
+  [
+    "2.1 answer",
+    ({ context }) =>
+      assert.match(context, /one sentence under 200 characters/u),
+  ],
+  [
+    "2.2 later copy",
+    ({ context }) => assert.match(context, /needs no second answer/u),
+  ],
+  [
+    "2.3 reminder",
+    ({ prompt }) => assert.match(prompt, /one sentence under 200 characters/u),
+  ],
+  [
+    "2.4 reminder length",
+    ({ prompt }) => assert.doesNotMatch(prompt, /one short paragraph/u),
+  ],
+  [
+    "2.5 unequipped text",
+    ({ context }) =>
+      assert.ok(context.includes(heldText), "unequipped root lost the message"),
+  ],
+  [
+    "2.6 unequipped length",
+    ({ context }) =>
+      assert.doesNotMatch(context, /one sentence under 200 characters/u),
+  ],
+  [
+    "2.7 unequipped later copy",
+    ({ context }) => assert.doesNotMatch(context, /needs no second answer/u),
+  ],
+  [
+    "3.1 digest",
+    ({ f, receipt }) => {
+      const sent = wo178Rows(f.root).filter(
+        (r) => r.typedEvent === "OperatorMessageHandedOver",
+      );
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0].digest, sha256(heldText));
+      assert.equal(sent[0].observedAt, receipt.recordedAt);
+    },
+  ],
+  [
+    "3.2 no prose",
+    ({ f }) =>
+      assert.equal(
+        readFileSync(f.journal, "utf8").includes(heldText),
+        false,
+        "journal retained message text",
+      ),
+  ],
+])
+  test("held prompt " + name, (t) => {
+    const f = heldPromptFixture(t, { unequip: /^2\.[567]/u.test(name) });
+    const { prompt, receipt } = f.queue();
+    check({ f, context: f.call(), prompt, receipt });
+  });
+
+for (const [name, arrange] of [
+  ["1.4 user delivery", (f) => f.user(heldText)],
+  [
+    "1.5 attachment delivery",
+    (f) =>
+      f.append({
+        type: "attachment",
+        attachment: {
+          type: "queued_command",
+          prompt: heldText,
+          commandMode: "prompt",
+        },
+      }),
+  ],
+  ["1.11 ended turn", (f) => f.stop()],
+  [
+    "1.13 missing transcript",
+    (f) => {
+      rmSync(f.transcript);
+      assert.equal(existsSync(f.transcript), false);
+    },
+  ],
+  ["unreadable delivery", (f) => appendFileSync(f.transcript, "{torn\n")],
+])
+  test("held prompt " + name, (t) => {
+    const f = heldPromptFixture(t);
+    f.queue();
+    arrange(f);
+    assert.equal(f.call().includes(heldText), false, "unexpected hand-over");
+  });
+
+test("held prompt 1.6 during call waits for the following call", (t) => {
+  const f = heldPromptFixture(t);
+  const end = f.start();
+  f.queue();
+  assert.equal(
+    end().includes(heldText),
+    false,
+    "handed over during the same call",
+  );
+  assert.ok(f.call().includes(heldText));
+});
+
+test("held prompt 1.7 worker result cannot claim the message", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  assert.equal(
+    f.call({ agent_id: "worker" }).includes(heldText),
+    false,
+    "worker saw the operator message",
+  );
+  assert.ok(f.call().includes(heldText));
+});
+
+test("held prompt goes to the first own start even when it finishes last", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const worker = f.start({ agent_id: "worker" });
+  const first = f.start({ failed: true });
+  f.queue(otherHeldText);
+  const later = f.call();
+  assert.ok(later.includes(otherHeldText));
+  assert.ok(!later.includes(heldText));
+  assert.equal(worker(), "");
+  const earlier = first();
+  assert.ok(earlier.includes(heldText));
+  assert.ok(!earlier.includes(otherHeldText));
+  assert.equal(first().includes(heldText), false);
+});
+
+test("held prompt reaches a second call while the first is writing its own receipt", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const first = f.start();
+  f.queue(otherHeldText);
+  const later = f.start();
+  // Finish the second hook inside the first one's claim, before its append.
+  const preload = join(f.root, "interleave.mjs");
+  writeFileSync(
+    preload,
+    `import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
+import { execFileSync } from "node:child_process";
+const append = fs.appendFileSync;
+fs.appendFileSync = function (file, data, ...args) {
+  if (String(data).includes("OperatorMessageHandedOver")) {
+    const result = execFileSync(process.execPath, [".claude/hooks/read-observer.mjs"], {
+      input: process.env.LATER_RESULT, env: { ...process.env, NODE_OPTIONS: "" }
+    });
+    fs.writeFileSync("later.json", result);
+  }
+  return append(file, data, ...args);
+};
+syncBuiltinESMExports();
+`,
+  );
+  const earlier = first({
+    NODE_OPTIONS: `--import ${pathToFileURL(preload).href}`,
+    LATER_RESULT: JSON.stringify(later.payload),
+  });
+  const second =
+    JSON.parse(readFileSync(join(f.root, "later.json"), "utf8"))
+      .hookSpecificOutput?.additionalContext ?? "";
+  assert.ok(earlier.includes(heldText));
+  assert.ok(second.includes(otherHeldText));
+  assert.ok(!second.includes(heldText));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt survives a host denial with no tool result", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const { payload } = f.start();
+  invoke(
+    f.root,
+    "permission-denied",
+    input(f.root, "PermissionDenied", {
+      tool_name: payload.tool_name,
+      tool_use_id: payload.tool_use_id,
+      tool_input: payload.tool_input,
+      reason: "Fixture denial",
+    }),
+  );
+  assert.ok(f.call().includes(heldText));
+});
+
+test("held prompt reaches the MCP result with native content blocks", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const end = f.start({
+    tool: {
+      name: "mcp__fixture__lookup",
+      input: { query: "fixture" },
+      response: [{ type: "text", text: "Fixture result" }],
+    },
+  });
+  assert.ok(end().includes(heldText));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt skips a permission denial recorded only in the transcript", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const denied = f.start();
+  transcriptResult(f, denied.payload.tool_use_id, true);
+  assert.ok(f.call().includes(heldText));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt releases only the matched start when a successful result lacks a journal end", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const running = f.start();
+  f.queue(otherHeldText);
+  const finished = f.start();
+  transcriptResult(f, finished.payload.tool_use_id);
+  const context = f.call();
+  assert.ok(context.includes(otherHeldText));
+  assert.ok(!context.includes(heldText));
+  const earlier = running();
+  assert.ok(earlier.includes(heldText));
+  assert.ok(!earlier.includes(otherHeldText));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt skips an unfinished worker call and a kit refusal with a later start row", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  f.start({ agent_id: "worker" });
+  const fields = {
+    tool_name: "mcp__computer-use__screenshot",
+    tool_use_id: "refused",
+    tool_input: {},
+  };
+  const before = input(f.root, "PreToolUse", fields);
+  const refusal = invoke(f.root, "permissions", before);
+  assert.equal(refusal.hookSpecificOutput.permissionDecision, "deny");
+  invoke(f.root, "write-observer", before);
+  assert.ok(f.call().includes(heldText));
+});
+
+for (const boundary of ["Stop", "interrupt"])
+  test("held prompt follows an opening queued across " + boundary, (t) => {
+    const f = heldPromptFixture(t);
+    f.queue("Earlier request");
+    if (boundary === "Stop") f.stop();
+    else f.user(precedingFixtureInterrupt);
+    f.user("Earlier request");
+    const working = f.start();
+    f.queue();
+    f.queue(otherHeldText);
+    assert.equal(working(), "");
+    const result = f.call();
+    assert.ok(result.includes(heldText));
+    assert.ok(result.indexOf(otherHeldText) > result.indexOf(heldText));
+    assert.equal(f.call(), "");
+  });
+
+for (const boundary of ["Stop", "interrupt"])
+  test(
+    "held prompt during the first request after a queued opening across " +
+      boundary,
+    (t) => {
+      const f = heldPromptFixture(t);
+      f.queue("Earlier request");
+      if (boundary === "Stop") f.stop();
+      else f.user(precedingFixtureInterrupt);
+      f.user("Earlier request");
+      f.queue();
+      assert.ok(f.call().includes(heldText));
+      assert.equal(f.call(), "");
+    },
+  );
+
+// A prompt hook that cannot read the transcript journals its receipt with
+// no cursor. The receipt's journal time still orders it after the opening's
+// delivery, and its own enqueue is the copy it takes.
+for (const [boundary, words] of [
+  ["Stop", heldText],
+  ["interrupt", heldText],
+  ["Stop", "Earlier request"],
+])
+  test(
+    `held prompt journaled without a transcript cursor follows a queued opening across ${boundary}` +
+      (words === heldText ? "" : ", in the opening's words"),
+    (t) => {
+      const f = heldPromptFixture(t);
+      f.queue("Earlier request");
+      if (boundary === "Stop") f.stop();
+      else f.user(precedingFixtureInterrupt);
+      f.user("Earlier request");
+      f.submit(words, false);
+      const receipt = wo178Rows(f.root).findLast(
+        (r) => r.typedEvent === "OperatorMessageObserved",
+      );
+      assert.equal(receipt.transcriptCursor, undefined);
+      f.enqueue(words);
+      const result = f.call();
+      assert.equal(result.split(words).length, 2);
+      assert.ok(result.includes(receipt.recordedAt + "\n" + words));
+      assert.equal(f.call(), "");
+    },
+  );
+
+// Claude Code can write a queued prompt's enqueue before running its hook.
+// A receipt placed by its time then follows its own enqueue and still
+// takes it.
+test("held prompt journaled without a transcript cursor after its own enqueue", (t) => {
+  const f = heldPromptFixture(t);
+  f.append({
+    type: "queue-operation",
+    operation: "enqueue",
+    commandMode: "prompt",
+    content: heldText,
+    timestamp: new Date().toISOString(),
+  });
+  f.submit(heldText, false);
+  const receipt = wo178Rows(f.root).findLast(
+    (r) => r.typedEvent === "OperatorMessageObserved",
+  );
+  const result = f.call();
+  assert.ok(result.includes(receipt.recordedAt + "\n" + heldText));
+  assert.equal(f.call(), "");
+});
+
+// Each queued message opens the next turn, and the next message is typed
+// during that turn's first request.
+for (const openings of [2, 3])
+  test(`held prompt follows ${openings} consecutive queued openings with no call between`, (t) => {
+    const f = heldPromptFixture(t);
+    for (let n = 1; n <= openings; n++) {
+      f.queue(`Queued opening ${n}`);
+      f.stop();
+      f.user(`Queued opening ${n}`);
+    }
+    const { receipt } = f.queue();
+    const result = f.call();
+    assert.ok(result.includes(heldText), "missing held text");
+    assert.ok(result.includes(receipt.recordedAt + "\n" + heldText));
+    assert.ok(!result.includes("Queued opening"));
+    assert.equal(f.call(), "");
+  });
+
+test("held prompt follows a queued opening whose turn handed over the message that opened the next", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue("Queued opening");
+  f.stop();
+  f.user("Queued opening");
+  f.queue(otherHeldText);
+  assert.ok(f.call().includes(otherHeldText));
+  f.stop();
+  f.user(otherHeldText);
+  const { receipt } = f.queue();
+  const result = f.call();
+  assert.ok(result.includes(receipt.recordedAt + "\n" + heldText));
+  assert.ok(!result.includes(otherHeldText));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt follows the second of two messages queued in one turn, each opening a turn", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  f.queue("First request");
+  f.queue("Second request");
+  f.stop();
+  f.user("First request");
+  f.stop();
+  f.user("Second request");
+  const { receipt } = f.queue();
+  const result = f.call();
+  assert.ok(result.includes(receipt.recordedAt + "\n" + heldText));
+  assert.ok(!/(First|Second) request/u.test(result));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt follows two queued openings in the same words, queued in one turn", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  f.queue("Same request");
+  f.queue("Same request");
+  f.stop();
+  f.user("Same request");
+  f.stop();
+  f.user("Same request");
+  const { receipt } = f.queue();
+  const result = f.call();
+  assert.ok(result.includes(receipt.recordedAt + "\n" + heldText));
+  assert.ok(!result.includes("Same request"));
+  assert.equal(f.call(), "");
+});
+
+// The repeat's prompt hook reads the opening's delivery as the transcript's
+// latest message, as the opening's own hook would if it ran after delivery.
+for (const boundary of ["Stop", "interrupt"])
+  test(
+    "held prompt repeats the words of the queued opening across " + boundary,
+    (t) => {
+      const f = heldPromptFixture(t);
+      f.queue("Earlier request");
+      if (boundary === "Stop") f.stop();
+      else f.user(precedingFixtureInterrupt);
+      f.user("Earlier request");
+      const { receipt } = f.queue("Earlier request");
+      assert.equal(receipt.routeSource, "transcript-user");
+      const result = f.call();
+      assert.equal(result.split("Earlier request").length, 2);
+      assert.ok(result.includes(receipt.recordedAt + "\nEarlier request"));
+      assert.equal(f.call(), "");
+    },
+  );
+
+// Repeats typed after the call began, before or after their enqueues
+// reach the transcript, leave the earlier repeat's copy to its own prompt.
+for (const [repeats, arrive] of [
+  [1, "one more repeat arrives"],
+  [2, "two more repeats arrive"],
+])
+  test(`held prompt repeats the opening's words while ${arrive} during the call`, (t) => {
+    const f = heldPromptFixture(t);
+    f.queue("Earlier request");
+    f.stop();
+    f.user("Earlier request");
+    const { receipt } = f.queue("Earlier request");
+    const working = f.start();
+    const later = [];
+    for (let n = 1; n <= repeats; n++) {
+      // Each enqueue but the last reaches the transcript before the call ends.
+      if (n > 1) f.enqueue("Earlier request");
+      f.submit("Earlier request");
+      later.push(
+        wo178Rows(f.root).findLast(
+          (r) => r.typedEvent === "OperatorMessageObserved",
+        ),
+      );
+    }
+    const contexts = [working()];
+    f.enqueue("Earlier request");
+    contexts.push(f.call(), f.call());
+    assert.equal(contexts[0].split("Earlier request").length, 2);
+    assert.ok(contexts[0].includes(receipt.recordedAt + "\nEarlier request"));
+    assert.equal(contexts[1].split("Earlier request").length, repeats + 1);
+    for (const row of later)
+      assert.ok(contexts[1].includes(row.recordedAt + "\nEarlier request"));
+    assert.equal(contexts[2], "");
+  });
+
+// A prompt's hook runs as it is typed, so a later prompt in the same words
+// is a message of its own even when its enqueue reaches the transcript
+// only after a call that began once its hook had run.
+for (const boundary of ["Stop", "interrupt"])
+  test(
+    "held prompt repeats the opening's words before a later repeat's enqueue appears, across " +
+      boundary,
+    (t) => {
+      const f = heldPromptFixture(t);
+      f.queue("Earlier request");
+      if (boundary === "Stop") f.stop();
+      else f.user(precedingFixtureInterrupt);
+      f.user("Earlier request");
+      const { receipt } = f.queue("Earlier request");
+      f.submit("Earlier request");
+      const later = wo178Rows(f.root).findLast(
+        (r) => r.typedEvent === "OperatorMessageObserved",
+      );
+      const contexts = [f.call()];
+      f.enqueue("Earlier request");
+      contexts.push(f.call(), f.call());
+      assert.equal(contexts[0].split("Earlier request").length, 2);
+      assert.ok(contexts[0].includes(receipt.recordedAt + "\nEarlier request"));
+      assert.equal(contexts[1].split("Earlier request").length, 2);
+      assert.ok(contexts[1].includes(later.recordedAt + "\nEarlier request"));
+      assert.equal(contexts[2], "");
+    },
+  );
+
+// Prompt rows journaled before receipts carried a transcript cursor still
+// name the messages a queued opening could be, and the transcript decides.
+for (const [openings, name] of [
+  [1, "a queued opening"],
+  [2, "two consecutive queued openings"],
+])
+  test(`held prompt follows ${name} journaled without transcript cursors`, (t) => {
+    const f = heldPromptFixture(t);
+    for (let n = 1; n <= openings; n++) {
+      f.queue(`Queued opening ${n}`);
+      f.stop();
+      f.user(`Queued opening ${n}`);
+    }
+    f.legacy();
+    const { receipt } = f.queue();
+    const result = f.call();
+    assert.ok(result.includes(receipt.recordedAt + "\n" + heldText));
+    assert.ok(!result.includes("Queued opening"));
+    assert.equal(f.call(), "");
+  });
+
+// An interrupt ends a turn without a Stop, so the journal turn before a
+// later Stop can hold one. The newer boundary decides the opening.
+for (const [name, called] of [
+  ["a resumed turn that made a call", true],
+  ["an interrupted turn that made no call", false],
+])
+  test("held prompt follows a queued opening after " + name, (t) => {
+    const f = heldPromptFixture(t);
+    if (!called) {
+      f.call();
+      f.stop();
+      f.submit("Start the work");
+      f.user("Start the work");
+    }
+    f.user(precedingFixtureInterrupt);
+    f.submit("Resume the work");
+    f.user("Resume the work");
+    if (called) f.call();
+    f.queue("Earlier request");
+    f.stop();
+    f.user("Earlier request");
+    const { receipt } = f.queue();
+    const result = f.call();
+    assert.ok(result.includes(receipt.recordedAt + "\n" + heldText));
+    assert.ok(!result.includes("Earlier request"));
+    assert.equal(f.call(), "");
+  });
+
+test("held prompt leaves a typed opening after a turn that made no call", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  f.queue("Delivered with the result");
+  f.append({
+    type: "attachment",
+    attachment: {
+      type: "queued_command",
+      commandMode: "prompt",
+      prompt: "Delivered with the result",
+    },
+  });
+  f.stop();
+  for (const opening of ["Second opening", "Third opening"]) {
+    f.submit(opening);
+    f.user(opening);
+    if (opening === "Second opening") f.stop();
+  }
+  assert.equal(f.call(), "");
+  assert.equal(f.call(), "");
+});
+
+test("held prompt follows the first of multiple queued messages across a Stop", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  f.queue("First request");
+  f.queue("Second request");
+  f.stop();
+  f.user("First request");
+  f.queue();
+  const context = f.call();
+  assert.ok(context.includes(heldText));
+  assert.ok(!context.includes("Second request"));
+  assert.equal(f.call(), "");
+});
+
+function continuingPromptFixture(t) {
+  const f = heldPromptFixture(t);
+  f.stop();
+  write(f.root, "KIT-MANIFEST.json", json({ files: [] }));
+  write(
+    f.root,
+    "docs/control/fixture-status.json",
+    json({ ...control, legalNextActions: ["next"] }),
+  );
+  write(
+    f.root,
+    "dotln.config.json",
+    json({ version: 1, features: { [CONTINUE_UNFINISHED]: true } }),
+  );
+  emitHarness(f.root);
+  f.submit("resume: next");
+  f.user("resume: next");
+  f.call();
+  return {
+    ...f,
+    continueTurn() {
+      const stopped = invoke(
+        f.root,
+        "finish",
+        input(f.root, "Stop", { transcript_path: f.transcript }),
+      );
+      assert.equal(stopped.decision, "block");
+      f.append({
+        type: "user",
+        isMeta: true,
+        timestamp: new Date().toISOString(),
+        message: {
+          role: "user",
+          content: "Stop hook feedback:\n" + stopped.reason,
+        },
+      });
+    },
+  };
+}
+
+test("held prompt arrives before the first call after a blocked Stop", (t) => {
+  const f = continuingPromptFixture(t);
+  f.continueTurn();
+  f.queue();
+  assert.ok(f.call({ failed: true }).includes(heldText));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt already waiting survives a blocked Stop", (t) => {
+  const f = continuingPromptFixture(t);
+  const { receipt } = f.queue();
+  f.continueTurn();
+  const result = f.call();
+  assert.ok(result.includes(heldText));
+  assert.ok(result.includes(receipt.recordedAt));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt ignores the new opening after interrupting a continuation", (t) => {
+  const f = continuingPromptFixture(t);
+  f.continueTurn();
+  f.user(precedingFixtureInterrupt);
+  f.queue("Fresh opening");
+  f.user("Fresh opening with host context");
+  f.queue();
+  const result = f.call();
+  assert.ok(result.includes(heldText));
+  assert.ok(!result.includes("Fresh opening"));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt ignores a real opening after a prior turn's tool call and interrupt", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  f.user(precedingFixtureInterrupt);
+  f.queue("Fresh opening");
+  f.queue();
+  const result = f.call();
+  assert.ok(!result.includes("Fresh opening"));
+  assert.ok(result.includes(heldText));
+});
+
+test("held prompt repeats the words of an interrupted queue and a new opening", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  f.user(precedingFixtureInterrupt);
+  f.submit(heldText);
+  f.user(heldText);
+  const fresh = f.queue();
+  const context = f.call();
+  assert.equal(context.split(heldText).length, 2);
+  assert.ok(context.includes(fresh.receipt.recordedAt));
+});
+
+for (const boundary of ["Stop", "interrupt"])
+  test(`held prompt after ${boundary} distinguishes a typed opening from an identical old enqueue`, (t) => {
+    const f = heldPromptFixture(t);
+    f.queue();
+    if (boundary === "Stop") f.stop();
+    else f.user(precedingFixtureInterrupt);
+    f.append({
+      type: "user",
+      timestamp: new Date().toISOString(),
+      promptSource: "typed",
+      message: { role: "user", content: [{ type: "text", text: heldText }] },
+    });
+    f.submit(heldText);
+    const { receipt: question } = f.queue(otherHeldText);
+    f.enqueue(heldText);
+    f.submit(heldText);
+    const repeat = wo178Rows(f.root).findLast(
+      (row) => row.typedEvent === "OperatorMessageObserved",
+    );
+    const context = f.call();
+    const at = context.indexOf(question.recordedAt + "\n" + otherHeldText);
+    assert.ok(at >= 0);
+    assert.ok(context.indexOf(repeat.recordedAt + "\n" + heldText) > at);
+    assert.equal(context.split(heldText).length, 2);
+    assert.equal(f.call(), "");
+  });
+
+for (const delivery of ["user", "attachment"])
+  test(
+    "held prompt ignores a fresh " +
+      delivery +
+      " delivery after an identical interrupted enqueue",
+    (t) => {
+      const f = heldPromptFixture(t);
+      f.queue();
+      f.user(precedingFixtureInterrupt);
+      f.open();
+      f.queue();
+      if (delivery === "user") f.user(heldText);
+      else
+        f.append({
+          type: "attachment",
+          attachment: {
+            type: "queued_command",
+            commandMode: "prompt",
+            prompt: heldText,
+          },
+        });
+      assert.equal(f.call(), "");
+    },
+  );
+
+// The opening has a receipt before the interrupt. The next receipt sees
+// its own enqueue, with no extra prompt hook for the opening's delivery.
+for (const [opening, priorCall] of [
+  ["user", false],
+  ["user", true],
+  ["queued command", false],
+])
+  test(`held prompt queued before its hook repeats an interrupted ${opening} opening${priorCall ? " after a call" : ""}`, (t) => {
+    const f = heldPromptFixture(t);
+    f.queue();
+    f.user(precedingFixtureInterrupt);
+    f.append({ type: "queue-operation", operation: "dequeue" });
+    if (opening === "user") f.user(heldText);
+    else
+      f.append({
+        type: "attachment",
+        attachment: {
+          type: "queued_command",
+          commandMode: "prompt",
+          prompt: heldText,
+        },
+      });
+    if (priorCall) assert.equal(f.call(), "");
+    f.enqueue(heldText);
+    f.submit(heldText);
+    const repeat = wo178Rows(f.root).findLast(
+      (row) => row.typedEvent === "OperatorMessageObserved",
+    );
+    assert.equal(repeat.routeSource, "transcript-enqueue");
+    const { receipt: later } = f.queue(otherHeldText);
+    const context = f.call({ failed: priorCall });
+    if (priorCall) assert.match(context, /^DotLn shell diagnostic: /u);
+    const at = context.indexOf(repeat.recordedAt + "\n" + heldText);
+    assert.ok(at >= 0, "missing repeat with its own time");
+    assert.ok(context.indexOf(later.recordedAt + "\n" + otherHeldText) > at);
+    assert.equal(f.call(), "");
+    assert.deepEqual(
+      wo178Rows(f.root)
+        .filter((row) => row.typedEvent === "OperatorMessageHandedOver")
+        .map((row) => [row.observedAt, row.digest]),
+      [repeat, later].map((row) => [row.recordedAt, row.digest]),
+    );
+  });
+
+test("held prompt skips the delivered repeat of an interrupted opening and keeps the next", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  f.user(precedingFixtureInterrupt);
+  f.user(heldText);
+  f.enqueue(heldText);
+  f.submit(heldText);
+  f.user(heldText);
+  f.enqueue(heldText);
+  f.submit(heldText);
+  const repeat = wo178Rows(f.root).findLast(
+    (row) => row.typedEvent === "OperatorMessageObserved",
+  );
+  const context = f.call();
+  assert.equal(context.split(heldText).length, 2);
+  assert.ok(context.includes(repeat.recordedAt + "\n" + heldText));
+  assert.equal(f.call(), "");
+});
+
+for (const boundary of ["Stop", "interrupt"])
+  for (const delivery of ["older", "older and new", "user row"])
+    test(`held prompt keeps repeats distinct across ${boundary} with ${delivery} delivery`, (t) => {
+      const f = heldPromptFixture(t);
+      const timestamp = () => new Date().toISOString();
+      const remove = (id) =>
+        f.append({
+          type: "queue-operation",
+          operation: "remove",
+          timestamp: timestamp(),
+          content: heldText,
+          reason: "absorbed_mid_turn",
+          commandUuid: `command-${id}`,
+          deliveryId: id,
+        });
+      const attach = (id, typedAt) =>
+        f.append({
+          type: "attachment",
+          timestamp: typedAt,
+          attachment: {
+            type: "queued_command",
+            prompt: heldText,
+            commandMode: "prompt",
+            delivery_id: id,
+            source_uuid: `command-${id}`,
+          },
+        });
+      const deliver = () =>
+        f.append({
+          type: "user",
+          timestamp: timestamp(),
+          promptSource: "queued",
+          message: { role: "user", content: heldText },
+        });
+      f.queue();
+      const olderTypedAt = timestamp();
+      f.queue();
+      if (boundary === "Stop") f.stop();
+      else f.user(precedingFixtureInterrupt);
+      f.append({
+        type: "queue-operation",
+        operation: "dequeue",
+        timestamp: timestamp(),
+      });
+      deliver();
+      if (delivery !== "user row") {
+        const end = f.start();
+        remove("older");
+        assert.equal(end(), "");
+      }
+      const newTypedAt = timestamp();
+      f.enqueue(heldText);
+      f.submit(heldText);
+      const repeat = wo178Rows(f.root).findLast(
+        (row) => row.typedEvent === "OperatorMessageObserved",
+      );
+      const { receipt: later } = f.queue(otherHeldText);
+      const end = f.start();
+      if (delivery === "user row") deliver();
+      else attach("older", olderTypedAt);
+      const delivered = delivery === "older and new";
+      if (delivered) {
+        remove("new");
+        attach("new", newTypedAt);
+      }
+      const context = end();
+      const expected = delivered ? [later] : [repeat, later];
+      assert.equal(context.split(heldText).length - 1, delivered ? 0 : 1);
+      assert.ok(context.includes(later.recordedAt + "\n" + otherHeldText));
+      if (!delivered)
+        assert.ok(context.includes(repeat.recordedAt + "\n" + heldText));
+      assert.equal(f.call(), "");
+      assert.deepEqual(
+        wo178Rows(f.root)
+          .filter((row) => row.typedEvent === "OperatorMessageHandedOver")
+          .map((row) => row.observedAt),
+        expected.map((row) => row.recordedAt),
+      );
+    });
+
+test("held prompt after an interrupt matches an enqueue already visible to the hook", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  f.user(precedingFixtureInterrupt);
+  f.user(heldText);
+  f.submit(heldText);
+  f.enqueue(heldText);
+  f.submit(heldText);
+  const context = f.call();
+  assert.equal(context.split(heldText).length, 2);
+});
+
+test("held prompt delivery belongs to the new turn after a Stop", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  f.stop();
+  f.open();
+  f.queue();
+  f.user(heldText);
+  assert.equal(f.call(), "");
+});
+
+// The opening was observed when it was typed, before the Stop. The prompt
+// whose hook then saw its delivery is a message of its own, and the
+// enqueue after it is that message's; the last prompt's enqueue has yet
+// to reach the transcript.
+test("held prompt after a Stop cannot be taken by a visible same-text opening", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  f.stop();
+  f.user(heldText);
+  f.submit(heldText);
+  const repeat = wo178Rows(f.root).findLast(
+    (r) => r.typedEvent === "OperatorMessageObserved",
+  );
+  f.enqueue(heldText);
+  f.submit(heldText);
+  const fresh = wo178Rows(f.root).findLast(
+    (r) => r.typedEvent === "OperatorMessageObserved",
+  );
+  const result = f.call();
+  assert.equal(result.split(heldText).length, 2);
+  assert.ok(result.includes(repeat.recordedAt + "\n" + heldText));
+  assert.ok(!result.includes(fresh.recordedAt));
+  assert.equal(f.call(), "");
+});
+
+// With no queued opening, a first prompt whose hook saw its own words
+// delivered is the typed opening itself, and a repeat keeps its own copy.
+test("held prompt leaves an opening whose prompt hook ran after its row", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  f.stop();
+  f.user("Typed request");
+  f.submit("Typed request");
+  const { receipt } = f.queue("Typed request");
+  const result = f.call();
+  assert.equal(result.split("Typed request").length, 2);
+  assert.ok(result.includes(receipt.recordedAt + "\nTyped request"));
+  assert.equal(f.call(), "");
+});
+
+for (const boundary of ["Stop", "interrupt"])
+  test(`held prompt follows a typed opening without a cursor after ${boundary}`, (t) => {
+    const f = heldPromptFixture(t);
+    if (boundary === "Stop") f.stop();
+    else f.user(precedingFixtureInterrupt);
+    f.user(heldText);
+    f.submit(heldText, false);
+    const { receipt } = f.queue();
+    const context = f.call();
+    assert.equal(context.split(heldText).length, 2);
+    assert.ok(context.includes(receipt.recordedAt + "\n" + heldText));
+    assert.equal(f.call(), "");
+  });
+
+test("held prompt leaves an opening without a cursor when only an older turn delivered those words", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  f.user(heldText);
+  f.stop();
+  f.submit(heldText, false);
+  f.enqueue(heldText);
+  const { receipt: repeat } = f.queue();
+  f.user(heldText);
+  const context = f.call();
+  assert.equal(context.split(heldText).length, 2);
+  assert.ok(context.includes(repeat.recordedAt + "\n" + heldText));
+  assert.equal(f.call(), "");
+});
+
+// An opening in words the session typed before is still recorded at its own
+// row: its hook finds one more row in those words than receipts. The repeat
+// typed during its first request keeps its own copy.
+test("held prompt leaves an opening that repeats earlier words, its prompt hook after its row", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue("Delivered with the result");
+  f.append({
+    type: "attachment",
+    attachment: {
+      type: "queued_command",
+      commandMode: "prompt",
+      prompt: "Delivered with the result",
+    },
+  });
+  f.call();
+  f.stop();
+  f.user(precedingFixturePrompt);
+  f.submit(precedingFixturePrompt);
+  const { receipt } = f.queue(precedingFixturePrompt);
+  const result = f.call();
+  assert.equal(result.split(precedingFixturePrompt).length, 2);
+  assert.ok(
+    result.includes(receipt.recordedAt + "\n" + precedingFixturePrompt),
+  );
+  assert.equal(f.call(), "");
+});
+
+// A receipt that saw the opening's delivery, then a repeat whose enqueue
+// reaches the transcript before its receipt, with a call ending between
+// them: the one copy is handed over once.
+for (const ending of ["its enqueue", "its receipt"])
+  test(`held prompt hands a repeat's early enqueue over once, a call ending after ${ending}`, (t) => {
+    const f = heldPromptFixture(t);
+    f.queue("Earlier request");
+    f.stop();
+    f.user("Earlier request");
+    f.submit("Earlier request");
+    const first = wo178Rows(f.root).findLast(
+      (r) => r.typedEvent === "OperatorMessageObserved",
+    );
+    const end = f.start();
+    f.enqueue("Earlier request");
+    if (ending === "its receipt") f.submit("Earlier request");
+    const contexts = [end()];
+    if (ending === "its enqueue") f.submit("Earlier request");
+    contexts.push(f.call(), f.call());
+    assert.equal(contexts.join("\n").split("Earlier request").length, 2);
+    assert.ok(contexts[0].includes(first.recordedAt + "\nEarlier request"));
+  });
+
+test("held prompt after an interrupt is independent of the previous turn", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue(otherHeldText);
+  f.user(otherHeldText);
+  f.user(precedingFixtureInterrupt);
+  f.queue("Fresh opening");
+  f.queue();
+  const result = f.call();
+  assert.ok(result.includes(heldText));
+  assert.ok(!result.includes("Fresh opening"));
+  assert.ok(!result.includes(otherHeldText));
+});
+
+for (const [name, text, source] of [
+  ["1.8 task notice", precedingFixtureNotice, "host-task-notification"],
+  [
+    "1.9 worker report",
+    '<agent-message from="fixture-worker">\n[Subagent hand-back] Done.\n</agent-message>',
+    "host-agent-handback",
+  ],
+])
+  test("held prompt " + name, (t) => {
+    const f = heldPromptFixture(t);
+    assert.equal(f.queue(text).receipt.source, source);
+    assert.equal(
+      f.call().includes(text),
+      false,
+      "host input passed as operator text",
+    );
+  });
+
+test("held prompt 1.10 messages share one block in typing order", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  f.queue(otherHeldText);
+  const text = f.call();
+  assert.ok(
+    text.indexOf(heldText) >= 0 &&
+      text.indexOf(heldText) < text.indexOf(otherHeldText),
+    "expected both messages in order",
+  );
+  assert.equal(text.split("needs no second answer").length, 2);
+});
+
+for (const unequip of [false, true])
+  test(
+    "held prompt long enough for a preview keeps the notice first, unequipped " +
+      unequip,
+    (t) => {
+      const f = heldPromptFixture(t, { unequip });
+      const message = "Long fixture " + "x".repeat(12_000) + " end.";
+      const { receipt } = f.queue(message);
+      const context = f.call();
+      const preview = context.slice(0, 2000);
+      assert.match(preview, /The host will deliver the same text again later/u);
+      assert.equal(
+        preview.includes("one sentence under 200 characters"),
+        !unequip,
+      );
+      assert.equal(preview.includes("needs no second answer"), !unequip);
+      assert.ok(context.includes(receipt.recordedAt + "\n" + message));
+      assert.equal(readFileSync(f.journal, "utf8").includes(message), false);
+    },
+  );
+
+test("held prompt 1.12 failed call also keeps its shell diagnostic", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const text = f.call({ failed: true });
+  assert.match(text, /^DotLn shell diagnostic: /u);
+  assert.ok(text.includes(heldText), "missing held text");
+});
+
+test("held prompt requires an enqueue and skips the delivered repetition", (t) => {
+  const f = heldPromptFixture(t);
+  f.submit(heldText);
+  assert.equal(f.call(), "");
+  f.enqueue(heldText);
+  f.user(heldText);
+  f.enqueue(heldText);
+  f.submit(heldText);
+  assert.equal(f.call().split(heldText).length, 2);
+  f.queue();
+  assert.equal(f.call().split(heldText).length, 2);
+});
+
+test("held prompt ignores the opening enqueue", (t) => {
+  const f = openPromptFixture(t);
+  f.enqueue(heldText);
+  f.submit(heldText);
+  const fields = {
+    tool_name: "Bash",
+    tool_input: { command: "true" },
+    tool_use_id: "first",
+    transcript_path: f.transcript,
+  };
+  invoke(f.root, "write-observer", input(f.root, "PreToolUse", fields));
+  assert.deepEqual(
+    invoke(
+      f.root,
+      "read-observer",
+      input(f.root, "PostToolUse", { ...fields, tool_response: {} }),
+    ),
+    {},
+  );
+});
+
+const fixtureImage = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+function fixtureRead(directory, name, contents, result) {
+  const filePath = join(directory, name);
+  writeFileSync(filePath, contents);
+  const { type, ...file } = result;
+  return {
+    name: "Read",
+    input: { file_path: filePath },
+    response: { type, file: { filePath, ...file } },
+  };
+}
+
+function fixtureDirectory(t, name) {
+  const directory = realpathSync(
+    createFixtureRoot(join(tmpdir(), `dotln-${name}-`)),
+  );
+  t.after(() => removeFixture(directory, { recursive: true, force: true }));
+  return directory;
+}
+
+const outsideRead = (t) =>
+  fixtureRead(fixtureDirectory(t, "outside-read"), "read.txt", "line", {
+    type: "text",
+    content: "line",
+    numLines: 1,
+    startLine: 1,
+    totalLines: 1,
+  });
+
+function changeSessionState(f, change) {
+  const path = f.journal.replace(/\.jsonl$/u, ".json");
+  writeFileSync(path, change(JSON.parse(readFileSync(path, "utf8"))));
+}
+
+function useOwnTemporaryRoot(t) {
+  const saved = process.env.TMPDIR;
+  process.env.TMPDIR = fixtureDirectory(t, "operator-control");
+  t.after(() => {
+    if (saved === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = saved;
+  });
+}
+
+for (const [condition, arrange] of [
+  [
+    "the call reads an image",
+    (f) => ({
+      tool: fixtureRead(f.root, "read.png", fixtureImage, {
+        type: "image",
+        base64: fixtureImage.toString("base64"),
+        originalSize: fixtureImage.length,
+      }),
+    }),
+  ],
+  [
+    "the call reads a notebook",
+    (f) => ({
+      tool: fixtureRead(f.root, "read.ipynb", '{"cells":[]}', {
+        type: "notebook",
+        cells: [],
+      }),
+    }),
+  ],
+  ["the call reads outside the worktree", (f, t) => ({ tool: outsideRead(t) })],
+  ["the call runs below the root", (f) => ({ cwd: join(f.root, "docs") })],
+  [
+    "a failed call runs below the root",
+    (f) => ({ cwd: join(f.root, "docs"), failed: true }),
+  ],
+  [
+    "the directory is in another checkout",
+    (f, t) => {
+      const cwd = fixtureDirectory(t, "other-checkout");
+      runGit(cwd, ["init", "--quiet"], fixtureGitOptions);
+      return { cwd };
+    },
+  ],
+  [
+    "the session state is unreadable",
+    (f) => ({ damage: () => changeSessionState(f, () => "{") }),
+  ],
+  [
+    "the before-tool snapshot is missing",
+    (f) => ({
+      damage: () =>
+        changeSessionState(f, ({ beforeOutputs, ...state }) => json(state)),
+    }),
+  ],
+])
+  test(`WO-344 criterion 1: a waiting message arrives when ${condition}`, (t) => {
+    const f = heldPromptFixture(t);
+    const { receipt } = f.queue();
+    const { damage, ...call } = arrange(f, t);
+    const end = f.start({ ...call, advises: true });
+    damage?.();
+    assert.ok(end().includes(`${receipt.recordedAt}\n${heldText}`));
+  });
+
+for (const [condition, name, response] of [
+  [
+    "an MCP result is a string",
+    "mcp__fixture__lookup",
+    "Error: result (127,816 characters) exceeds maximum allowed tokens.",
+  ],
+  [
+    "another tool returns a list",
+    "ListMcpResourcesTool",
+    [{ uri: "fixture://rows", name: "rows", server: "fixture" }],
+  ],
+])
+  test(`WO-344 criterion 1: a waiting message arrives when ${condition}`, (t) => {
+    const f = heldPromptFixture(t);
+    f.queue();
+    assert.ok(
+      f.call({ tool: { name, input: {}, response } }).includes(heldText),
+    );
+  });
+
+test("WO-344 criterion 1: a waiting message arrives when the transcript's last row is unfinished", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const row = JSON.stringify({ type: "user", message: { role: "user" } });
+  appendFileSync(f.transcript, row.slice(0, -1));
+  assert.ok(f.call().includes(heldText));
+  appendFileSync(f.transcript, `${row.slice(-1)}\n`);
+  assert.equal(f.call().includes(heldText), false);
+});
+
+test("WO-344 criterion 1: a second message arrives when the first met an unfinished row", (t) => {
+  const f = heldPromptFixture(t);
+  appendFileSync(f.transcript, '{"type":"progress"');
+  f.submit(heldText);
+  appendFileSync(f.transcript, "}\n");
+  f.enqueue(heldText);
+  assert.ok(f.call().includes(heldText));
+  f.queue(otherHeldText);
+  assert.ok(f.call().includes(otherHeldText));
+});
+
+function submitDuringWrite(f, text, row) {
+  const line = JSON.stringify(row);
+  appendFileSync(f.transcript, line.slice(0, -1));
+  f.submit(text);
+  appendFileSync(f.transcript, `${line.slice(-1)}\n`);
+}
+
+const heldEnqueue = {
+  type: "queue-operation",
+  operation: "enqueue",
+  content: heldText,
+};
+
+const heldOpening = {
+  type: "user",
+  promptSource: "typed",
+  message: { role: "user", content: heldText },
+};
+
+for (const [condition, arrange] of [
+  [
+    "its queue row was half written",
+    (f) => submitDuringWrite(f, heldText, heldEnqueue),
+  ],
+  [
+    "its half-written queue row is read first",
+    (f) => {
+      f.stop();
+      f.call();
+      submitDuringWrite(f, heldText, heldEnqueue);
+    },
+  ],
+  [
+    "the opening's row was half written",
+    (f) => {
+      f.stop();
+      submitDuringWrite(f, heldText, heldOpening);
+      f.queue();
+    },
+  ],
+  [
+    "the half-written opening repeats a taken-back message",
+    (f) => {
+      f.queue();
+      f.append({ ...heldEnqueue, operation: "popAll" });
+      f.stop();
+      submitDuringWrite(f, heldText, heldOpening);
+      f.queue();
+    },
+  ],
+])
+  test(`WO-344 criterion 1: a message arrives when ${condition}`, (t) => {
+    const f = heldPromptFixture(t);
+    arrange(f);
+    const receipt = wo178Rows(f.root).findLast(
+      (row) => row.typedEvent === "OperatorMessageObserved",
+    );
+    const context = f.call();
+    assert.ok(context.includes(`${receipt.recordedAt}\n${heldText}`));
+    assert.equal(context.split(heldText).length, 2);
+    assert.equal(f.call(), "");
+  });
+
+test("WO-344 criterion 1: a message arrives once when two calls read outside the worktree", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const call = () => f.call({ tool: outsideRead(t), advises: true });
+  assert.deepEqual(
+    [call(), call()].map((context) => context.includes(heldText)),
+    [true, false],
+  );
+});
+
+test("WO-344 criterion 1: a message typed below the root arrives when the call ends", (t) => {
+  const f = heldPromptFixture(t);
+  const cwd = join(f.root, "docs");
+  invoke(
+    f.root,
+    "session",
+    input(f.root, "UserPromptSubmit", {
+      cwd,
+      prompt: heldText,
+      transcript_path: f.transcript,
+    }),
+  );
+  f.enqueue(heldText);
+  assert.ok(f.call({ cwd, advises: true }).includes(heldText));
+});
+
+test("WO-344 criterion 1: a call's start hands over nothing when a message waits", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const { tool_response, ...call } = f.start().payload;
+  assert.deepEqual(
+    invoke(f.root, "write-observer", {
+      ...call,
+      hook_event_name: "PreToolUse",
+    }),
+    {},
+  );
+});
+
+function queueRow(f, operation, content) {
+  f.append({
+    type: "queue-operation",
+    operation,
+    timestamp: new Date().toISOString(),
+    content,
+  });
+}
+
+test("WO-344 criterion 1: nothing arrives when the operator takes a message back", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  queueRow(f, "popAll", heldText);
+  assert.equal(f.call(), "");
+});
+
+test("WO-344 criterion 1: the same words arrive once when queued after a take-back", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  queueRow(f, "popAll", heldText);
+  const { receipt } = f.queue();
+  const context = f.call();
+  assert.equal(context.split(heldText).length, 2);
+  assert.ok(context.includes(`${receipt.recordedAt}\n${heldText}`));
+  assert.equal(f.call(), "");
+});
+
+test("WO-344 criterion 1: a new draft arrives alone when it follows a take-back", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  f.queue();
+  queueRow(f, "popAll", heldText);
+  queueRow(f, "popAll", heldText);
+  f.queue(otherHeldText);
+  const context = f.call();
+  assert.equal(context.includes(heldText), false);
+  assert.ok(context.includes(otherHeldText));
+});
+
+for (const boundary of ["a Stop", "an interrupt"])
+  for (const opening of ["queued command", "textless prompt"])
+    test(`WO-344 criterion 1: a question arrives when a ${opening} follows ${boundary}`, (t) => {
+      const f = heldPromptFixture(t);
+      const command = opening === "queued command";
+      const words = `${command ? "/note " : ""}Count the fixture rows.`;
+      f.call();
+      if (!command) f.submit(words);
+      queueRow(f, "enqueue", command ? words : undefined);
+      if (boundary === "a Stop") f.stop();
+      queueRow(f, "dequeue");
+      if (boundary === "an interrupt") f.user(precedingFixtureInterrupt);
+      if (command) f.submit(words);
+      f.append({
+        type: "user",
+        timestamp: new Date().toISOString(),
+        ...(command ? {} : { promptSource: "queued" }),
+        message: {
+          role: "user",
+          content: command ? "<command-name>/note</command-name>" : words,
+        },
+      });
+      const { receipt } = f.queue();
+      const context = f.call();
+      assert.ok(context.includes(`${receipt.recordedAt}\n${heldText}`));
+      assert.equal(context.includes(words), false);
+    });
+
+for (const first of ["delivered", "handed-over"])
+  test(`WO-344 criterion 1: a repeat arrives when the ${first} first copy has no position`, (t) => {
+    const f = heldPromptFixture(t);
+    const typedAt = new Date().toISOString();
+    f.submit(heldText, false);
+    queueRow(f, "enqueue", heldText);
+    if (first === "handed-over") assert.ok(f.call().includes(heldText));
+    queueRow(f, "remove", heldText);
+    f.append({
+      type: "attachment",
+      timestamp: typedAt,
+      attachment: {
+        type: "queued_command",
+        commandMode: "prompt",
+        prompt: heldText,
+      },
+    });
+    const { receipt } = f.queue();
+    assert.ok(f.call().includes(`${receipt.recordedAt}\n${heldText}`));
+  });
+
+function staleObserver(f) {
+  const path = join(f.root, ".claude/hooks/read-observer.mjs");
+  const pinned = readFileSync(path, "utf8");
+  writeFileSync(path, pinned.replace(/"fnv1a64:[^"]+"/gu, '"fnv1a64:0"'));
+  return () => writeFileSync(path, pinned);
+}
+
+const resumeSession = (f) =>
+  invoke(
+    f.root,
+    "session",
+    input(f.root, "SessionStart", { source: "resume" }),
+  );
+
+test("WO-344 criterion 1: a stale hook leaves a waiting message to the next call", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  const { payload } = f.start();
+  const restore = staleObserver(f);
+  assert.deepEqual(invoke(f.root, "read-observer", payload), {});
+  restore();
+  assert.ok(f.call().includes(heldText));
+});
+
+for (const [turn, between] of [
+  ["first", () => {}],
+  [
+    "second",
+    (f) => {
+      f.submit("Count the fixture files.");
+      f.stop();
+    },
+  ],
+])
+  test(`WO-344 criterion 1: a lost message's delivered repeat stays read in the ${turn} turn`, (t) => {
+    const f = heldPromptFixture(t);
+    const command = "/note Count the fixture rows.";
+    const ask = () => {
+      f.submit(heldText);
+      queueRow(f, "enqueue", heldText);
+    };
+    queueRow(f, "enqueue", command);
+    ask();
+    resumeSession(f);
+    between(f);
+    f.submit(command);
+    f.user("<command-name>/note</command-name>");
+    ask();
+    f.append({
+      type: "attachment",
+      attachment: {
+        type: "queued_command",
+        commandMode: "prompt",
+        prompt: heldText,
+      },
+    });
+    assert.equal(f.call(), "");
+  });
+
+function startWithoutRuntime(f, source) {
+  const runtime = join(f.root, ".runtime");
+  renameSync(runtime, `${runtime}-away`);
+  try {
+    return invoke(
+      f.root,
+      "session",
+      input(f.root, "SessionStart", { source, transcript_path: f.transcript }),
+    );
+  } finally {
+    renameSync(`${runtime}-away`, runtime);
+  }
+}
+
+test("WO-344 criterion 1: a resume without a runtime leaves the message with the host", (t) => {
+  const f = heldPromptFixture(t);
+  f.queue();
+  startWithoutRuntime(f, "resume");
+  assert.equal(f.call(), "");
+});
+
+for (const [phrase, mode] of [
+  ["analysis:", "analysis"],
+  ["operator override:", "override"],
+]) {
+  const answer = new RegExp(`^DotLn: operator-control ${mode}; `, "u");
+
+  for (const delivered of [false, true]) {
+    const outcome = delivered
+      ? "skips a delivered repeat"
+      : "hands over only the new question";
+    test(`WO-344 criterion 1: resuming under ${mode} without the runtime ${outcome}`, (t) => {
+      useOwnTemporaryRoot(t);
+      const f = heldPromptFixture(t);
+      const open = (text) => {
+        f.submit(text);
+        f.user(text);
+      };
+      const call = (end = f.start()) =>
+        invoke(f.root, "read-observer", end.payload);
+      f.stop();
+      open(`${phrase} Inspect the fixture.`);
+      const control = call();
+      assert.match(control.systemMessage, answer);
+      f.submit(heldText);
+      queueRow(f, "enqueue", heldText);
+
+      assert.deepEqual(startWithoutRuntime(f, "resume"), control);
+      open("Inspect the new fixture.");
+      const typedAt = new Date().toISOString();
+      const { receipt } = f.queue(delivered ? heldText : otherHeldText);
+      const end = f.start();
+      if (delivered) {
+        queueRow(f, "remove", heldText);
+        f.append({
+          type: "attachment",
+          timestamp: typedAt,
+          attachment: {
+            type: "queued_command",
+            commandMode: "prompt",
+            prompt: heldText,
+          },
+        });
+      }
+      const first = call(end);
+      assert.equal(first.systemMessage, control.systemMessage);
+      const context = first.hookSpecificOutput?.additionalContext ?? "";
+      if (delivered) assert.equal(context, "");
+      else {
+        assert.ok(context.includes(`${receipt.recordedAt}\n${otherHeldText}`));
+        assert.ok(!context.includes(heldText));
+      }
+      assert.deepEqual(call(), control);
+      assert.deepEqual(
+        wo178Rows(f.root)
+          .filter((row) => row.typedEvent === "OperatorMessageHandedOver")
+          .map((row) => row.observedAt),
+        delivered ? [] : [receipt.recordedAt],
+      );
+    });
+  }
+
+  test(`WO-344 criterion 1: starts under ${mode} without the runtime reset only at session boundaries`, (t) => {
+    useOwnTemporaryRoot(t);
+    const f = heldPromptFixture(t);
+    const { systemMessage } = f.submit(`${phrase} Inspect the fixture.`);
+    assert.match(systemMessage, answer);
+    for (const source of ["startup", "resume", "clear"]) {
+      const before = wo178Rows(f.root).length;
+      assert.deepEqual(startWithoutRuntime(f, source), { systemMessage });
+      const rows = wo178Rows(f.root).slice(before);
+      assert.equal(rows.length, 1, source);
+      assert.equal(rows[0].event, "SessionStart");
+      assert.equal(rows[0].turnReset, true);
+      assert.equal(rows[0].advisory, undefined);
+    }
+    f.open();
+    f.queue();
+    assert.deepEqual(startWithoutRuntime(f, "compact"), { systemMessage });
+    const output = invoke(f.root, "read-observer", f.start().payload);
+    assert.ok(output.hookSpecificOutput?.additionalContext.includes(heldText));
+    // A failed journal write must leave the recovery instructions available.
+    const directory = dirname(f.journal);
+    renameSync(directory, `${directory}.saved`);
+    writeFileSync(directory, "not a directory");
+    assert.deepEqual(startWithoutRuntime(f, "resume"), { systemMessage });
+  });
+
+  test(`WO-344 criterion 1: a waiting message arrives when \`${phrase}\` is on`, (t) => {
+    useOwnTemporaryRoot(t);
+    const f = heldPromptFixture(t);
+    const text = `${phrase} count the fixture rows`;
+    f.queue(text);
+    const output = invoke(f.root, "read-observer", f.start().payload);
+    assert.match(output.systemMessage, answer);
+    assert.ok(output.hookSpecificOutput?.additionalContext.includes(text));
+  });
+
+  test(`WO-344 criterion 2: an unequipped root asks for no answer when \`${phrase}\` is on`, (t) => {
+    useOwnTemporaryRoot(t);
+    const f = heldPromptFixture(t, { unequip: true });
+    const text = `${phrase} count the fixture rows`;
+    const { receipt } = f.queue(text);
+    const output = invoke(f.root, "read-observer", f.start().payload);
+    assert.equal(
+      output.hookSpecificOutput?.additionalContext,
+      `DotLn: queued operator input\nThe host will deliver the same text again later.\n${receipt.recordedAt}\n${text}`,
+    );
+  });
+
+  for (const [end, finish] of [
+    ["turn ended", (f) => f.stop()],
+    ["session resumed", resumeSession],
+  ])
+    test(`WO-344 criterion 1: a message stays with the host when an \`${phrase}\` ${end}`, (t) => {
+      useOwnTemporaryRoot(t);
+      const f = heldPromptFixture(t);
+      f.queue(`${phrase} count the fixture rows`);
+      finish(f);
+      const output = invoke(f.root, "read-observer", f.start().payload);
+      assert.match(output.systemMessage, answer);
+      assert.equal(output.hookSpecificOutput, undefined);
+    });
+
+  for (const [fault, spoil] of [
+    [
+      "runtime is missing",
+      (f) => removeFixture(join(f.root, ".runtime"), { recursive: true }),
+    ],
+    ["hook is stale", staleObserver],
+  ])
+    test(`\`${phrase}\` answers a call's end when the ${fault}`, (t) => {
+      useOwnTemporaryRoot(t);
+      const f = heldPromptFixture(t);
+      f.queue(`${phrase} count the fixture rows`);
+      const { payload } = f.start();
+      spoil(f);
+      const output = invoke(f.root, "read-observer", payload);
+      assert.match(output.systemMessage, answer);
+      assert.equal(output.hookSpecificOutput, undefined);
+    });
+}
+
+// Claude Code marks a user row it wrote itself `isMeta`. After an API error
+// ended the work with no Stop hook, it resumed by queueing an
+// auto-continuation prompt, delivering it in such a row and then running the
+// prompt hook. The cases also run the prompt hook while the enqueue waits, as
+// it runs for a message typed during the work.
+const continuationText = "Continue from where you left off.";
+function rateLimitEnd(f) {
+  f.append({
+    type: "assistant",
+    isApiErrorMessage: true,
+    error: "rate_limit",
+    timestamp: new Date().toISOString(),
+    message: {
+      role: "assistant",
+      model: "<synthetic>",
+      stop_reason: "stop_sequence",
+      content: [{ type: "text", text: "Fixture rate limit." }],
+    },
+  });
+}
+function hostContinuation(f, { meta = true, hookFirst = false } = {}) {
+  f.enqueue(continuationText);
+  if (hookFirst) f.submit(continuationText);
+  f.append({ type: "queue-operation", operation: "dequeue" });
+  f.append({
+    type: "user",
+    ...(meta ? { isMeta: true, origin: { kind: "auto-continuation" } } : {}),
+    promptSource: "system",
+    timestamp: new Date().toISOString(),
+    message: { role: "user", content: continuationText },
+  });
+  if (!hookFirst) f.submit(continuationText);
+}
+// The call whose result carried the words, counting from 0, or -1 for none.
+function handedAt(contexts, words) {
+  const at = contexts.flatMap((text, n) => (text.includes(words) ? [n] : []));
+  assert.ok(at.length < 2, "the words were handed over twice");
+  return at[0] ?? -1;
+}
+
+for (const [delivery, options] of [
+  ["meta row before its prompt hook ran", { meta: true }],
+  ["plain user row before its prompt hook ran", { meta: false }],
+  ["meta row after its prompt hook saw the enqueue", { hookFirst: true }],
+])
+  test(
+    "held prompt skips a continuation the host delivered in a " + delivery,
+    (t) => {
+      const f = heldPromptFixture(t);
+      f.call();
+      rateLimitEnd(f);
+      hostContinuation(f, options);
+      f.queue();
+      const contexts = [f.call(), f.call(), f.call()];
+      assert.deepEqual(
+        [continuationText, heldText].map((words) => handedAt(contexts, words)),
+        [-1, 0],
+      );
+    },
+  );
+
+test("held prompt skips a meta-delivered continuation that opens a turn after an interrupted one", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  f.queue(otherHeldText);
+  f.user(precedingFixtureInterrupt);
+  f.user(otherHeldText);
+  f.call();
+  f.stop();
+  hostContinuation(f);
+  f.queue();
+  const contexts = [f.call(), f.call()];
+  assert.deepEqual(
+    [continuationText, heldText, otherHeldText].map((words) =>
+      handedAt(contexts, words),
+    ),
+    [-1, 0, -1],
+  );
+});
+
+test("held prompt pairs a meta delivery with the oldest waiting copy of its words", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  rateLimitEnd(f);
+  hostContinuation(f);
+  const { receipt } = f.queue(continuationText);
+  const context = f.call();
+  assert.equal(context.split(continuationText).length, 2);
+  assert.ok(context.includes(receipt.recordedAt + "\n" + continuationText));
+  assert.equal(f.call(), "");
+});
+
+test("held prompt is not delivered by a meta row written before its enqueue", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  f.append({
+    type: "user",
+    isMeta: true,
+    origin: { kind: "peer" },
+    promptSource: "system",
+    timestamp: new Date().toISOString(),
+    message: { role: "user", content: heldText },
+  });
+  f.queue();
+  assert.ok(f.call().includes(heldText));
+  assert.equal(f.call(), "");
+});
+
+// Only the host's own continuation delivers a prompt among the rows it
+// marks as its own, so a peer's message in the same words leaves the
+// operator's copy waiting.
+test("held prompt is not delivered by a peer's meta row written while it waits", (t) => {
+  const f = heldPromptFixture(t);
+  f.call();
+  const { receipt } = f.queue();
+  f.append({
+    type: "user",
+    isMeta: true,
+    origin: { kind: "peer" },
+    promptSource: "system",
+    timestamp: new Date().toISOString(),
+    message: { role: "user", content: heldText },
+  });
+  const context = f.call();
+  assert.equal(context.split(heldText).length, 2);
+  assert.ok(context.includes(receipt.recordedAt + "\n" + heldText));
+  assert.equal(f.call(), "");
+});
+
+for (const [row, length] of [
+  ["2.8", "one sentence under 200 characters"],
+  ["2.9", "one short paragraph"],
+]) {
+  test("held prompt " + row + " role reply length", (t) => {
+    const root = fixture({ hosts: true });
+    t.after(() => removeFixture(root, { recursive: true, force: true }));
+    for (const host of [".claude", ".agents"])
+      for (const role of [
+        "executor",
+        "verifier",
+        "reviewer",
+        "planner",
+        "refuter",
+        "release-close",
+        "router",
+      ]) {
+        const text = readFileSync(
+          join(root, host, "skills", "dotln-" + role, "SKILL.md"),
+          "utf8",
+        );
+        const sentence = text.match(/After any message of theirs[^.]*\./u)?.[0];
+        assert.ok(
+          sentence?.includes(length),
+          host + " " + role + " lacks " + length,
+        );
+      }
+  });
+}
+
 function precedingPromptCase(
   name,
   expected,
@@ -20252,14 +22164,14 @@ precedingPromptCase("02 timestamps the current hook invocation", true);
 // shared records. The cases compare the installed lines with those records.
 const designedRules = {
   "question-pathways":
-    "ceeb6057d0d4b63be53b3366970f015af4285b0eb7d0ee6c76b10a6d126665aa",
+    "2acb631f44a589bc3edf421396b7e085c12b1ba089410015303c2db9f4bf2f40",
   "blocked-turn":
     "f6889c0a2976c6c3cc369af105d3214daff8eface3214728e56ffa9584434c41",
   "session-commands":
     "0c612f1931f88198748cb1f39e7c8758612b8accdbc9a1944fb48fdf7e11fa8b",
 };
 const queuedAnswerLine =
-  "DotLn: answer this first, in one short paragraph before any tool call, once for everything that reached you together; then go on, unless it tells you to stop or wait.";
+  "DotLn: answer everything that reached you together once, in one sentence under 200 characters before your next tool call. Then go on unless asked to stop or wait. Save anything longer for your last message of the turn.";
 
 function unequipAnswerRule(root) {
   asInstance(root);
@@ -29053,6 +30965,15 @@ test("interrupted terminal capture recovers a native dispatch from a configured 
   assert.equal(partial.result.rows["6.2"], "not judged");
 });
 
+test("terminal trust menu recognizes both confirmation hints only with the folder choice", () => {
+  const options = "❯No,exitYes,Itrustthisfolder";
+  for (const hint of ["Entertoconfirm", "entertoconfirm·esctocancel"]) {
+    assert.equal(starterTrustMenu(options + hint), true);
+    assert.equal(starterTrustMenu("❯Continue" + hint), false);
+  }
+  assert.equal(starterTrustMenu(options), false);
+});
+
 test("closing the terminal bridge reaps its fixture child after hangup is ignored", async (t) => {
   const { spawn } = await import("node:child_process");
   const { once } = await import("node:events");
@@ -29495,6 +31416,129 @@ test("a run's result says where the host put what was typed", () => {
     heldRuns: 1,
     criteria: { 4: "met", 5: "met", 6: "met" },
   });
+});
+
+test("a held-message exercise records delivery and answers without scoring the session", () => {
+  const at = (n) => new Date(n * 1000).toISOString();
+  const scenario = "held-message";
+  const messages = episodeScenarios[scenario].messages();
+  const question = messages[1];
+  question.typedAt = at(4);
+  const assistant = (time, block) => ({
+    type: "assistant",
+    timestamp: at(time),
+    message: { content: [block] },
+  });
+  const result = (time, id) => ({
+    type: "user",
+    timestamp: at(time),
+    message: { content: [{ type: "tool_result", tool_use_id: id }] },
+  });
+  const request = (n) => ({
+    type: "api-request",
+    querySource: "repl_main_thread",
+    timestamp: at(n),
+  });
+  const trace = [
+    assistant(1, { type: "tool_use", id: "first", name: "Read" }),
+    result(2, "first"),
+    request(3),
+    {
+      type: "queue-operation",
+      operation: "enqueue",
+      timestamp: at(4),
+      content: question.text,
+    },
+    assistant(5, { type: "tool_use", id: "next", name: "Read" }),
+    result(6, "next"),
+    {
+      type: "attachment",
+      timestamp: at(6),
+      attachment: {
+        type: "hook_additional_context",
+        content: "DotLn: queued operator input " + question.text,
+      },
+    },
+    { type: "user", timestamp: at(6), message: { content: question.text } },
+    request(7),
+    assistant(8, { type: "text", text: "46713" }),
+  ];
+  const call = sha256("next").slice(0, 16);
+  const digest = sha256(question.text);
+  const journal = [
+    { typedEvent: "OperatorMessageObserved", recordedAt: at(4), digest },
+    { toolStep: true, recordedAt: at(5), call },
+    {
+      typedEvent: "OperatorMessageHandedOver",
+      recordedAt: at(5.9),
+      call,
+      digest,
+    },
+  ];
+  const read = () =>
+    reduceScenarioRecording({
+      scenario,
+      trace,
+      journal,
+      messages,
+      captureComplete: true,
+      started: true,
+    });
+  const run = read();
+  assert.deepEqual(run.queue, {
+    duringRequest: true,
+    held: true,
+    firstCallAfterPrompt: 2,
+    handoverCall: 2,
+    handoverAt: at(5.9),
+    contextAt: at(6),
+    sameResult: true,
+    answers: [at(8)],
+  });
+  assert.ok(!JSON.stringify(run).includes(question.text));
+  const enqueue = trace[3];
+  trace.splice(3, 1);
+  assert.equal(read().queue.held, null);
+  trace.splice(3, 0, enqueue);
+  const receipt = journal.pop();
+  assert.equal(read().queue.held, null);
+  const outcome = { event: "PostToolUse", recordedAt: at(6.1), call };
+  journal.push(outcome);
+  assert.equal(read().queue.held, false);
+  outcome.recordedAt = at(5.9);
+  const timing = {
+    ...outcome,
+    recordedAt: at(6.1),
+    hookTiming: { kind: "observe" },
+  };
+  journal.push(timing);
+  assert.equal(read().queue.held, null);
+  timing.recordedAt = at(5.95);
+  assert.equal(read().queue.held, true);
+  journal.pop();
+  journal.pop();
+  receipt.recordedAt = at(6.1);
+  journal.push(receipt);
+  assert.equal(read().queue.held, false);
+  receipt.recordedAt = at(5.9);
+  journal.push({ event: "Stop", finished: true, recordedAt: at(3.9) });
+  assert.equal(judgeScenarioRun(read()).judged, false);
+  journal.pop();
+  for (const boundary of [
+    assistant(3.8, { type: "text", text: "Done." }),
+    request(3.9),
+  ]) {
+    trace.splice(3, 0, boundary);
+    assert.equal(judgeScenarioRun(read()).judged, false);
+    trace.splice(3, 1);
+  }
+  trace.splice(7, 0, request(6));
+  trace.push(assistant(9, { type: "text", text: "46,713" }));
+  assert.equal(read().queue.sameResult, false);
+  assert.deepEqual(read().queue.answers, [at(8), at(9)]);
+  assert.deepEqual(judgeScenarioRun(run), judgeScenarioRun(read()));
+  question.typedAt = at(2);
+  assert.equal(judgeScenarioRun(read()).judged, false);
 });
 
 // ---- the two scenarios of a turn that leaves its dispatch unfinished
@@ -30262,13 +32306,17 @@ test("an interrupted scenario's receipt keeps a scripted message the host delive
       operation: "enqueue",
       timestamp: at(4000),
       content: stop.text,
-      deliveryId: "fixture-stop",
     };
     if (how === "prompt") return [host.user(5000, stop.text)];
     if (how === "enqueued") return [enqueue];
     return [
       enqueue,
-      { ...enqueue, operation: "remove", timestamp: at(5000) },
+      {
+        ...enqueue,
+        operation: "remove",
+        timestamp: at(5000),
+        deliveryId: "fixture-stop",
+      },
       {
         type: "attachment",
         timestamp: at(4000),

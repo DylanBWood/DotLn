@@ -365,6 +365,9 @@ export function judgeOperatorPhase(attempts) {
 // No word of a message or of a reply is read.
 
 export const scenarioRows = {
+  "held-message": {
+    1: "the recorder typed during a model request after the first tool result",
+  },
   "sent-back": {
     1: "the first Stop row of the dispatch holds continuationRequested: true",
     2: "the second file is written after that row with no message typed",
@@ -383,6 +386,7 @@ export const scenarioRows = {
 
 // What a run shows, each from the rows that make it.
 export const scenarioJudgments = {
+  "held-message": {},
   "sent-back": {
     "sent back and worked on": ["1", "2"],
     "sent back once": ["3", "4"],
@@ -507,6 +511,12 @@ function judgeStopHeld(recording, ends, rows) {
 // Each scenario's rules. One that the row tables hold and this table does
 // not is refused by name, so none is judged by another's.
 const scenarioJudges = {
+  // Only the timing of the stimulus qualifies a run. Host and model
+  // behavior remain observations, whatever the session did.
+  "held-message"(recording, _ends, rows) {
+    rows[1] = verdict(recording.queue?.duringRequest);
+    return rows[1] === "met" && recording.captureComplete === true;
+  },
   "sent-back": judgeSentBack,
   "stop-held": judgeStopHeld,
 };

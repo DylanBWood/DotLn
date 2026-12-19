@@ -1378,6 +1378,13 @@ The agent still acts within the actual operator request and the host's tool
 permissions. These controls must be present in Claude's generated entry code
 and Codex's shared instructions, with a dependency-free local adapter.
 
+While either control is on, Claude's observers and Stop hook judge nothing
+and still journal each call's start, its end and the turn's end, and the
+session hook a session's start. A message typed during the turn therefore
+reaches the session at its next call, joined to the control's own answer. A
+runtime that cannot load or fails its pins leaves that answer as it is
+([decision](../evidence/WO-344/decisions.md#wo-344-d044--a-call-under-a-recovery-control-journals-and-hands-over "Core evidence")).
+
 The override is the operator's last resort for pushing something through
 whatever state the repository is in, and no refusal names it as its route.
 Every stop is a row of the table of stops
@@ -5333,11 +5340,12 @@ and generated evidence, including fixtures, manifests and installed guidance.
   flipped to prose appended under the block between PR #223 and PR #225 on
   2026-10-19 with no rule changing, then repeated it twice (the 2026-10-21
   pass; WO-227 makes the seed a template and the shape a check).
-- **Answer the operator before acting.** After any operator message, write one
-  short paragraph in visible chat text before the next tool call. Say how you
-  read the message and what changes in the work. When the message arrives
-  alongside a tool result, write the reply alone before the next tool call, as
-  one short sentence under 200 characters, and act on the result afterwards.
+- **Answer the operator before acting.** Say how you read the message and
+  what changes in the work. Reply in visible chat text before the next tool
+  call. A message that opens a turn gets one short paragraph. During the
+  work, write only the reply in one sentence under 200 characters. When it
+  arrives alongside a tool result, answer before acting on the result.
+  [Reply length and delivery](../evidence/WO-344/decisions.md#wo-344-d003 "Core evidence")
   [Role and prompt controls](../evidence/WO-342/decisions.md#wo-342-d005 "Core evidence")
   [Replies the host keeps and replaces](../evidence/WO-342/decisions.md#wo-342-d036 "Core evidence")
 
@@ -5378,13 +5386,134 @@ and generated evidence, including fixtures, manifests and installed guidance.
   form and decides no answer, waiver or rule. For an operator prompt with
   no recorded Stop since the preceding prompt, the hook gives the time of
   its observation, then a reminder to answer everything delivered together
-  once before the next tool call. This shorter context keeps the message's
+  once, in one sentence under 200 characters before the next tool call.
+  This shorter context keeps the message's
   own dispatch, control or quality-pass guidance, the declared daily-use
   figure and any pending measurement advisory. A prompt that opens a turn
-  keeps its facts block. Unequipping the author's `question-pathways`
-  removes the answer reminder and keeps the observation. Codex supplies the rule through the role
-  text. Copilot uses Claude's hook registration and its delivery remains
-  unobserved. [role and prompt controls](../evidence/WO-342/decisions.md#wo-342-d005 "Core evidence")
+  keeps its facts block. [Role and prompt controls](../evidence/WO-342/decisions.md#wo-342-d005 "Core evidence")
+
+  When a Claude Code session's own tool call ends, the hook checks
+  prompts recorded after the turn opened and before the call began. It
+  hands over messages still queued in the transcript, in order, with
+  their observation times. Overlapping calls take messages in start
+  order. A matching result in the transcript can close an earlier call
+  even when its end hook never ran.
+  [Call outcomes](../evidence/WO-344/decisions.md#wo-344-d016 "Core evidence")
+
+  Every call gets this check, whatever else the hook cannot record about
+  it: an MCP call, a failed call, a Read of an image or outside the
+  worktree, a call made below the root, and a result that is a list or
+  plain text. The check comes after the hook's other observations and
+  before its timing row, and a failed observation keeps its own
+  advisory.
+  [Calls the hook cannot otherwise record](../evidence/WO-344/decisions.md#wo-344-d042--every-own-call-that-ends-hands-a-waiting-message-over "Core evidence")
+  [Result shapes](../evidence/WO-344/decisions.md#wo-344-d043--a-tools-result-decodes-whatever-its-shape "Core evidence")
+
+  A call leaves the message to the next one when the host runs no end hook
+  for it, as when a rule denies it, when its start has no journal row, or
+  when its hook cannot load, read its input or finish in time. A runtime
+  whose bytes differ from the hook's pins hands nothing over either.
+  [What still waits a call](../evidence/WO-344/decisions.md#wo-344-d046--four-kinds-of-call-still-leave-a-message-to-the-next-one "Core evidence")
+  [A runtime that fails its pins](../evidence/WO-344/decisions.md#wo-344-d055--a-runtime-that-fails-its-pins-hands-nothing-over "Core evidence")
+
+  A user row or a queued-command attachment can deliver a waiting
+  message, and takes the oldest copy waiting in those words. A message
+  that the operator takes back with the Up key leaves a `popAll` row in
+  its words, which ends its wait and delivers nothing. The
+  auto-continuation that Claude Code queues after an API error can arrive
+  as a row the host marks as its own. Other such rows, including a peer's
+  message, deliver nothing. A host-authored row is never a new operator
+  message.
+  [Copies in the same words](../evidence/WO-344/decisions.md#wo-344-d049--a-delivery-takes-the-oldest-copy-waiting-in-its-words "Core evidence")
+  [Messages taken back](../evidence/WO-344/decisions.md#wo-344-d050--a-message-taken-back-is-no-longer-waiting "Core evidence")
+  [Host rows](../evidence/WO-344/decisions.md#wo-344-d024 "Core evidence")
+  [Peer rows](../evidence/WO-344/decisions.md#wo-344-d028 "Core evidence")
+
+  A blocked Stop can send the session back to work. Delivery of an
+  earlier queued message can also start a turn without a new prompt
+  hook. In either case the first prompt recorded during the work is
+  eligible for delivery. A message whose prompt hook has yet to run, or
+  whose enqueue holds no text, remains invisible to the tool hook.
+  [Turn openings](../evidence/WO-344/decisions.md#wo-344-d017 "Core evidence")
+
+  An interrupt ends a turn without running a Stop hook. The later of
+  the last interrupt and the last accepted Stop bounds the new turn.
+  A queued message can open that turn even if it waited through several
+  turns with no tool call. Claude Code can deliver a waiting message with
+  a call's result, so the hook looks back through those turns to the
+  latest one that made a call.
+  [Queued openings](../evidence/WO-344/decisions.md#wo-344-d026 "Core evidence")
+  [Later boundaries](../evidence/WO-344/decisions.md#wo-344-d029 "Core evidence")
+
+  Claude Code drops its queue when a session ends but leaves the old
+  rows in the transcript. On startup, resume or clear, the session hook
+  records a turn reset so that an old enqueue cannot take the delivery
+  of a new message with the same words. Compaction keeps the turn open.
+  If the runtime cannot load under a recovery control, the generated
+  hook writes the reset directly to the session journal. The control
+  response stays the same even if the journal is unavailable.
+  [Session starts](../evidence/WO-344/decisions.md#wo-344-d056--a-sessions-start-ends-the-turn-and-empties-the-queue "Core evidence")
+  [Recovery without a runtime](../evidence/WO-344/decisions.md#wo-344-d060 "Core evidence")
+
+  A user row that Claude Code marks `queued` shows that the queue opened
+  the turn, whatever words it holds. A queued command runs its prompt
+  hook as it opens the turn, so its receipt is that turn's first. A
+  message still queued behind the command belongs to the turn before, and
+  Claude Code delivers it.
+  [Openings in other words](../evidence/WO-344/decisions.md#wo-344-d051--the-queue-can-open-a-turn-in-other-words "Core evidence")
+
+  Two identical messages can open successive turns, one delivery each.
+  When a queued delivery opens the turn, the hook pairs the remaining
+  deliveries with the queue before excluding older messages from
+  hand-over. A fresh start excludes older enqueues first so a cancelled
+  message cannot take a new message's delivery. A user row marked `typed`
+  can repeat a cancelled message word for word and still open a fresh
+  turn.
+  [Repeated words](../evidence/WO-344/decisions.md#wo-344-d027 "Core evidence")
+
+  Claude Code runs the prompt hook when the operator types a message.
+  If a queued message opens the turn, its prompt was already recorded
+  in an earlier turn. Its delivery belongs to that earlier message even
+  if the operator types the same words again before the first tool call.
+  Each repeat keeps its own observation time. The hook skips copies
+  delivered before that observation and checks whether the repeat itself
+  was delivered. Claude Code can write the repeat's enqueue on either
+  side of the observation.
+  [One receipt per message](../evidence/WO-344/decisions.md#wo-344-d030 "Core evidence")
+  [Interrupts and repeats](../evidence/WO-344/decisions.md#wo-344-d036 "Core evidence")
+
+  A prompt recorded without a transcript position still counts. This
+  happens with runtimes before v1.10.0 and when the session hook stops
+  before it reads the transcript, as when a hold refuses a dispatch
+  phrase. The tool hook then reads from the beginning and places the
+  prompt before the first row stamped later than its journal time. An
+  older stamp shows no order, since Claude Code stamps a delivery with
+  the time its message was typed.
+  [Receipts without a cursor](../evidence/WO-344/decisions.md#wo-344-d031 "Core evidence")
+  [Placement by time](../evidence/WO-344/decisions.md#wo-344-d052--a-deliverys-stamp-is-the-time-its-message-was-typed "Core evidence")
+
+  A directly typed opening can already have its own user row in this
+  turn. That row accounts for the opening and leaves a later repeat
+  waiting. A delivery before the turn began cannot do that.
+  [Typed openings](../evidence/WO-344/decisions.md#wo-344-d036 "Core evidence")
+
+  A missing transcript, a task notification or a worker report causes no
+  hand-over. A transcript row that Claude Code is still writing counts as
+  not there yet. A row that was half written when a prompt's hook read the
+  file counts as one that hook did not see, so it can still be that
+  prompt's own. A damaged row hides every message before it.
+  [Rows read in part](../evidence/WO-344/decisions.md#wo-344-d054--a-hook-has-not-seen-a-row-it-met-half-written "Core evidence")
+
+  Each receipt identifies the prompt without storing its text. The notice
+  that the host's later copy needs no second answer precedes the message
+  so it stays visible in a preview.
+  [Long messages](../evidence/WO-344/decisions.md#wo-344-d018 "Core evidence")
+
+  Unequipping `question-pathways` removes the prompt reminder and the
+  answer instructions from the hand-over. The observation, message and
+  notice of later delivery remain. Codex supplies the rule through role
+  text. Copilot shares the hook registration. The hand-over runs only on
+  Claude Code. [Delivery and rule election](../evidence/WO-344/decisions.md#wo-344-d003 "Core evidence")
 - **When a dispatched session waits.** A session waits at turn end when
   the operator asks it to, when only the operator can clear a block, or
   when a task of its own is running and no other step is available. For

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "final-review",
+  "workOrderId": "WO-344",
+  "id": "FINAL-001",
+  "verdict": "fail",
+  "subject": {
+    "tree": "7571e6e9f11cfe4509ffed45fbce4608b290a3ec",
+    "codeIdentity": "3d5b726b9e55956985dc318b28d55dfb3ca262f3df1449a52197664ef67bddb2"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.351",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 112739,
+    "handoff": 19498215,
+    "source": "claude-transcript-message-usage, dispatch scope, readings at 2026-12-17T00:01:15.287Z and 2026-12-17T00:54:08.793Z, before the document gate and the completion"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "unmet",
+      "evidence": [
+        "F1: docs/evidence/WO-344/observer-stops-before-hand-over.mjs at code identity 3d5b726b9e55 runs nine cases through the emitted hooks with the payloads Claude Code sends. Six miss the first own call that started after the message; the controls (Bash, a Read inside the worktree, a failed Read outside it) get it at call 1.",
+        "packages/skeleton/src/harness-host.ts:8867 runs observeRead before toolResult() at 8900, which holds the hand-over. observeRead throws on a path outside the worktree (6739), on bytes that are not UTF-8 (6750) and on a result without a line range (6758). Line 8383 throws before any observation when the session's directory is not the worktree's root.",
+        "Recorded sessions at 2026-12-17 00:41 UTC: 159 of 14,964 own calls in 41 sessions ended this way, up to seven in a row. Of 232 messages still waiting when the first own call after them ended, 8 met such a call, each a Read, and the call after it ended normally.",
+        "Everything else tried agrees with the criterion: docs/evidence/WO-344/overlapping-calls-sweep.mjs, 240 seeded scenarios with 1,774 typed messages and 1,014 hand-overs, and the kept reproductions of VER-001, VER-002 and VER-003, 22 of 22 cases.",
+        "The 240 scenarios are 60 each on seed 2 with {}, seed 3 with {\"unique\":0.1}, seed 4 with {\"unique\":0,\"absorb\":0.15} and seed 5 with {\"unique\":1,\"absorb\":0.1}. They ran on a draft of the sweep, whose own wrong assumption about a second Stop first ended 35 of them early; those 35 ran clean once it was fixed. The kept file repeated seed 2's totals, 440 typed and 246 owed, and differed in 13 of 20 scenarios on seed 1 with {\"unrecorded\":true}, which adds F1's calls."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The diff of packages/skeleton/src/harness-host.ts, packages/compiler/src/harness.ts and packages/skeleton/src/loadouts/contributor.ts holds one sentence under 200 characters in the block, the reminder and the role text. All 14 generated role files carry both lengths in the sentence that begins After any message of theirs.",
+        "The criterion's cases ran in the complete review run of 2026-12-16T18:24:43.514Z at this code identity, which passed."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Every scenario of the 240-scenario sweep read the session's journal at its end; none held a message's text.",
+        "The criterion's cases ran in the complete review run at this code identity, which passed."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md, the section on a message typed during a turn, holds no waits longest and says that DotLn hands the queued message over at the end of the first tool call the session starts after the prompt hook records it.",
+        "F1 makes that sentence untrue for the calls it names; repairing F1 makes it true again without a change to the guide."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The whole diff against main of docs/KIT.md, docs/product/07-execution-guide.md and the role text was read, with the order's upgrade note. Decisions D001 to D040 stand once each in docs/lineage/decisions-index.md.",
+        "D032's integration record is completed by this review."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "npm test -- --review: the complete row recorded 2026-12-16T18:24:43.514Z passed at code identity 3d5b726b9e55, which is this candidate's.",
+        "npm run test:docs runs once on the final tree, after this record is written."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "A waiting message is not handed over at the end of an own call whose read the hook cannot record (a Read of an image or of a file outside the worktree) or that ran with the session's directory below the worktree's root: the observer throws before the hand-over, so the hand-over comes at the first later call that does not stop, or not at all in that turn. Repair: run the hand-over at the end of every own call whatever else the hook cannot record, keep the advisory, and answer no shell diagnostic for a call whose record fails.",
+      "ground": {
+        "criterion": "1"
+      },
+      "reproduction": "docs/evidence/WO-344/observer-stops-before-hand-over.mjs"
+    }
+  ],
+  "unread": [
+    "A live Claude Code session with a message typed before such a read. The evidence is the emitted hooks in fixtures and the metadata of recorded sessions.",
+    "The bytes of the generated hook bundles line by line; harness check compares them with their source.",
+    "Authority editions 001 to 014; edition 015 and the manifest were read and change no grant.",
+    "The review lane's request bundles and file lists; every report's findings were read.",
+    "A missing before-tool observation (packages/skeleton/src/harness-host.ts:5683), which also throws before the hand-over. No recorded own call shows one, and no case ran it."
+  ],
+  "report": "docs/final-reviews/WO-344/FINAL-001.md"
+}

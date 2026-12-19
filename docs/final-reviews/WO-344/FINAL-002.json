@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "final-review",
+  "workOrderId": "WO-344",
+  "id": "FINAL-002",
+  "verdict": "pass",
+  "subject": {
+    "tree": "cabe86a751f0c7f7bfbcd4feb022a4fd31cd4d27",
+    "codeIdentity": "2e218b7311e846bb1b975686c87c07a4d2da931d9a8637d700e382b449b2ff82"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.353",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 108270,
+    "handoff": 63858228,
+    "source": "claude-transcript-message-usage, dispatch scope, readings at 2026-12-18T22:58:02Z and 2026-12-19T00:02:48.341Z, before the document gate and the completion"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "Every held prompt and WO-344 case of scripts/test-harness.mjs ran under the bounded wrapper at this tree: 144 of 144 pass, rows 1.1 to 1.13 among them.",
+        "The 5 kept reproductions of the 6 earlier blocking findings ran under the bounded wrapper: 12, 2, 8, 9 and 12 cases, 43 of 43 pass.",
+        "docs/evidence/WO-344/recorded-sessions-replay.mjs, 9 bounded runs ended 2026-12-18T23:50:54Z: 43 recorded sessions on Claude Code 2.1.328 to 2.1.353, 13,782 own call ends, 27,564 evaluations, 120 hand-overs at a call end, 0 flags.",
+        "The same runs compared 439 runs of the emitted hook with the hook in process: 0 differences, and 4 answers also carry the shell diagnostic.",
+        "Seeds 61, 62 and 63 of the 3 kept sweeps, rows a judge composes: 180 scenarios, 0 differ.",
+        "The complete review run of 2026-12-18T20:30:01.637Z passed at this code identity and covers harness-fixtures."
+      ],
+      "receipts": [
+        "docs/evidence/WO-344/recorded-sessions-replay.mjs"
+      ]
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "Rows 2.1 to 2.9 pass among the 144 cases run at this tree.",
+        "All 14 generated role files, 7 under .claude/skills and 7 under .agents/skills, hold one short paragraph and one sentence under 200 characters in the sentence that begins After any message of theirs.",
+        "packages/skeleton/src/harness-host.ts holds the block with the request for one sentence under 200 characters where question-pathways is equipped, and the notice alone where it is not."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Rows 3.1 and 3.2 pass among the 144 cases run at this tree.",
+        "The replay read the journal after each of 129 hand-overs whose text has 12 characters or more: none holds the text, and each receipt holds the prompt index, time and digest."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md, the section An operator's question: it holds no waits longest, and lines 3317 to 3319 name the hand-over at the end of the first tool call started after the prompt hook records the message.",
+        "The guide case of scripts/test-docs-check.mjs runs in npm run test:docs, which judges the final tree after this record is written."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The diffs against main of docs/KIT.md, docs/product/07-execution-guide.md, docs/control/FEATURES.md, README.md, docs/OPERATOR.md and the role text were read as current text, with no dated account under a standing heading.",
+        "docs/final-reviews/WO-344/RELEASE-NOTES.md and PR.md hold the Read before upgrading text the order names.",
+        "npm run meta: docs/lineage/decisions-index.md lists D001 to D067 once each, 67 rows."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "npm test and npm test -- --review: the complete review row recorded 2026-12-18T20:30:01.637Z passed 44 suites at code identity 2e218b7311e8, which is this candidate after integration, where worktree integrate took in nothing.",
+        "npm run format:check and git diff --check pass on staged and unstaged changes, and npm run publication:check and release check-surfaces pass.",
+        "npm run test:docs runs once on the final tree, after this record is written."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "new-scope",
+      "summary": "No session is recorded on the build that v1.16.0 ships: the 3 recorded sessions ran code identity 71bf4605610a on Claude Code 2.1.347, before 5 repairs, and the notes and the pull request name that build (WO-344-D065, FUP-a3bcd1a3a41c6e68)."
+    }
+  ],
+  "unread": [
+    "A live Claude Code session on this build: a model could leave a hand-over unanswered, or answer the host's later copy a second time.",
+    "docs/evidence/WO-344/queue-row-shapes.mjs on Claude Code 2.1.352 and 2.1.353, since it starts a session: a newer host could write a message taken back, sent at once or lost at a resume in rows the hook does not read.",
+    "Recorded sessions of other machines, terminals and instances: a host or terminal could write rows that none of the 43 sessions holds.",
+    "The review lane's reports of every round: a reviewer could have met a case that its round's decision does not record.",
+    "The 37 generated surfaces line by line: a bundle could differ from its source where harness check compares nothing.",
+    "The authority editions beyond edition 019 and its comparison with 018: one could record a grant that the manifest and the settings, which show none, leave out."
+  ],
+  "report": "docs/final-reviews/WO-344/FINAL-002.md"
+}

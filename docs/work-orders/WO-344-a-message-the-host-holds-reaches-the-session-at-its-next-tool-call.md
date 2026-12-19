@@ -1,4 +1,4 @@
-# WO-344 — A message the host holds reaches the session at its next tool call (version assigned at activation)
+# WO-344 — A message the host holds reaches the session at its next tool call (v1.16.0)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

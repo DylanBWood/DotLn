@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-344",
+  "id": "VER-002",
+  "verdict": "fail",
+  "subject": {
+    "tree": "4dc3f12be2af47a8b4ee8a171620197ca7e91c90",
+    "codeIdentity": "4efae2d225005d560c30c49d9b4a8de37676ec15f248642543ebaf7efc04a8bb"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.348",
+    "model": "claude-opus-5-5",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 47377,
+    "handoff": 42556039,
+    "source": "claude-transcript-message-usage, dispatch scope: the first model request at 2026-12-15T23:11:10.136Z and the reading at 2026-12-16T00:12:26.282Z, before the document gate and the completion"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "unmet",
+      "evidence": [
+        "docs/evidence/WO-344/delivered-prompt-handed-over.mjs drives the emitted hooks with the rows Claude Code 2.1.341 wrote after a rate-limit error: the auto-continuation it delivered in the same words as an isMeta user row is handed over at call 1 as queued operator input, and its control, the same words in a plain user row, never is (cases 2, counterexamples 1).",
+        "The 13 listed rows pass in the composed review run at this code identity. VER-001's kept reproduction passes all 12 cases, each at call 1.",
+        "Replaying 9 local sessions through the emitted hooks over 281 own call ends, each of 29 held messages was handed over at the first own call that started after its prompt row, and nothing at any other call."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The nine rows pass in harness-fixtures in the composed review run at this code identity. The block (packages/skeleton/src/harness-host.ts:2414), the reminder (packages/compiler/src/harness.ts:181) and the role sentence (packages/skeleton/src/loadouts/contributor.ts:117) hold the asked text, and all 14 generated role files hold both lengths in the sentence that begins After any message of theirs."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "The hand-over row (packages/skeleton/src/harness-host.ts:2396) holds the prompt's index, its time and its digest and no text. Both rows pass in the same run."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The guide case of scripts/test-docs-check.mjs reads the section: no waits longest, the sentence naming the hand-over at a tool call's end, and the wait for a message typed during the previous prompt hook. It passes in the document row recorded after this verification's last document edit."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md, docs/product/07-execution-guide.md and the generated roles carry the change. D001 to D022 and this verification's D023 are in the order's decisions, and npm run meta regenerated the index with D023 and its follow-up FUP-3a3b9385c3baf37c."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "The composed npm test row with the review selection of 2026-12-15T17:34:23.625Z at this code identity: exit 0, 44 checks, 14 fresh and 107 reused tasks, none unrun, with harness-fixtures, skeleton and codex-continuation among them. Its structural row passes. npm test -- --only skeleton passed again at 2026-12-15T23:57:37Z with 9 fresh tasks.",
+        "This completion consumes the document row recorded after this verification's last document edit. git diff --check and npm run format:check are clean."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "A prompt Claude Code has already delivered in the same words as an isMeta user row (an auto-continuation after a rate-limit error, recorded on 2.1.341) is handed over again at the next own call as queued operator input. Repair: a same-words delivery by any user row, an isMeta one included, counts as delivered in the prompt hook's cursor and in the hand-over's pairing; keep the opening exemption and the held question at the first call.",
+      "ground": { "criterion": "1" },
+      "reproduction": "docs/evidence/WO-344/delivered-prompt-handed-over.mjs"
+    },
+    {
+      "id": "F2",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "A queued opening delivered in other words than its enqueue is handed over again after an interrupted turn, or makes the hook withhold a question typed during it; no record shows such a delivery (WO-344-D023, FUP-3a3b9385c3baf37c)."
+    }
+  ],
+  "unread": [
+    "Generated files line by line: the hook bundles, the harness manifest, the console's expected output, package-lock.json, the authority editions, the release history and the sibling pages. The generated roles were read for the changed sentence only.",
+    "The session recorder's diff beyond its first 120 lines, the order's added test cases beyond the fixture helpers and the continuation and interrupt cases, and the reviews lane beyond the round-3 combined report.",
+    "No live session was started. Host behavior rests on this machine's Claude Code transcripts; the rate-limit session's journal no longer exists, so its hook rows are read from the transcript's hook entries. The replay ran neutral Bash calls only."
+  ],
+  "report": "docs/verifications/WO-344/VER-002.md"
+}

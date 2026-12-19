@@ -5,9 +5,6 @@
   "source": "Fingerprints of the comment lines that carried a report-local label or led with an order identifier when the check was installed; never the lines themselves. The file only shrinks: a line that is fixed leaves it, and a line in a file outside every evidence edition is never added.",
   "admitted": {},
   "lines": {
-    "packages/compiler/src/harness.ts": {
-      "fbf0b12e172cac886200592c662696051d528c52d07ebbbf4fd96e2640701a3e": 1
-    },
     "packages/compiler/src/story-contract.ts": {
       "edd517c0555f80c509fc32d63f271fa720c892444634d04d60c2921ea156ab88": 1
     },

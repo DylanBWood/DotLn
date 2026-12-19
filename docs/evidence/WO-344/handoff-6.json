@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-344",
+  "id": "handoff-6",
+  "verdict": "ready",
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.179.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "evidence": [
+        "VER-005 F1 reproduced with 4 failures in 12 cases before repair. The unchanged controlled-resume.mjs probe passed 12 of 12 on the integrated build, including a fresh question and a delivered repeat under both recovery controls with the runtime absent at resume.",
+        "All six new scripts/test-harness.mjs cases passed. Startup, resume and clear each recorded a reset. Compaction preserved a waiting question and unavailable journal storage left the control response intact.",
+        "The earlier four blocking probes in this directory passed 12, 2, 8 and 9 cases. See D060 and D062 for the controls, the original findings and the wider checks."
+      ],
+      "judgment": "met",
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "evidence": [
+        "The harness fixtures check the 9 reminder and role scenarios in criterion 2. Both controls retained the unequipped behavior in the focused run. The installed roles and prompt wording are unchanged from VER-005."
+      ],
+      "judgment": "met",
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "evidence": [
+        "The digest and no-prose assertions run in the harness fixtures. The generated session fallback appends only recordedAt, event and turnReset for a controlled start. It takes no text from the transcript."
+      ],
+      "judgment": "met",
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "evidence": [
+        "scripts/test-docs-check.mjs checks the operator question section in docs/KIT.md for hand-over at the end of a call, the earlier prompt hook delay and removal of the obsolete timing claim."
+      ],
+      "judgment": "met",
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "evidence": [
+        "The kit guide and product 07 explain the boundary on resume. D059 through D062 cover the extension, repair, integration and regeneration. Release guidance and the original three completed host recordings remain in docs/evidence/WO-344/README.md.",
+        "npm run publication:check passed both editions. All 37 generated surfaces matched. The staged target remains v1.16.0.",
+        "The decisions index names D001 through D063 once each. D063 records the combined review. The complete generated checks, publication checks and document checks passed."
+      ],
+      "judgment": "met",
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "evidence": [
+        "The complete npm test -- --review row at 2026-12-18T20:30:01.637Z covers npm test and all three Preflight suites. All 44 checks passed in 121 fresh tasks, including the three harness fixture shards, skeleton and Codex continuation.",
+        "npm run test:docs passed all 29 checks at 2026-12-18T20:34:31.394Z on tree a6fc2c0cf83d179ce1eb1a9f356edcdb16547455 with the same code identity. This order's subsequent phase record is inside its evidence directory.",
+        "git diff --check passed for staged and unstaged changes and for the entire product tree against main. The branch screen covered 151 files before the document gate, with no refusals and zero context lines to read.",
+        "D001, D004 and D047 retain control outputs. The terminal results in handoff-6.md are historical. Recovery with a missing runtime was tested in fixtures."
+      ],
+      "judgment": "met",
+      "receipts": []
+    }
+  ],
+  "report": "docs/evidence/WO-344/handoff-6.md",
+  "subject": {
+    "tree": "a60716af7b57f08a411280f19e4f4d3d743b4b8d",
+    "codeIdentity": "2e218b7311e846bb1b975686c87c07a4d2da931d9a8637d700e382b449b2ff82"
+  },
+  "cost": {
+    "entry": 165616,
+    "handoff": 19881472,
+    "source": "codex-transcript-counter"
+  },
+  "selfReview": {
+    "found": 0,
+    "fixed": 0,
+    "recorded": 0,
+    "rounds": 1,
+    "unreviewedLines": 22,
+    "reason": "The single combined review in repair-7/round-3-combined.md judged c8e0a5bcd22d145ae0aee23cabda77f524d86295. Only its 21-line decision and the generated index row followed before the product gate. No implementation or test line changed. The executor owns the subsequent handoff."
+  }
+}

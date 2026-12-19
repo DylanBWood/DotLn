@@ -33,6 +33,16 @@ export function showHarnessAdvisory(
   }
 }
 
+/** Says whether a session starts anew; the session hook embeds its source. */
+export function startsSession(
+  input: { hook_event_name?: unknown; source?: unknown } | null | undefined,
+): boolean {
+  return (
+    input?.hook_event_name === "SessionStart" &&
+    ["startup", "resume", "clear"].includes(input.source as string)
+  );
+}
+
 /** Read only the first content line, allowing blanks, the host's own elements
  * before the operator's text and one opening paste fence. Claude Code hands a
  * pasted message wrapped in a `pasted_content` element, whose opening tag is
@@ -179,7 +189,7 @@ export function harnessSessionPhase(session: {
 /** The equipped answer rule's reminder when an operator's message arrives
  * with a preceding prompt still open. */
 export const OPERATOR_ANSWER_CONTEXT =
-  "DotLn: answer this first, in one short paragraph before any tool call, once for everything that reached you together; then go on, unless it tells you to stop or wait.";
+  "DotLn: answer everything that reached you together once, in one sentence under 200 characters before your next tool call. Then go on unless asked to stop or wait. Save anything longer for your last message of the turn.";
 
 /** A dispatch may lead following direction after a semicolon or newline.
  * Between the lifecycle phrase and that direction the operator may name the
@@ -1199,17 +1209,59 @@ export function lowerToHarness(
       name === "session"
         ? `(input?.hook_event_name === "SessionStart" ? "SessionStart" : "UserPromptSubmit")`
         : JSON.stringify(event);
+    const { kind = "", unequippedRules = [] } = config as {
+      kind?: string;
+      unequippedRules?: readonly string[];
+    };
+    const journalsCalls = ["observe", "finish"].includes(kind);
+    // Both paths without the runtime write in the hook's own project. The
+    // caller's working directory can be inside a different repository.
+    const fallbackImports = `const fs = await import("node:fs");
+const { join } = await import("node:path");
+const { createHash } = await import("node:crypto");
+const { fileURLToPath } = await import("node:url");
+const root = fileURLToPath(new URL("../../", import.meta.url));`;
+    const appendFallbackRow = (
+      fields: string,
+    ) => `  const directory = join(root, "docs/control/local/harness");
+  const key = createHash("sha256").update(String(input?.session_id ?? "unknown")).digest("hex");
+  const path = join(directory, key + ".jsonl");
+  fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+  if (!fs.existsSync(path) || fs.lstatSync(path).isFile())
+    fs.appendFileSync(path, JSON.stringify({ recordedAt: new Date().toISOString(), event: ${eventExpression}, ${fields} }) + "\\n", { mode: 0o600 });`;
+    // Recovery already has its answer. If the runtime cannot record the
+    // boundary, keep the reset without issuing or consuming an advisory.
+    const newSession =
+      name === "session" ? `(${startsSession.toString()})(input)` : "";
+    const controlledFallback = newSession
+      ? ` if (${newSession}) {
+try {
+${fallbackImports}
+${appendFallbackRow("turnReset: true")}
+} catch {}
+} `
+      : "";
+    const controlledStep =
+      name === "session"
+        ? "host.recordControlledSession(root, input);"
+        : journalsCalls
+          ? `control = host.controlledHookAnswer(control, root, input, { kind: ${JSON.stringify(kind)}, compilerPackageVersion: ${JSON.stringify(COMPILER_PACKAGE_VERSION)}, runtime: pinnedRuntime, unequippedRules: ${JSON.stringify(unequippedRules)} });`
+          : "";
+    const controlledHook = controlledStep
+      ? `try { const host = await import("../../${profile.runtime.snapshot ? `${profile.runtime.snapshot}/` : ""}packages/skeleton/dist/src/harness-host.js"); const root = (await import("node:url")).fileURLToPath(new URL("../../", import.meta.url)); ${controlledStep} } catch {${controlledFallback}} `
+      : "";
+    const turnReset = newSession
+      ? `...(${newSession} ? { turnReset: true } : {}), `
+      : "";
     // The presence heartbeat has no hook of its own: the file of a hook that
     // already runs for one of its four events records it, after the hook has
     // answered on every path (operator control, the runtime, the unavailable
     // adapter), so a heartbeat that fails or is slow changes no answer.
     // Without a resident's store named it loads nothing.
-    const kind = (config as { kind?: string }).kind ?? "";
     const heartbeatEvent =
       name === "session"
         ? ` && ${eventExpression} === "UserPromptSubmit"`
-        : ["observe", "finish"].includes(kind) &&
-            ["PreToolUse", "PostToolUse", "Stop"].includes(event)
+        : journalsCalls && ["PreToolUse", "PostToolUse", "Stop"].includes(event)
           ? ""
           : null;
     const heartbeat =
@@ -1223,21 +1275,14 @@ await recordHarnessHeartbeat(${eventExpression}, input);
 } catch { process.stderr.write("DotLn advisory: presence heartbeat unavailable\\n"); }
 }
 `;
-    // WO-144: the fallback's root is this hook's own project, two levels above
-    // its file. The session's directory may be a subdirectory or another
-    // repository, and a marker or journal row must never land there.
     const fallback = `const recovered = await (${releaseCloseRecovery(program.workerNames ?? [])})((await import("node:url")).fileURLToPath(new URL("../../", import.meta.url)), (await import("node:url")).fileURLToPath(import.meta.url), input, ${eventExpression});
 if (recovered?.response) { process.stdout.write(recovered.response); } else {
-const fs = await import("node:fs");
-const { join } = await import("node:path");
-const { createHash } = await import("node:crypto");
-const { fileURLToPath } = await import("node:url");
-const root = fileURLToPath(new URL("../../", import.meta.url));
-const snapshot = ${JSON.stringify(profile.runtime.snapshot ?? null)};
+${fallbackImports}
+const { snapshot, files = [] } = pinnedRuntime;
 let cause = snapshot && !fs.existsSync(join(root, snapshot)) ? "snapshot-missing" : "runtime-unavailable";
 try {
   const hash = ${fnv1a64.toString()};
-  for (const file of ${JSON.stringify(profile.runtime.files ?? [])}) {
+  for (const file of files) {
     if (fs.existsSync(join(root, file.path)) && "fnv1a64:" + hash(fs.readFileSync(join(root, file.path), "utf8")) !== file.hash) {
       cause = "pins-differ";
       break;
@@ -1265,18 +1310,13 @@ const response = (${showHarnessAdvisory.toString()})(input?.session_id, ${eventE
   return true;
 }) ? { systemMessage: advisory } : {};
 try {
-  const directory = join(root, "docs/control/local/harness");
-  const key = createHash("sha256").update(String(input?.session_id ?? "unknown")).digest("hex");
-  const path = join(directory, key + ".jsonl");
-  fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
-  if (!fs.existsSync(path) || fs.lstatSync(path).isFile())
-    fs.appendFileSync(path, JSON.stringify({ recordedAt: new Date().toISOString(), event: ${eventExpression}, advisory, delegated: true }) + "\\n", { mode: 0o600 });
+${appendFallbackRow(`${turnReset}advisory, delegated: true`)}
 } catch {}
 process.stdout.write(JSON.stringify(response)); }`;
 
     emit(
       path,
-      `${header}let input, control;\ntry {\nconst { text } = await import("node:stream/consumers");\nconst rawInput = await text(process.stdin);\ntry { input = JSON.parse(rawInput); } catch {}\nconst event = ${eventExpression};\nconst recoveryInput = input !== null && typeof input === "object" && !Array.isArray(input) && (input.prompt === undefined || typeof input.prompt === "string") && (typeof input.session_id === "string" || (event === "UserPromptSubmit" && /^(analysis|operator override):(?:\\s|$)/i.test((input.prompt ?? "").trim())));\ncontrol = recoveryInput ? await (${operatorControl.toString()})({ ...input, session_id: typeof input.session_id === "string" ? input.session_id : undefined }, event) : null;\nif (control && !control.overrideExit) { ${name === "session" ? `try { const { recordOperatorMessage } = await import("../../${profile.runtime.snapshot ? `${profile.runtime.snapshot}/` : ""}packages/skeleton/dist/src/harness-host.js"); const { fileURLToPath } = await import("node:url"); recordOperatorMessage(fileURLToPath(new URL("../../", import.meta.url)), input); } catch {} ` : ""}process.stdout.write(JSON.stringify(control)); } else {\nconst { feedbackBoundary } = await import("../../${profile.runtime.snapshot ? `${profile.runtime.snapshot}/` : ""}packages/skeleton/dist/src/feedback-boundary.js");\nconst { runHarnessHook } = await import("../../${profile.runtime.snapshot ? `${profile.runtime.snapshot}/` : ""}packages/skeleton/dist/src/harness-host.js");\nawait runHarnessHook(${json({ compilerPackageVersion: COMPILER_PACKAGE_VERSION, runtime: profile.runtime, event, tools: profile.tools, envelope, grants: program.loadout.grants ?? [], outsideWriteGrants, ...loweredStops(program), ...(config as object) }).trim()}, feedbackBoundary, input, rawInput, control);\n}\n} catch { if (control?.overrideExit) { const { overrideExit, ...exited } = control; const advisory = "DotLn advisory: the pinned runtime is unavailable, so OperatorOverrideRecorded was not appended. " + overrideExit.advisory; process.stdout.write(JSON.stringify({ systemMessage: exited.systemMessage + " " + advisory, hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: advisory } })); } else { ${fallback} } }\n${heartbeat}`,
+      `${header}const pinnedRuntime = ${JSON.stringify(profile.runtime)};\nlet input, control;\ntry {\nconst { text } = await import("node:stream/consumers");\nconst rawInput = await text(process.stdin);\ntry { input = JSON.parse(rawInput); } catch {}\nconst event = ${eventExpression};\nconst recoveryInput = input !== null && typeof input === "object" && !Array.isArray(input) && (input.prompt === undefined || typeof input.prompt === "string") && (typeof input.session_id === "string" || (event === "UserPromptSubmit" && /^(analysis|operator override):(?:\\s|$)/i.test((input.prompt ?? "").trim())));\ncontrol = recoveryInput ? await (${operatorControl.toString()})({ ...input, session_id: typeof input.session_id === "string" ? input.session_id : undefined }, event) : null;\nif (control && !control.overrideExit) { ${controlledHook}process.stdout.write(JSON.stringify(control)); } else {\nconst { feedbackBoundary } = await import("../../${profile.runtime.snapshot ? `${profile.runtime.snapshot}/` : ""}packages/skeleton/dist/src/feedback-boundary.js");\nconst { runHarnessHook } = await import("../../${profile.runtime.snapshot ? `${profile.runtime.snapshot}/` : ""}packages/skeleton/dist/src/harness-host.js");\nawait runHarnessHook(${json({ compilerPackageVersion: COMPILER_PACKAGE_VERSION, runtime: profile.runtime, event, tools: profile.tools, envelope, grants: program.loadout.grants ?? [], outsideWriteGrants, ...loweredStops(program), ...(config as object) }).trim()}, feedbackBoundary, input, rawInput, control);\n}\n} catch { if (control?.overrideExit) { const { overrideExit, ...exited } = control; const advisory = "DotLn advisory: the pinned runtime is unavailable, so OperatorOverrideRecorded was not appended. " + overrideExit.advisory; process.stdout.write(JSON.stringify({ systemMessage: exited.systemMessage + " " + advisory, hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: advisory } })); } else { ${fallback} } }\n${heartbeat}`,
       origins,
       rung,
     );
@@ -1424,12 +1464,17 @@ process.stdout.write(JSON.stringify(response)); }`;
         : program.roles.map((role) => role.facetId),
       1,
     );
+  // Both tool outcomes and the prompt hook can carry the answer reminder.
+  const answerRules = program.unequipped?.rules.length
+    ? { unequippedRules: program.unequipped.rules }
+    : {};
   if (profile.events.PostToolUse.available)
     hook(
       "read-observer",
       "PostToolUse",
       {
         kind: "observe",
+        ...answerRules,
         roles: program.roles.map(({ facetId, name, intents }) => ({
           facetId,
           name,
@@ -1455,7 +1500,7 @@ process.stdout.write(JSON.stringify(response)); }`;
     hook(
       "failure-observer",
       "PostToolUseFailure",
-      { kind: "observe" },
+      { kind: "observe", ...answerRules },
       program.roles.map((role) => role.facetId),
       1,
     );
@@ -1476,11 +1521,7 @@ process.stdout.write(JSON.stringify(response)); }`;
         ...(program.workerNames?.length
           ? { workerNames: program.workerNames }
           : {}),
-        // The author's rules this build leaves out, where it leaves any:
-        // the hook gives no context of a rule the roots do not carry.
-        ...(program.unequipped?.rules.length
-          ? { unequippedRules: program.unequipped.rules }
-          : {}),
+        ...answerRules,
       },
       program.roles.map((role) => role.facetId),
       1,

@@ -65478,6 +65478,13 @@
           "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
           "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
           "missing": false
+        },
+        {
+          "hash": "c227d1735ed22f24951073d4b326945da15fc4fb011fcd3fade174d80f93be05",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -65977,6 +65984,13 @@
         },
         {
           "hash": "861053fb34e89a766fed59b92347956b69b951a4d591c7e284905e57688b9859",
+          "ref": "docs/evidence/WO-300/decisions.md#wo-300-d014--run-one-live-in-session-review-on-the-integrated-tree-and-board-what-it-met",
+          "title": "WO-300-D014: At the next order that edits the review recorder (scripts/lib/review-worker.mjs, scripts/lib/review-record.mjs or scripts/worker.mjs): (1) make the refusal 'this round already has a…",
+          "summary": "{ \"id\": \"WO-300-D014\", \"date\": \"2026-12-06\", \"dispatch\": \"resume: final review\", \"decision\": \"Run one consistency review of the integrated tree through the prepare-and-record route, which VER-001 named as never run with a live model, and judge what it returned. The route worked: preparation launched nothing, the default worker reviewed the pinned tree, a damaged copy of its result was refused and the unchanged result was accepted on the same request. None of its four findings is a ground for return. This review's own records answer two of them: the skeleton's retimed version (D011 and the release notes) and the retired record call (the release notes). The other two are boarded here with two ",
+          "missing": false
+        },
+        {
+          "hash": "338c142cb4386e915a02210f57f579469effa28f554f755d58cd98935040b88c",
           "ref": "docs/evidence/WO-300/decisions.md#wo-300-d014--run-one-live-in-session-review-on-the-integrated-tree-and-board-what-it-met",
           "title": "WO-300-D014: At the next order that edits the review recorder (scripts/lib/review-worker.mjs, scripts/lib/review-record.mjs or scripts/worker.mjs): (1) make the refusal 'this round already has a…",
           "summary": "{ \"id\": \"WO-300-D014\", \"date\": \"2026-12-06\", \"dispatch\": \"resume: final review\", \"decision\": \"Run one consistency review of the integrated tree through the prepare-and-record route, which VER-001 named as never run with a live model, and judge what it returned. The route worked: preparation launched nothing, the default worker reviewed the pinned tree, a damaged copy of its result was refused and the unchanged result was accepted on the same request. None of its four findings is a ground for return. This review's own records answer two of them: the skeleton's retimed version (D011 and the release notes) and the retired record call (the release notes). The other two are boarded here with two ",
@@ -68461,6 +68475,465 @@
           "at": "2026-12-18T17:02:27.268Z"
         }
       ]
+    },
+    {
+      "id": "FUP-822b012451f0b57d",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d013",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "3554e64c96d840e21b3a309f23e4631b6a6d3acad55abe7b050a7ee63c55dfcf",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d013",
+          "title": "WO-344-D013: Keep the block of a handed-over message inside Claude Code's 10,000-character cap on additionalContext. Write the request for an answer and the notice of the later copy before the text,…",
+          "summary": "{ \"id\": \"WO-344-D013\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the length cap the host puts on a hook's context. It returns nothing: the emitted hook's block holds the whole message and both sentences, as criteria 1 and 2 ask.\", \"evidence\": [ \"The emitted hook returned 20,936 characters for a synthetic message of 20,703, with the request for an answer at character 20,758.\", \"Two of the 260 typed messages that Claude Code queued in this machine's DotLn transcripts are longer than 9,500 characters. The largest has 13,704.\", \"What the session was shown for such a block is not observed. The cap and the preview are the host's documentation.\" ], \"r",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-a9466efa1cce6217",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d014",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "3e0de79605eb35f10965e2baf869a279ca0b897f6687883c8f74bd5a4bdd0ec0",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d014",
+          "title": "WO-344-D014: In docs/KIT.md, An operator's question, say that DotLn cannot hand over a message typed while the hook of the prompt before it is still running, and that such a message waits for Claude…",
+          "summary": "{ \"id\": \"WO-344-D014\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the one kind of queued message the hand-over cannot see, which the guide does not name.\", \"evidence\": [ \"The committed recordings under docs/evidence/WO-342/operator-turn hold 11 messages typed while the previous prompt's hook was running, eight on Claude Code 2.1.335 and three on 2.1.336. In all 11 the message's own journal row was written after that turn's Stop.\", \"docs/KIT.md, An operator's question: 'At the end of the first tool call your session starts after you type, DotLn hands the queued message to the session if Claude Code's transcript still shows it waiting.'\" ], \"rejec",
+          "missing": false
+        },
+        {
+          "hash": "b9d706cbbb698dd2940cb04f2b477ba30b24204bd516f0446e75c3dd3d9b4e2b",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d014",
+          "title": "WO-344-D014: In docs/KIT.md, An operator's question, say that DotLn cannot hand over a message typed while the hook of the prompt before it is still running, and that such a message waits for Claude…",
+          "summary": "{ \"id\": \"WO-344-D014\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the one kind of queued message the hand-over cannot see, which the guide does not name.\", \"evidence\": [ \"The committed recordings under docs/evidence/WO-342/operator-turn hold 11 messages typed while the previous prompt's hook was running, eight on Claude Code 2.1.335 and three on 2.1.336. In all 11 the message's own journal row was written after that turn's Stop.\", \"The section of docs/KIT.md on a message typed during a turn says, with no limit, that DotLn hands a queued message to the session at the end of the first tool call started after it was typed, if Claude Code's transcri",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-0032df4a4998cdec",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d015",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "e42382615355f59e4171c12f96dbdb58c86b890f8d5bc7d2274efe1f23b417e9",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d015",
+          "title": "WO-344-D015: Record what Claude Code writes to its transcript when the operator takes a queued message back with the Up key, and end the hold on that row, so that a withdrawn message is never handed…",
+          "summary": "{ \"id\": \"WO-344-D015\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the message an operator takes back from the queue. The transcript's form for it is unknown here, and a verification starts no session to record one.\", \"evidence\": [ \"This machine's DotLn transcripts hold 1,706 enqueue rows, 516 dequeue rows and 1,190 remove rows. Every remove row gives the reason absorbed_mid_turn, so none is known to be a message taken back.\", \"In a fixture whose transcript holds the enqueue, then a remove row with another reason and no delivery, the emitted hook handed the message over.\" ], \"rejected\": [ { \"option\": \"Return the order on the fixture\", \"reason\": \"",
+          "missing": false
+        },
+        {
+          "hash": "f5e300471caae7c63962c4e0d02beb40152d7b90012827e86e1d7ba318689c0f",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d015",
+          "title": "WO-344-D015: Record what Claude Code writes to its transcript when the operator takes a queued message back with the Up key, and end the hold on that row, so that a withdrawn message is never handed…",
+          "summary": "{ \"id\": \"WO-344-D015\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the message an operator takes back from the queue. The transcript's form for it is unknown here, and a verification starts no session to record one.\", \"evidence\": [ \"This machine's DotLn transcripts hold 1,706 enqueue rows, 516 dequeue rows and 1,190 remove rows. Every remove row gives the reason absorbed_mid_turn, so none is known to be a message taken back.\", \"In a fixture whose transcript holds the enqueue, then a remove row with another reason and no delivery, the emitted hook handed the message over.\" ], \"rejected\": [ { \"option\": \"Return the order on the fixture\", \"reason\": \"",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-3a3b9385c3baf37c",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d023",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "7ad428e267056999089cdedbcb7b34339291900da62d852c3f191165aeba452b",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d023",
+          "title": "WO-344-D023: Count a delivery after an interrupt toward a turn's opening only when it follows the Stop that began the turn. Treat a dequeue after the turn's boundary as evidence of a queued opening,…",
+          "summary": "{ \"id\": \"WO-344-D023\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board a queued opening that Claude Code delivers in other words than its enqueue. It returns nothing: no recorded session shows such a delivery.\", \"evidence\": [ \"The emitted hooks at code identity 4efae2d225005d560c30c49d9b4a8de37676ec15f248642543ebaf7efc04a8bb gave the results in the table. The probe ran the order's fixture in a temporary copy under the bounded wrapper.\", \"The order's test held prompt ignores the new opening after interrupting a continuation models an opening delivered in other words, after the combined review's F2 (WO-344-D021).\", \"In this machine's 115 DotLn transcri",
+          "missing": false
+        },
+        {
+          "hash": "e76ccfb40945462410e1152166b0766ed755cb69f2af0d25ecb0ab7382739ea3",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d023",
+          "title": "WO-344-D023: Count a delivery after an interrupt toward a turn's opening only when it follows the Stop that began the turn. Treat a dequeue after the turn's boundary as evidence of a queued opening,…",
+          "summary": "{ \"id\": \"WO-344-D023\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board a queued opening that Claude Code delivers in other words than its enqueue. It returns nothing: no recorded session shows such a delivery.\", \"evidence\": [ \"The emitted hooks at code identity 4efae2d225005d560c30c49d9b4a8de37676ec15f248642543ebaf7efc04a8bb gave the results in the table. The probe ran the order's fixture in a temporary copy under the bounded wrapper.\", \"The order's test held prompt ignores the new opening after interrupting a continuation models an opening delivered in other words, after the combined review's F2 (WO-344-D021).\", \"In this machine's 115 DotLn transcri",
+          "missing": false
+        },
+        {
+          "hash": "2bc890caa14545d18bd50e5b1e8b5fd8aa379b5ee26085c7baa8f12fd36faeec",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d023",
+          "title": "WO-344-D023: Count a delivery after an interrupt toward a turn's opening only when it follows the Stop that began the turn. Treat a dequeue after the turn's boundary as evidence of a queued opening,…",
+          "summary": "{ \"id\": \"WO-344-D023\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board a queued opening that Claude Code delivers in other words than its enqueue. It returns nothing: no recorded session shows such a delivery.\", \"evidence\": [ \"The emitted hooks at code identity 4efae2d225005d560c30c49d9b4a8de37676ec15f248642543ebaf7efc04a8bb gave the results in the table. The probe ran the order's fixture in a temporary copy under the bounded wrapper.\", \"The order's test held prompt ignores the new opening after interrupting a continuation models an opening delivered in other words, after the combined review's F2 (WO-344-D021).\", \"In this machine's 115 DotLn transcri",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-2a8564dc6e4a7205",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d025",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "428129bbf9f2258196b95b20f970c36d3b2d3257371551d4364c55162a968bd1",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d025",
+          "title": "WO-344-D025: Let a Claude print review worker read the inputs its brief pins beside its subject checkout, and name git show in the brief the way the allowlist admits it.",
+          "summary": "{ \"id\": \"WO-344-D025\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"decision\": \"Run the re-cut on Codex once the Claude pair could not read its pinned inputs, and repair the class the Codex refuter returned before a third pair judges it.\", \"evidence\": [ \"The Claude print planner and refuter each report the reads of the pinned inputs beside their subject directory refused. The refuter's only reason to return criterion 1 was the planner answer it could not read.\", \"The Codex planner read the pinned order and both reports, checked their digests, and answered that criterion 1 stands, with a repair for VER-001 F1, VER-001 F2 and VER-002 F1.\", \"The Codex refuter returned criterion 1 on two co",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-9dd66b426ad9e347",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d011",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "91ef93ef686de46955a7c36a57a2534d69812db98196c971aa4fd4f63a359046",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d011",
+          "title": "WO-344-D011: An opening already observed as a native delivery cannot consume a pending enqueue in the tool hook's scan. Retain the date and once-only checks on that fresh occurrence.",
+          "summary": "{ \"id\": \"WO-344-D011\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: next\", \"decision\": \"An opening already observed as a native delivery cannot consume a pending enqueue in the tool hook's scan. Retain the date and once-only checks on that fresh occurrence.\", \"evidence\": [ \"The final combined report and a second bounded emitted-hook case reproduced the lost prompt. Both used the host's user and enqueue rows before their respective prompt hooks.\", \"The journal already distinguishes a direct user row and a delivered queued command from an enqueue. One test and a check of this existing field suffice.\" ], \"rejected\": [ { \"option\": \"Consume the earliest submission with matching words unconditionall",
+          "missing": false
+        },
+        {
+          "hash": "88a5cddf5939b53b72dd66ee0ccd5d3bf358391545c93c28aa025e0927033ad8",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d011",
+          "title": "WO-344-D011: An opening already observed as a native delivery cannot consume a pending enqueue in the tool hook's scan. Retain the date and once-only checks on that fresh occurrence.",
+          "summary": "{ \"id\": \"WO-344-D011\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: next\", \"decision\": \"An opening already observed as a native delivery cannot consume a pending enqueue in the tool hook's scan. Retain the date and once-only checks on that fresh occurrence.\", \"evidence\": [ \"The final combined report and a second bounded emitted-hook case reproduced the lost prompt. Both used the host's user and enqueue rows before their respective prompt hooks.\", \"The journal already distinguishes a direct user row and a delivered queued command from an enqueue. One test and a check of this existing field suffice.\" ], \"rejected\": [ { \"option\": \"Consume the earliest submission with matching words unconditionall",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-28774a6d3ba8d7f0",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d024",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "874e3bc9a145f475998534ee5af2ce0d94981605d2c22cd457331e0e02ba8d6d",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d024",
+          "title": "WO-344-D024: Count a user row in the same words as the delivery of the oldest enqueue still waiting, whether or not Claude Code marked it isMeta, in both the prompt hook's pairing and the…",
+          "summary": "{ \"id\": \"WO-344-D024\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"decision\": \"Count a user row in the same words as the delivery of the oldest enqueue still waiting, whether or not Claude Code marked it isMeta, in both the prompt hook's pairing and the hand-over's. A meta row that finds no enqueue waiting submits nothing, and the route reader and the planning grant keep skipping meta rows.\", \"evidence\": [ \"Before the repair, delivered-prompt-handed-over.mjs printed cases 2, as the criterion says 1, counterexamples 1, with the continuation handed over at call 1. After it, it printed cases 2, as the criterion says 2, counterexamples 0, and held-message-counterexamples.mjs printed cases ",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-47a5d0cd7f74dee2",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d027",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "436bed96d541b7532e1f40d528d6d938d841877651fed5eb9515f6ea7ce4bace",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d027",
+          "title": "WO-344-D027: End the wait of the oldest enqueue in its words at each delivery. Take a turn's first prompt that saw a delivery in its own words for that delivery's receipt only when the prompts after…",
+          "summary": "{ \"id\": \"WO-344-D027\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"decision\": \"End the wait of the oldest enqueue in its words at each delivery. Take a turn's first prompt that saw a delivery in its own words for that delivery's receipt only when the prompts after it in those words own every waiting copy; otherwise it repeats the opening's words and takes the oldest waiting copy.\", \"evidence\": [ \"The refuter's two fixtures and the interrupt variant it did not quote failed on the D026 build and pass on the repair. The held-prompt and preceding-prompt set passes 107 of 107, and both verification reproductions pass.\", \"Planting one waiting enqueue per words fails only the identical openin",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-c0f8b56f3ca656a5",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d029",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "83253298350eadfbbaaa88acc87b13806aab1f8210e0515f6b680a88ad94c1ab",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d029",
+          "title": "WO-344-D029: Start a turn at the newer of its latest interrupt and the accepted Stop before it when judging a queued opening. Count only the prompts recorded before the ending call began when…",
+          "summary": "{ \"id\": \"WO-344-D029\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"decision\": \"Start a turn at the newer of its latest interrupt and the accepted Stop before it when judging a queued opening. Count only the prompts recorded before the ending call began when deciding whether a turn's first prompt is the opening's receipt.\", \"evidence\": [ \"The refuter's two cases and one unquoted variant of each failed on the D027 build and pass on the repair. The held-prompt and preceding-prompt set passes 111 of 111, and both verification reproductions pass.\", \"Planting the former interrupt rule fails only the two openings after an interrupt; counting prompts recorded during the call fails only the two",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-35e2b0112da75ed1",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d030",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "c773958bac8d8ebfe2957b481e9ef37cb51b86e0646559e719bc38c0cf736c61",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d030",
+          "title": "WO-344-D030: Take a turn's first prompt whose hook saw a delivery in its own words for a message of its own when a queued message opened the turn, and for the typed opening otherwise, with no count…",
+          "summary": "{ \"id\": \"WO-344-D030\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"decision\": \"Take a turn's first prompt whose hook saw a delivery in its own words for a message of its own when a queued message opened the turn, and for the typed opening otherwise, with no count of later receipts. Keep the prompts journaled without a transcript cursor among a turn's possible openings and read the transcript from its start for them.\", \"evidence\": [ \"The refuter's two cases failed on the D029 build, with the unquoted cursorless variant; the unquoted interrupt variant fails under D029's planted count. All pass on the repair, with both verification reproductions.\", \"Two typed-opening controls and two case",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-ce8a96e50d77385f",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d034",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "4c039ab5f4979a31accc48d2414703d22a6c6b1de85f0a1d88d7de20b56f50b4",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d034",
+          "title": "WO-344-D034: Return criterion 1. A delivery that opens the turn after an interrupt belongs to the earlier enqueue. The hook must still hand over a later pending copy with its own journal time when…",
+          "summary": "{ \"id\": \"WO-344-D034\", \"date\": \"2026-12-16\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Return criterion 1. A delivery that opens the turn after an interrupt belongs to the earlier enqueue. The hook must still hand over a later pending copy with its own journal time when the prompt hook saw that copy already queued.\", \"evidence\": [ \"At code identity 75faca7525d8dca7013af6aaa9af6961fabed3e2d9ebadd9707beb8d499b909f, repeat-after-interrupt.mjs failed four cases and passed all four controls. Both successful and failed calls missed the repeat. With a second question waiting, only that question reached the session.\", \"D030 records 9 of 73 prompt receipts after their enqueues. Th",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-a6339b87928a2255",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d036",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "2d8481ff121f92eb651c7cac599617ff5bffc46546b7cc6c18be9d3a8ac16b38",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d036",
+          "title": "WO-344-D036: Pair each prompt with the oldest eligible occurrence in its words. Keep the opening's delivery with its opening across an interrupt, even when a repeat saw its own enqueue or an earlier…",
+          "summary": "{ \"id\": \"WO-344-D036\", \"date\": \"2026-12-16\", \"dispatch\": \"resume: fix\", \"decision\": \"Pair each prompt with the oldest eligible occurrence in its words. Keep the opening's delivery with its opening across an interrupt, even when a repeat saw its own enqueue or an earlier call ran. A typed opening without a cursor can recognize its own delivery only within this turn.\", \"evidence\": [ \"The unchanged repeat-after-interrupt.mjs failed four of eight on the submitted hook and passed all eight on the repair. The three verification reproductions together cover 22 cases.\", \"scripts/test-harness.mjs drives seven new cases through emitted hooks. The ten-case comparison and 24 combinations above check bot",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-db36632a9e0f055b",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d037",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "72997861a797b4be265f8cfa30dc620b16e8fee98c32b6a1ff46e9ca7751a659",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d037",
+          "title": "WO-344-D037: Resolve the combined review's F1 by matching a queued attachment to the enqueue with its delivery ID. When a queued delivery opened the turn, pair before excluding old messages. When a…",
+          "summary": "{ \"id\": \"WO-344-D037\", \"date\": \"2026-12-16\", \"dispatch\": \"resume: fix\", \"decision\": \"Resolve the combined review's F1 by matching a queued attachment to the enqueue with its delivery ID. When a queued delivery opened the turn, pair before excluding old messages. When a fresh prompt opened it, exclude cancelled enqueues before pairing.\", \"evidence\": [ \"The one combined review reproduced a late attachment suppressing the wrong message after both an interrupt and a Stop. The eight permanent checks and 16 combinations above pass with the repair.\", \"The queue writer and recorder fixtures join delivery_id to deliveryId. The hook keeps that evidence local to the scan. The journal still records only",
+          "missing": false
+        },
+        {
+          "hash": "9188e350c98870662445f465934db39b6f841557e58ca8e8e77193c7db8252e8",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d037",
+          "title": "WO-344-D037: Resolve the combined review's F1 by matching a queued attachment to the enqueue with its delivery ID. When a queued delivery opened the turn, pair before excluding old messages. When a…",
+          "summary": "{ \"id\": \"WO-344-D037\", \"date\": \"2026-12-16\", \"dispatch\": \"resume: fix\", \"decision\": \"Resolve the combined review's F1 by matching a queued attachment to the enqueue with its delivery ID. When a queued delivery opened the turn, pair before excluding old messages. When a fresh prompt opened it, exclude cancelled enqueues before pairing.\", \"evidence\": [ \"The one combined review reproduced a late attachment suppressing the wrong message after both an interrupt and a Stop. The eight permanent checks and 16 combinations above pass with the repair.\", \"The queue writer and recorder fixtures join delivery_id to deliveryId. The hook keeps that evidence local to the scan. The journal still records only",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-f91ec0a6684fde6e",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d039",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "9c9f5fb7f346a5326f4d34c79c6b7c985d5ac29c58ba0d2c1a9ac842caeac933",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d039",
+          "title": "WO-344-D039: Read the delivery ID where Claude Code writes it: pair an attachment with the removal that names its ID, and that removal with the oldest waiting enqueue in its words. Otherwise remove…",
+          "summary": "{ \"id\": \"WO-344-D039\", \"date\": \"2026-12-16\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the delivery-ID match that D037 added as a follow-up. It returns nothing: on transcripts as Claude Code writes them it never engages, and pairing by queue order gives the expected result in every recorded order.\", \"evidence\": [ \"In 115 local DotLn transcripts from Claude Code 2.1.325 to 2.1.348, none of 1,694 enqueue rows carries a delivery ID. All 1,174 removal rows carry deliveryId, and each of the 1,147 queued-command attachments carries the deliveryId of a removal written before it, none out of removal order. No enqueue lies between a removal and its attachment. The 27 removal",
+          "missing": false
+        },
+        {
+          "hash": "e904c1e91eee0a5c224541cee547e002a32ad78026620fa24d70cf982f2298c1",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d039",
+          "title": "WO-344-D039: Read the delivery ID where Claude Code writes it: pair an attachment with the removal that names its ID, and that removal with the oldest waiting enqueue in its words. Otherwise remove…",
+          "summary": "{ \"id\": \"WO-344-D039\", \"date\": \"2026-12-16\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the delivery-ID match that D037 added as a follow-up. It returns nothing: on transcripts as Claude Code writes them it never engages, and pairing by queue order gave the expected result in every delivery order those transcripts record.\", \"evidence\": [ \"At 2026-12-16 20:10 UTC, the 111 transcripts in this machine's DotLn project folders, from Claude Code 2.1.325 to 2.1.348, held 1,632 enqueue rows and none with a delivery ID. All 1,129 removal rows carried deliveryId. Each of the 1,111 queued-command attachments carried the deliveryId of a removal written before it, none out of rem",
+          "missing": false
+        },
+        {
+          "hash": "e81ebf0523a92ee279718755995ad55fd0d14d5558cc2123de32f2586511400d",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d039",
+          "title": "WO-344-D039: Read the delivery ID where Claude Code writes it: pair an attachment with the removal that names its ID, and that removal with the oldest waiting enqueue in its words. Otherwise remove…",
+          "summary": "{ \"id\": \"WO-344-D039\", \"date\": \"2026-12-16\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"Board the delivery-ID match that D037 added as a follow-up. It returns nothing: on transcripts as Claude Code writes them it never engages, and pairing by queue order gave the expected result in every delivery order those transcripts record.\", \"evidence\": [ \"At 2026-12-16 20:10 UTC, the 111 transcripts in this machine's DotLn project folders, from Claude Code 2.1.325 to 2.1.348, held 1,632 enqueue rows and none with a delivery ID. All 1,129 removal rows carried deliveryId. Each of the 1,111 queued-command attachments carried the deliveryId of a removal written before it, none out of rem",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-f184588319c41de1",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d016",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "7f0f924a671608c3ed9f99bd814f63aa207f2d9a183a1ec781c7561e801b7470",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d016",
+          "title": "WO-344-D016: An earlier call reserves messages only while it has no recorded outcome. Accept a native list of content blocks on an MCP success and use the host's matching tool result to close any…",
+          "summary": "{ \"id\": \"WO-344-D016\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"kind\": \"correction\", \"misread\": \"I used the verification request checkpoint for the verifying projections.\", \"meant\": \"A checkpoint captures the tree before the transition it accompanies. The verification request is in checkpoint 4.\", \"changed\": \"Use checkpoint 4 with only the order's own record directories excluded. Its resulting tree matches VER-001 exactly.\", \"decision\": \"An earlier call reserves messages only while it has no recorded outcome. Accept a native list of content blocks on an MCP success and use the host's matching tool result to close any start whose observer never finished.\", \"evidence\": [ \"VER-001 F1 a",
+          "missing": false
+        },
+        {
+          "hash": "c571910540e2346dd520258b8bccb0d19a60a98fe6b96edc0a7848c9922d3372",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d016",
+          "title": "WO-344-D016: An earlier call reserves messages only while it has no recorded outcome. Accept a native list of content blocks on an MCP success and use the host's matching tool result to close any…",
+          "summary": "{ \"id\": \"WO-344-D016\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"kind\": \"correction\", \"misread\": \"I used the verification request checkpoint for the verifying projections.\", \"meant\": \"A checkpoint captures the tree before the transition it accompanies. The verification request is in checkpoint 4.\", \"changed\": \"Use checkpoint 4 with only the order's own record directories excluded. Its resulting tree matches VER-001 exactly.\", \"decision\": \"An earlier call reserves messages only while it has no recorded outcome. Accept a native list of content blocks on an MCP success and use the host's matching tool result to close any start whose observer never finished.\", \"evidence\": [ \"VER-001 F1 a",
+          "missing": false
+        },
+        {
+          "hash": "189d0d809d387e60359702d5cae2ca71c2eb62c587af796c90a64f1ba0befcb3",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d016",
+          "title": "WO-344-D016: An earlier call reserves messages only while it has no recorded outcome. Accept a native list of content blocks on an MCP success and use the host's matching tool result to close any…",
+          "summary": "{ \"id\": \"WO-344-D016\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"kind\": \"correction\", \"misread\": \"I used the verification request checkpoint for the verifying projections.\", \"meant\": \"A checkpoint captures the tree before the transition it accompanies. The verification request is in checkpoint 4.\", \"changed\": \"Use checkpoint 4 with only the order's own record directories excluded. Its resulting tree matches VER-001 exactly.\", \"decision\": \"An earlier call reserves messages only while it has no recorded outcome. Accept a native list of content blocks on an MCP success and use the host's matching tool result to close any start whose observer never finished.\", \"evidence\": [ \"VER-001 F1 a",
+          "missing": false
+        },
+        {
+          "hash": "53685aa386374b3819ae34774ce1f589d9d2ad7366a6a7a7bcef0b0f1961dfdd",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d016",
+          "title": "WO-344-D016: An earlier call reserves messages only while it has no recorded outcome. Accept a native list of content blocks on an MCP success and use the host's matching tool result to close any…",
+          "summary": "{ \"id\": \"WO-344-D016\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"kind\": \"correction\", \"misread\": \"I used the verification request checkpoint for the verifying projections.\", \"meant\": \"A checkpoint captures the tree before the transition it accompanies. The verification request is in checkpoint 4.\", \"changed\": \"Use checkpoint 4 with only the order's own record directories excluded. Its resulting tree matches VER-001 exactly.\", \"decision\": \"An earlier call reserves messages only while it has no recorded outcome. Accept a native list of content blocks on an MCP success and use the host's matching tool result to close any start whose observer never finished.\", \"evidence\": [ \"VER-001 F1 a",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-9c6d29b135bc647a",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d040",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "41c37e315f5419e5d8752fc3b4725412501df2721d3f3c8e89205efe29d136db",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d040--final-001-returns-criterion-1-some-calls-end-without-the-hand-over",
+          "title": "WO-344-D040: Run the hand-over at the end of every own call whatever else the hook cannot record, keep the advisory, and answer no shell diagnostic for a call whose record fails.",
+          "summary": "{ \"id\": \"WO-344-D040\", \"date\": \"2026-12-17\", \"dispatch\": \"resume: final review\", \"kind\": \"finding\", \"decision\": \"A Read of an image or outside the worktree, and a call made below its root, end without the hand-over, so FINAL-001 returns criterion 1.\", \"because\": \"Criterion 1 promises the message at the end of the first own call that started after it, and recorded sessions hold these calls.\", \"evidence\": [ \"docs/evidence/WO-344/observer-stops-before-hand-over.mjs at code identity 3d5b726b9e55: six of nine cases miss call 1, and the three controls get the message there.\", \"packages/skeleton/src/harness-host.ts:8867 runs observeRead, which throws at 6739 on an outside path and at 6750 on an ima",
+          "missing": false
+        },
+        {
+          "hash": "3e82f00832565cfcfce1744bbafe485cf42f5e1cf151cd685c4a42b8ef76d03e",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d040--final-001-returns-criterion-1-some-calls-end-without-the-hand-over",
+          "title": "WO-344-D040: Run the hand-over at the end of every own call whatever else the hook cannot record, keep the advisory, and answer no shell diagnostic for a call whose record fails.",
+          "summary": "{ \"id\": \"WO-344-D040\", \"date\": \"2026-12-17\", \"dispatch\": \"resume: final review\", \"kind\": \"finding\", \"decision\": \"A Read of an image or outside the worktree, and a call made below its root, end without the hand-over, so FINAL-001 returns criterion 1.\", \"because\": \"Criterion 1 promises the message at the end of the first own call that started after it, and recorded sessions hold these calls.\", \"evidence\": [ \"docs/evidence/WO-344/observer-stops-before-hand-over.mjs at code identity 3d5b726b9e55: six of nine cases miss call 1, and the three controls get the message there.\", \"packages/skeleton/src/harness-host.ts:8867 runs observeRead, which throws at 6739 on an outside path and at 6750 on an ima",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-c28abe6f50355831",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d035",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "fd0760b6168f712e9b5c3b9d30a399d361effb3d1ce74a478cee24931997d197",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d035",
+          "title": "WO-344-D035: Release the hold for the requested repair with the smallest increase from three failed judgments to four. Keep all six criteria and use the full attempt history for cumulative elapsed…",
+          "summary": "{ \"id\": \"WO-344-D035\", \"date\": \"2026-12-16\", \"dispatch\": \"resume: fix\", \"kind\": \"correction\", \"misread\": \"I reported 8 h 28 min as all recorded work on the order by adding the three elapsed fields in status.\", \"meant\": \"Each field holds only the latest completed attempt in that phase. The owner asked about the whole order.\", \"changed\": \"I corrected the total in chat to 16 h 26 min across all six completed attempts through VER-003. That includes waits within attempts and excludes gaps between them and this repair.\", \"decision\": \"Release the hold for the requested repair with the smallest increase from three failed judgments to four. Keep all six criteria and use the full attempt history for c",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-791e6e674b144558",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d031",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "356a5cc0e46db740dfc3e1d164e784defbf8be63c5aac39271c0257cdd8ef822",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d031",
+          "title": "WO-344-D031: Place a prompt receipt journaled without a transcript cursor just past the last transcript row written at or before its journal time, and let it pass over only the deliveries before that…",
+          "summary": "{ \"id\": \"WO-344-D031\", \"date\": \"2026-12-15\", \"dispatch\": \"resume: fix\", \"decision\": \"Place a prompt receipt journaled without a transcript cursor just past the last transcript row written at or before its journal time, and let it pass over only the deliveries before that place.\", \"evidence\": [ \"The refuter's case and two unquoted variants, across an interrupt and in the opening's words, failed on the D030 build and pass on the repair, with both verification reproductions.\", \"A control with the question's enqueue written before its receipt passes on both builds and fails when a placed receipt passes over every copy before its place.\", \"D030 found one receipt without a cursor written by the cu",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-9114f53ba7317200",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d045",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "04cecb75dfcd644122f8def011a15f41d77cd4615977709931d046a5e6b3e73e",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d045--a-row-still-being-written-hides-no-message",
+          "title": "WO-344-D045: The hand-over reads past a transcript row it meets in part, at the file's end or at a saved position inside one. A damaged row between them still ends its evidence.",
+          "summary": "{ \"id\": \"WO-344-D045\", \"date\": \"2026-12-17\", \"dispatch\": \"resume: fix\", \"decision\": \"The hand-over reads past a transcript row it meets in part, at the file's end or at a saved position inside one. A damaged row between them still ends its evidence.\", \"because\": \"The order counts a delivery the host has yet to write as not there, and a half-written row is one the host has yet to write.\", \"evidence\": [ \"scripts/test-harness.mjs, 2 cases fail on the judged sources: the transcript's last row is unfinished, and an earlier message of the turn met such a row.\", \"260 recorded positions and 110 transcripts, 2026-12-17: no position lies inside a row and no transcript ends in one, so the case is rare.",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-7cdfb0b6c697e920",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d046",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "cdfcaa7c70e8d3c7d0e8ee55a3c782fe8d23a4c1a375f2d31d0d48d9cdfc38a9",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d046--four-kinds-of-call-still-leave-a-message-to-the-next-one",
+          "title": "WO-344-D046: A call leaves a message to the next one when no end hook runs for it, it has no start row, its hook cannot load or read its input, or the hook's time runs out.",
+          "summary": "{ \"id\": \"WO-344-D046\", \"date\": \"2026-12-17\", \"dispatch\": \"resume: fix\", \"decision\": \"A call leaves a message to the next one when no end hook runs for it, it has no start row, its hook cannot load or read its input, or the hook's time runs out.\", \"because\": \"In each the hook does not run or cannot show that the message waits, and the order hands over on positive evidence alone.\", \"evidence\": [ \"34,500 recorded calls with an id, to 2026-12-17 09:14 UTC: 5 have no start row, all Bash calls begun while the hook's runtime was missing.\", \"WO-344-D016: a call that a rule denies has no end hook, and its result in the transcript then frees the message for the next call.\", \"scripts/test-harness.mjs, ",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-e7eba3c53f2cdbac",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d057",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "3fa679982d7b9350776593234c8135cec0acfd9f5002ae8994f5b97de5ad6c6a",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d057--a-relaunched-review-reads-the-tree-its-first-launch-pinned",
+          "title": "WO-344-D057: Print at a relaunch that the review reads the tree an earlier launch pinned, with its time and the files changed since, and let a round with no report take a new tree.",
+          "summary": "{ \"id\": \"WO-344-D057\", \"date\": \"2026-12-17\", \"dispatch\": \"resume: fix\", \"decision\": \"The review launcher stays as it is here. Naming the older tree at a relaunch waits for the next order on that launcher.\", \"because\": \"No file of the launcher is one this order names, and the one review that could read such a change is spent.\", \"evidence\": [ \"npm run worker -- review --kind combined --host codex --order WO-344, the same options twice: stopped at 09:40 UTC, then run at 11:17 UTC on the tree of the first launch.\", \"scripts/lib/review-worker.mjs:2313 takes the tree of the stored request where one exists. No line it writes before a launch says so, and the report calls the tree the prepared reques",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-8841337efe36817f",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d053",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "814e0ab96c8e14eba82ea635f5d71a076cdbc71d7c57168b5e10bb8c7be627f3",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d053--the-reviews-3-findings-are-fixed-and-later-lines-count-as-unread",
+          "title": "WO-344-D053: All 3 findings of the repair's one review are fixed with the inputs beside them, and every line written after the tree it read counts as unreviewed.",
+          "summary": "{ \"id\": \"WO-344-D053\", \"date\": \"2026-12-17\", \"dispatch\": \"resume: fix\", \"decision\": \"All 3 findings of the repair's one review are fixed with the inputs beside them, and every line written after the tree it read counts as unreviewed.\", \"because\": \"Each finding names an input on which this order's code loses a message, repeats one or speaks where main is silent.\", \"evidence\": [ \"docs/control/local/reviews/WO-344/repair-6/round-3-combined.md: Codex, `gpt-6.2-sol` pinned at `max`, no host readback, 0 h 16 min, 3 blocking findings, 10 consumers traced.\", \"Finding 1, a prompt's own queue row half written: Claude Code can write it and no record shows one; a closed failure, about 40 lines (WO-344-D",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-7369a3ded6020e31",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d058",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "4825f9c705571761f9297e459342d1499d51e4ade1df6215a404e9795c85afe1",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d058--a-resume-under-recovery-loses-its-reset-when-the-runtime-is-absent",
+          "title": "WO-344-D058: Record the turn reset on startup, resume and clear even if the controlled hook cannot import its runtime, preserve the control response and add both delivery cases to the suite.",
+          "summary": "{ \"id\": \"WO-344-D058\", \"date\": \"2026-12-18\", \"dispatch\": \"resume: verify\", \"kind\": \"finding\", \"decision\": \"VER-005 returns criterion 1 because a session resumed under either recovery control can receive an abandoned request or a repeat Claude Code already delivered.\", \"because\": \"The session hook skips the turn reset when its runtime cannot load under a control, so the next working hook counts the old queue as current.\", \"evidence\": [ \"WO-344-D056 records the dropped queue on Claude Code 2.1.351 and 52 starts without a runtime, 51 followed by a call with one.\", \"node scripts/harness.mjs bounded -- node docs/evidence/WO-344/controlled-resume.mjs at c708be930608 exits 1 with 4 failures and 8 p",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-a3bcd1a3a41c6e68",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d065",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "7d97ac762a2a27c8293d7d72fb696c7ba9d834c10928acfe4047bd6733b952fb",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d065--no-session-is-recorded-on-the-build-that-v1160-ships",
+          "title": "WO-344-D065: Record the held-message series once on v1.16.0 or later with scripts/operator-turn-episode.mjs --scenario held-message, and report its rows where docs/KIT.md reports the 3 sessions.",
+          "summary": "{ \"id\": \"WO-344-D065\", \"date\": \"2026-12-18\", \"dispatch\": \"resume: final review\", \"kind\": \"finding\", \"decision\": \"FINAL-002 boards follow-up F1: the 3 recorded sessions ran code identity 71bf4605610a on Claude Code 2.1.347, and none is recorded on identity 2e218b7311e8, which v1.16.0 ships.\", \"because\": \"Product 07 places the recording after the order's last change to a file the code identity reads, and no ground of how work runs §3 returns an order on it.\", \"evidence\": [ \"docs/evidence/WO-344/operator-turn/active-1-held-message-3.json, -4.json and -5.json: each holds code identity 71bf4605610a, hand-over call 3, the host's copy with the same result and 1 answer.\", \"docs/evidence/WO-344/opera",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-0831c6c7c3a81975",
+      "key": "decision:docs/evidence/WO-344/decisions.md#wo-344-d067",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "ade197c1054645c756c13b5b3e035a17937f234dee5d44525ef945836cb1d44c",
+          "ref": "docs/evidence/WO-344/decisions.md#wo-344-d067--the-integration-records-carried-forward-claims-have-no-form",
+          "title": "WO-344-D067: Give the carried-forward claims of an integration record a field in its JSON, or a part of the final review's form, when WO-356 renders decisions from records.",
+          "summary": "{ \"id\": \"WO-344-D067\", \"date\": \"2026-12-18\", \"dispatch\": \"resume: final review\", \"decision\": \"FINAL-002 completed the carried-forward claims of WO-344-D061 as prose on the line that worktree integrate drafts, the nearest form, and names the gap here.\", \"because\": \"What each document says gives a decision its JSON alone, and the integration record asks its reviewer for prose beside it.\", \"evidence\": [ \"docs/product/15-what-each-document-says.md, Decision: the entry's JSON is the decision, and no prose stands beside it.\", \"docs/evidence/WO-344/decisions.md, WO-344-D061: worktree integrate wrote 8 prose lines under the JSON, 1 of them the claims a reviewer is to complete.\", \"The reviewer's role",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }

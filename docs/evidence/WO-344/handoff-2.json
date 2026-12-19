@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-344",
+  "id": "handoff-2",
+  "verdict": "ready",
+  "subject": {
+    "tree": "fa1a231425e67153f617d1fe36ebce543a45de4e",
+    "codeIdentity": "4efae2d225005d560c30c49d9b4a8de37676ec15f248642543ebaf7efc04a8bb"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.177.4",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 111246,
+    "handoff": 21583331,
+    "source": "codex-transcript-counter, dispatch scope, entry 2026-12-15T15:48:52.920Z and handoff 2026-12-15T17:39:35.420Z"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The first eligible call of the session hands over each still-held message once, in order. A matching transcript result closes a missing end in the journal. A blocked Stop preserves the same turn and its receipts. A queued opening after a completed Stop or interrupt stays exempt.",
+        "All three harness-fixtures shards passed, including the thirteen listed cases, the shell diagnostic and CLI binding. D001 and D004 retain the activation and planted failures. The unchanged VER-001 reproduction went from six failures in twelve cases to twelve passes.",
+        "D016, D017 and D021 also cover a successful call with a missing end alongside a running call, a new message before the first call, a question before a blocked Stop, an interrupted continuation and an opening from the older of two queued messages. The three review regressions failed before the fix and passed with their control afterward.",
+        "The implementation handoff records three completed Claude Code sessions with both copies at call 3 and one answer per session. Those recordings predate this repair. The new evidence comes from emitted-hook fixtures."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The nine reply cases passed in harness-fixtures. During work the prompt reminder and hand-over ask for one sentence under 200 characters. Generated roles retain the opening paragraph. Removing question-pathways keeps delivery and omits the answer request.",
+        "D018 records two long-message checks. The notice and any reply instruction now precede the complete text. Host preview limits and identifying withdrawals remain open questions."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "The emitted-hook cases found the digest on the hand-over row and no message text in the journal. D004 records both failures with a planted plaintext receipt. The long-message fixture also checks the journal."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The guide case in scripts/test-docs-check.mjs passed alone and in docs-check-fixtures. The guide removes the old timing claim and describes delivery at the end of the first eligible call. D019 records the failing and passing check for the prompt observation limit."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md and product 07 explain the timing and limits. The generated roles and the Read before upgrading text and terminal table in docs/evidence/WO-344/README.md remain available for v1.16.0. D003 and D007 retain the conditions for reopening planning.",
+        "The decisions index includes D016 through D022. Sync selected authority edition 006, the generated hooks are current and the publication check passed both views."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "D022 records an unexplained TypeScript child exit on the first review run. The exact WO-011 case and all eleven tests in its file passed unchanged. The complete npm test -- --review --keep-going run passed 44 checks at 2026-12-15T17:34:23.625Z with no tasks unrun. Fourteen tasks ran fresh, including skeleton. The runner reused passing harness-fixtures and codex-continuation results at the same code identity.",
+        "npm run test:docs passed all 29 checks at 2026-12-15T17:38:58.544Z. The branch terms screen before that run covered 98 files, with zero refusals and zero context lines to read. git diff --check passed."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 3,
+    "fixed": 3,
+    "recorded": 0,
+    "rounds": 1,
+    "unreviewedLines": 209,
+    "reason": "The combined review in repair-1/round-3-combined.md was the single repair round. I read the 136 hook and 73 test line changes that fixed its three findings after that review. Sync regenerated installed hooks and authority evidence. D021 records the judgments."
+  }
+}

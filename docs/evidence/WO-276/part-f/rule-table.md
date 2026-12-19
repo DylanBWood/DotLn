@@ -318,7 +318,7 @@ Opens: "Committed text (a document, record or source file) paraphrases the opera
 
 ## `question-pathways`
 
-Opens: "Answer the operator first. …" (1121 bytes with both line ends).
+Opens: "Answer the operator first. …" (1186 bytes with both line ends).
 
 | Role | Reason |
 | --- | --- |
