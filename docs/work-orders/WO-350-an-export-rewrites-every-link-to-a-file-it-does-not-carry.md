@@ -25,8 +25,8 @@ in a carried document that lead to files the instance lacks, each read by
 the planning pass of 2026-12-13
 ([the pass document](../planning/passes/standard-pass-instance-returns-2026-12-13.md#orders-filed-and-amended)).
 **Depends on:** none.
-**Recommended placement:** after WO-349. It blocks no instance's next
-order.
+**Recommended placement:** last, after WO-360. A reader in an instance
+meets its links, and no order stops on one.
 **Architecture:** [The kit guide](../KIT.md), where it says what
 `UPSTREAM.md` holds and how a carried guide's links into core's records
 open in an export.

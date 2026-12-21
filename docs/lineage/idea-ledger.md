@@ -40,6 +40,40 @@ are now declared above. The [decision record](../evidence/WO-084/decisions.md)
 records the legacy ledger write-back; `node scripts/lineage.mjs index` generates
 the index and `index --check` enforces this rule in `npm run test:docs`.
 
+## 2026-12-21 — Planning pass: the line serves the focus (WO-360 filed; WO-355, WO-359 and WO-288 withdrawn, eight orders parked, six amended; no queue has to drain before product work); registration only; the record is the planning document
+
+Dispatch: the `planning:` dispatch of 2026-12-21, which the prompt hook
+journaled at 2026-12-21T16:01:48.955Z, with 58 messages and two images that
+followed it the same day, in three sessions of Claude Code 2.1.353 and
+2.1.354 on Fable 5.2 and Opus 5.6 at `max`. The messages are captured in
+ignored intake (SHA-256
+`dffe953f5f8a69281d06a4d4d7f183c4ddcd5ca406f11a9ebe1c54e27990882a`,
+`c87c9b96546bc016f5fc224af0a468bec293b532b267bb742eb3764914f36d7a`,
+`57ca543dc2c12a71cc067cc3e1a07916bbefa22785e5ab5cdff017b917d56460`,
+`49cf982df33617443ff59cd4817408ada08aba5bfef5fec468a2ccc16fe6abe9`,
+`c01a634f44450a310c52ce34a45c6594119137626e7e3d964be1957d745d1317`,
+`8e1a798d2d82f13bbe2a44118572236fa110fe0d5fcdf6571dc963a146410767`,
+`dece4da3335cec4b191b6ce25d4d037d9b7276d36d6597c848ac6cdc63cf56e3` and
+`be83b14aea9fcc290f4a4b11d155b4026913b2dc4a6f8351b70f888b21eead5f`). The
+operator asked why planning files orders that its own evidence does not
+support, why a check on comments stood first, why the orders of two months
+show no progress, whether a role cares for its result, and why a withdrawn
+order was still listed. The operator asked for an analysis of the planner by
+GPT-6.3 Astra and then that its list be done. The pass withdrew three orders,
+cut the line to seven led by the one that moves the focus, corrected what it
+had said of the focus and of the operator's word, removed the rule that a
+queue drains first, cut the page of forms, and amended or filed the seven
+orders after trying each control that could run. Three trials feed it: two
+teammates planning on one instance, a Codex planner that weighed and then
+wrote an order, and an application's tests under a planted fault. Clean-room
+screen: the readings are this repository's sources and records, two order
+worktrees of it, scratch copies made from the public starter, and this
+machine's session records. The two pages are from a published book already
+among this repository's sources, and the scene is from a play in the public
+domain. All three are kept in the ignored planning lane and not transcribed.
+Record:
+[the planning document](../planning/passes/the-line-serves-the-focus-2026-12-21.md).
+
 ## 2026-12-18 — Planning pass: an order returns only on what a writer wrote (no order filed; how work runs §3 changed); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-12-18, which the prompt hook

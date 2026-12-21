@@ -22,8 +22,8 @@ was owed.
 source by the planning pass of 2026-12-13
 ([the pass document](../planning/passes/standard-pass-instance-returns-2026-12-13.md#orders-filed-and-amended)).
 **Depends on:** none.
-**Recommended placement:** after WO-347. It blocks no instance's next
-order: each shape has a route that costs one more gate run.
+**Recommended placement:** fourth, after WO-346. It ends a refusal at
+publication that an instance met in three shapes of order.
 **Architecture:** [The execution guide](../product/07-execution-guide.md),
 where it says what a final review runs before its pass and what
 publication reads.

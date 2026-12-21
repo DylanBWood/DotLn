@@ -1799,6 +1799,7 @@ In this section:
 - [The seeds a pass reads](#the-seeds-a-pass-reads)
 - [Planning inputs a fresh instance lacks](#planning-inputs-a-fresh-instance-lacks)
 - [Study a large target an area at a time](#study-a-large-target-an-area-at-a-time)
+- [Add tests or consumer documentation to an application](#add-tests-or-consumer-documentation-to-an-application)
 - [Publish a pass into a target](#publish-a-pass-into-a-target)
 
 ### Run the first pass
@@ -2053,6 +2054,14 @@ Nothing leaves this instance on its own. An instance still asks core only
 for what stops its next order and has no working route here, each entry says
 whether it does, and what to paraphrase to a core planning pass or send is
 the operator's choice.
+
+Core answers what it was sent in two places. What ships is in the release
+that carries it: set `answered` to that version once this instance has taken
+it. What core declined or put off is in its planning documents, under
+_Declined_, with the reason and what reopens it. `UPSTREAM.md` names core's
+repository and commit, and those documents stand there under
+`docs/planning/passes/`. Such an entry keeps `answered` at `null` and the
+route it records.
 
 <!-- operator-commands tell-core: Read the instance's `FOR-CORE.md`, where its final reviews and planning passes write what the kit got wrong or made hard. Each entry says which kit version it met, whether it stops the instance's next order and whether a release has answered it. Paraphrase the entries you choose into a core planning pass, or send them yourself: nothing leaves the instance unless you carry it. A file that holds only the form of an entry has nothing to send. If the document gate refuses the file, it names the entry and the field to mend. -->
 ```sh
@@ -2337,6 +2346,45 @@ Who judges the note:
 
 Decisions:
 [area notes beside a target's profile](evidence/WO-276/decisions.md#wo-276-d086--part-l-as-built-area-notes-beside-a-targets-profile-read-by-the-document-check-and-the-briefing-and-one-sentence-in-three-roles).
+
+### Add tests or consumer documentation to an application
+
+An order on a registered repository can add tests to the application, or
+pages for the people who use it. Name the area and what its users rely on
+in a planning dispatch here, and the pass cuts the orders. Each runs and
+publishes like any other target order.
+
+Such an order needs a way to show that what it adds is worth having. The
+target gate reports whether the application's own commands pass, and they
+pass with a test that asserts nothing and with a page whose example shows a
+wrong value. In a small application whose fault takes a discount twice:
+
+| What the order added | The application's code | The application's tests |
+| --- | --- | --- |
+| A test that calls the discount and asserts nothing | takes it twice | pass |
+| A test that asserts the discounted total | takes it twice | fail |
+| A page that shows a wrong total, which no test runs | sound | pass |
+| The same page, its example run by a test | sound | fail |
+
+The pass cuts it this way:
+
+1. Study the area first, so that its note holds each rule the code follows
+   and the file that shows it
+   ([Study a large target an area at a time](#study-a-large-target-an-area-at-a-time)).
+2. Give each criterion one behavior a user relies on, the test that holds
+   it, and one fault: a small change to the application that breaks that
+   behavior. The test passes without the fault and fails with it. That is
+   the control every criterion has
+   ([How work runs](product/14-how-work-runs.md#2-what-a-criterion-is)).
+3. Plant the fault in a scratch copy of the target. A target gate that finds
+   its target's own tree changed does not pass.
+4. For a page, have one command of the target gate run each example and
+   compare the result with the value the page shows. It fails on an example
+   it cannot run, so that none is passed over in silence. Where the
+   application has no such command, the first order adds it.
+
+Evidence:
+[the run behind the table](planning/passes/the-line-serves-the-focus-2026-12-21.md#tests-and-consumer-documentation "Core evidence").
 
 ### Publish a pass into a target
 

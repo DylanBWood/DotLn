@@ -2,7 +2,7 @@
 
 Source base revision: `f2a4b232e1868691398964433c7e373fca4b84bb`
 
-Source lock: `sha256:1a53ca3b9fa180b1d78f5bb0f458cb004a0058e9950e1ccf0771fd77d80f23cc`
+Source lock: `sha256:65fd78d729e8dc88640ce4a52a6b530aaffaab21239bc4afc653a3fffeed5733`
 
 The base revision identifies where this edition's source set was selected; every
 link must resolve there. The lock pins the exact current bytes of the linked

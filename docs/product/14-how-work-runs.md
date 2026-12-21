@@ -109,9 +109,9 @@ that delete more than they cost. It does not buy the full migration now,
 because that would be the same answer that slowed the line: more machinery. He
 files any of the rest by saying so, since the texts exist.
 
-**Stops.** The filed orders add five: `contribution-signoff` (WO-298),
-`judgment-bound` (WO-293), `record-input` (WO-300), `finding-ground`
-(WO-301) and `code-standard` (WO-355). Each refuses in core
+**Stops.** The filed orders add four: `contribution-signoff` (WO-298),
+`judgment-bound` (WO-293), `record-input` (WO-300) and `finding-ground`
+(WO-301). Each refuses in core
 and advises in an instance, and its owner sets it in the `stops` section of
 `dotln.config.json`. Section 3 says what the bound does to a drive.
 
@@ -294,7 +294,7 @@ that workstream's grouping, and the workstream's document states its standing.
 | --- | --- |
 | In the sequence | It runs in its turn. The line is serial: one order runs, is reviewed and is released before the next starts. Two run side by side only when the owner says both are to |
 | On a trigger | It is filed in full and waits for a recorded event that its text names. When the event is on record it takes the next slot. The role whose record shows the event writes it down, in its handoff or its standing file. A trigger is never a date or a judgment |
-| Held | It has left the line and keeps its worktree. What others needed from it is filed separately. Nothing waits on it |
+| Held | It has left the line and keeps its worktree. What others needed from it is filed separately. Nothing waits on it. A pass that decides it is not continued withdraws it in its plan |
 | Parked | It keeps its file and the observation that reopens it, and it is cut again before it runs |
 
 **One sequence, written against `main`.** Every order is written against
@@ -332,6 +332,10 @@ setting. A pause, a stop or a cancellation, which act at once. The release of
 a held order. A change to an order that has started, except the re-cut of
 section 3. Each other choice reaches him already made, with its reason and how
 he reverses it.
+
+Each of these is the owner's decision, and none is a step that a role leaves
+to be done by hand. A session carries it out on the owner's recorded word, or
+a plan carries it to the merge.
 
 **From the merge:** the sequence, every open order's standing, and the removal
 of every wait on WO-288.
