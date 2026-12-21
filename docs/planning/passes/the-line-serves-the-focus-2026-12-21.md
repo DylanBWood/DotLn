@@ -640,11 +640,25 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 | 3. Each earlier fix has a verdict | Done, in _Earlier fixes_ |
 | 4. Each failure, condition, follow-up and instance entry has a disposition | Done for 16 failure rows, 2 conditions, 3 register rows and the parked orders' entries. 440 rows are unread |
 | 5. Each control that can run ran | None to run: the pass files no criterion |
-| 6. The criteria review and the refutation | Pending |
+| 6. The criteria review and the refutation | Done: 1 review on Codex, 10 findings, each answered. Receipt 080 is aligned with findings, with no hold |
 | 7. Each request and each order is weighed, and the pass says where it disagrees | Done for the orders, in _Where the pass disagrees_. Late for its own drawing, after he asked |
 
 ## Validation and cost
 
 | Check | Result |
 | --- | --- |
-| Pending | Pending |
+| `npm run plan -- start`, the 2 withdrawals and `npm run work-orders -- index` | Exit 0 each. One withdrawal was refused once for its actor source, and passed on the retry |
+| `npm run work-orders -- index --check` | Passes, with 2 criteria advisories: WO-244 criterion 3 and WO-317 criterion 2. Both orders are parked |
+| `npm run plan -- followups --sync` and `--apply` | 3 batches of 11, 1 and 1 dispositions. The register prints 448 pending of 2,065 |
+| `npm run publication:check` | Failed after each of 2 changes to the guide, on the lock of the software-engineer edition. Passes with the lock set |
+| `npm run meta -- --plan-cost` | The sequence is 23,785 bytes against a ceiling of 8,192. It was 17,916 on `main`, and this pass added 5,869 |
+| The drawing's checks | 9 of 9 pass, and the module type-checks. The first drawing passed 2 of 3, and its feedback failed in both subscription orders |
+| The export test on a link to a moved record | Failed on this pass's first commit, as the review said. Passes after the repair |
+| The criteria review on Codex | 10 findings, 3 of them blocking, each answered in _What the criteria review found_. 15 min and 3,693,795 tokens |
+| The refutation, [receipt 080](../refutations/2026-12-21-planning-d2685acbf089312b-080.md) | Aligned with findings, and no hold. It judged WO-083 and WO-183, which the last pass changed after its receipt, and carried 23 verdicts. Its 10 known issues are on those 2 parked orders, for the pass that cuts either again. The first reads the goal standard this pass rewrote: WO-083 runs in the personal instance, and the focus is an instance on the work machine. 4 min 52 s and 133,847 tokens |
+| `node scripts/docs-check.mjs` | 0 failures |
+| `npm run test:docs` | Failed once, at the documents check: a heading shared 14 words running with a summary sentence in a capture. Passes after the repair |
+| `node scripts/terms.mjs branch` | 0 lines to refuse and 0 in context, so 0 lines were read |
+| Workers | 8 of 20: 4 for the replay, 2 for the order judgment, 1 criteria review on Codex and 1 refuter. The replay took 355,103 tokens and the order judgment 204,664 |
+| The kept folder | `docs/control/local/plan/planning-dispatch-2026-12-21-why-planning-files-orders-its-evidence-does-not-support/` holds the replay, the order judgment, the drawing and the 2 counting scripts: 20 files under `MANIFEST.sha256`, SHA-256 `6de3aa3dc71de15d75dea92e55e57ba65e4f72dd3d34a146fc13ec65c156799f` |
+| Tokens and time | 68,062,252 tokens at 18:29Z: 66,227,538 of cached input, 1,235,989 of cache writes and 598,117 of output. 2 h 28 min from the dispatch. From `node scripts/harness.mjs usage`, scope dispatch. The cost in dollars is unknown, since the host gives no counter |
