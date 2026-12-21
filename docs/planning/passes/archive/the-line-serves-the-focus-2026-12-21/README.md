@@ -8,7 +8,8 @@ instances and its _Declined_ rows have changed since.
 
 `application-tests.mjs` beside this page is the run behind
 [_Tests and consumer documentation_](../../the-line-serves-the-focus-2026-12-21.md#tests-and-consumer-documentation).
-It writes a small application into the folder it is started from.
+It writes small applications into a temporary folder of its own and removes
+it.
 
 ## What the changed text does to a planner's choice
 
@@ -168,6 +169,9 @@ export const phase = (
 | A stop given as the judgment is delivered ends the phase before a line is built | The stop is one the operator already has |
 | A stop that comes later finds the build already run | His stop reaches a session through the host, after the judgment is written |
 | Every value completes | The checks see every value |
+
+The drawing's `build` assumes that its owner lets each held build go on. It
+takes no such word as an input, so it does not show the hold.
 
 All 9 pass on RxJS 7.8.2 and Node 26.9.0, and the module type-checks under
 `tsc` 7.0.2 with `--strict`. The 2 selection checks take the replay

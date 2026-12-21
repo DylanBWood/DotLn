@@ -18,13 +18,14 @@ of rows to the runner's table and cases to its fixtures, and an estimated
 ten minutes in which every complete run executes one process and nothing
 beside it: the `resume` preflight took 2.8 to 3.8 minutes in the complete
 runs on record from 2026-11-13 to 2026-11-29 and 13.5 to 14.0 minutes in
-the three of 2026-12-11 and 2026-12-12, and no other task ran during it. Each order's
-handoff, verification and final review pay for a complete run. It also
+the three of 2026-12-11 and 2026-12-12, and no other task ran during it. An
+order owes one complete run at its final review, and the 21 orders reviewed
+since 2026-11-29 made 3.8 each. It also
 removes the complete run that the reader's fault costs when it comes: the
 run of 2026-11-18 took 53 minutes, failed on that fault alone and was made
 again.
-**Nomination provenance:** This pass's reading of the gate record and its
-worker's study of the tasks that grew
+**Nomination provenance:** The reading of the gate record on 2026-12-13 and
+its worker's study of the tasks that grew
 ([the pass document](../planning/passes/standard-pass-instance-returns-2026-12-13.md#orders-filed-and-amended)),
 under the map's standing candidate for the gate's structure (register row
 FUP-e96221b106cd136a). The reader's second start was a part of the
@@ -71,7 +72,8 @@ on it.
   run the public command.
 - A task whose command does not hold `--test` records one time for the
   whole task (`scripts/test-runner.mjs:1327`). The record could not say
-  which cases grew, and this pass spent a worker's study to find out.
+  which cases grew, and the pass of 2026-12-13 spent a worker's study to
+  find out.
 - The reader that parses source for four of the kit's checks starts
   TypeScript's compiler and talks to it over a channel
   (`packages/skeleton/src/source-reading.mjs:375-450`). That channel ended
@@ -116,7 +118,9 @@ on it.
   again, once, and writes one line to the error stream that says so. A
   second failure is the error, and any other error is thrown at once. The
   checkpoint `refs/dotln/checkpoint/WO-355/3` holds a reviewed version of
-  this with its cases, which printed the line in one check alone.
+  this with its cases, which printed the line in one check alone. It stands
+  in this order because both parts end what a complete run wastes, and an
+  order of its own would pay a whole cycle for some 20 lines.
 - **Alternatives not taken.**
   - _A rerun of the suite that failed._ It differs on what is repeated:
     every case of the suite, by a session that has to read the failure

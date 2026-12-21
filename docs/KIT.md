@@ -2055,6 +2055,14 @@ for what stops its next order and has no working route here, each entry says
 whether it does, and what to paraphrase to a core planning pass or send is
 the operator's choice.
 
+Core answers what it was sent in two places. What ships is in the release
+that carries it: set `answered` to that version once this instance has taken
+it. What core declined or put off is in its planning documents, under
+_Declined_, with the reason and what reopens it. `UPSTREAM.md` names core's
+repository and commit, and those documents stand there under
+`docs/planning/passes/`. Such an entry keeps `answered` at `null` and the
+route it records.
+
 <!-- operator-commands tell-core: Read the instance's `FOR-CORE.md`, where its final reviews and planning passes write what the kit got wrong or made hard. Each entry says which kit version it met, whether it stops the instance's next order and whether a release has answered it. Paraphrase the entries you choose into a core planning pass, or send them yourself: nothing leaves the instance unless you carry it. A file that holds only the form of an entry has nothing to send. If the document gate refuses the file, it names the entry and the field to mend. -->
 ```sh
 cat FOR-CORE.md
@@ -2355,7 +2363,7 @@ wrong value. In a small application whose fault takes a discount twice:
 | --- | --- | --- |
 | A test that calls the discount and asserts nothing | takes it twice | pass |
 | A test that asserts the discounted total | takes it twice | fail |
-| A page that shows a wrong total | sound | pass |
+| A page that shows a wrong total, which no test runs | sound | pass |
 | The same page, its example run by a test | sound | fail |
 
 The pass cuts it this way:
@@ -2371,8 +2379,9 @@ The pass cuts it this way:
 3. Plant the fault in a scratch copy of the target. A target gate that finds
    its target's own tree changed does not pass.
 4. For a page, have one command of the target gate run each example and
-   compare the result with the value the page shows. Where the application
-   has no such command, the first order adds it.
+   compare the result with the value the page shows. It fails on an example
+   it cannot run, so that none is passed over in silence. Where the
+   application has no such command, the first order adds it.
 
 Evidence:
 [the run behind the table](planning/passes/the-line-serves-the-focus-2026-12-21.md#tests-and-consumer-documentation "Core evidence").

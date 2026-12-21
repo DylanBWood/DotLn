@@ -11,7 +11,7 @@ tag message keep their place. The classification is assigned at
 activation under the standing opt-out default.
 **Judged base:** `ba2a2e7af`.
 **Cost:** Adds one argument to the starter refresh and one section to two
-texts it writes; the estimate is 20 to 40 production lines and four
+texts it writes; the estimate is 20 to 40 production lines and five
 cases. It removes a read that an instance's owner is told to make and
 cannot make from the starter.
 **Nomination provenance:** An entry an instance wrote for core on
@@ -79,8 +79,10 @@ release, with two lines the guide prints and no version to fill in.
   section, the first line fetches every starter tag into
   `refs/upstream-releases/`, which adds no tag to the instance, and the
   second prints the newest release's message. A larger `--count` prints
-  the notes of the releases before it, for an owner who skipped some. Run
-  in the scratch clone:
+  the notes of the releases before it, for an owner who skipped some. An
+  owner who takes a named release and not the newest reads that release's
+  note: beside the guide's preview of a named release (`docs/KIT.md:4514`)
+  the same command names its ref. Run in the scratch clone:
 
   ```sh
   git fetch --no-tags upstream '+refs/tags/*:refs/upstream-releases/*'
@@ -129,17 +131,19 @@ release, with two lines the guide prints and no version to fill in.
    | the starter's Release for that tag | its body holds the reviewer's item |
    | the starter's tag after a refresh for the release whose section is `None.` | its message holds `Read before upgrading` and `None.` |
    | the guide's two lines, run in a clone of that starter made with `--no-tags` after the refresh with two entries | their output holds the reviewer's item |
+   | the guide's line for a named release, run in a clone of a starter with two releases whose notes differ, for the older one | its output holds the older release's item and not the newer one's |
    | a second refresh of the same release | the starter's tag is reported current and is unchanged |
    | the same second refresh | the starter's Release is reported current |
    | a refresh for the release whose starter Release holds the base's one-sentence body | the Release is reported current |
    | the same Release | its body is unchanged |
 
-   Control: rows 1, 2, 4, 5 and 6 fail at the base (read at `ba2a2e7af`:
-   the message is `Starter <tag>` and the `Core commit:` line alone, and
-   the body is one sentence); the executor's first step runs row 1 there.
-   When the section is built, row 6 also fails under the planted fault
-   that reads `refs/tags` in the second line. Rows 3 and 7 to 10 hold at
-   the base, and each fails under a planted fault, in order: the section is written before the `Core commit:`
+   Control: rows 1, 2, 4, 5, 6 and 7 fail at the base (read at
+   `ba2a2e7af`: the message is `Starter <tag>` and the `Core commit:` line
+   alone, and the body is one sentence); the executor's first step runs row
+   1 there. When the section is built, row 6 also fails under the planted
+   fault that reads `refs/tags` in the second line, and row 7 under the one
+   that prints the newest note whatever release is named. Rows 3 and 8 to
+   11 hold at the base, and each fails under a planted fault, in order: the section is written before the `Core commit:`
    line's paragraph and replaces the opening; an existing tag is compared
    with the message of the base; an existing Release is compared with the
    base's body alone; it is compared with the new body alone; its body is
@@ -153,8 +157,9 @@ release, with two lines the guide prints and no version to fill in.
    | --- | --- |
    | the block after the paragraph that tells an owner to read the section before taking a release | it holds `'+refs/tags/*:refs/upstream-releases/*'` |
    | the same block | it holds `--format='%(contents)' refs/upstream-releases` |
+   | the block that previews a named starter release | it holds `--format='%(contents)' refs/upstream-releases/v` |
 
-   Control: both rows fail at the base (checked at `ba2a2e7af`: neither
+   Control: each row fails at the base (checked at `ba2a2e7af`: neither
    fragment occurs in `docs/KIT.md`).
 
 3. Write-backs land in the affected product documents and in

@@ -61,11 +61,10 @@ coordination, recovery and verification into dependable machinery, while
 preserving correctness, authority, evidence, privacy and recoverability.
 
 The current outcome is the one this root's owner has recorded. In core it is
-[the sequence's focus](../planning/sequence.md#focus "Core evidence"): one
-instance on the operator's managed work machine, shared by a small team, and
-what it must do there.
-[Where the focus stands](../planning/sequence.md#where-the-focus-stands "Core evidence")
-says what an instance has today and what is missing. An order is on the path
+the _Focus_ of `docs/planning/sequence.md`: one instance on the operator's
+managed work machine, shared by a small team, and what it must do there. The
+table _Where the focus stands_ below it says what an instance has today and
+what is missing. An order is on the path
 when it moves that outcome or removes a stop that an instance, the operator
 or every order meets. The
 [critical-path plan of 2026-09-08](../planning/critical-path-2026-09-08.md)
@@ -2103,9 +2102,8 @@ Preconditions and inputs:
    ends the grant. A later pass reads its own policy.
    [Planning dispatch decision](../evidence/WO-318/decisions.md#wo-318-d004 "Core evidence").
 2. Start from the product. Read what this root's owner is after and how far
-   it stands. In core that is
-   [the focus and where it stands](../planning/sequence.md#focus "Core evidence")
-   and [what the operator is trying to achieve](../planning/operator-intent.md "Core evidence").
+   it stands. In core that is the _Focus_ of `docs/planning/sequence.md`,
+   with the table of where it stands, and `docs/planning/operator-intent.md`.
    In an instance it is the layout of the initiative the pass serves
    ([Plan an initiative in waves](../KIT.md#plan-an-initiative-in-waves)) or,
    where there is none, the owner's dispatch. Say in the pass's answer what
@@ -2204,10 +2202,14 @@ Preconditions and inputs:
    [the 2026-11-09 pass](../planning/passes/whole-plan-and-codebase-review-2026-11-09.md)).
    The pass reads each item against the
    record it names and files, declines or defers it with its reopening
-   condition. The answer reaches the instance in the release that carries it,
-   whose Read before upgrading says what its owner must know, and the
-   instance's next pass marks the entry answered. No pass writes a block for
-   the operator to carry unless the operator asks for one. An item is
+   condition, and its document answers each item under _Orders_ or
+   _Declined_. What ships reaches the instance in the release that carries
+   it, whose Read before upgrading says what its owner must know. The rest
+   the instance's next pass reads in core's planning documents, at the commit
+   the instance's `UPSTREAM.md` names
+   ([What core should hear](../KIT.md#what-core-should-hear)). No pass writes
+   a block for the operator to carry unless the operator asks for one. An
+   item is
    evidence the operator carried, never operator direction
    (the 2026-10-20 and 2026-10-21 passes). An ask names the remedy its
    instance's session chose: the pass reads the evidence under it against

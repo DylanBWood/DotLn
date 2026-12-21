@@ -233,7 +233,7 @@ Work that needs more than this is more than one order.
 | _Readings_ | Each measurement: what was counted, over what, the result, and how to count it again | tables |
 | _Earlier fixes_ | One row for each earlier order on the pass's subject and each remedy of the last pass: what it changed, and whether it held, broke, met no occasion or was not done, with what shows it | 250 for each row |
 | _Orders_ | One row for each order filed, changed or retired: its number, what it does, and why it stands where it does against the product work it displaces | 200 for each row |
-| _Declined_ | Each decline that a later pass would otherwise weigh again: what, the evidence, and what reopens it | 120 + 200 + 120 |
+| _Declined_ | Each decline or deferral of a thing that was asked for, by the operator or an instance, or that a later pass would otherwise weigh again: what, the evidence, and what reopens it | 120 + 200 + 120 |
 | _Red tags_ | Each standing document that nothing reads, and what was done with it | the marked block |
 | _Rules recorded_ | Each rule this pass writes, where it stands and the message it comes from | the marked block |
 | _Validation and cost_ | Each check with its result; tokens and time with their source | from the records |

@@ -19,9 +19,9 @@
 - A planning pass can run on Codex. In 2 trials a Codex planner weighed an
   order and declined it, then wrote one whose 29 line references all held.
   WO-357 and WO-356 are parked on that.
-- An outside analysis by GPT-6.3 Astra found an endorsement the operator never gave, a
-  false reading of the focus and claims too large for their tests. Each is
-  corrected here.
+- An outside analysis by GPT-6.3 Astra found an endorsement that the operator
+  never gave, a false reading of the focus and claims too large for their
+  tests. Each is corrected here.
 - Planning no longer waits for a queue to drain. The page of forms asks for
   no empty part, no block to carry and no comment that says nothing.
 - The merge puts this plan in force and is the one act it asks for. WO-351
@@ -47,6 +47,7 @@ planning lane.
 | --- | --- | --- | --- |
 | Orders whose provenance line names the platform's stored design: a product page's candidate, the vision, the pattern library, the planning map, the ledger or the critical path | The 319 order files by the month each was added | August and September: 78 of 181. October: 7 of 61. November and December: 4 of 77 | Match those names in each _Nomination provenance_ |
 | The same 77, by what else they name | The same lines | Words of the operator's from the pass that filed it, 61. The kit's own findings, 41. An instance's report, 48 | Match each kind; an order can name several |
+| Orders filed since 2026-11-16 that name the work instance | The 44 order files | 10, most of them for a stop it had reported. This pass had told the operator that none names the focus | Search each file for the words |
 | Releases since v1.9.2 that concern the kit's own operation | [The history page](../../work-orders/HISTORY.md), by the outside analysis | All 12, to v1.18.0 | Read each release's order |
 | The size at which a planning session's context is cut to a summary | The host's records of 41 cuts, in the 25 sessions of this repository that changed last | 966,553 to 973,234 tokens in the first 4, and 364,465 to 383,715 in the 37 since 2026-12-03. This pass was cut 7 times | Read each `compact_boundary` row |
 
@@ -113,10 +114,11 @@ session's text with the operator's own, so they stay.
 | The same test | Takes the discount twice | Fail |
 | A page that shows a wrong total, which no test runs | Sound | Pass |
 | The same page, its example run by a test | Sound | Fail |
+| A page whose example that test cannot run | Sound | Fail |
 | The page with the right total, its example run by a test | Sound | Pass |
 
 [The run](archive/the-line-serves-the-focus-2026-12-21/application-tests.mjs)
-writes a small application and starts its tests with `node --test`. A target
+writes small applications and starts their tests with `node --test`. A target
 gate reports the exit code of such commands and nothing more
 (`scripts/lib/target-gate.mjs:161-251`), so it cannot tell a test that
 asserts nothing from one that holds a behavior. The criterion form can: its
@@ -143,6 +145,10 @@ says by convention what the kit does not check: one person plans, and an
 order is assigned before it starts. This is what the several-users pass
 starts from. Its design stays the operator's to open.
 
+The worker wrote its copies into the host's scratch folder with a program,
+after DotLn's guard had refused a redirect there. It wrote nothing outside
+that folder. The guard's refusal is row 1 of WO-348.
+
 ### Codex as a planner
 
 GPT-6.3 Astra at `max` ran read-only as the planner of this pass, with the
@@ -166,8 +172,8 @@ pass that a session on Codex opened, reviewed and published since October.
 | What was counted | Over what | Result | How to count it again |
 | --- | --- | --- | --- |
 | When WO-288 was withdrawn | Its worktree's log, row 71 | 2026-12-14T00:41Z, as superseded, on the operator's word, by the command the pass of 2026-12-13 had printed for it | Read the last row there |
-| When `main`'s copy learned of it | This branch's log for the order | 2026-12-21T19:01Z, from this pass | Read the row |
-| What this pass said of it | Its answer of 19:55Z, and the reason in that second event | That no session had made the withdrawal. That is wrong: the operator had made it, and the kit had lost it | Compare the 2 rows |
+| When the queue learned of it | This branch's log for the order | 2026-12-21T22:02Z, from this pass, on the operator's words of 2026-12-13 | Read the row |
+| What this pass had said of it | Its answer of 19:55Z, and the event it first recorded at 19:01Z | That no session had made the withdrawal. That is wrong: the operator had made it, and the kit had lost it. The event is recorded again with that reason | Compare the 2 logs |
 | What a session in a withdrawn order's worktree reads | A scratch clone whose `main` holds WO-355's withdrawal | `Phase: ready-to-verify`, `Legal next actions: verify` | Run `resume -- status` in such a worktree |
 | Orders withdrawn after they had started | The logs of all orders, and the 2 worktrees | 2: WO-288 and WO-355 | Search for `WorkOrderWithdrawn` |
 | What the 2 leave on disk | `du -sh`, `git status --short` and the intake folder of each | 7.3 GB, 488 changed paths, 27 intake entries and their journals | Run them in each worktree |
@@ -185,6 +191,9 @@ build stays at checkpoint 3, and no phase is to be dispatched there.
 | The source reader under a planted `EBADF`, now WO-346's second criterion | It throws after 1 start in both shapes of the fault |
 | WO-346's 5 chained files | No command of the runner's table names one |
 | WO-348's fragments | Each of its first 18 rows still fails, and so do its 7 new ones |
+| WO-360's index | It prints 25 open orders as queued, 18 of them parked |
+| WO-350's dead links in the guides an export carries | 475 at `ba2a2e7af`, and 478 at the order's base by the same count |
+| WO-360's first control | A withdrawn order's worktree reads as ready to verify, and `finish` refuses it as not clean |
 
 ### What a role is asked for
 
@@ -202,6 +211,30 @@ would have built WO-355. The shape was drawn in RxJS, was wrong as first
 drawn, and was corrected by running it. Nothing will run it. The tests, the
 drawing and its costs are
 [kept whole](archive/the-line-serves-the-focus-2026-12-21/README.md).
+
+### What the reviews found
+
+2 reviews by `gpt-6.2-sol` on Codex at `max` read this pass. The first read
+its first version, and its 10 findings stand in
+[the archive](archive/the-line-serves-the-focus-2026-12-21/README.md#what-the-criteria-review-found).
+The second read the whole branch at `2cf955493` with the 7 captures, for 17
+min and 9,378,412 tokens. It returned 12 findings and judged the 10 earlier
+ones again: 6 held and 4 did not. Each was checked before any text changed.
+
+| Finding | What changed |
+| --- | --- |
+| 1. A new instance cannot follow the guide's links to core's focus | The guide names the file and the heading, and links neither |
+| 2. The index calls 18 parked orders queued | Their labels say parked, and WO-360 gives the index the word |
+| 3 and 4. The receipts and the cost table were of an earlier subject | Both are made again at the end of this pass |
+| 5 and 6. The run on application tests removed a folder named `app` where it was started, and passed over an example it did not recognize | It has a temporary folder of its own, and it fails on such an example. The guide asks the same of an application |
+| 7. A declined request has no way back to its instance | A pass answers each one under _Declined_, and the kit guide says where an instance reads that |
+| 8, 9 and 10. WO-360 looked for withdrawals before `main` moved forward, promised line endings that a checkpoint does not keep, and tested too few refusals | Each is corrected, with 4 more cases |
+| 11. WO-351's command printed the newest note to an owner who takes an older release | The guide's block for a named release gets a line of its own, with a case |
+| 12. WO-288's event gave a false reason | It is recorded again |
+| 2 of the 4 that had not held. The drawing passes a held build with no word from its owner, and WO-346 said that each phase pays for a complete run | The archive says what the drawing leaves out, and WO-346 gives the count. The other 2 are findings 1 and 2 |
+
+The planner found one fault more in WO-360 while the review ran: an order
+that is activated again would have read as withdrawn. It has a case now.
 
 ## Earlier fixes
 
@@ -222,10 +255,10 @@ drawing and its costs are
 | --- | --- | --- |
 | WO-351 | First, from 16th. Its command is corrected, since the filed one prints nothing | It moves a row of the focus and is small |
 | WO-345 | Second, from 8th. Read again at `ba2a2e7af` | It ends a stop that cost the operator 2 acts in 5 days |
-| WO-346 | Third, from 9th. It takes the source reader's second start from WO-355 | Each of the 3.8 complete runs of every later order gets shorter |
+| WO-346 | Third, from 9th. It takes the source reader's second start from WO-355 | Each complete run of a later order gets shorter, and the last 21 orders made 3.8 each |
 | WO-349 | Fourth | An instance's reviewer was refused at publication in 3 shapes of order |
 | WO-348 | Fifth. It takes 7 more sentences | Every session reads them, and none stops an order |
-| WO-360 | Filed, sixth | The kit lost an act of the operator's once. A plan now carries such an act, so nothing waits on this |
+| WO-360 | Filed, sixth. It also has the index call a parked order parked | The kit lost an act of the operator's once. A plan now carries such an act, so nothing waits on this |
 | WO-350 | Last, from 15th | Readers of an instance's guides meet dead links, and no order stops on one |
 | WO-357, WO-356 | Parked | A Codex planner on today's page is not thin. No Codex review has run since v1.18.0 |
 | WO-355 | Withdrawn as abandoned. Its build stays at checkpoint 3 | Its check cannot show what the order promises |
@@ -296,4 +329,4 @@ displace is the several-users design, and it goes first.
 
 | Check | Result |
 | --- | --- |
-| The checks of this commit | Recorded here once the reviews have read it |
+| The checks of this commit | Recorded here once the refuter has judged the plan |
