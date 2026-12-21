@@ -326,24 +326,31 @@ in its pull request titles and plain hand-authored commit subjects. A team
 can keep its own lint without changing the publication form or giving up
 the private screen.
 
-The summary leads with the resulting behavior and why it matters. Include the
-validation result and any limitation or migration a reviewer needs to act on;
-link the full evidence with paths relative to the stored body file, the form
-the document gate resolves; the publish step writes each such link absolute to
-the repository at the reviewed revision, or as plain text where it would
-escape, so the forge resolves it, and refuses a body it could not rewrite. The
-Release text does the same with the reviewed notes at the release commit, names
-the order's title once under the overview, and carries the order identifier
-alone in its section headings. Inline and reference-style images that resolve
-to a repository path use `raw=true` in the rewritten destination. Optimize for
-accuracy, clarity, and useful substance.
-Scale detail to the change: complex behavior and consequential tradeoffs may
-need several paragraphs or grouped explanations. There is no sentence quota,
-and shortening the text must not remove what the reviewer needs. Remove repeated claims,
-self-praise, stock transitions, invented labels, and procedural narration that
-does not help assess the change. Review the rendered summary as well as its
-source layout; the existing GitHub body check detects accidental line wrapping,
-not editorial quality.
+A stored body links its evidence with paths relative to the body file, the
+form the document gate resolves. The publish step writes each such link
+absolute to the repository at the reviewed revision, or as plain text where
+it would escape, so the forge resolves it, and refuses a body it could not
+rewrite. The Release text does the same with the reviewed notes at the
+release commit, names the order's title once under the overview, and carries
+the order identifier alone in its section headings. Inline and
+reference-style images that resolve to a repository path use `raw=true` in
+the rewritten destination.
+
+A rendered request holds the texts its form names, each within the form's
+limit. A request written by hand, such as a planning pass's, a starter
+update's or a review's under the earlier contract, leads its summary with the
+resulting behavior and why it matters. Include the validation result and any
+limitation or migration a reviewer needs to act on. Scale detail to the
+change: complex behavior and consequential tradeoffs may need several
+paragraphs or grouped explanations. A hand-written summary has no sentence
+quota, and shortening it must not remove what the reviewer needs.
+[Scope of the summary rule](../evidence/WO-354/decisions.md#wo-354-d064--say-which-request-has-no-sentence-quota "Core evidence")
+
+In both, optimize for accuracy, clarity, and useful substance. Remove
+repeated claims, self-praise, stock transitions, invented labels, and
+procedural narration that does not help assess the change. Review the
+rendered summary as well as its source layout; the existing GitHub body check
+detects accidental line wrapping, not editorial quality.
 
 Commit distinct coherent changes separately. Keep an implementation with the
 tests and documentation needed to understand and validate it; separate an
