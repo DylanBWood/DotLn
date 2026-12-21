@@ -4,14 +4,15 @@
 
 ## Proposed order
 
-- [ ] [WO-346] — Test files chained inside two gate suites run as rows of their own · **queued**
-- [ ] [WO-345] — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped · **queued**
-- [ ] [WO-357] — A work order and a pass document are rendered from a record that shows its evidence · **queued**
-- [ ] [WO-349] — A final review is told the gate run its pass binds and its publication reads · **queued**
-- [ ] [WO-348] — Eighteen sentences the kit tells a session say what its commands and guards do · **queued**
-- [ ] [WO-350] — An export rewrites every link to a file it does not carry · **queued**
 - [ ] [WO-351] — A starter's tag and release carry the upgrade note of the release they refresh to · **queued**
-- [ ] [WO-356] — The phase reports and the decisions are rendered from their records · **queued**
+- [ ] [WO-345] — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped · **queued**
+- [ ] [WO-346] — Test files chained inside two suites run as gate rows of their own, and a failed source reader starts once more · **queued**
+- [ ] [WO-349] — A final review is told the gate run its pass binds and its publication reads · **queued**
+- [ ] [WO-348] — The kit tells a session what its commands and guards do, and no role hands the operator a command · **queued**
+- [ ] [WO-360] — A withdrawal reaches the queue, and the kit retires its worktree with the work kept · **queued**
+- [ ] [WO-350] — An export rewrites every link to a file it does not carry · **queued**
+- [ ] [WO-357] — Parked: a work order and a pass document are rendered from a record that shows its evidence · **queued**
+- [ ] [WO-356] — Parked: the phase reports and the decisions are rendered from their records · **queued**
 - [ ] [WO-315] — Parked: the form for an order with parts leaves the kit · **queued**
 - [ ] [WO-358] — Parked: a completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill · **queued**
 - [ ] [WO-307] — Parked: a read of gate evidence starts nothing · **queued**
@@ -49,9 +50,9 @@ None.
 
 ## Open
 
-### WO-346
+### WO-351
 
-[WO-346 — Test files chained inside two gate suites run as rows of their own (version assigned at activation)](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
+[WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to (version assigned at activation)](WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md)
 
 - State: draft.
 - Application target: unassigned.
@@ -62,9 +63,9 @@ None.
 - Release: none recorded.
 - Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
 - Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: machinery
+- Track: delivery
 - Review ladder: paired
-- Authority: [docs/work-orders/WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
+- Authority: [docs/work-orders/WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md](WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md)
 
 ### WO-345
 
@@ -83,22 +84,22 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md](WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md)
 
-### WO-357
+### WO-346
 
-[WO-357 — A work order and a pass document are rendered from a record that shows its evidence (version assigned at activation)](WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md)
+[WO-346 — Test files chained inside two suites run as gate rows of their own, and a failed source reader starts once more (version assigned at activation)](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
 
 - State: draft.
 - Application target: unassigned.
 - Dependencies: conservative token view; does not block.
-- References: WO-354: control-closed.
+- References: none declared.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
 - Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
 - Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
+- Track: machinery
 - Review ladder: paired
-- Authority: [docs/work-orders/WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md](WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md)
+- Authority: [docs/work-orders/WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
 
 ### WO-349
 
@@ -119,7 +120,7 @@ None.
 
 ### WO-348
 
-[WO-348 — Eighteen sentences the kit tells a session say what its commands and guards do (version assigned at activation)](WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md)
+[WO-348 — The kit tells a session what its commands and guards do, and no role hands the operator a command (version assigned at activation)](WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md)
 
 - State: draft.
 - Application target: unassigned.
@@ -133,6 +134,23 @@ None.
 - Track: delivery
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md](WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md)
+
+### WO-360
+
+[WO-360 — A withdrawal reaches the queue, and the kit retires its worktree with the work kept (version assigned at activation)](WO-360-a-withdrawal-reaches-the-queue-and-the-kit-retires-its-worktree.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-360-a-withdrawal-reaches-the-queue-and-the-kit-retires-its-worktree.md](WO-360-a-withdrawal-reaches-the-queue-and-the-kit-retires-its-worktree.md)
 
 ### WO-350
 
@@ -151,14 +169,14 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-350-an-export-rewrites-every-link-to-a-file-it-does-not-carry.md](WO-350-an-export-rewrites-every-link-to-a-file-it-does-not-carry.md)
 
-### WO-351
+### WO-357
 
-[WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to (version assigned at activation)](WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md)
+[WO-357 — A work order and a pass document are rendered from a record that shows its evidence (version assigned at activation)](WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md)
 
 - State: draft.
 - Application target: unassigned.
 - Dependencies: conservative token view; does not block.
-- References: none declared.
+- References: WO-354: control-closed.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -166,7 +184,7 @@ None.
 - Effort: executor xhigh; verifier xhigh; reviewer high.
 - Track: delivery
 - Review ladder: paired
-- Authority: [docs/work-orders/WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md](WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md)
+- Authority: [docs/work-orders/WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md](WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md)
 
 ### WO-356
 
@@ -475,3 +493,4 @@ None.
 [WO-356]: WO-356-the-phase-reports-and-the-decisions-are-rendered-from-their-records.md
 [WO-357]: WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md
 [WO-358]: WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md
+[WO-360]: WO-360-a-withdrawal-reaches-the-queue-and-the-kit-retires-its-worktree.md

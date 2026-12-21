@@ -209,14 +209,14 @@ material decisions.
 
 A person who has never read these docs declares one bounded intent and receives
 a verifiable result, without learning the taxonomy and without a giant
-transcript. Exit: witnessed run by a non-author (WO-183 names the run). The
-rungs below this one are an early-access period, as a game holds an alpha or
+transcript. Exit: witnessed run by a non-author (WO-183 names the run).
+
+The rungs below this one are an early-access period, as a game holds an alpha or
 beta for a long time: the operator places `v2.0.0` months away at the current
-rate, expects critical product features not yet considered, and brings
-direction once the current queue drains; until then planning drains the
-queue with one delivery lane per pair and files product work only where this
-ladder already promises a step [operator direction, 2026-09-30]. This rung
-was numbered `v1.0.0` until WO-276 took that number for its own release, and a
+rate and expects critical product features not yet considered [operator
+direction, 2026-09-30]. Until then planning serves
+[the focus](../planning/sequence.md#focus) of 2026-11-09, and no queue has to
+drain first. This rung was numbered `v1.0.0` until WO-276 took that number for its own release, and a
 record dated before 2026-11-11 that names `v1.0.0` means this rung
 ([decision](../evidence/WO-276/decisions.md#wo-276-d073--this-orders-release-is-v100-and-the-roadmaps-teammate-ready-rung-is-v200-on-the-operators-word)).
 

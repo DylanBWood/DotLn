@@ -69348,6 +69348,13 @@
           "title": "The removal of the settings that move a folder of the kit.",
           "summary": "7. **The removal of the settings that move a folder of the kit.** Not filed: 2 of the 5 findings that returned WO-354 rest on an instance that moved one, and whether an instance has is unknown. Reopen: both instances answer the question in their blocks.",
           "missing": false
+        },
+        {
+          "hash": "b7fda8ec0179e6451b7d9138724e987ab348474fb5ff0ae361b73cfabb829a29",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "The removal of the settings that move a folder of the kit.",
+          "summary": "7. **The removal of the settings that move a folder of the kit.** Not filed: 2 of the 5 findings that returned WO-354 rest on an instance that moved one, and whether an instance has is unknown. Reopen: an order is returned on such a finding again.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -69420,6 +69427,13 @@
           "title": "Work for the 2 rows of the focus that have nothing.",
           "summary": "3. **Work for the 2 rows of the focus that have nothing.** Not filed: the design of planning for several users is the operator's to open, and for tests and consumer documentation of the application no entry of an instance says what the kit lacks. Reopen: he opens that pass, or the work instance answers the question in its block.",
           "missing": false
+        },
+        {
+          "hash": null,
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "Work for the 2 rows of the focus that have nothing.",
+          "summary": "3. **Work for the 2 rows of the focus that have nothing.** Not filed: the design of planning for several users is the operator's to open, and for tests and consumer documentation of the application no entry of an instance says what the kit lacks. Reopen: he opens that pass, or the work instance answers the question in its block.",
+          "missing": true
         }
       ],
       "dispositions": [
@@ -69522,6 +69536,13 @@
           "title": "New rungs for the roadmap, or a new critical-path plan.",
           "summary": "4. **New rungs for the roadmap, or a new critical-path plan.** Not filed: product 06 heads 5 rungs as pending and the operator brings their direction, and the sequence's focus table shows the state until then. Reopen: the several-users pass files its work.",
           "missing": false
+        },
+        {
+          "hash": "acba4f6ee971ca02fc9269ef202210ba7b32e89a623b7a02afc60a177fed8a1f",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "New rungs for the roadmap, or a new critical-path plan.",
+          "summary": "4. **New rungs for the roadmap, or a new critical-path plan.** Not filed: product 06 heads 5 rungs as pending, and the sequence's focus table shows the state until then. Reopen: the several-users pass files its work.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -69570,6 +69591,13 @@
           "title": "A change to the role texts that hand the operator a command.",
           "summary": "10. **A change to the role texts that hand the operator a command.** Not filed: 23 sentences in 7 role texts keep that fallback for a host's refusal, what a role does in its place is not designed, and role text is code. Reopen: a session hands him a command after this merge.",
           "missing": false
+        },
+        {
+          "hash": null,
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A change to the role texts that hand the operator a command.",
+          "summary": "10. **A change to the role texts that hand the operator a command.** Not filed: 23 sentences in 7 role texts keep that fallback for a host's refusal, what a role does in its place is not designed, and role text is code. Reopen: a session hands him a command after this merge.",
+          "missing": true
         }
       ],
       "dispositions": [
@@ -69601,6 +69629,13 @@
           "title": "A route by which worktree finish takes a withdrawn order.",
           "summary": "9. **A route by which `worktree finish` takes a withdrawn order.** Not filed: the worktrees of WO-288 and WO-355 stay on disk, 7.3 GB with 27 intake entries and their journals, and they ask nothing of the operator. The command keeps that material and takes a closed order alone (`scripts/worktree.mjs:2113`). WO-355's worktree holds a build its executor handed off after the plan withdrew the order, and its own log still reads ready for verification. Reopen: a third withdrawn order leaves a worktree, a session removes one by hand, or a session is dispatched in one.",
           "missing": false
+        },
+        {
+          "hash": null,
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A route by which worktree finish takes a withdrawn order.",
+          "summary": "9. **A route by which `worktree finish` takes a withdrawn order.** Not filed: the worktrees of WO-288 and WO-355 stay on disk, 7.3 GB with 27 intake entries and their journals, and they ask nothing of the operator. The command keeps that material and takes a closed order alone (`scripts/worktree.mjs:2113`). WO-355's worktree holds a build its executor handed off after the plan withdrew the order, and its own log still reads ready for verification. Reopen: a third withdrawn order leaves a worktree, a session removes one by hand, or a session is dispatched in one.",
+          "missing": true
         }
       ],
       "dispositions": [
@@ -69640,6 +69675,13 @@
           "title": "A route that carries core's answers to an instance.",
           "summary": "11. **A route that carries core's answers to an instance.** Not filed: a block reaches an instance only by the operator's hand, and the form asks each pass for one. No core session reaches an instance, the work instance is on another machine, and what an export may carry about an instance's entries is undecided. Reopen: the several-users design decides how an instance hears from core, or an uncarried block leaves an instance on a withdrawn rule.",
           "missing": false
+        },
+        {
+          "hash": null,
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A route that carries core's answers to an instance.",
+          "summary": "11. **A route that carries core's answers to an instance.** Not filed: a block reaches an instance only by the operator's hand, and the form asks each pass for one. No core session reaches an instance, the work instance is on another machine, and what an export may carry about an instance's entries is undecided. Reopen: the several-users design decides how an instance hears from core, or an uncarried block leaves an instance on a withdrawn rule.",
+          "missing": true
         }
       ],
       "dispositions": [
@@ -69672,6 +69714,13 @@
           "title": "A copy screen that tells a session's text under intake from the operator's.",
           "summary": "12. **A copy screen that tells a session's text under intake from the operator's.** Not filed: the screen refused 3 lines in this pass and none held his words. 2 matched summaries this session wrote into a capture, and 1 was the kit's 5 trap names, which files of a research run of 2026-10-22 list under the intake root. The repairs took one re-task of a refuter and a receipt filed twice. Reopen: a fourth refusal of text that is not his, or one that stops an instance's order.",
           "missing": false
+        },
+        {
+          "hash": null,
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A copy screen that tells a session's text under intake from the operator's.",
+          "summary": "12. **A copy screen that tells a session's text under intake from the operator's.** Not filed: the screen refused 3 lines in this pass and none held his words. 2 matched summaries this session wrote into a capture, and 1 was the kit's 5 trap names, which files of a research run of 2026-10-22 list under the intake root. The repairs took one re-task of a refuter and a receipt filed twice. Reopen: a fourth refusal of text that is not his, or one that stops an instance's order.",
+          "missing": true
         }
       ],
       "dispositions": [
@@ -69684,6 +69733,81 @@
           "at": "2026-12-21T19:41:44.770Z"
         }
       ]
+    },
+    {
+      "id": "FUP-14da4612c6a95a79",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::391e6fcf986bb6db023055edaccffbc38187dd189d79f5af16732a68476853ac",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "b12cab13478d20a5c63ba6ccc5f8fa82542b18afedf49f811970ab2b107e2959",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A route by which the kit retires a withdrawn order's worktree.",
+          "summary": "9. **A route by which the kit retires a withdrawn order's worktree.** Filed as WO-360, with the withdrawal of WO-288 that the operator made on 2026-12-13 and the kit lost. Reopen: WO-360 is withdrawn or parked.",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-b09ad314be549da4",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::5217b03adb16cbc021e61cfb26d1ccf263a7be726f2f97d88aaea498289f9810",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "fc0bfec52e8c0757f021553f9fafe7fdba918646426bd8ba669c9bf34472d00c",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A change to the copy screen.",
+          "summary": "12. **A change to the copy screen.** Declined: it refused 3 lines in this pass. 2 matched summaries a session had written into a capture, which now holds the operator's words alone, and 1 matched a list of names in the files of a research run of 2026-10-22. Reopen: it refuses text that is not the operator's again, or it stops an instance's order.",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-591aa8fd0da6481c",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::6dd4b0633db3481cda3141c07e516e6cfa1cb7ef68784c5ccfbc7c97bc0aed15",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "30164078c84acbca4dfee6833652de26d8d25d51e3242ebd258977088cd47bc0",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A route of its own for core's answers to an instance.",
+          "summary": "11. **A route of its own for core's answers to an instance.** Declined: an answer travels in the release that carries it, WO-351 puts the upgrade note in the starter, and no pass writes a block for the operator to carry. Reopen: an instance is recorded acting on a rule that a release had withdrawn.",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-b5d64bd534703d32",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::6ebd4715de9d9a748dbbea2ae33a48504d11ebb5c40339a0df200005ae19e798",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "5c75c20082ab5339984c5dd068d23de52f85a237fef1429882745894fc829fca",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "Role texts that hand the operator a command a host refused.",
+          "summary": "10. **Role texts that hand the operator a command a host refused.** Taken by WO-348, rows 19 to 23. Reopen: a session hands the operator such a command after WO-348's release.",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-289e4a9589d6d178",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::df4f8d6bdc22f92255e91754f922561d8a5df5c94155405cf1e274f49dfd653f",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "8f8b0ee0432da86a3d5c3ff0f9b5fcac168a210fd9c8ee599e2e11c2bb733b5e",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "The planning of real work for several users.",
+          "summary": "3. **The planning of real work for several users.** Not filed: its design is the operator's to open, before January, and it goes ahead of the whole line. It starts from the trial of 2 people on one instance in the pass document: 3 clones started one order with no warning, 2 passes took the same numbers, and one person's change to the other's order merged with no notice. Reopen: the operator opens that pass.",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }

@@ -15,14 +15,14 @@ holds the measurements.
 
 The final reviewer fills in the version 2 record once and runs
 `npm run release -- render WO-NNN` before the document gate. A review
-opened under version 1 finishes with hand-written files. Other documents
-keep their forms by hand until their renderer ships.
+opened under version 1 finishes with hand-written files. Every other document
+is written by hand in its form.
 
 | Document | How to write it |
 | --- | --- |
 | [Pull request](#pull-request) and [release notes](#release-notes) | Render from the passing final review |
-| [Handoff](#handoff), [verification and final review](#verification-and-final-review), [decision](#decision) | By hand until WO-356 |
-| [Work order](#work-order) and [planning pass](#planning-pass) | By hand until WO-357 |
+| [Handoff](#handoff), [verification and final review](#verification-and-final-review), [decision](#decision) | By hand |
+| [Work order](#work-order) and [planning pass](#planning-pass) | By hand |
 
 ## Rules for every text
 
@@ -36,9 +36,8 @@ texts.
 3. It names a thing by the words its reader knows. A term the record invented
    is explained where it is first used, or left out.
 4. It gives a number, as digits, where the record has one.
-5. It says a fact once, in the part the fact belongs to. It adds no reason,
-   history or judgment that the part does not ask for.
-6. An empty part stays and says `None.`
+5. It says a fact once, in the part the fact belongs to.
+6. A part with nothing to say is left out, unless a program reads it.
 7. Where a list has a limit, it holds the most consequential items first, and
    the rest stay in the record it links.
 8. No document is copied from an earlier one, and no finished example of one is
@@ -178,20 +177,6 @@ shows.
 6. Has a passing complete review run at the integrated identity.
 7. Gave each open follow-up an id and what reopens it.
 
-**Planner**, in the pass document:
-
-1. Answered each message of the operator's capture.
-2. Showed each claim about the code with a file and line or a command's
-   output.
-3. Said of each earlier fix whether it held, with what shows it.
-4. Gave each failure, reopening condition, follow-up and entry from an
-   instance a disposition.
-5. Ran each control that can run, and recorded the commit.
-6. Had the criteria review and the refutation, and answered each hold.
-7. Weighed each request and each order filed against the focus and the
-   lenses of product 07, said where the pass disagrees with what was asked,
-   and compared what it delivers with its dispatch.
-
 ## Decision
 
 The entry's JSON is the decision, and no prose stands beside it. Its `id`,
@@ -247,12 +232,10 @@ Work that needs more than this is more than one order.
 | _Answer_ | What was asked, what was found and what happens next, for the operator | 10 texts of 200 |
 | _Readings_ | Each measurement: what was counted, over what, the result, and how to count it again | tables |
 | _Earlier fixes_ | One row for each earlier order on the pass's subject and each remedy of the last pass: what it changed, and whether it held, broke, met no occasion or was not done, with what shows it | 250 for each row |
-| _Orders_ | One row for each order filed, changed or retired: its number, what it does, and why it stands where it does | 200 for each row |
-| _Answers for the instances_ | One block for each instance, whole, to paste: what it does now, and for each entry it sent the order that answers it | 12 texts of 300 for each |
-| _Declined_ | Each thing not done: what, the evidence, and what reopens it | 120 + 200 + 120 |
+| _Orders_ | One row for each order filed, changed or retired: its number, what it does, and why it stands where it does against the product work it displaces | 200 for each row |
+| _Declined_ | Each decline that a later pass would otherwise weigh again: what, the evidence, and what reopens it | 120 + 200 + 120 |
 | _Red tags_ | Each standing document that nothing reads, and what was done with it | the marked block |
 | _Rules recorded_ | Each rule this pass writes, where it stands and the message it comes from | the marked block |
-| _Duties_ | One row for each [duty](#duties) of the planner: done, with its evidence, or not done, with the reason | every one, 120 |
 | _Validation and cost_ | Each check with its result; tokens and time with their source | from the records |
 
 ## Commit subject
@@ -263,30 +246,31 @@ characters. In core a commit has no body unless it carries a required trailer.
 
 ## Code
 
-Code has one convention for comments, test titles, messages and strings, so
-that a file reads the same whoever wrote it. Each row is there because it
-helps the next maintainer, and none is there to hide a writer. The writer
-follows it in the lines an order adds or changes, and the reviewer reads
-those lines against it. No check refuses on it, and no order rewrites
-existing code to meet it
-([decision](../planning/passes/the-line-serves-the-focus-2026-12-21.md#orders "Core evidence");
-[the counts that told the two hosts apart](../planning/passes/every-document-says-what-it-holds-2026-12-15.md#readings "Core evidence")).
+The operator wants no one to be able to tell which model wrote a file. What
+the evidence shows of that is narrow. The number of comment lines names the
+host in 166 of 173 orders of core. With every comment removed, a reader who
+had seen examples of both hosts still sorted 15 of 16 functions, and went by
+their messages and by strings joined with `+`
+([the counts](../planning/passes/every-document-says-what-it-holds-2026-12-15.md#readings "Core evidence")).
+No one has shown that code written to these rows hides its writer or is
+easier to maintain.
+
+So the rows are a convention. The writer follows it in the lines an order
+adds or changes, and the reviewer reads those lines against it. No check
+refuses on it, no order rewrites existing code to meet it, and no row asks
+for a comment that says nothing
+([decision](../planning/passes/the-line-serves-the-focus-2026-12-21.md#orders "Core evidence")).
 
 | Where | The convention |
 | --- | --- |
-| Every comment | One sentence on one line, inside the file's line width, with a full stop |
-| The top of a source file | One `//` comment that says what the file does. It starts with its verb: "Reads", "Holds" |
-| An exported declaration | One `/** */` comment directly above it that says what it does or holds. It starts with its verb: "Returns", "Writes", "Holds" |
-| A declaration that is not exported | A comment only where its name cannot say why it is so |
-| Inside a function, and in a test file | A `//` comment directly above its line, only for what the code cannot show: a reason, or a fact from outside the code such as a platform, a file format or another program's behavior |
+| A comment | Only for what the code cannot show: a reason, or a fact from outside the code such as a platform, a file format or another program's behavior. One sentence, directly above its line |
 | A test title | One present-tense sentence of at most 12 words: "`<subject>` `<does what>` when `<condition>`". `WO-NNN criterion N: ` stands before it where the test shows a criterion, and no other identifier stands anywhere. One test checks one behavior |
 | The message of an error or a refusal | At most 20 words, in lower case, with no full stop: "`<thing and place>` `<is what>`", then, after a semicolon, what to do, as in "line 4 is not JSON; write one object a line". A usage line is as long as its command |
 | A string that holds a value | One template literal. No string is joined with `+` |
 
 Tags that a type check reads, such as `@param` and `@typedef`, and
-directives are no comments in this sense. They stand below the sentence.
-A reason or a history that does not fit the line belongs in the order's
-decisions.
+directives are no comments in this sense. A reason or a history that takes
+more than the sentence belongs in the order's decisions.
 
 ## How a form changes
 

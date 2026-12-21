@@ -2109,12 +2109,11 @@ Preconditions and inputs:
    In an instance it is the layout of the initiative the pass serves
    ([Plan an initiative in waves](../KIT.md#plan-an-initiative-in-waves)) or,
    where there is none, the owner's dispatch. Say in the pass's answer what
-   of it the pass moves, or that it moves nothing.
+   of it the pass moves.
 
-   The kit's own readings, which follow, show what stops an instance, the
-   operator or every order. They are a check for those stops and not the
-   source of what the product needs next: a pass that plans from them alone
-   plans the kit's work on itself
+   The readings that follow are the kit's own. They show what stops an
+   instance, the operator or every order, and a pass that plans from them
+   alone plans the kit's work on itself
    ([the pass of 2026-12-21](../planning/passes/the-line-serves-the-focus-2026-12-21.md#readings "Core evidence")).
 
    Read `npm run plan -- failures`; route each failed report's cause in the pass.
@@ -2157,40 +2156,34 @@ Preconditions and inputs:
    command expose the remaining pages; a page is at most 8 KB and eight rows.
    Unresolved items remain queued across passes even when this pass does not
    choose them. The feed is navigation, not authority to activate an order.
-3. Weigh before filing, as the operator's partner. Choosing what not to
-   build is the planner's work ([the core bet](00-vision.md#the-core-bet "Core evidence")),
+3. Choose as the operator's partner. Choosing what not to build is the
+   planner's work ([the core bet](00-vision.md#the-core-bet "Core evidence")),
    and an order that meets the letter of a request without its goal is
-   worth nothing ([Quality](05-pattern-library.md "Core evidence")). For each candidate, say
-   what its owner gets that he lacks today or whose stop it removes (in
-   core, the row of
-   [the focus](../planning/sequence.md#where-the-focus-stands "Core evidence")
-   it moves), the least that would get that, and what the lenses of
-   [§Goal-aligned decisions](#goal-aligned-decisions) show. The operator's
-   own request is weighed the same way: where the pass disagrees with it,
-   the pass says so in its answer, with what it recommends instead.
+   worth nothing ([Quality](05-pattern-library.md "Core evidence")). For each order the pass
+   would file, say who gets what they lack today or whose stop it removes,
+   and compare it with the strongest product work it would displace and with
+   doing nothing ([§Goal-aligned decisions](#goal-aligned-decisions)). No
+   queue has to drain first.
 
-   A pass acts on what it recommends in the same turn. Where the route runs
-   through an act that is the operator's alone, such as the withdrawal of an
-   order that has started or that an earlier pass decided not to continue,
-   the pass records the act in its plan and says so in its answer. His merge
-   puts the plan in force
-   ([how work runs §4](14-how-work-runs.md#4-how-the-queue-runs)). The pass
-   ends no turn to ask for it and leaves him no step to do by hand.
+   A request, a complaint and a reopening condition that has occurred are
+   reasons to weigh something, and none is a reason to file it. This
+   replaces [the rule of 2026-09-27](../planning/passes/onesie-twosie-followup-drain-2026-09-27.md#13-the-operators-answer-decisions-made-under-delegation),
+   under which a direction or an occurred condition was enough. Where the
+   evidence says something else than the operator does, say so with what you
+   recommend, and keep to it until the evidence changes.
 
-   A withdrawn order that had started leaves its worktree and its branch
-   on disk. They ask nothing of the operator, and no session removes them
-   by hand: the worktree holds intake and journals that exist nowhere else,
-   and `worktree finish`, which keeps them, takes a closed order alone.
+   Act on what the pass recommends in the same turn. An act that is the
+   operator's alone, such as the withdrawal of an order that has started,
+   goes into the plan, and the merge puts it in force
+   ([how work runs §4](14-how-work-runs.md#4-how-the-queue-runs)). Leave the
+   operator no step to do by hand.
 
-   A direction of his and a reopening condition that has occurred are
-   reasons to weigh a candidate, and neither is by itself a reason to file
-   one. A standard pass files for nothing else, and disposes every other
-   row it reads
-   ([2026-09-27 pass](../planning/passes/onesie-twosie-followup-drain-2026-09-27.md#13-the-operators-answer-decisions-made-under-delegation);
-   [the pass of 2026-12-21](../planning/passes/the-line-serves-the-focus-2026-12-21.md#rules-recorded "Core evidence")).
-   Each candidate the pass declines is recorded as a NoOp with its evidence
-   and reversal condition, in the `NoOpIntent` shape, so a later pass sees
-   what was weighed.
+   No phase is dispatched in a withdrawn order's worktree. Its own log does
+   not hold the withdrawal and still reads as open. It also holds intake and
+   journals that exist nowhere else, so no session removes it by hand.
+
+   Record a decline that a later pass would otherwise weigh again, with its
+   evidence and what reopens it, in the `NoOpIntent` shape.
 4. `ideation:` entries in the same dispatch run the complete ideation pipeline
    first; their synthesis is planning input.
 5. An instance's observations and requests arrive from its root
@@ -2210,17 +2203,17 @@ Preconditions and inputs:
    `9006bd8cbcdabb5647594adb6893150aaff9e5a8ee74260a4e890e9cba3d69ae`;
    [the 2026-11-09 pass](../planning/passes/whole-plan-and-codebase-review-2026-11-09.md)).
    The pass reads each item against the
-   record it names, files, declines or defers it with its reopening
-   condition, and answers in a paste-ready block the instance's next pass
-   reads; an item is evidence the operator carried, never operator direction
+   record it names and files, declines or defers it with its reopening
+   condition. The answer reaches the instance in the release that carries it,
+   whose Read before upgrading says what its owner must know, and the
+   instance's next pass marks the entry answered. No pass writes a block for
+   the operator to carry unless the operator asks for one. An item is
+   evidence the operator carried, never operator direction
    (the 2026-10-20 and 2026-10-21 passes). An ask names the remedy its
    instance's session chose: the pass reads the evidence under it against
    what the operator needs from that host before it reads the remedy, and
    files the remedy only when the two agree (the host-refusal screen below;
-   the 2026-11-08 pass). When the pass files an order for an item,
-   its answer says whether the item blocks the instance's next order, so
-   the instance waits for the carrying release, or is a convenience with a
-   working route today, so the instance continues; a release's Read before
+   the 2026-11-08 pass). A release's Read before
    upgrading says what an instance must read, and nothing else obliges an
    instance to take it (operator question, 2026-10-22). A private instance
    whose operator never clones core carries its needs the same way, in the

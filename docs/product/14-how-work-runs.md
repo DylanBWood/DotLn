@@ -333,11 +333,9 @@ a held order. A change to an order that has started, except the re-cut of
 section 3. Each other choice reaches him already made, with its reason and how
 he reverses it.
 
-Each of these is his decision, and none is a step a role leaves him to do by
-hand. A session carries it out on his recorded word, or a plan carries it to
-his merge. No role hands him a command to type, a session to stop or an
-order to withdraw. One carry is still his: a block for an instance reaches
-it only when he takes it there, and no plan waits on it.
+Each of these is the owner's decision, and none is a step that a role leaves
+to be done by hand. A session carries it out on the owner's recorded word, or
+a plan carries it to the merge.
 
 **From the merge:** the sequence, every open order's standing, and the removal
 of every wait on WO-288.

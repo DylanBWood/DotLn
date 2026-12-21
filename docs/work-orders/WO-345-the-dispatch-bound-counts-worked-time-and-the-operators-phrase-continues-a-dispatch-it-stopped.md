@@ -10,9 +10,9 @@ never more. A lifecycle phrase the operator sends after a recorded stop at
 the bound records an acceptance where it was refused before. The
 acceptance event gains one form of evidence. The classification is
 assigned at activation under the standing opt-out default.
-**Judged base:** `cc3c6fe41`.
+**Judged base:** `ba2a2e7af`.
 **Cost:** Removes the turn's-end test from the idle meter
-(`scripts/lib/dispatch-bound.mjs:263-271`) and adds an estimated 60 to 90
+(`scripts/lib/dispatch-bound.mjs:713-721`) and adds an estimated 60 to 90
 production lines for the continuation in that file and in
 `scripts/resume.mjs`. It removes two of the operator's interventions in
 five days: on 2026-12-09 and 2026-12-11 the meter counted 5 h 17 min and
@@ -29,9 +29,8 @@ two and three of the follow-up of
 which the operator directed to planning as first in line
 (FUP-edb69459a844571a).
 **Depends on:** none.
-**Recommended placement:** after WO-344. It edits
-`scripts/lib/dispatch-bound.mjs`, as the running WO-318 does in another
-function; it is written against `main` and starts after WO-318's release.
+**Recommended placement:** second, after WO-351. It ends the one stop of
+the line that has cost the operator an act.
 **Architecture:** [How work runs](../product/14-how-work-runs.md#4-how-the-queue-runs),
 section 4, what is the owner's alone: a stop acts at once, and each other
 choice reaches him already made.
@@ -41,27 +40,28 @@ When it is stopped and the operator sends its lifecycle phrase again, the
 dispatch goes on: the kit records his phrase as the acceptance, and no
 session is refused, asked to diagnose or left to choose a ceiling.
 
-**Observed gap (dated 2026-12-13 at `main` `cc3c6fe41`, v1.14.0):**
+**Observed gap (dated 2026-12-13, and read again on 2026-12-21 at `main`
+`ba2a2e7af`, v1.18.0):**
 
 - The idle meter counts a gap as idle only when it begins at a turn's end
-  row (`idleTime`, `scripts/lib/dispatch-bound.mjs:251-287`). Two shapes
+  row (`idleTime`, `scripts/lib/dispatch-bound.mjs:701-737`). Two shapes
   of waiting begin at another row and are counted as worked. A row that
   marks no work, written about three minutes after a turn's end with no
   call open, makes the operator's wait after it worked time (WO-299-D022:
   5 h 17 min; WO-301-D022 shows the same row). A pause the host's usage
   limit makes inside a turn has no turn's end row before it (WO-301-D022).
-- This pass ran the kit's function at `cc3c6fe41` on a synthetic journal
-  of each shape: it read 0 min idle of a 300 min wait and 0 min idle of a
+- The passes of 2026-12-13 and 2026-12-21 ran the kit's function on a
+  synthetic journal of each shape: it read 0 min idle of a 300 min wait and 0 min idle of a
   360 min pause. On this checkout's own journals since 2026-11-13 it
   counts 8 h 10 min as worked in twelve gaps longer than ten minutes that
   begin at no turn's end and have no call open: ten begin at a
   `SubagentStop` row and none at a tool call's end.
 - A lifecycle phrase sent after a session stopped at the bound is refused
   like any dispatch past its bound (`requireRedispatchBound`,
-  `scripts/lib/dispatch-bound.mjs:607-620`, called by `resume next` and
-  `resume fix`, `scripts/resume.mjs:2673` and `:3807`). The refusal's
+  `scripts/lib/dispatch-bound.mjs:1057-1070`, called by `resume next` and
+  `resume fix`, `scripts/resume.mjs:2764` and `:3891`). The refusal's
   routes open with "Use analysis: to diagnose."
-  (`scripts/lib/dispatch-bound.mjs:343-344`), and a drive's line for the
+  (`scripts/lib/dispatch-bound.mjs:793-794`), and a drive's line for the
   same stop opens the same way (`scripts/lib/drive-diagnostics.mjs:464`).
   On 2026-12-11 a session that entered on such a phrase read the refusal
   as a refused dispatch to diagnose and worked 6 min 33 s and 45 tool
@@ -71,7 +71,7 @@ session is refused, asked to diagnose or left to choose a ceiling.
 
 - **The meter.** The rows of every session of the phase are read
   together, as today (`idleTime`,
-  `scripts/lib/dispatch-bound.mjs:251-268`). A gap between two
+  `scripts/lib/dispatch-bound.mjs:701-718`). A gap between two
   consecutive rows of them that is longer than the interval, with no
   tool call open across it in any session of the phase, is idle whatever
   row begins it, where that row belongs to a session whose journal shows
@@ -180,7 +180,7 @@ session is refused, asked to diagnose or left to choose a ceiling.
    | two rows of one session 5 h apart while another session of the phase makes a 1 s tool call every 5 min between them | the idle time is 0 |
 
    Control: rows 1 and 2 fail at the base (run by the pass at
-   `cc3c6fe41`: `idleTime` read 0 min idle for each). Rows 3 to 8 hold at
+   `ba2a2e7af`: `idleTime` read 0 min idle for each). Rows 3 to 8 hold at
    the base (the same run: 0, 0, 0, 0, 300 and 0 min) and each fails under
    a planted fault, in order: open calls are not read; the interval is
    not applied; a session with no tool call is read as one that shows
@@ -243,10 +243,10 @@ session is refused, asked to diagnose or left to choose a ceiling.
    | the same line | it holds `in a session of the order's worktree` |
 
    Control: rows 1, 2 and 4 to 6 fail at the base, where neither text
-   holds its phrase (checked at `cc3c6fe41`: the refusal's occurs nowhere
+   holds its phrase (checked at `ba2a2e7af`: the refusal's occurs nowhere
    in `scripts/lib/dispatch-bound.mjs` and the line's two nowhere in
    `scripts/lib/drive-diagnostics.mjs`, and each text names `analysis:`
-   first, at `:344` and `:464`). Row 3 holds at the base and fails under
+   first, at `:794` and `:464`). Row 3 holds at the base and fails under
    the fault that drops the command from the routes.
 
 4. Write-backs land in the affected product documents and in
@@ -272,10 +272,8 @@ more allotment, and that a root which sets `dispatch-bound` to `advise` or
 `off` sees no change.
 
 **Known issues and carry-ins:** A model request longer than ten minutes
-with no tool call is read as idle. WO-318 edits the cap fold of the same
-file; this order's text stands for `idleTime`, `requireRedispatchBound`
-and the routes, and WO-318's for the cap. The planning dispatch's bound,
-which names no order, takes the changed meter and no continuation.
+with no tool call is read as idle. The planning dispatch's bound, which
+names no order, takes the changed meter and no continuation.
 
 **Non-goals:** The bound's figures, the count of complete runs, the cap on
 workers, the hold of a third failed judgment and its release, and a
