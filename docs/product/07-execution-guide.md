@@ -691,10 +691,37 @@ branch or repository, publish packages/binaries, or change repository settings. 
 authority and explicitly supplies the release-close phrase before tag and
 Release publication.
 
-Put the launchpad pull request in `PR.md` beside the final review. For a
-target change put its own request in `TARGET-PR.md` there. Open each
-body with the title as a level-one heading. After recording a passing
-final review and committing the reviewed state, run the printed line.
+A final review ends with the version its opening event recorded. A review
+opened before version 2 keeps its hand-written files. In version 2, write
+each unread item as `{what, risk}`. For a pass, fill in `publication`
+following [the forms](15-what-each-document-says.md#pull-request). Each
+`open` item names its decision id, what remains and what reopens it.
+
+Run `npm run release -- render WO-NNN` before the last document gate.
+Read `PR.md` and `RELEASE-NOTES.md` beside the review, plus `TARGET-PR.md`
+for a target. The title is the first heading. Before a pass, completion
+screens the title, every line the order adds to the launchpad branch and
+the new log entry that saves the forms. For a target it also applies the main
+checkout's outward rules to the title, request and any reviewed notes
+selected for a declared release.
+
+Correct a refused line at its source. For rendered text, edit the record.
+If the new log entry contains a refused form description, correct it in
+`document-forms.json`. A form edit changes the inputs to the launchpad
+gate. Render again, run the checks the briefing names and retry the same review.
+Confirm review terms at publish time against the composed body.
+[Branch and log screening](../evidence/WO-354/decisions.md#wo-354-d056--check-the-line-that-saves-the-forms "Core evidence")
+
+Completion compares the files, excluding the meter, and consumes the
+document row without rewriting them. The pass saves both forms in
+`FinalReviewCompleted.publicationForms`. Later checks use those forms and
+the accepted record, even if a planning pass changes a form or feedback
+adds a follow-up. A failed review saves no forms. Readers of draft notes
+use the forms at the commit that holds the notes. After a pass, commit
+the reviewed state and run the printed line.
+[Draft notes](../evidence/WO-354/decisions.md#wo-354-d054--read-draft-notes-at-their-own-commit "Core evidence")
+[Acceptance decision](../evidence/WO-354/decisions.md#wo-354-d030--keep-the-forms-accepted-at-the-pass "Core evidence")
+[Publication decision](../evidence/WO-354/decisions.md#wo-354-d004--render-one-publication-from-the-final-review "Core evidence")
 
 ```bash
 node scripts/worktree.mjs publish WO-NNN
@@ -2270,7 +2297,7 @@ captureDigest}` with an optional `class`, and the plan check reads that
    The worker answers first for each remedy of the last pass, an order or a
    recommendation: whether it held, broke, met no occasion or was not done,
    with the line or the commit that shows it. The pass writes those answers
-   as its [_Earlier fixes_](15-what-each-document-says.md#planning-pass "Core evidence"),
+   as its [_Earlier fixes_](15-what-each-document-says.md#planning-pass),
    beside the earlier orders on its own subject. For each class the worker
    reports and each change it recommends, the pass changes a document in the
    pass, files the change in an order, or declines it with what would show
@@ -2501,7 +2528,7 @@ amended, register, red tags, NoOps, sequence, write-backs, process cost, and
 validation; it also prints the documents report of `npm run plan -- documents`
 and writes the red tags into the red-tags section. It prints one
 `<step>: <h> h <m> min` line as each startup step completes, for failures,
-reader scores, conditions, census, prune and branch, so a slow start says
+conditions, census, prune and branch, so a slow start says
 where its minutes went; its prune is the bounded step of §Workflow closeout
 and releases. The headings
 live in [planning-document.mjs](../../scripts/lib/planning-document.mjs);
@@ -3809,7 +3836,10 @@ It takes the branch from the draft record. Without one, the kind follows
 the title's gitmoji (`:sparkles:` gives `feat`, `:bug:` gives `fix`,
 an unmapped symbol gives `chore`) and the slug comes from the order
 filename after its number. A conventional heading without a symbol keeps
-its type. A refusal over review terms ends with the full
+its type. A plain heading uses `chore`. If the repository checks branch
+names and excludes the inferred type, the helper takes the first allowed
+type. Supply the branch explicitly when the team needs a different name.
+A refusal over review terms ends with the full
 command including its digest. Read the matches before running that line.
 
 Draft and reviewed publications use the subject's merge base with the
@@ -3991,12 +4021,16 @@ Records-only and planning commits use the host's signing policy, as starter
 refresh does; hooks and filesystem monitors stay disabled. A signing failure
 retains the pending work for retry.
 Changed inputs refuse with the work retained. Raw evidence and the body stay in the instance.
+
 `npm run plan -- target-publish <repository-id> --base <commit> --from
 <directory> --branch docs/<slug> --title <title> --body-file <path>` publishes
 only product and planning documents under the same root, refusing hidden files,
 Finder metadata, editor backups and unsupported file extensions from the planner's
-read commit. The title becomes the commit subject and must use the conventional
-`docs:` or `docs(scope):` type; other types refuse before remote access.
+read commit. The title becomes the commit subject, so both naming checks
+apply when selected. The conventional checks use the `docs` type for
+planning, for example `docs/course-notes` and `docs: Add course notes`.
+The destination can [choose its own conventions](../KIT.md#choose-which-naming-checks-to-use).
+
 Its operator-grant registry must match committed authority bytes; unrelated
 planning drafts may remain. The target cleanliness check disables configured
 filesystem monitors as the other host Git reads do.
@@ -4245,7 +4279,10 @@ the event. It also requires the Markdown report and saves its digest. The
 report explains the judgment to people. The command takes the judgment
 from the record, which must contain exactly the following fields.
 
-- `schemaVersion` is `phase-result-v1`. `kind`, `workOrderId`, `id`,
+- `schemaVersion` follows the opening event. Verification and final reviews
+  opened before the update use `phase-result-v1`. New final reviews use
+  `phase-result-v2`. The briefing prints the version to file.
+- `kind`, `workOrderId`, `id`,
   `verdict` and `report` are the dispatch's own: `verification` or
   `final-review`, the order, the allocated id and report path, and the
   verdict the command states.
@@ -4263,8 +4300,13 @@ from the record, which must contain exactly the following fields.
   A waived or a defective entry adds the `ordinal` of its record, and a
   defective one its `class` (§Operator recovery controls). A criterion judged
   twice, left out or not declared is refused.
-- `findings` lists every finding once (below), and `unread` lists, one line
-  each, what the judge names as unread.
+- `findings` lists every finding once (below). Each `unread` item is a
+  line of text in version 1. In version 2 it is an object with two fields,
+  `what` for the unchecked item and `risk` for what could be wrong.
+- A passing version 2 final review also requires `publication`. Follow
+  [the forms](15-what-each-document-says.md#pull-request) and run
+  `npm run release -- render WO-NNN` before the document gate. A failing
+  judgment omits `publication`.
 
 If the record is missing or the command cannot parse its JSON, the refusal
 gives the path and the full field list. If a field fails validation, the
@@ -4387,10 +4429,15 @@ refuses any other value on an open order; a settled order keeps what it
 closed with ([WO-276-D039](../evidence/WO-276/decisions.md#wo-276-d039--part-c-as-built-the-blocking-rule-in-every-brief-one-review-for-a-fix-the-ladder-line-and-the-paired-record)).
 The criteria adversary seeks concrete
 counterexamples, failed acceptance criteria and missing regression tests;
-design cleanup is outside its brief. The design improver seeks simpler
-structure, lower coupling, sound error handling and what a maintainer will
-not understand in six months; criterion verdicts and adversarial test design
-are outside its brief. The consistency reviewer's sole brief is to verify
+design cleanup is outside its brief.
+
+The design improver looks for simpler structure, lower coupling, sound
+error handling and what a maintainer will struggle to understand in six
+months. For a tool or lint, identify valid work it could obstruct and
+check how the owner can adapt or decline it. Criterion verdicts and
+adversarial test design are outside this brief.
+
+The consistency reviewer's sole brief is to verify
 that write-backs and related metadata are complete and agree with the change:
 product and operational documentation, decisions, indexes, cross-references,
 package and lockfile versions, release metadata, generated artifacts and
@@ -4722,9 +4769,17 @@ consolidated account and the handoff line are the committed one.
 
 ## Discipline
 
+Before adding or tightening a tool or lint, try a team whose workflow
+differs. Identify the work the tool saves and a valid task it could
+interrupt. Try the team's way through, whether that means changing a
+setting, keeping its own tool or working without the check. A preference
+that forces a fork or costs the team unrelated protections fails this test.
+[Design decision](../evidence/WO-354/decisions.md#wo-354-d035--judge-a-tool-by-the-work-it-helps-or-blocks "Core evidence")
+
 An artifact's shape comes from its contract and the check that judges it; an
-older instance records what happened and supplies no template. If the contract
-is silent, state that and choose the structure that serves the reader's task.
+older instance records what happened and supplies no template. For an order or pass
+document without a form, use the nearest one on [page 15](15-what-each-document-says.md)
+and record the gap in a decision for the next planning pass.
 Preserve required content. Useful information helps the intended reader
 understand the subject, answer questions, decide or act, verify claims, or
 recover reasoning. Retain the context, evidence, examples and alternatives
@@ -4953,7 +5008,7 @@ and generated evidence, including fixtures, manifests and installed guidance.
   scratch repository, and teardown is never forced.
 - **Comments (WO-188).** Where a comment stands, how long it and a test title
   may be, and how a message reads is
-  [one table](15-what-each-document-says.md#code "Core evidence"), which a check holds changed
+  [one table](15-what-each-document-says.md#code), which a check holds changed
   lines to from WO-355's release. A comment says what the code does or why, in
   words a reader who has not seen the order understands; an order, report,
   finding or decision identifier never leads or replaces that explanation,
@@ -5036,65 +5091,51 @@ and generated evidence, including fixtures, manifests and installed guidance.
   timeout; it does not leave a waiter behind. This recovery preserves the
   live guard's observation history (WO-217).
 
-- **Outward artifacts (WO-063).** The [pure lint and stdin CLI](../evidence/WO-063/implementation.md) check conventional commit subjects, PR titles and branch names plus the configured public vocabulary and redacted local-term check, report absent local coverage as `unavailable`, and leave publication integration to WO-064.
-  A commit subject takes a conventional type, optionally behind a gitmoji, and at
-  most 72 characters; a PR title may instead be a gitmoji and a subject, the form
-  core's own titles take, and has no length limit, except that `plan
-  target-publish` keeps its `docs:` type because its title is the commit's subject ([decision](../evidence/WO-246/decisions.md#wo-246-d002--a-pull-request-title-may-be-a-gitmoji-and-a-subject-at-any-length)).
-  What the lint was for, in the operator's correction of 2026-10-21 (the
-  planning dispatch's sibling capture, SHA-256 in the planning document §1):
-  three things, and no fourth. Launchpad identifiers (work-order numbers,
-  decision, follow-up, verification and review ids) stay out of comments,
-  commits and pull requests that leave the launchpad; the private
-  local-terms list (`docs/control/local/terms.txt`, ignored, refused by file
-  and line without printing the term, rule `vocabulary.local`) applies to
-  commit messages and pull-request text and not only to committed prose,
-  which is the gap WO-063's observed gap named; and DotLn-specific terms
-  that are not publicly known words in the target's context are a reviewer's
-  judgment, because they are still ordinary English words. WO-063 built the
-  third as a token ban: `terms` in `docs/control/outward-vocabulary.json`
-  refuses every outward artifact of a target publication that contains a
-  listed word (rule `vocabulary.launchpad`), which the operator's instance
-  met as a refusal of its own fixture name and its target's subject matter.
-  That reading was never the intent, and the 2026-10-21 pass records it as
-  a misreading, not a rule. The same holds for a private term that is also
-  an ordinary word (the operator's second correction of the same day): it
-  is refused as the private system's name, never as the word. The public
-  list is a review list (`reviewTerms`; the older `terms` key is read as
-  the same list for one kit release): a target publish names the words it
-  found with their lines and the part of the composed body they sit in,
-  reviewed prose, Change table or target checks, and refuses until the
-  reviewer confirms them with `--confirm-terms sha256:<digest of the
-  composed body>`, never on the word alone. Each private entry has one of two
-  classes, `refuse` or `context`; an unmarked line outside a section is
-  context, and `review:` is read as `context:`. In a target publication a
-  context-mode match is confirmed the same way and a refuse-mode match
-  refuses as before. Everywhere else a screen reads the list (committed text,
-  a launchpad publish, an export, a receipt) a refuse-mode match refuses by
-  file, line and mode, and a context-mode match refuses nothing: the screen
-  lists its file and line, and the stage at hand reads the line beside the
-  entry it matched and states how many it read
+- **Outward artifacts (WO-063).** The [pure lint and stdin CLI](../evidence/WO-063/implementation.md)
+  check the public vocabulary and report absent local coverage as
+  `unavailable`. The instance can [choose naming checks](../KIT.md#choose-which-naming-checks-to-use)
+  for each registered repository, including leaving them to its team.
+  The private screen and the checks for internal identifiers run under
+  every choice. The [pull request form](15-what-each-document-says.md#pull-request)
+  limits a version 2 title to 90 characters by default, including any prefix.
+
+  A word can name a private system in one repository and describe ordinary
+  work in another. Put public words that need a reader's judgment in
+  `reviewTerms` in `docs/control/outward-vocabulary.json`. For one kit
+  release the older `terms` key means the same thing. At target publication,
+  check the reported lines in the composed body, including the Change
+  table and target checks. Confirm them with `--confirm-terms sha256:<digest
+  of the composed body>`. A change to that body needs a new confirmation.
+
+  The ignored [local list](../KIT.md#the-local-terms-list) also covers
+  commit messages and pull request text. A `refuse` match stops publication.
+  A `context` match in a target order needs the same confirmation as a
+  public review word. A planning pass into a target stops on either match.
+  An unmarked line outside a section is context, and `review:` means
+  `context:`. For committed files, a launchpad publish, an export or a
+  receipt, the screen lists context matches by file and line. The stage
+  reads each line beside its list entry and states how many it read
   ([WO-276-D008](../evidence/WO-276/decisions.md#wo-276-d008--the-lists-two-classes-and-the-runs-a-match-joins-across-step-a1);
-  [WO-276-D010](../evidence/WO-276/decisions.md#wo-276-d010--where-each-screen-lists-a-context-mode-match-steps-a2-to-a4)). Launchpad identifiers (`WO-NNN`,
-  `WO-NNN-DNNN`, `FUP-<16 hex>`, `VER-NNN`, `FINAL-NNN`, `REVIEW-NNN`,
-  `WS-NNN`) refuse in a target's branch, commits, title and body under
-  `identifier.launchpad`; the kit's own frame, the records it moves into the
-  target and a Release's order title and close line, is exempt from that
-  rule alone. Either list may be empty. A Change-table row of a path the
-  target's base already held is the target's vocabulary and is not reported.
-  An exemption covers only a match lying wholly inside its frame part or
-  row; a match that runs out of it into authored or added text is reported.
-  Private findings retain the complete contributing line range without the
-  term or its columns. Every row in that range keeps its path and other
-  matched text redacted in diagnostics; the rule, starting line, section and
-  private mode still locate the review item.
-  The confirmation (digest, match count, actor attestation) is recorded in
-  the publication log and the session journal, so nothing leaves without a
-  reader having seen the flagged lines (WO-227). The
-  publication helpers read the vocabulary and the grant from `main`'s
-  committed bytes, so a change reaches `main` through a documents pull
-  request before the publish that needs it, never by editing `main`'s
-  working tree, which the next `worktree finish` refuses.
+  [WO-276-D010](../evidence/WO-276/decisions.md#wo-276-d010--where-each-screen-lists-a-context-mode-match-steps-a2-to-a4)).
+
+  Keep launchpad identifiers out of target branches, commits, comments and
+  requests. The `identifier.launchpad` rule covers `WO-NNN`, `WO-NNN-DNNN`,
+  `FUP-<16 hex>`, `VER-NNN`, `FINAL-NNN`, `REVIEW-NNN` and `WS-NNN`.
+  The kit exempts the records it moves, a release's order title and its
+  closing line from that rule alone. A Change row for a path already on
+  the target's base is exempt from vocabulary checks. The match must fit
+  entirely inside the exempt text.
+
+  Either list may be empty. Private findings keep the line range and hide
+  the term and its columns. Diagnostics also hide paths and other matched
+  text on those lines. The rule, starting line, section and private mode
+  locate the review item. The publication log and session journal record
+  the confirmed digest, match count and actor attestation (WO-227).
+
+  Target review and publication read the vocabulary in the main checkout.
+  Publication also checks that the registration and grant match their
+  committed versions. Merge changes to those files through a pull request
+  before publishing an order that needs them.
 
 - **Compose adjacent repair with decision evidence.** The executor/fixer
   equips [Adjacent Repair and Decision
@@ -5326,15 +5367,14 @@ and generated evidence, including fixtures, manifests and installed guidance.
   reports for third parties); whether a DotLn term reads as jargon in a
   target's context is the reviewer's judgment, never a ban on the English
   word [operator correction, 2026-10-21; the Outward artifacts bullet](../planning/passes/fork-notes-and-operator-questions-2026-10-21.md).
-- **PR titles carry a relevant gitmoji shortcode.** Choose deliberately from
+- **Use the destination's conventions.** Core prefers a gitmoji shortcode
+  for its own PR titles. Where the repository uses one, choose from
   the [full gitmoji catalog](https://gitmoji.dev/) for the current change's main
   purpose. Use its more specific choices where they fit; explore beyond the
   familiar feature, documentation, and fix defaults. Relevance takes priority
   over novelty, with no forced rotation or ban on repeating a good choice.
-  Titles only: commit messages stay plain, and a merged
-  commit is never rewritten to add one. On a squash merge the platform copies
-  the PR title into the commit subject — that inherited emoji is fine; the plain
-  rule governs hand-authored messages. Retitle with `gh pr edit <n> --title`.
+  Core's hand-authored commits stay plain. A squash merge can inherit
+  the title's icon. Leave merged commits intact.
 - **Write PRs and commits for the reviewer.** Apply the
   [publication guidance](08-publication-compiler.md#prs-and-commits): name the
   change in the title, summarize its effect and relevant validation in the body,
@@ -5365,7 +5405,7 @@ and generated evidence, including fixtures, manifests and installed guidance.
   titles, commit subjects, PR bodies, release notes, verification and
   final-review reports, checklists, receipts, and replies to the operator.
 
-  The same holds for shape: [What each document says](15-what-each-document-says.md "Core evidence")
+  The same holds for shape: [What each document says](15-what-each-document-says.md)
   gives every document a role writes its parts, what each part says and the
   most it holds, and a writer fills them in and adds none. The previous
   instance is never the source, no finished example is kept to copy, and a
@@ -5378,13 +5418,10 @@ and generated evidence, including fixtures, manifests and installed guidance.
   [the 2026-10-21 pass](../planning/passes/fork-notes-and-operator-questions-2026-10-21.md)
   holds the earlier rule).
 
-  A drifted predecessor is corrected at its source, the form or the check, not
-  imitated. The pull-request body is the recorded
-  case: `release prepare` seeds `PR.md` with the meter block, the balanced
-  example shows prose first and the block last, and the reviewed series
-  flipped to prose appended under the block between PR #223 and PR #225 on
-  2026-10-19 with no rule changing, then repeated it twice (the 2026-10-21
-  pass; WO-227 makes the seed a template and the shape a check).
+  Correct drift at the form or the check. For example, a rendered pull
+  request always ends with its process meter where the meter is installed.
+  The release helper still moves a misplaced meter in a hand-written body
+  from an older review.
 - **Answer the operator before acting.** Say how you read the message and
   what changes in the work. Reply in visible chat text before the next tool
   call. A message that opens a turn gets one short paragraph. During the
@@ -5997,7 +6034,8 @@ and generated evidence, including fixtures, manifests and installed guidance.
   the newest complete row at that identity, whichever role recorded it. The runner records `npm test` by tracked and non-ignored untracked code paths
   and bytes, independent of staging. Symbolic source aliases refuse the key
   rather than silently omitting their target bytes. The identity excludes `docs/` except
-  `docs/control/outward-vocabulary.json`, `.claude/`, `.agents/`, root Markdown
+  `docs/control/outward-vocabulary.json` and `docs/control/document-forms.json`,
+  `.claude/`, `.agents/`, root Markdown
   and the paths Git marks
   `dotln-generated` or `dotln-documentation`; the package READMEs no suite
   reads carry the documentation mark in `.gitattributes`, while a README or
@@ -6566,12 +6604,10 @@ six-hour outer bound, `probe.test-selection`, in place of an ordinary
 command's 900 seconds, `probe.command`; an explicitly
 bounded live lifecycle probe can set `--timeout-seconds` from 1 to 21600
 without changing memory protection or the command's own deadlines),
-awaiting it with `node scripts/harness.mjs evidence --wait`. The FINAL
-report, PR.md and RELEASE-NOTES.md are written after it passes, since a
-review gate admits no record writes while it runs and a judgment is written
-with its evidence;
-`npm run test:docs` runs once after the last document edit; then the
-result is recorded. Completion consumes the newest passing complete review
+awaiting it with `node scripts/harness.mjs evidence --wait`. After it passes,
+write the FINAL report and record, render the publication and read it. A
+review gate admits no record writes while it runs. Run `npm run test:docs`
+once after the last document edit and record the result. Completion consumes the newest passing complete review
 row at that identity and the newest passing document row for the exact candidate
 tree, and runs no gate itself; a newer failed run at the same identity displaces an older pass. No
 pass crosses a code identity. Source changes require a complete row at the

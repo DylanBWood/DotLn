@@ -103,22 +103,19 @@ export function publishTargetPlanning({
   if (!repository) refuse(`unknown repository ${repositoryId}`);
   if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(base ?? ""))
     refuse("base must be a full commit id");
-  const branchParts = (branch ?? "").split("/");
-  // "docs" is the outward branch type; the document directory is configured.
-  if (
-    branchParts.length !== 2 ||
-    branchParts[0] !== "docs" ||
-    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(branchParts[1])
-  )
-    refuse("branch must be docs/<slug>");
-  if (!/^docs(?:\([^()\r\n]+\))?!?: /u.test(title ?? ""))
-    refuse(
-      "title must use the conventional docs: or docs(scope): type for a planning commit",
-    );
   const main = mainWorktree(launchpad);
   const clone = recordedRepositoryClone(main, repositoryId);
   if (!clone) refuse(`no clone recorded for ${repositoryId}`);
   physicalDirectory(clone);
+  // This name is used in a local Git call before the publication screen.
+  if (
+    !branch ||
+    branch === repository.baseBranch ||
+    runGit(clone, [...HOST_GIT_READ, "check-ref-format", "--branch", branch], {
+      onFailure: () => null,
+    }) !== branch
+  )
+    refuse("use a valid planning branch distinct from the base");
   const key = createHash("sha256")
     .update(`${repositoryId}\0${branch}`)
     .digest("hex");
@@ -185,12 +182,16 @@ export function publishTargetPlanning({
     );
   const boundUrl = pushUrl(clone),
     forge = parseGitHubTarget(boundUrl);
-  lintArtifacts(main, [
-    { kind: "branch", text: branch },
-    { kind: "commit", text: message },
-    { kind: "pr-title", text: title },
-    { kind: "pr-body", text: body },
-  ]);
+  lintArtifacts(
+    main,
+    [
+      { kind: "branch", text: branch },
+      { kind: "commit", text: message },
+      { kind: "pr-title", text: title },
+      { kind: "pr-body", text: body },
+    ],
+    { repositoryId, baseBranch: repository.baseBranch, planning: true },
+  );
   assertGitHubBodyProfile(body, "planning body");
   if (hasAiAttribution(title) || hasAiAttribution(body))
     refuse("planning publication contains AI attribution");

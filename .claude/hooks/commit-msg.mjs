@@ -1,6 +1,6 @@
 // Origin: {"ids":["no-attribution"],"loadoutId":"contributor","semanticHash":"fnv1a64:fdd350480c3d6b33"}
-const { runCommitMessageHook } = await import("../../.runtime/harness/74f5cf9030793462/packages/skeleton/dist/src/harness-host.js");
-const { feedbackBoundary } = await import("../../.runtime/harness/74f5cf9030793462/packages/skeleton/dist/src/feedback-boundary.js");
+const { runCommitMessageHook } = await import("../../.runtime/harness/19822490587525c6/packages/skeleton/dist/src/harness-host.js");
+const { feedbackBoundary } = await import("../../.runtime/harness/19822490587525c6/packages/skeleton/dist/src/feedback-boundary.js");
 await runCommitMessageHook({
   "compilerPackageVersion": "0.49.0",
   "runtime": {
@@ -69,7 +69,7 @@ await runCommitMessageHook({
       },
       {
         "path": "packages/skeleton/dist/src/harness-command.js",
-        "hash": "fnv1a64:5ceea8c50378c310"
+        "hash": "fnv1a64:2c3d5a5f313e62ad"
       },
       {
         "path": "packages/skeleton/dist/src/document-quality.js",
@@ -77,7 +77,7 @@ await runCommitMessageHook({
       },
       {
         "path": "packages/skeleton/dist/src/gate-evidence.mjs",
-        "hash": "fnv1a64:86a3bf52018e6a98"
+        "hash": "fnv1a64:3d319034bf3274d6"
       },
       {
         "path": "packages/skeleton/dist/src/gate-deadlines.mjs",
@@ -180,7 +180,7 @@ await runCommitMessageHook({
         "hash": "fnv1a64:648734592818b19e"
       }
     ],
-    "snapshot": ".runtime/harness/74f5cf9030793462"
+    "snapshot": ".runtime/harness/19822490587525c6"
   },
   "policy": {
     "contractVersion": "feedback-v1",

@@ -1,0 +1,139 @@
+{
+  "kind": "executor-publication-preview",
+  "workOrderId": "WO-354",
+  "publication": {
+    "title": ":sparkles: Render pull requests and release notes from the final review",
+    "before": "A pull request could list five outstanding decisions without saying what any of them meant.",
+    "now": "Each follow-up has its own entry with a decision ID, a description and the condition for reopening it.",
+    "example": "The WO-999 fixture submits 201 characters for Before and receives “publication.before exceeds 200 characters”.",
+    "maintainer": "One file defines the parts and limits of both documents, replacing a style system with 904 lines of production code.",
+    "upgrade": [
+      {
+        "what": "Final reviews opened before the update",
+        "action": "Finish them with their version 1 records and hand-written files."
+      },
+      {
+        "what": "New final reviews",
+        "action": "Fill in publication and run npm run release -- render WO-NNN with the order number before the document gate."
+      },
+      {
+        "what": "The npm run reader command is gone.",
+        "action": "Remove it from local scripts and use the forms in product guide 15."
+      }
+    ],
+    "check": [
+      {
+        "what": "The reviewer’s account of the change",
+        "how": "Compare Before and Now with the worked example."
+      },
+      {
+        "what": "Claims about untested work",
+        "how": "Read Not checked beside the criterion judgments."
+      }
+    ],
+    "changed": [],
+    "open": [],
+    "substantive": [
+      {
+        "area": "Final review",
+        "change": "Completion lists all publication field errors together and refuses an omitted follow-up."
+      },
+      {
+        "area": "Publishing",
+        "change": "A change to a reviewed sentence stops the publish before the pull request opens."
+      },
+      {
+        "area": "Document checks",
+        "change": "Each increase to a form requires its own recorded operator rule."
+      },
+      {
+        "area": "Kit exports",
+        "change": "The kit carries the forms and the guide that explains them."
+      }
+    ],
+    "polish": [
+      "Publication stops printing the last five merged titles.",
+      "Historical examples move beside their original evidence."
+    ]
+  },
+  "unread": [
+    {
+      "what": "Independent verification and final review are pending.",
+      "risk": "This executor preview cannot report their judgments or final changes."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "Pending"
+    },
+    {
+      "id": "2",
+      "judgment": "Pending"
+    },
+    {
+      "id": "3",
+      "judgment": "Pending"
+    },
+    {
+      "id": "4",
+      "judgment": "Pending"
+    },
+    {
+      "id": "5",
+      "judgment": "Pending"
+    },
+    {
+      "id": "6",
+      "judgment": "Pending"
+    },
+    {
+      "id": "7",
+      "judgment": "Pending"
+    },
+    {
+      "id": "8",
+      "judgment": "Pending"
+    }
+  ],
+  "facts": {
+    "verified": [
+      {
+        "id": "1",
+        "judgment": "Pending"
+      },
+      {
+        "id": "2",
+        "judgment": "Pending"
+      },
+      {
+        "id": "3",
+        "judgment": "Pending"
+      },
+      {
+        "id": "4",
+        "judgment": "Pending"
+      },
+      {
+        "id": "5",
+        "judgment": "Pending"
+      },
+      {
+        "id": "6",
+        "judgment": "Pending"
+      },
+      {
+        "id": "7",
+        "judgment": "Pending"
+      },
+      {
+        "id": "8",
+        "judgment": "Pending"
+      }
+    ],
+    "failures": [],
+    "retractions": [],
+    "evidence": "[WO-354](../../work-orders/WO-354-a-pull-request-and-its-release-notes-are-rendered-from-what-the-reviewer-recorded.md) targets v1.18.0 with @dotln/skeleton 0.108.0. The executor’s complete review run passed all 45 groups with 122 fresh tasks.",
+    "after": "Run `npm run release -- close WO-354 --publish` from the main checkout."
+  }
+}

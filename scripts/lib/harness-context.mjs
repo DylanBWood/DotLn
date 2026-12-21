@@ -215,6 +215,30 @@ export function sectionRange(text, anchor) {
   };
 }
 
+// Installed roots use URL path segments so a space, backtick or # in a
+// folder name cannot split a directive. Decode only after separating the
+// heading. An encoded separator or traversal is never a path component.
+export function readSelector(selector) {
+  const [name, ...anchor] = selector.split("#");
+  const path = name
+    .split("/")
+    .map((part) => {
+      const decoded = decodeURIComponent(part);
+      if (
+        !decoded ||
+        decoded === "." ||
+        decoded === ".." ||
+        /[\\/\0]/u.test(decoded)
+      )
+        throw new Error(`Unsafe required path: ${name}`);
+      return decoded;
+    })
+    .join("/");
+  if (path.startsWith(`${defaultDocRelative("intake")}/`))
+    throw new Error(`Unsafe required path: ${name}`);
+  return [path, ...anchor];
+}
+
 /** A Read directive anywhere in a procedure is binding, including its last line. */
 export function readDirectives(text, role) {
   const found = [];
@@ -242,7 +266,7 @@ export function readDirectives(text, role) {
       const value = match[1];
       if (
         value.startsWith("@") ||
-        /^[.\w/-]+\.(?:md|ts|mjs|json)(?:#.+)?$/.test(value)
+        /^(?:[.\w/-]|%[\da-fA-F]{2})+\.(?:md|ts|mjs|json)(?:#.+)?$/.test(value)
       )
         found.push({ selector: value, line: index + 1 });
     }
@@ -272,8 +296,7 @@ export function fixedReads(text, role, read) {
         seen.size !== seen.add(selector).size,
     )
     .map(({ selector }) => {
-      const [path, ...anchor] = selector.split("#");
-      if (!safePath(path)) throw new Error(`Unsafe required path: ${path}`);
+      const [path, ...anchor] = readSelector(selector);
       const source = read(path);
       const range = sectionRange(source, anchor.join("#"));
       const parts = lineParts(source);
@@ -383,8 +406,7 @@ export function directedReads({
         expand(selected, `${source}:${selector}`);
       return;
     }
-    const [path, ...anchor] = selector.split("#");
-    if (!safePath(path)) throw new Error(`Unsafe required path: ${path}`);
+    const [path, ...anchor] = readSelector(selector);
     const text =
       path === "CLAUDE.md"
         ? instruction

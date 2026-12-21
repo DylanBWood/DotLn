@@ -1,8 +1,10 @@
+import { checkPublication } from "./review-publication.mjs";
 import { spawnGit, runGit, ensureClean, mainWorktree } from "./git.mjs";
 import {
   findLaunchpad,
   loadConfig,
   docPath,
+  docRelative,
   recordsStayInInstance,
   CONFIG_FILENAME,
 } from "./config.mjs";
@@ -453,10 +455,17 @@ export function pushRepairedHead(options) {
   if (!matrix || matrix.rows.some((row) => row.status !== "verified"))
     throw refuse("the repaired head is not independently verified");
   const target = observeTarget(repair);
-  lintArtifacts(options.launchpad, [
-    { kind: "branch", text: payload.branch },
-    ...target.commits.map(({ message }) => ({ kind: "commit", text: message })),
-  ]);
+  lintArtifacts(
+    options.launchpad,
+    [
+      { kind: "branch", text: payload.branch },
+      ...target.commits.map(({ message }) => ({
+        kind: "commit",
+        text: message,
+      })),
+    ],
+    { repositoryId: request.environment.repo, baseBranch: request.baseBranch },
+  );
   context.publication.acquire();
   try {
     const raced = previous();
@@ -1200,7 +1209,12 @@ export function publishTargetDraft({
         { kind: "pr-title", text: title },
         { kind: "pr-body", text: publishedBody, sections, rows },
       ],
-      { confirmTerms, log },
+      {
+        confirmTerms,
+        log,
+        repositoryId: state.repositoryId,
+        baseBranch: repository.baseBranch,
+      },
     );
     assertGitHubBodyProfile(publishedBody, "draft target body");
     if (hasAiAttribution(title) || hasAiAttribution(publishedBody))
@@ -1345,6 +1359,12 @@ export function publishTargetWorktree({
   log = (line) => process.stdout.write(`${line}\n`),
 }) {
   ensureClean(launchpad);
+  const edition = checkPublication(launchpad, workOrderId, {
+    revision: "HEAD",
+    target: true,
+    body,
+    title,
+  });
   const control = readControl(launchpad, "HEAD");
   const state = control.orders.get(workOrderId)?.state;
   const review = eventsForOrder(control, workOrderId)
@@ -1483,7 +1503,9 @@ export function publishTargetWorktree({
     // The kit's own paths in the change are the records a records commit
     // wrote; where none was filed no path is the kit's.
     kitPaths: new Set(records ? recordPaths : []),
-    gate: targetGateSection(gate),
+    publishParts: edition?.targetParts,
+    changeHeading: edition?.headings.files,
+    gate: targetGateSection(gate, edition?.headings.checks),
   });
   const { review: confirmedReview } = lintArtifacts(
     main,
@@ -1496,7 +1518,12 @@ export function publishTargetWorktree({
       { kind: "pr-title", text: title },
       { kind: "pr-body", text: publishedBody, sections, rows },
     ],
-    { confirmTerms, log },
+    {
+      confirmTerms,
+      log,
+      repositoryId: state.repositoryId,
+      baseBranch: repository.baseBranch,
+    },
   );
   assertGitHubBodyProfile(publishedBody, "reviewed target body");
   if (
@@ -1953,6 +1980,9 @@ export function lintArtifacts(
   launchpad,
   artifacts,
   {
+    repositoryId,
+    baseBranch,
+    planning,
     confirmTerms,
     log,
     prefix = "target publish refused: ",
@@ -1967,6 +1997,7 @@ export function lintArtifacts(
   const failures = [];
   const items = [];
   const advisories = new Set();
+  let missingTerms = false;
   let digest;
   for (const {
     kind,
@@ -1980,6 +2011,9 @@ export function lintArtifacts(
       kind,
       text,
       target: true,
+      repositoryId,
+      baseBranch,
+      planning,
       sections,
       exemptText,
     });
@@ -2032,9 +2066,10 @@ export function lintArtifacts(
         findings.filter((finding) => !isReviewFinding(finding)).map(describe),
       ),
     ];
-    if (result.status === "unavailable")
+    if (result.status === "unavailable") {
+      missingTerms = true;
       failures.push(`${kind} unavailable: local-terms list absent`);
-    else if (refusing.length)
+    } else if (refusing.length)
       failures.push(`${kind} refused: ${refusing.join(", ")}`);
     for (const finding of findings.filter(isReviewFinding))
       items.push(`${kind}: ${describe(finding)}`);
@@ -2043,7 +2078,15 @@ export function lintArtifacts(
   // The vocabulary's advisories print whatever the lint decides, so a refusal
   // on another rule still tells the operator about the key to rename.
   for (const advisory of advisories) log?.(`Advisory: ${advisory}`);
-  if (failures.length) throw fail(`outward lint: ${failures.join("; ")}`);
+  if (missingTerms)
+    failures.push(
+      `register the local-terms list at ${docRelative(launchpad, "control", "local/terms.txt")} in the launchpad's main checkout and retry`,
+    );
+  if (failures.length) {
+    const advice =
+      !log && advisories.size ? ` (${[...advisories].join(", ")})` : "";
+    throw fail(`outward lint: ${failures.join("; ")}${advice}`);
+  }
   if (!items.length) return { review: null };
   const count = `${items.length} review item${items.length === 1 ? "" : "s"}`;
   if (digest === undefined)
@@ -2182,7 +2225,12 @@ export function publishTargetOrder({
       { kind: "pr-title", text: title },
       { kind: "pr-body", text: body },
     ],
-    { confirmTerms, log },
+    {
+      confirmTerms,
+      log,
+      repositoryId: request.environment.repo,
+      baseBranch: request.baseBranch,
+    },
   );
   assertGitHubBodyProfile(body, "generated pull-request body");
   if (hasAiAttribution(title) || hasAiAttribution(body))

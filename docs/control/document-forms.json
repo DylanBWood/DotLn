@@ -1,0 +1,218 @@
+{
+  "Pull request": [
+    {
+      "id": "title",
+      "heading": "Title and first line",
+      "says": "What changed, in the destination repository's own words and format. The title and heading are the same text",
+      "source": "writer",
+      "texts": {
+        "title": 90
+      },
+      "target": true
+    },
+    {
+      "id": "before",
+      "heading": "Before",
+      "says": "What a person who uses the product saw or had",
+      "source": "writer",
+      "texts": {
+        "before": 200
+      },
+      "target": true
+    },
+    {
+      "id": "now",
+      "heading": "Now",
+      "says": "What that person sees or has now. If they see no difference, it says so",
+      "source": "writer",
+      "texts": {
+        "now": 200
+      },
+      "target": true
+    },
+    {
+      "id": "example",
+      "heading": "For example",
+      "says": "One real case: the place, the input, and the exact value or text it gives",
+      "source": "writer",
+      "texts": {
+        "example": 200
+      },
+      "target": true
+    },
+    {
+      "id": "maintainer",
+      "heading": "For maintainers",
+      "says": "What changed for a person who maintains the code, with the measured before and after",
+      "source": "writer",
+      "texts": {
+        "maintainer": 200
+      },
+      "target": true
+    },
+    {
+      "id": "upgrade",
+      "heading": "Read before upgrading",
+      "says": "Each thing that stops working or must be done on taking the release: what, and what to do",
+      "source": "writer",
+      "texts": {
+        "what": 120,
+        "action": 120
+      },
+      "items": 3,
+      "empty": "None.",
+      "target": true
+    },
+    {
+      "id": "check",
+      "heading": "Check before you merge",
+      "says": "Each thing the reader must look at or decide: what, and how to see it",
+      "source": "writer",
+      "texts": {
+        "what": 120,
+        "how": 160
+      },
+      "items": 5,
+      "empty": "None.",
+      "target": true
+    },
+    {
+      "id": "changed",
+      "heading": "What the final review changed",
+      "says": "Each change the reviewer made: what, and why",
+      "source": "writer",
+      "texts": {
+        "what": 120,
+        "why": 120
+      },
+      "items": 3,
+      "empty": "None.",
+      "target": true
+    },
+    {
+      "id": "unread",
+      "heading": "Not checked",
+      "says": "Each thing unread, unrun or inferred: what, and what could be wrong because of it",
+      "source": "writer",
+      "texts": {
+        "what": 120,
+        "risk": 120
+      },
+      "items": 5,
+      "empty": "None.",
+      "target": true
+    },
+    {
+      "id": "open",
+      "heading": "Still open",
+      "says": "Each follow-up the order leaves: its id, what, and what reopens it",
+      "source": "writer",
+      "texts": {
+        "what": 120,
+        "reopen": 120
+      },
+      "items": "all",
+      "empty": "None."
+    },
+    {
+      "id": "after",
+      "heading": "After the merge",
+      "says": "The command to run",
+      "source": "record"
+    },
+    {
+      "id": "judgments",
+      "heading": "How it was judged",
+      "says": "One row for each criterion, with the verifier's and the reviewer's judgment; each failed judgment with its link; each waiver with the command that undoes it",
+      "source": "record"
+    },
+    {
+      "id": "meter",
+      "heading": "Process cost",
+      "says": "The meter block, which ends the stored file",
+      "source": "record"
+    },
+    {
+      "id": "gate",
+      "heading": "Product gate",
+      "says": "The gate run at the published commit",
+      "source": "publish"
+    },
+    {
+      "id": "identity",
+      "heading": "Launchpad identity",
+      "says": "The launchpad identity for a target order's records",
+      "source": "publish"
+    },
+    {
+      "id": "files",
+      "heading": "Change",
+      "says": "The files in the target change",
+      "source": "publish",
+      "target": true
+    },
+    {
+      "id": "checks",
+      "heading": "Target checks",
+      "says": "The checks on the reviewed target commit",
+      "source": "publish",
+      "target": true
+    }
+  ],
+  "Release notes": [
+    {
+      "id": "overview",
+      "heading": "Release overview",
+      "says": "The pull request’s account of the change",
+      "source": "record",
+      "from": [
+        "before",
+        "now",
+        "example"
+      ],
+      "empty": "None."
+    },
+    {
+      "id": "upgrade",
+      "heading": "Read before upgrading",
+      "says": "The same upgrade items as the pull request’s",
+      "source": "record",
+      "empty": "None.",
+      "from": [
+        "upgrade"
+      ]
+    },
+    {
+      "id": "substantive",
+      "heading": "Substantive changes",
+      "says": "Each change a user or maintainer meets: the part of the kit, and what it does now",
+      "source": "writer",
+      "texts": {
+        "area": 40,
+        "change": 200
+      },
+      "items": 8,
+      "empty": "None."
+    },
+    {
+      "id": "polish",
+      "heading": "Progressive polish",
+      "says": "Each smaller change",
+      "source": "writer",
+      "texts": {
+        "text": 120
+      },
+      "items": 5,
+      "empty": "None."
+    },
+    {
+      "id": "evidence",
+      "heading": "Evidence and compatibility",
+      "says": "The versions, the order, the gate run and the failed judgments",
+      "source": "record",
+      "from": [
+        "unread"
+      ]
+    }
+  ]
+}

@@ -9,6 +9,12 @@ import {
   PRUNE_RESUME_COMMAND,
   pruneStartBudget,
 } from "./lib/temporary-prune-summary.mjs";
+import {
+  checkPublication,
+  notePartsAt,
+  writePublication,
+  reviewFiles,
+} from "./lib/review-publication.mjs";
 import { isMainModule } from "./lib/paths.mjs";
 import { formatDuration } from "./lib/duration.mjs";
 import { judgeRunningGit } from "./lib/node-engines.mjs";
@@ -1203,9 +1209,18 @@ const githubBodyRule = (root, state, revision) => {
     return source === undefined ? [] : [{ path, source }];
   });
   try {
+    let publication;
+    if (
+      state.workOrderId &&
+      (state.phase === "closed" || state.phase === "final-review")
+    )
+      publication = checkPublication(root, state.workOrderId, {
+        revision,
+        optional: true,
+      });
     for (const { path, source } of bodies) {
       if (path === releaseNotesPathFor(state.workOrderId, root))
-        parseReleaseNotes(source, path);
+        parseReleaseNotes(source, path, publication?.noteHeadings);
       // The current order's stored pull-request body has a shape: a
       // level-one heading first, prose, the meter block last. This rule reads
       // the current order's file only, so no historical body is judged.
@@ -1689,12 +1704,23 @@ const releaseNoteEntries = (root, previousRelease) => {
     const subjects = records
       .slice(start, end + 1)
       .map(({ subject }) => subject);
-    let parsed;
+    let parsed, parts;
     if (entry.notesChanged || !entry.legacy) {
       const source = optionalGitFile(root, sourceRevision, path);
       if (source === undefined)
         throw new Error(`${path}: release-notes file is missing from HEAD`);
-      parsed = parseReleaseNotes(source, path);
+      // A later planning pass in the same range can change the form.
+      // Interpret each order at the commit that last filed its notes.
+      parts = notePartsAt(
+        root,
+        entry.id,
+        records[entry.lastRelevantIndex].commit,
+      );
+      parsed = parseReleaseNotes(
+        source,
+        path,
+        parts?.map((part) => part.heading),
+      );
     } else {
       parsed = legacyReleaseNotes(entry.id, subjects);
     }
@@ -1703,6 +1729,7 @@ const releaseNoteEntries = (root, previousRelease) => {
       title: entry.title,
       legacy: entry.legacy,
       path: entry.notesChanged ? path : undefined,
+      parts,
       ...parsed,
     };
   });
@@ -2271,22 +2298,37 @@ const releaseEdition = (root, manifest) => {
   const lines = [
     `${releaseDisplayName(root, manifest.release.commit)} ${manifest.release.application}`,
   ];
-  for (const heading of releaseNoteHeadings) {
+  const headings = new Set(
+    entries.flatMap((entry) => Object.keys(entry.sections)),
+  );
+  // The notices and evidence belong to the release even when their
+  // reviewed section was renamed or removed.
+  const roles = new Map(
+    entries.flatMap((entry) =>
+      (entry.parts ?? []).map((part) => [part.id, part.heading]),
+    ),
+  );
+  const upgrade = roles.get("upgrade") ?? releaseNoteHeadings[1];
+  const evidence = roles.get("evidence") ?? releaseNoteHeadings[4];
+  headings.add(upgrade);
+  headings.add(evidence);
+  for (const heading of headings) {
     lines.push("", `## ${heading}`);
     for (const entry of entries) {
+      if (!Object.hasOwn(entry.sections, heading)) continue;
       // Every section heading carries the identifier alone; the title is
       // named once, under the overview.
       lines.push(
         "",
         `### ${entry.id}`,
-        ...(heading === releaseNoteHeadings[0]
+        ...(heading === Object.keys(entry.sections)[0]
           ? ["", `**${entry.title}**`]
           : []),
         "",
         absolute(entry.id, heading, entry.sections[heading]),
       );
     }
-    if (heading === "Read before upgrading") {
+    if (heading === upgrade) {
       lines.push(
         "",
         "### Derived from the diff",
@@ -2296,7 +2338,7 @@ const releaseEdition = (root, manifest) => {
         ...manifest.notes.critical.map((item) => `- ${item}`),
       );
     }
-    if (heading === "Evidence and compatibility") {
+    if (heading === evidence) {
       lines.push(
         "",
         "### Machine-derived release evidence",
@@ -2368,12 +2410,18 @@ const worktreeRetraction = (root, workOrderId, merged) => {
 export async function regeneratedPullRequestBody(root, workOrderId, revision) {
   const { collectMeta, renderMetaTable } = await import("./lib/meta.mjs");
   const path = docRelative(root, "finalReviews", `${workOrderId}/PR.md`);
-  const source = readFileSync(join(root, path), "utf8");
-  const body = withMeterBlockLast(
-    source,
-    renderMetaTable(await collectMeta(root), { workOrderId }),
-    expectedCriterionRecordLines(root, recordedCriteria(root, workOrderId)),
-  );
+  const meta = await collectMeta(root);
+  const current = await reviewFiles(root, workOrderId, {
+    optional: true,
+    meta,
+  });
+  const body =
+    current?.files["PR.md"] ??
+    withMeterBlockLast(
+      readFileSync(join(root, path), "utf8"),
+      renderMetaTable(meta, { workOrderId }),
+      expectedCriterionRecordLines(root, recordedCriteria(root, workOrderId)),
+    );
   let repository = null;
   try {
     repository = resolveGitHubPushTarget(root);
@@ -3322,7 +3370,11 @@ const targetReleaseNotesBody = (
     throw new Error(
       `${path}: **Target release notes:** reviewed needs the reviewed notes at the merged revision, and the file is absent; source retained`,
     );
-  const { sections } = parseReleaseNotes(source, path);
+  const headings =
+    notePartsAt(root, state.workOrderId, revision)?.map(
+      (part) => part.heading,
+    ) ?? releaseNoteHeadings;
+  const { sections } = parseReleaseNotes(source, path, headings);
   // An order whose records stay in the instance moved none: every link of
   // its notes becomes its text. Under the other value the paths are the
   // records step's, with or without a binding, as before.
@@ -3383,9 +3435,9 @@ const targetReleaseNotesBody = (
     }
     return rendered;
   };
-  for (const heading of releaseNoteHeadings) {
+  for (const heading of headings) {
     parts.push(["reviewed notes", `## ${heading}\n\n`]);
-    if (heading === releaseNoteHeadings[0])
+    if (heading === headings[0])
       parts.push(
         ["order title", `**${title}**`, KIT_FRAME_EXEMPT],
         ["", "\n\n"],
@@ -4792,6 +4844,20 @@ const main = async () => {
       throw error;
     }
   }
+  if (action === "render") {
+    const [id] = args;
+    if (args.length !== 1 || !/^WO-\d{3}$/.test(id))
+      throw new Error("usage: release render WO-NNN");
+    if (branchWorkOrder(toolRoot) !== id)
+      throw new Error(`render needs the ${id} worktree`);
+    const files = await writePublication(toolRoot, id);
+    writeOutput(
+      files.length
+        ? `Rendered ${files.map((path) => relative(toolRoot, path)).join(", ")}\n`
+        : `${id} publication is current.\n`,
+    );
+    return;
+  }
   if (action === "prepare") {
     if (
       args.some((arg) => !["--local", "--integration"].includes(arg)) ||
@@ -4887,7 +4953,15 @@ const main = async () => {
     const metering = processMetered(toolRoot);
     const meterModule = metering ? await import("./lib/meta.mjs") : undefined;
     const meta = metering ? await meterModule.collectMeta(toolRoot) : undefined;
-    const ancillary = [];
+    const rendered =
+      state.phase === "final-review"
+        ? await writePublication(toolRoot, state.workOrderId, {
+            optional: true,
+            releaseTarget: plan.target,
+            meta,
+          })
+        : undefined;
+    const ancillary = rendered ?? [];
     let snapshotLine = "";
     if (metering) {
       const { renderMetaTable, writeOrderSnapshot } = meterModule;
@@ -4904,9 +4978,8 @@ const main = async () => {
         state.workOrderId,
         "PR.md",
       );
-      // Release preparation owns the meter, while the reviewer owns creation
-      // of the PR draft. A meter snapshot never manufactures review prose.
-      if (existsSync(path)) {
+      // Older reviews keep their hand-written body and refresh only the meter.
+      if (!rendered && existsSync(path)) {
         const source = readFileSync(path, "utf8");
         const next = withMeterBlockLast(
           source,
@@ -4948,12 +5021,6 @@ const main = async () => {
     writeOutput(
       `${outcome}\n${plan.decision ? `Recorded ${plan.decision} in ${relative(toolRoot, plan.edits.at(-1).path)}.\n` : ""}${written.length ? `Files changed:\n${written.map((path) => `  ${relative(toolRoot, path)}`).join("\n")}` : "no files changed."}\n${snapshotLine}Tag observation: ${localOnly ? "local snapshot only" : "origin"}.\n`,
     );
-    // Integration stores this output as its release-outcome receipt; writing
-    // guidance belongs to the operator's preparation command.
-    if (!args.includes("--integration")) {
-      const { writingGuidance } = await import("./lib/reader-profiles.mjs");
-      writeOutput(`${writingGuidance("releaseNotes", toolRoot)}\n`);
-    }
     return;
   }
   if (action === "sync-surfaces") {
@@ -5069,7 +5136,7 @@ const main = async () => {
     return publishHistoricalNotes(tag);
   }
   throw new Error(
-    "usage: release prepare [--local] [--integration] | release check-surfaces [--local] [--committed [WO-NNN]] | release sync-surfaces | release close WO-NNN [--publish] | release validate <manifest.json> | release manifest-from-tag vX.Y.Z | release notes vX.Y.Z | release list [--markdown [--write]] | release publish-notes vX.Y.Z",
+    "usage: release render WO-NNN | release prepare [--local] [--integration] | release check-surfaces [--local] [--committed [WO-NNN]] | release sync-surfaces | release close WO-NNN [--publish] | release validate <manifest.json> | release manifest-from-tag vX.Y.Z | release notes vX.Y.Z | release list [--markdown [--write]] | release publish-notes vX.Y.Z",
   );
 };
 

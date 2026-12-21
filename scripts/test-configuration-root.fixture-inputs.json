@@ -11,6 +11,7 @@
       "scripts/worktree.mjs",
       "scripts/release.mjs",
       "scripts/license-surfaces.mjs",
+      "scripts/outward-lint.mjs",
       "scripts/siblings.mjs",
       "packages/skeleton/src/temporary-root-records.mjs",
       "scripts/temporary-root.mjs"

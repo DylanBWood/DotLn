@@ -465,6 +465,8 @@ for (const path of [
   "docs/product/operator-reference.md",
   "docs/product/08-publication-compiler.md",
   "docs/product/14-how-work-runs.md",
+  "docs/product/15-what-each-document-says.md",
+  "docs/control/document-forms.json",
   "docs/PLAYBOOK.md",
   "docs/KIT.md",
   "docs/OPERATOR.md",

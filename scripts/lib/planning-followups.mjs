@@ -205,6 +205,14 @@ function markdownFiles(root, directory) {
     });
 }
 
+const decisionKey = (row) => `decision:${row.path}#${row.id.toLowerCase()}`;
+const decisionBody = (decision, observations) =>
+  encode(
+    observations.length
+      ? { ...decision, reopeningObservations: observations }
+      : decision,
+  );
+
 export function collectFollowupSources(root) {
   const found = new Map();
   const add = (
@@ -325,11 +333,7 @@ export function collectFollowupSources(root) {
       decision.path,
       decision.id.toLowerCase(),
       `${decision.id}: ${decision.followup ?? decision.decision}`,
-      encode(
-        observations.length
-          ? { ...decision, reopeningObservations: observations }
-          : decision,
-      ),
+      decisionBody(decision, observations),
       decision.anchor ?? decision.id.toLowerCase(),
     );
   }
@@ -439,14 +443,21 @@ function validate(state, roots) {
   }
   return state;
 }
-function committedState(root) {
-  const result = spawnGit(["show", `HEAD:${followupsPath(root)}`], {
-    cwd: root,
-    encoding: "utf8",
-    maxBuffer: 32 * 1024 * 1024,
-  });
+function committedState(
+  root,
+  revision = "HEAD",
+  roots = loadConfig(root).roots,
+) {
+  const result = spawnGit(
+    ["show", `${revision}:${roots.planning}/followups.json`],
+    {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 32 * 1024 * 1024,
+    },
+  );
   return result.status === 0
-    ? validate(JSON.parse(result.stdout), loadConfig(root).roots)
+    ? validate(JSON.parse(result.stdout), roots)
     : empty();
 }
 const projectedRevision = (revision) => ({
@@ -485,6 +496,38 @@ export function readFollowups(root, { targets = true } = {}) {
   retained(committedState(root), state);
   if (targets) requireAllocationTargets(root, state);
   return state;
+}
+
+/** Lists follow-ups without a settlement for the current decision and its reopenings. */
+export function openDecisionIds(root, decisions, revision, roots) {
+  const actions = decisions.filter((row) => row.followup);
+  if (!actions.length) return [];
+  const register = revision
+    ? committedState(root, revision, roots)
+    : readFollowups(root, { targets: false });
+  const settled = new Map(
+    register.entries
+      .filter(
+        (entry) =>
+          entry.kind === "decision" && followupStatus(entry) === "settled",
+      )
+      .map((entry) => [entry.key, entry.revisions.at(-1).hash]),
+  );
+  if (!actions.some((row) => settled.has(decisionKey(row))))
+    return actions.map((row) => row.id);
+  const observations = readDecisions(root, { revision, roots }).filter(
+    (row) => row.reopens,
+  );
+  return actions
+    .filter((row) => {
+      const reopenings = observations.filter(
+        (other) => other.reopens?.decisionId === row.id,
+      );
+      return (
+        settled.get(decisionKey(row)) !== hash(decisionBody(row, reopenings))
+      );
+    })
+    .map((row) => row.id);
 }
 
 // Entry identities, not line positions, define the register union. Histories
@@ -771,7 +814,7 @@ export function disposeFollowups(root, requests, { now = timestamp } = {}) {
 const decisionSources = (root) =>
   new Map(
     readDecisions(root).map((row) => [
-      `decision:${row.path}#${row.id.toLowerCase()}`,
+      decisionKey(row),
       { row, ref: `${row.path}#${row.anchor ?? row.id.toLowerCase()}` },
     ]),
   );

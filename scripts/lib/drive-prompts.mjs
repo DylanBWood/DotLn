@@ -29,6 +29,7 @@ export const targetLaneForms = Object.freeze([
     roles: PHASE_ROLES,
   })),
   { script: "release", args: ["prepare", "--local"], roles: PHASE_ROLES },
+  { script: "release", args: ["render", "WO-NNN"], roles: PHASE_ROLES },
   {
     script: "worktree",
     args: ["integrate", "WO-NNN"],

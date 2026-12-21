@@ -124,6 +124,17 @@ export const forgetTargetOperation = (root, kind, key) => {
     rmSync(file);
   }
 };
+/** A completed judgment's report after any recorded move. */
+export const correctedReportPath = (state, event) =>
+  (state.corrections ?? [])
+    .filter(
+      (correction) =>
+        correction.subject.type === event.type &&
+        correction.subject.reportPath === event.reportPath &&
+        correction.fields.reportPath !== undefined,
+    )
+    .at(-1)?.fields.reportPath ?? event.reportPath;
+
 /** The launchpad files a target order's records commit carries: the order,
  * its decisions file and each report its events record, at the path a
  * recorded correction moved it to, with the PhaseResult record its
@@ -135,21 +146,14 @@ export const targetRecordSources = (
   state,
   events,
   recordedRepository,
+  roots,
 ) => {
   const repository =
     recordedRepository ?? loadConfig(root).repositories[state.repositoryId];
   const reports = events
     .map((event) => ({
       ...event,
-      reportPath:
-        (state.corrections ?? [])
-          .filter(
-            (correction) =>
-              correction.subject.type === event.type &&
-              correction.subject.reportPath === event.reportPath &&
-              correction.fields.reportPath !== undefined,
-          )
-          .at(-1)?.fields.reportPath ?? event.reportPath,
+      reportPath: correctedReportPath(state, event),
     }))
     .filter((event) =>
       ["VerificationCompleted", "FinalReviewCompleted"].includes(event.type),
@@ -166,7 +170,7 @@ export const targetRecordSources = (
     },
     {
       kind: "decisions",
-      source: docRelative(root, "evidence", state.workOrderId, "decisions.md"),
+      source: `${roots?.evidence ?? docRelative(root, "evidence")}/${state.workOrderId}/decisions.md`,
       path: targetDocRelative(
         repository,
         "evidence",

@@ -44,6 +44,7 @@ import {
   readDocumentDirectory,
   readDocumentJson,
 } from "./lib/paths.mjs";
+import { formFindings } from "./lib/form-tables.mjs";
 import { readDecisions } from "./lib/meta.mjs";
 import {
   addsLine,
@@ -2096,6 +2097,7 @@ export function checkDocs(
     failures.push(...found);
     for (const _ of found) failureStops.push(stop);
   };
+  fail("docs-form", ...formFindings(root, files));
   const products = readDocumentDirectory(root, docRelative(root, "product"), {
     recursive: true,
   })

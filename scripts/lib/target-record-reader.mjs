@@ -11,12 +11,18 @@ import {
 } from "./target-worktrees.mjs";
 
 /** Location metadata is available even after the local report is moved. */
-export const targetRecordReference = (root, state, source, events) => {
+export const targetRecordReference = (root, state, source, events, roots) => {
   const binding = state.targetRecords;
   if (!binding || !source) return undefined;
-  const declared = targetRecordSources(root, state, events, {
-    documentationRoot: binding.root,
-  }).find((row) => row.source === source);
+  const declared = targetRecordSources(
+    root,
+    state,
+    events,
+    {
+      documentationRoot: binding.root,
+    },
+    roots,
+  ).find((row) => row.source === source);
   const record = binding.records.find(
     (row) => row.path === declared?.path && row.kind === declared?.kind,
   );
@@ -88,17 +94,22 @@ export function readTargetRecord(root, state, record) {
   return bytes.toString("utf8");
 }
 
-export function movedDecisions(root, workOrder) {
-  const control = readControl(root),
+export function movedDecisions(root, workOrder, revision, roots) {
+  const control = readControl(root, revision, roots),
     rows = [];
   for (const [name, { state }] of control.orders) {
     if (!state.targetRecords || (workOrder && name !== workOrder)) continue;
-    const path = docRelative(root, "evidence", name, "decisions.md");
+    const path = posix.join(
+      roots?.evidence ?? docRelative(root, "evidence"),
+      name,
+      "decisions.md",
+    );
     const record = targetRecordReference(
       root,
       state,
       path,
       eventsForOrder(control, name),
+      roots,
     );
     if (record) rows.push({ name, path, record, state });
   }

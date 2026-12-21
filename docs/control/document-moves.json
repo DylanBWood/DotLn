@@ -266,6 +266,106 @@
       "from": "docs/planning/work-order-index-references-2026-09-04.txt",
       "to": "docs/planning/passes/work-order-index-references-2026-09-04.txt",
       "workOrder": "WO-238"
+    },
+    {
+      "from": "docs/control/reader-profiles.json",
+      "to": "docs/evidence/WO-191/style-profiles/reader-profiles.json",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/README.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/README.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/commitSubject/balanced.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/commitSubject/balanced.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/commitSubject/reader.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/commitSubject/reader.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/commitSubject/record.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/commitSubject/record.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/comparison.json",
+      "to": "docs/evidence/WO-191/style-profiles/examples/comparison.json",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/facts.json",
+      "to": "docs/evidence/WO-191/style-profiles/examples/facts.json",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/illustrations.json",
+      "to": "docs/evidence/WO-191/style-profiles/examples/illustrations.json",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/prBody/balanced.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/prBody/balanced.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/prBody/reader.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/prBody/reader.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/prBody/record.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/prBody/record.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/prTitle/balanced.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/prTitle/balanced.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/prTitle/reader.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/prTitle/reader.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/prTitle/record.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/prTitle/record.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/releaseNotes/balanced.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/releaseNotes/balanced.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/releaseNotes/reader.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/releaseNotes/reader.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/releaseNotes/record.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/releaseNotes/record.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/releasePage/balanced.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/releasePage/balanced.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/releasePage/reader.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/releasePage/reader.md",
+      "workOrder": "WO-354"
+    },
+    {
+      "from": "docs/publication/examples/releasePage/record.md",
+      "to": "docs/evidence/WO-191/style-profiles/examples/releasePage/record.md",
+      "workOrder": "WO-354"
     }
   ]
 }

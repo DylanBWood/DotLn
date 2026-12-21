@@ -81,12 +81,16 @@
     "fixture": "harness completion ownership",
     "entries": [
       "scripts/resume.mjs",
+      "scripts/release.mjs",
       "scripts/work-orders.mjs"
     ],
     "files": [
       "scripts/resume.mjs",
+      "scripts/release.mjs",
+      "scripts/license-surfaces.mjs",
       "scripts/work-orders.mjs",
       "scripts/temporary-root.mjs",
+      "packages/compiler/src/attribution.mjs",
       "packages/compiler/src/publish-helpers.mjs"
     ],
     "directories": [

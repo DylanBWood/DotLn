@@ -114,7 +114,6 @@ import {
   renderRulesRecordedBlock,
   rulesRecordedBlock,
 } from "./lib/planning-document.mjs";
-import { publishedReleases, recordScores } from "./lib/reader-profiles.mjs";
 import {
   beginDirectRefutation,
   fileDirectRefutation,
@@ -964,64 +963,7 @@ export async function fixtures() {
           ).length,
           3,
         );
-        write(
-          repo,
-          "docs/control/reader-profiles.json",
-          read(root, "docs/control/reader-profiles.json"),
-        );
-        runGit(repo, ["add", "docs/control/reader-profiles.json"]);
-        runGit(repo, [
-          "-c",
-          "maintenance.auto=false",
-          "commit",
-          "-qm",
-          "Fixture reader profile",
-        ]);
-        runGit(repo, [
-          "tag",
-          "-a",
-          "v90.0.0",
-          "-m",
-          "DotLn v90.0.0\n\nAn operator can inspect the evidence.\n\nDOTLN-MANIFEST-BEGIN\n{}\nDOTLN-MANIFEST-END\n",
-        ]);
-        const publication = publishedReleases(repo).find(
-          (row) => row.release === "v90.0.0",
-        );
-        recordScores(
-          {
-            schemaVersion: 1,
-            reader: { model: "fixture", effort: "fixture", source: "fixture" },
-            releases: [
-              {
-                release: publication.release,
-                textSha256: publication.textSha256,
-                answers: ["change", "action", "limits", "evidence"].map(
-                  (question) => ({
-                    question,
-                    quote:
-                      question === "evidence"
-                        ? "An operator can inspect the evidence."
-                        : null,
-                  }),
-                ),
-              },
-            ],
-          },
-          repo,
-        );
-        runGit(repo, ["add", "docs/publication/reader-scores.jsonl"]);
-        runGit(repo, [
-          "-c",
-          "maintenance.auto=false",
-          "commit",
-          "-qm",
-          "Fixture reader score",
-        ]);
         const before = await plan(["start", "operator-record"], repo);
-        assert.equal(before.readerScores.figures[0].found, 1);
-        assert.equal(before.readerScores.figures[0].questions, 4);
-        assert.ok(before.readerScores.figures[0].medianPosition > 0);
-        assert.equal(before.readerScores.readerDue, false);
         assert.equal(before.failures.localReleaseCloses, 1);
         assert.equal(before.failures.localHostDenials, 1);
         assert.equal(before.failures.interventions.count, 3);
@@ -7996,7 +7938,6 @@ else {
         assert.ok(existsSync(join(large, ".dotln-owner.json")));
         for (const step of [
           "failures",
-          "reader scores",
           "conditions",
           "census",
           "prune",
@@ -9246,7 +9187,6 @@ else {
           "phase",
           "authority",
           "failures",
-          "readerScores",
           "conditions",
           "documents",
           "features",
@@ -9261,8 +9201,6 @@ else {
         // start block above it.
         assert.ok(Buffer.byteLength(JSON.stringify(started.documents)) <= 8192);
         assert.ok(existsSync(join(repo, started.document)));
-        assert.equal(started.readerScores.readerDue, false);
-        assert.match(started.readerScores.unavailable, /reader-profiles\.json/);
         assert.equal(started.conditions.command, "npm run plan -- conditions");
         // This fixture has no numeric table sources; an unavailable count
         // remains a bounded advisory alongside the failure counts.

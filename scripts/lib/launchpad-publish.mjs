@@ -9,6 +9,7 @@
 import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { hasAiAttribution } from "../../packages/compiler/src/attribution.mjs";
+import { isKitRoot } from "../../packages/skeleton/src/runtime-inputs.mjs";
 import {
   checkOutwardArtifact,
   readOutwardVocabulary,
@@ -57,7 +58,11 @@ const KINDS = Object.freeze({
 const ownVocabulary = (root) =>
   existsSync(docPath(root, "control", "outward-vocabulary.json"))
     ? readOutwardVocabulary(root)
-    : { types: conventionalTypes, reviewTerms: [] };
+    : {
+        types: conventionalTypes,
+        reviewTerms: [],
+        ...(isKitRoot(root) && { conventions: false }),
+      };
 
 /** What refuses this repository's own title or body, and what is listed
  * for the stage to read. The public review words name the launchpad and its
@@ -83,6 +88,8 @@ const lintFailures = (root, artifacts) => {
         failures.push(
           `${kind}: ${outwardFindingText(finding, text)}${finding.span ? ` (line ${finding.span.line})` : ""}`,
         );
+    if (result.checks.format.status === "refused")
+      failures.push(...result.advisories);
   }
   return { failures, listed };
 };

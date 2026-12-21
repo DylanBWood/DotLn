@@ -957,7 +957,6 @@ test("kit defaults separate runtime integrity from documents and explicit platfo
               "harness-context",
               "plan-refutation-current",
               "plan",
-              "reader-profiles",
               "entropy",
             ]
           : [...STRUCTURAL_TASKS, "kit-verify"],
@@ -8850,6 +8849,21 @@ test("WO-186 excluded license pins fail their document-routed check and outward 
     '["second"]\n',
   );
   assert.notEqual(gateCodeIdentity(repo), vocabulary);
+  const forms = join(repo, "docs/control/document-forms.json");
+  writeFileSync(forms, '{"title":90}\n');
+  const original = gateCodeIdentity(repo);
+  writeFileSync(forms, '{"title":120}\n');
+  assert.notEqual(gateCodeIdentity(repo), original);
+  mkdirSync(join(repo, "docs/ops"));
+  writeFileSync(
+    join(repo, "dotln.config.json"),
+    JSON.stringify({ version: 1, roots: { control: "docs/ops" } }),
+  );
+  const moved = join(repo, "docs/ops/document-forms.json");
+  writeFileSync(moved, "{}\n");
+  const movedIdentity = gateCodeIdentity(repo);
+  writeFileSync(moved, "[]\n");
+  assert.notEqual(gateCodeIdentity(repo), movedIdentity);
   for (const name of ["github-body", "outward-lint", "target-publish"])
     assert.equal(suites.find((row) => row.name === name).product, true, name);
 });
@@ -16684,23 +16698,28 @@ test("WO-284 criterion 2: an ordinary row ended for time names its key, and a fi
   }
   // The pause between telling a task to stop and killing it is the table's:
   // a task that ignores the stop is killed after it, however limits are set.
+  const graceMs = 300;
   writeLimits(repo, {
     enforce: false,
-    limits: { "suite.stop-grace": { set: 300 } },
+    limits: { "suite.stop-grace": { set: graceMs } },
   });
+  // The timeout starts before the child has installed its signal handler.
+  // Allow for startup under load and require proof that it ignored the stop.
   const stubborn = {
     name: "alpha",
-    timeoutMs: 200,
+    timeoutMs: 1200,
     command: [
       process.execPath,
       "-e",
-      "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000)",
+      "process.on('SIGTERM', () => console.log('ignored stop')); setInterval(() => {}, 1000)",
     ],
   };
   const killed = await executeSuite(stubborn, repo);
   assert.equal(killed.failureKind, "timeout");
+  assert.match(killed.output, /^ignored stop$/m);
   assert.ok(
-    killed.durationMs >= 500 && killed.durationMs < 4000,
+    killed.durationMs >= stubborn.timeoutMs + graceMs &&
+      killed.durationMs < 4000,
     String(killed.durationMs),
   );
 });
@@ -18144,6 +18163,8 @@ test("WO-287 criterion A6: a check ended for time inside a task fails that task 
   assert.deepEqual(below.stops, ["host-toolchain"]);
 });
 
+import { formTable } from "./lib/form-tables.mjs";
+
 test("WO-287 criterion A6: the document check reports each failure with its own stop: in an instance a form defect alone leaves the task advised, a private absolute path alone fails it, and both together fail it naming the path and print the form defect as advised", (t) => {
   const repo = realpathSync(
     createFixtureRoot(join(tmpdir(), "dotln-stops-docs-")),
@@ -18199,6 +18220,16 @@ test("WO-287 criterion A6: the document check reports each failure with its own 
 
   // An exported instance: the form defect alone advises and the check
   // passes, naming on one line the stop that advised.
+  const formsFile = "docs/control/document-forms.json";
+  const source = readFileSync(join(root, formsFile), "utf8");
+  const forms = JSON.parse(source);
+  put(formsFile, source);
+  put(
+    "docs/product/15-what-each-document-says.md",
+    Object.keys(forms)
+      .map((name) => `## ${name}\n\n${formTable(name, forms)}\n`)
+      .join("\n"),
+  );
   put("KIT-MANIFEST.json", JSON.stringify({ files: [] }));
   const advised = check();
   assert.equal(advised.status, 0, advised.stdout + advised.stderr);

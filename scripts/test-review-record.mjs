@@ -3,6 +3,7 @@ import { execFile, spawnSync } from "node:child_process";
 import test from "node:test";
 import {
   copyFileSync,
+  lstatSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -1583,6 +1584,8 @@ export async function wholeReviewCases(parent, fixture) {
       "tsconfig.json",
     ]);
     for (const path of files) {
+      // The index still names tracked files removed in the working tree.
+      if (!lstatSync(join(source, path), { throwIfNoEntry: false })) continue;
       mkdirSync(dirname(join(repo, path)), { recursive: true });
       copyFileSync(join(source, path), join(repo, path));
     }

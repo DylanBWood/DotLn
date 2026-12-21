@@ -21,7 +21,8 @@ import {
 } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { markdownLinks } from "./lib/markdown-links.mjs";
-import { docPath } from "./lib/config.mjs";
+import { docPath, TOOL_ROOT } from "./lib/config.mjs";
+import { publicationFixture } from "./lib/phase-result-fixture.mjs";
 import {
   isolatedGitEnvironment,
   releaseCloseCommand,
@@ -41,6 +42,7 @@ import {
   fixture,
   withFixture,
   closeOrder,
+  prepareFinalReview,
   commitInstanceRecords,
   plannedRecordsOrder,
   reviewedRecordsOrder,
@@ -85,6 +87,20 @@ test("a branch keeps the heading's conventional type and equivalent gitmoji agre
     assert.equal(branch(title), "fix/scene-courses");
   assert.equal(branch("feat: Add courses"), "feat/scene-courses");
   assert.equal(branch("📦 Add courses"), "build/scene-courses");
+  const options = { orderPath: "WO-999-scene-courses.md" };
+  const convention = { conventions: { branch: true }, types: ["ship", "docs"] };
+  assert.equal(
+    publicationBranch(options, "✨ Add courses", convention),
+    "ship/scene-courses",
+  );
+  assert.equal(
+    publicationBranch(
+      { ...options, branch: "docs/draft" },
+      "✨ Add courses",
+      convention,
+    ),
+    "docs/draft",
+  );
 });
 
 // Execute the kit's own output, including its retry, in the shell that
@@ -3712,5 +3728,134 @@ test("same-tree draft retry refreshes the body when the remote base advances wit
     assert.equal(
       calls.filter((args) => args[0] === "pr" && args[1] === "edit").length,
       1,
+    );
+  }));
+
+import { publishChangedWord } from "./lib/target-worktree-fixture.mjs";
+test("WO-354 criterion 4: target publication refuses a changed word", () =>
+  publishChangedWord(false));
+
+test("target review screens publications when owners decline naming conventions", () =>
+  withFixture((f) => {
+    const root = f.orderRoot;
+    write(
+      f.main,
+      `${f.config.roots.control}/document-forms.json`,
+      readFileSync(
+        docPath(TOOL_ROOT, "control", "document-forms.json"),
+        "utf8",
+      ),
+    );
+    f.config.repositories.target.release = { policy: "declared" };
+    f.config.repositories.target.records = "instance";
+    write(
+      f.main,
+      f.order,
+      `${readFileSync(join(f.main, f.order), "utf8")}**Target release classification:** minor\n**Target release notes:** reviewed\n`,
+    );
+    publicationSetup(f);
+    f.mapClone();
+    f.start();
+    const vocabulary = `${f.config.roots.control}/outward-vocabulary.json`;
+    write(
+      f.main,
+      vocabulary,
+      JSON.stringify({
+        ...JSON.parse(readFileSync(join(f.main, vocabulary), "utf8")),
+        repositories: { target: false },
+      }),
+    );
+    const base = spawnSync(
+      process.execPath,
+      ["scripts/outward-lint.mjs", "branch", "--target", "target"],
+      {
+        cwd: f.main,
+        env: f.env,
+        encoding: "utf8",
+        input: "main",
+      },
+    );
+    assert.equal(base.status, 1, base.stderr);
+    assert.equal(JSON.parse(base.stdout).findings[0].rule, "branch.base");
+    write(f.target, "reviewed.txt", "Reviewed change.\n");
+    git(f.target, "add", "-A");
+    git(f.target, "commit", "-qm", "[UI-42] Add courses");
+    prepareFinalReview(f);
+    const judge = (changes) =>
+      f.resume(["final-review-result", "pass", ...actorArgs], {}, root, root, {
+        fields: {
+          unread: Array.from({ length: 6 }, (_, index) => ({
+            what: `Case ${index}`,
+            risk: "Not exercised.",
+          })),
+          publication: { ...publicationFixture(), ...changes },
+        },
+      });
+    for (const [changes, rule] of [
+      [
+        { title: ":bug: Correct WO-999" },
+        /pr-title refused: identifier\.launchpad/u,
+      ],
+      [
+        { check: [{ what: "Course", how: "Private Fixture Term" }] },
+        /pr-body refused: vocabulary\.local/u,
+      ],
+      [
+        { polish: ["FINAL-001 changed the text."] },
+        /release-body refused: identifier\.launchpad/u,
+      ],
+    ]) {
+      const result = judge(changes);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, rule);
+      assert.doesNotMatch(result.stderr, /Private Fixture Term/u);
+      assert.equal(
+        readControl(root).orders.get("WO-999").state.phase,
+        "final-review",
+      );
+    }
+    const valid = { title: "[UI-42] Add courses.", now: "The mask fits." };
+    const terms = `${f.config.roots.control}/local/terms.txt`;
+    const list = join(f.main, terms);
+    renameSync(list, `${list}.saved`);
+    const missing = judge(valid);
+    assert.notEqual(missing.status, 0);
+    assert.ok(
+      missing.stderr.includes(`register the local-terms list at ${terms}`),
+    );
+    assert.doesNotMatch(missing.stderr, /correct the final review/u);
+    assert.equal(
+      readControl(root).orders.get("WO-999").state.phase,
+      "final-review",
+    );
+    renameSync(`${list}.saved`, list);
+    f.ok(judge(valid));
+    const request = readFileSync(
+      docPath(root, "finalReviews", "WO-999/PR.md"),
+      "utf8",
+    );
+    assert.match(
+      request,
+      /All unchecked items in the final review\]\(FINAL-001\.json\)/u,
+    );
+    commitInstanceRecords(f);
+    write(
+      f.main,
+      vocabulary,
+      JSON.stringify({
+        reviewTerms: ["mask"],
+        repositories: { target: { branch: true, types: ["ship", "docs"] } },
+      }),
+    );
+    const publish = (...args) => f.worktree("publish", "WO-999", ...args);
+    const pending = publish();
+    const digest = /--confirm-terms (sha256:[a-f0-9]{64})/u.exec(
+      pending.stderr,
+    )?.[1];
+    assert.ok(digest, pending.stderr);
+    f.ok(publish("--confirm-terms", digest));
+    assert.match(
+      git(join(f.base, "target.git"), "branch", "--list", "ship/*"),
+      /ship\//u,
     );
   }));

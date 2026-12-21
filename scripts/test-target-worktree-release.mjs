@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
-import { docPath } from "./lib/config.mjs";
+import { TOOL_ROOT, docPath } from "./lib/config.mjs";
 import { write } from "./lib/helpers.mjs";
 import { shellQuote } from "./lib/git.mjs";
 import { staleOrderHostRules } from "./lib/target-worktrees.mjs";
@@ -964,6 +964,32 @@ test("WO-227 criterion 7: the reviewed header refuses an absent or invalid notes
     assert.deepEqual(r.record().publication.target.body, recorded);
     assert.equal(Object.keys(r.releases()).length, 1);
     assert.equal(r.releases()["v0.1.0"].body, body);
+  }));
+
+test("WO-354 criterion 4: reviewed target notes pass the outward check", () =>
+  withFixture((f) => {
+    f.config.repositories.target.records = "instance";
+    write(
+      f.main,
+      "records/state/document-forms.json",
+      readFileSync(
+        docPath(TOOL_ROOT, "control", "document-forms.json"),
+        "utf8",
+      ),
+    );
+    const r = releaseFixture(f, {
+      header: "**Target release notes:** reviewed\n",
+    });
+    // A later planning cut must leave this release's reviewed sections intact.
+    const file = "records/state/document-forms.json";
+    const shorter = JSON.parse(readFileSync(join(f.main, file), "utf8"));
+    shorter["Release notes"] = shorter["Release notes"].filter(
+      (part) => part.id !== "polish",
+    );
+    r.amendMain(file, JSON.stringify(shorter), "Shorten future release notes");
+    f.ok(r.close("--publish"));
+    assert.match(r.releases()["v0.1.0"].body, /## Progressive polish/u);
+    assert.match(r.releases()["v0.1.0"].body, /Work order/u);
   }));
 
 test("WO-276 Part N: where the repository keeps its orders' records in the instance no record was moved into the target, so every link of the reviewed notes becomes its text in the Release body", () =>

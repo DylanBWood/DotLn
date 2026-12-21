@@ -3441,6 +3441,13 @@ test("export update preserves ownership, validates actions and keeps the exporte
       );
       assert.equal(existsSync(join(target, "docs/evidence")), false);
       assert.equal(loadConfig(target).roots.evidence, "records/evidence");
+      assert.ok(
+        readFileSync(
+          join(target, ".claude/skills/dotln-executor/SKILL.md"),
+          "utf8",
+        ).includes("records/evidence/WO-NNN/decisions.md"),
+      );
+      ok(harness(target, "check"), "first apply uses the new evidence root");
       assert.equal(loadConfig(target).release.corpus, true);
       assert.deepEqual(
         JSON.parse(readFileSync(join(target, "dotln.config.json"), "utf8"))

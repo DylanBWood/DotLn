@@ -17,12 +17,11 @@ import {
 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
-import { defaultDocRelative, docPath, docRelative } from "./config.mjs";
-import { prospectiveRealpath } from "./gate-evidence.mjs";
+import { docPath, docRelative } from "./config.mjs";
+import { productControlInputs, prospectiveRealpath } from "./gate-evidence.mjs";
 import { spawnGit } from "./git.mjs";
 
 const observerURL = pathToFileURL(fileURLToPath(import.meta.url)).href;
-const vocabularyPath = defaultDocRelative("control", "outward-vocabulary.json");
 
 export function productReadEnvironment(repo, env, name, order) {
   const root = fs.realpathSync(repo);
@@ -47,14 +46,14 @@ export function productReadEnvironment(repo, env, name, order) {
   const excluded = new Set(
     tracked.filter(
       (path) =>
-        path !== vocabularyPath &&
-        (/^(?:docs|\.claude|\.agents)\//u.test(path) ||
-          /^[^/]+\.md$/iu.test(path)),
+        /^(?:docs|\.claude|\.agents)\//u.test(path) ||
+        /^[^/]+\.md$/iu.test(path),
     ),
   );
   for (let i = 0; i + 2 < fields.length; i += 3)
     if (fields[i + 2] === "set") excluded.add(fields[i]);
-  excluded.delete(vocabularyPath);
+  for (const file of productControlInputs(docRelative(root, "control")))
+    excluded.delete(file);
   const directories = new Set();
   for (const path of excluded)
     for (let parent = dirname(path); parent !== "."; parent = dirname(parent))

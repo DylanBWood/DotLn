@@ -71,7 +71,7 @@ Opens: "`quality pass: …" (1206 bytes with its line end).
 
 ## `artifact-shape`
 
-Opens: "Derive every artifact's shape from its contract and the check that judges it; …" (549 bytes with its line end).
+Opens: "Derive every artifact's shape from its contract and the check that judges it; …" (577 bytes with its line end).
 
 | Role | Reason |
 | --- | --- |
@@ -292,7 +292,7 @@ Opens: "Run probes outside gates, one process at a time, under `node scripts/har
 
 ## `own-decisions`
 
-Opens: "Resolve routine version, waiver-route, live-episode, regeneration and reinstall questions within existing auth …" (629 bytes with its line end).
+Opens: "Resolve routine version, waiver-route, live-episode, regeneration and reinstall questions within existing auth …" (833 bytes with both line ends).
 
 | Role | Reason |
 | --- | --- |

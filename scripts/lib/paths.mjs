@@ -20,6 +20,18 @@ import {
 import { basename, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// Keep punctuation in folder names out of Markdown links and Read directives.
+export function documentLinkPath(path) {
+  return path
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/")
+    .replaceAll(
+      /[!'()*~]/gu,
+      (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase(),
+    );
+}
+
 // Document diagnostics expose only the caller's repository-relative label and
 // an error code. System and parser messages may quote private paths or text.
 const documentError = (file, kind, code) =>

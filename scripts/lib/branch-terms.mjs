@@ -74,3 +74,48 @@ export const branchTermClasses = (findings) => ({
   refused: findings.filter((finding) => finding.mode === "refuse"),
   context: findings.filter((finding) => finding.mode === "context"),
 });
+
+function screen(findings, subject) {
+  const { refused, context } = branchTermClasses(findings);
+  if (refused.length)
+    throw new Error(
+      `the local-terms list refuses ${subject}: ${branchTermLines(refused).join("; ")}`,
+    );
+  for (const line of branchTermLines(context))
+    process.stdout.write(`CONTEXT ${line}\n`);
+}
+
+// A passing review binds the publication's bytes. Check the candidate while
+// they can still change, then check the actual commit again before a push.
+export function screenOrderBranch(
+  root,
+  { branch = "the order branch", committed = false } = {},
+) {
+  const changed = branchTermFindings(root, {
+    changes: branchChanges(root, { committed }),
+  });
+  if (changed.status === "unavailable")
+    process.stdout.write(
+      `local-terms list: unavailable; the ${changed.files} files ${branch} changes were not screened\n`,
+    );
+  screen(changed.findings, `lines ${branch} adds`);
+}
+
+// The title is also published on its own, without the Markdown heading.
+export function screenOrderTitle(root, title) {
+  screen(
+    localTermFindings(root, [{ name: "pr-title", text: title }]).findings ?? [],
+    "the pull request's title",
+  );
+}
+
+// The pass copies the owner's forms into a new line even if those forms
+// predate the branch. Judge only matches touching that prospective line.
+export function screenOrderRecord(root, name, text) {
+  const last = text.trimEnd().split("\n").length;
+  const { findings = [] } = localTermFindings(root, [{ name, text }]);
+  screen(
+    findings.filter((finding) => finding.endLine === last),
+    "the final review's new control record, including its publication forms",
+  );
+}

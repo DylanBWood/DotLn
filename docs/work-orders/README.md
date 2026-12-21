@@ -6,7 +6,7 @@
 
 - [x] [WO-344] — A message the host holds reaches the session at its next tool call · **final-reviewed**
 - [x] [WO-353] — A publish is one command the kit finishes, and an altered one runs as the kit wrote it · **final-reviewed**
-- [ ] [WO-354] — A pull request and its release notes are rendered from what the reviewer recorded · **queued**
+- [x] [WO-354] — A pull request and its release notes are rendered from what the reviewer recorded · **final-reviewed**
 - [ ] [WO-355] — Code has one standard, and a check holds every changed line to it · **queued**
 - [ ] [WO-356] — The phase reports and the decisions are rendered from their records · **queued**
 - [ ] [WO-357] — A work order and a pass document are rendered from a record that shows its evidence · **queued**
@@ -55,23 +55,6 @@ None.
 
 ## Open
 
-### WO-354
-
-[WO-354 — A pull request and its release notes are rendered from what the reviewer recorded (version assigned at activation)](WO-354-a-pull-request-and-its-release-notes-are-rendered-from-what-the-reviewer-recorded.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: WO-353: control-closed.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-354-a-pull-request-and-its-release-notes-are-rendered-from-what-the-reviewer-recorded.md](WO-354-a-pull-request-and-its-release-notes-are-rendered-from-what-the-reviewer-recorded.md)
-
 ### WO-355
 
 [WO-355 — Code has one standard, and a check holds every changed line to it (version assigned at activation)](WO-355-code-has-one-standard-and-a-check-holds-every-changed-line-to-it.md)
@@ -96,7 +79,7 @@ None.
 - State: draft.
 - Application target: unassigned.
 - Dependencies: conservative token view; does not block.
-- References: WO-354: not-control-closed.
+- References: WO-354: control-closed.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -113,7 +96,7 @@ None.
 - State: draft.
 - Application target: unassigned.
 - Dependencies: conservative token view; does not block.
-- References: WO-354: not-control-closed.
+- References: WO-354: control-closed.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.

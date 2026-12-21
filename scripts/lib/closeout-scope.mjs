@@ -128,6 +128,7 @@ function classifier(root, workOrder, runner, roots = loadConfig(root).roots) {
   const gateInputs = new Set([
     `${control}/budgets.json`,
     `${control}/outward-vocabulary.json`,
+    `${control}/document-forms.json`,
     `${control}/time-limits.json`,
     `${evidence}/current.json`,
   ]);

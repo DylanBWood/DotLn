@@ -245,73 +245,20 @@ publication equivalent of DotLn's mechanics inspector.
 
 ## PRs and commits
 
-[What each document says](15-what-each-document-says.md#pull-request "Core evidence") gives a
-pull request, its release notes and a commit subject their parts, what each
-part says and the most it holds. Where this section says otherwise, that page
-stands: it gives a title a limit of 90 characters after the gitmoji, where the
-correction of 2026-09-09 below left the length to the content. The style
-profiles, their examples and the five earlier titles a publish prints are in
-use until WO-354 removes them, and none of them is copied from.
+[What each document says](15-what-each-document-says.md#pull-request)
+gives the pull request and release notes their parts, order and limits.
+Write a title that names the change in one clause. The default limit is
+90 characters including any prefix. Keep explanations and validation in the body.
+Earlier titles grew from 5–10 words to 98 when authors used the preceding
+one to size the next. Start with the current change every time.
 
-Style is set per surface in `docs/control/reader-profiles.json`: pull-request
-title and body, commit subject, release notes and Release page. Each chooses an
-audience, density, identifier treatment, machine-detail treatment and voice.
-`npm run reader -- preview prTitle` shows the three examples; substitute
-`prBody`, `commitSubject`, `releaseNotes` or `releasePage` for another surface.
-`profile` opens with the surface's contract: the document sections that state
-its rules and the functions that judge or render a draft, so the writer can test
-the text against them ([WO-235-D056](../evidence/WO-235/decisions.md#wo-235-d056)).
-It then names the document kind and reader and asks for useful, complete
-information. It does not select an example or rank artifacts by size.
-Examples illustrate choices and preserve their facts and limits; they are not
-templates for later artifacts. Without an operator
-choice, each surface uses the balanced profile. A planning pass changes the
-choices after previewing them. Publish prints title/body guidance beside the
-subject series, and release preparation prints release-note guidance. Profiles
-change presentation; facts, limits, required sections and attribution remain
-governed here. The dated corrections below remain the history behind this rule.
-
-The explicit `profile` and `preview` commands retain their malformed-example
-diagnostics. Publication guidance retains a valid contract, profile and reader
-description when an optional example is broken, and appends the example
-diagnostic; that unrelated file cannot erase the writing guidance.
-
-`npm run reader -- score` supplies one fresh reader with up to ten unscored
-releases' immutable Release text, asking what changed, whether to act, what is
-not covered and where the evidence is. `score --record` validates literal
-quotations and records their positions with the profile read from each tag;
-releases before the profile file have a null revision with a reason. Plan start
-shows answers found and median position by revision. A changed profile pays one
-reader after three unscored releases, or at the operator's word. A typed
-`score --correction` records the affected surface and capture hash beside those
-figures. Scores measure findability on the Release page, not the quality of the
-other surfaces or the operator's taste, and never refuse or rewrite published
-text. The [examples and scoring guide](../publication/examples/README.md)
-describes the inputs and their limits.
-
-A PR title names the main change in concise, ordinary prose after the required
-gitmoji shortcode. Choose enough detail to distinguish the change in a PR list.
-Put explanations, implementation inventories, and validation in the body. Write
-from the current diff and the reader's needs; earlier titles are historical
-artifacts, not a style template.
-
-**Operator correction (2026-09-07): no ratchet creep.** Title length crept on
-consecutive PRs twice, each title sized against the one before it: 5–10 words
-for the first sixteen merges, 98 by the twentieth after that, 12 at the
-operator's first correction, then 28 nine PRs later. The defect is the drift,
-not any word count. Size each title from the current diff and the reader's
-need, compare it with the whole merged series rather than the newest title,
-and apply the execution guide's [discipline rule](07-execution-guide.md#discipline)
-to every other authored series.
-
-**Operator correction (2026-09-09): a title is a headline.** Lead with what
-changed for the reader and why it matters, in one clause; leave the
-inventory, the version list and the work-order prose to the body. Three
-words or twenty, the content decides, never the previous title. The publish
-step shows the last five merged subjects beside the proposed one so the
-series is visible while the title is written, and the meter reports the
-series; no numeric rule refuses a length
-([WO-126](../work-orders/WO-126-process-debt.md) criterion 12).
+The final reviewer fills in one record. The launchpad renders both documents
+and, for a target, the outward request. Publication compares the committed
+files with the accepted record under the two forms saved at the pass
+before converting links or adding the gate and target sections. Only the
+process meter can change independently.
+Reviews opened under the earlier contract retain their hand-written files.
+[Rendering decision](../evidence/WO-354/decisions.md#wo-354-d004--render-one-publication-from-the-final-review "Core evidence")
 
 **Operator decision (2026-09-09): no AI attribution, including session
 links.** A harness may propose a session trailer or link for commit messages
@@ -338,60 +285,72 @@ tables, definitions and images alone do not satisfy it.
 `release prepare` and the regenerated body move an
 existing block there; `worktree publish` and `check-surfaces` refuse the
 current order's stored body that breaks it, and the published body admits
-the product-gate block after the meter. When a launchpad order holds a
-waived or defective criterion, `release prepare` and the regenerated body
-write one line per record between `<!-- dotln-criterion-records:start -->`
-and `<!-- dotln-criterion-records:end -->` directly above the meter block,
-each naming the `resume -- retract` command that undoes a wrong record before
-the merge; a target order's records publication body carries the same lines,
-written by the reviewer by hand as its last block, since preparation writes
-nothing for a target order, and an unmetered repository's body names none.
-Those lines are release
-preparation's and never satisfy the prose rule; `final-review-result pass`
-refuses a stored body whose lines differ from the record, while preparation
-can still rewrite them, and `worktree publish` refuses one changed after the
-pass ([WO-249](../work-orders/WO-249-criteria-judge-the-product.md)
-criterion 7). The check is structural, never
-editorial, and judges no historical body; the balanced `prBody` example
-predates the meter block and stays a historical sample. A target
-publication's words are reviewed, not banned: the public `reviewTerms` and
-context-mode private terms are review items the reviewer confirms with
-`--confirm-terms sha256:<digest of the composed body>`, launchpad
-identifiers and refuse-mode private terms refuse, and a generated
-Change-table path is judged apart from the reviewed prose, with a path the
-target's base already held left alone.
+the product-gate block after the meter. For each waived or defective
+criterion, the renderer puts one line between
+`<!-- dotln-criterion-records:start -->` and `<!-- dotln-criterion-records:end -->`
+in the launchpad body. This includes the request that files a target's
+records. Each line names the `resume -- retract` command that undoes a
+wrong record before the merge. In older reviews, preparation writes these
+lines above the meter for a launchpad order. The reviewer adds them by
+hand to a target order's records request. These lines never satisfy the prose rule.
+`final-review-result pass` refuses a stored body whose lines differ from
+the record. `worktree publish` refuses one changed after the pass ([WO-249](../work-orders/WO-249-criteria-judge-the-product.md)
+criterion 7).
+
+A version 2 pass checks the launchpad title and request for attribution.
+It screens the title, the lines the order adds and the proposed log
+entry against the private list, even when no criterion requires a
+document gate. This covers a target's records and any form descriptions
+copied from an earlier release. A refuse-mode match stops completion
+while the reviewer can still correct the text.
+
+For a target, the outward rules also screen the title, request and any
+reviewed notes selected for a declared release. A launchpad identifier in
+that text stops completion. Publication screens the committed changes
+and checks the composed target body again. Confirm
+public `reviewTerms` and context-mode private terms with
+`--confirm-terms sha256:<digest of the composed body>`. The generated
+change table has its own checks for new paths.
+[Screening decision](../evidence/WO-354/decisions.md#wo-354-d028--screen-target-text-before-acceptance "Core evidence")
+[Branch screening](../evidence/WO-354/decisions.md#wo-354-d052--screen-both-order-branches-before-a-pass "Core evidence")
+
 The pre-tool attribution check extracts messages from actual parsed commit
 invocations, including supported wrappers. A search or quoted example naming
 `git commit` is data; an actual commit without available literal message bytes
 gets a named classification advisory and defers to host permissions. The Git commit hook still checks the final
 message bytes independently.
 
-Select the gitmoji with the same care as the wording. Consult the
-[full catalog](https://gitmoji.dev/) and choose a relevant, expressive match for
-the change's main purpose. Its vocabulary includes analytics, concurrency,
-validation, developer experience, accessibility, and other specific intents.
-Use that range without turning variety into a rotation requirement. The
-2026-09-05 operator correction replaces the former narrow default mapping;
-hand-authored commit messages continue to use plain subjects.
+Use the destination's [naming conventions](../KIT.md#choose-which-naming-checks-to-use).
+Core prefers a relevant shortcode from the [gitmoji catalog](https://gitmoji.dev/)
+in its pull request titles and plain hand-authored commit subjects. A team
+can keep its own lint without changing the publication form or giving up
+the private screen.
 
-The summary leads with the resulting behavior and why it matters. Include the
-validation result and any limitation or migration a reviewer needs to act on;
-link the full evidence with paths relative to the stored body file, the form
-the document gate resolves; the publish step writes each such link absolute to
-the repository at the reviewed revision, or as plain text where it would
-escape, so the forge resolves it, and refuses a body it could not rewrite. The
-Release text does the same with the reviewed notes at the release commit, names
-the order's title once under the overview, and carries the order identifier
-alone in its section headings. Inline and reference-style images that resolve
-to a repository path use `raw=true` in the rewritten destination. Optimize for
-accuracy, clarity, and useful substance.
-Scale detail to the change: complex behavior and consequential tradeoffs may
-need several paragraphs or grouped explanations. There is no sentence quota,
-and shortening the text must not remove what the reviewer needs. Remove repeated claims,
-self-praise, stock transitions, invented labels, and procedural narration that
-does not help assess the change. Review the rendered summary as well as its
-source layout; the existing GitHub body check detects accidental line wrapping,
-not editorial quality.
+A stored body links its evidence with paths relative to the body file, the
+form the document gate resolves. The publish step writes each such link
+absolute to the repository at the reviewed revision, or as plain text where
+it would escape, so the forge resolves it, and refuses a body it could not
+rewrite. The Release text does the same with the reviewed notes at the
+release commit, names the order's title once under the overview, and carries
+the order identifier alone in its section headings. Inline and
+reference-style images that resolve to a repository path use `raw=true` in
+the rewritten destination.
+
+A rendered request holds the texts its form names, each within the form's
+limit. A request written by hand, such as a planning pass's, a starter
+update's or a review's under the earlier contract, leads its summary with the
+resulting behavior and why it matters. Include the validation result and any
+limitation or migration a reviewer needs to act on. Scale detail to the
+change: complex behavior and consequential tradeoffs may need several
+paragraphs or grouped explanations. A hand-written summary has no sentence
+quota, and shortening it must not remove what the reviewer needs.
+[Scope of the summary rule](../evidence/WO-354/decisions.md#wo-354-d064--say-which-request-has-no-sentence-quota "Core evidence")
+
+In both, optimize for accuracy, clarity, and useful substance. Remove
+repeated claims, self-praise, stock transitions, invented labels, and
+procedural narration that does not help assess the change. Review the
+rendered summary as well as its source layout; the existing GitHub body check
+detects accidental line wrapping, not editorial quality.
 
 Commit distinct coherent changes separately. Keep an implementation with the
 tests and documentation needed to understand and validate it; separate an

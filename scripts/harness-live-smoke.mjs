@@ -27,6 +27,7 @@ import {
   compareObservedReads,
   directedReads,
   readDirectives,
+  readSelector,
   scopeReadEvidence,
 } from "./lib/harness-context.mjs";
 import { fixtureSelectors, fixtureTree, roles } from "./harness-context.mjs";
@@ -196,8 +197,9 @@ const skillPath = `.claude/skills/dotln-${role}/SKILL.md`;
 // selector resolves through fixtureSelectors below. A path the launchpad
 // lacks is reported by name.
 for (const { selector } of readDirectives(read(skillPath), role)) {
-  const [path] = selector.split("#");
-  if (path.startsWith("@") || existsSync(join(scratch, path))) continue;
+  if (selector.startsWith("@")) continue;
+  const [path] = readSelector(selector);
+  if (existsSync(join(scratch, path))) continue;
   assert.ok(
     existsSync(join(root, path)),
     `the ${role} skill directs a read of ${path}, which this launchpad lacks`,

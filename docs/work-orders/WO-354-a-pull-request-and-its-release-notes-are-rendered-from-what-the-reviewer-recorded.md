@@ -1,4 +1,4 @@
-# WO-354 — A pull request and its release notes are rendered from what the reviewer recorded (version assigned at activation)
+# WO-354 — A pull request and its release notes are rendered from what the reviewer recorded (v1.18.0)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

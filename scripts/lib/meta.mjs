@@ -10,7 +10,14 @@ import {
 } from "./paths.mjs";
 import { PRIVATE_PATH } from "./private-paths.mjs";
 import { json as prettyJson } from "./helpers.mjs";
-import { runGit, spawnGit, mainWorktree, worktreeHasCheckout } from "./git.mjs";
+import {
+  readGitObjectsInBatches,
+  runGitPathList,
+  runGit,
+  spawnGit,
+  mainWorktree,
+  worktreeHasCheckout,
+} from "./git.mjs";
 import { docPath, docRelative, loadConfig, rootPattern } from "./config.mjs";
 import { isCoreRoot } from "./harness-runtime.mjs";
 import { createHash } from "node:crypto";
@@ -325,22 +332,58 @@ export function evaluateDecisionConditions(decisions, orders, budgetRows) {
     });
 }
 
-export function readDecisions(root, { workOrder } = {}) {
-  const directory = docRelative(root, "evidence");
+function committedDecisions(root, revision, directory, workOrder) {
+  const objects = new Map();
+  const path = workOrder ? `${directory}/${workOrder}/decisions.md` : directory;
+  for (const entry of runGitPathList(root, [
+    "--no-replace-objects",
+    "ls-tree",
+    "-rz",
+    revision,
+    "--",
+    `:(literal)${path}`,
+  ])) {
+    const tab = entry.indexOf("\t");
+    const file = entry.slice(tab + 1);
+    const name = file.slice(directory.length + 1);
+    if (!/^WO-\d{3}\/decisions\.md$/u.test(name)) continue;
+    const [mode, , object] = entry.slice(0, tab).split(" ");
+    if (!["100644", "100755"].includes(mode))
+      throw new Error(`${file} must be a regular file`);
+    objects.set(name.split("/")[0], object);
+  }
+  const blobs = readGitObjectsInBatches(root, [...objects.values()], "blob");
+  return new Map(
+    [...objects].map(([name, oid]) => [name, blobs.get(oid).toString("utf8")]),
+  );
+}
+
+/** Reads local and filed decisions at one revision or in the working tree. */
+export function readDecisions(root, { workOrder, revision, roots } = {}) {
+  const directory = roots?.evidence ?? docRelative(root, "evidence");
+  const committed =
+    revision && committedDecisions(root, revision, directory, workOrder);
   const decisions = [];
   const moved = new Map(
-    movedDecisions(root, workOrder).map((row) => [row.name, row]),
+    movedDecisions(root, workOrder, revision, roots).map((row) => [
+      row.name,
+      row,
+    ]),
   );
-  const names = documentEntry(root, directory)
-    ? readDocumentDirectory(root, directory)
-    : [];
+  const names = workOrder
+    ? [workOrder]
+    : revision
+      ? [...committed.keys()]
+      : documentEntry(root, directory)
+        ? readDocumentDirectory(root, directory)
+        : [];
   for (const name of [...new Set([...names, ...moved.keys()])]
     .sort()
     .filter(
       (name) => /^WO-\d{3}$/.test(name) && (!workOrder || name === workOrder),
     )) {
-    const path = docRelative(root, "evidence", `${name}/decisions.md`);
-    const local = documentEntry(root, path);
+    const path = `${directory}/${name}/decisions.md`;
+    const local = revision ? committed.has(name) : documentEntry(root, path);
     if (!local && !moved.has(name)) continue;
     const remote = moved.get(name);
     const readRemote = () => {
@@ -352,7 +395,9 @@ export function readDecisions(root, { workOrder } = {}) {
         );
       }
     };
-    const source = local ? readDocumentInput(root, path) : readRemote();
+    const source = local
+      ? (committed?.get(name) ?? readDocumentInput(root, path))
+      : readRemote();
     if (local && remote && source !== readRemote())
       throw new Error(`${path}: retained source differs from its moved record`);
     const entries = decisionBlocks(source);

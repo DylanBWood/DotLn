@@ -1,4 +1,4 @@
-// A phase ends with one record, PhaseResult v1, that its completion command
+// A phase ends with one versioned record that its completion command
 // validates; the Markdown report beside it is for people. Each case builds
 // the lifecycle in a checkout it owns and runs the real commands there.
 import test, { after } from "node:test";
@@ -1117,4 +1117,192 @@ test("the verify briefing names no record for a handoff that bound none", (t) =>
   const briefing = f.call("verify").stdout;
   assert.ok(briefing.includes("1 unmet in its handoff"), briefing);
   assert.ok(!briefing.includes("handoff-1.json"), briefing);
+});
+
+import { publicationFixture } from "./lib/phase-result-fixture.mjs";
+import { PUBLICATION_VERSION } from "./lib/phase-result.mjs";
+import {
+  disposeFollowup,
+  planningFollowups,
+  syncFollowups,
+} from "./lib/planning-followups.mjs";
+import { followupIds } from "./lib/review-publication.mjs";
+
+test("a settled follow-up returns when its decision reopens", (t) => {
+  const f = verifying(t);
+  const id = "WO-999-D001";
+  const base = {
+    date: "2026-12-20",
+    dispatch: "resume: fix",
+    evidence: ["Observed."],
+    rejected: [],
+    reopenWhen: "The screen changes.",
+  };
+  const entry = (row) =>
+    `## ${row.id}\n\n\`\`\`json\n${JSON.stringify({ ...base, ...row })}\n\`\`\`\n`;
+  const first = entry({
+    id,
+    decision: "Keep the message.",
+    followup: "Check it.",
+  });
+  const file = `${evidenceRoot}/decisions.md`;
+  f.write(file, first);
+  assert.deepEqual(followupIds(f.root, order), [id]);
+  syncFollowups(f.root);
+  const {
+    revision,
+    rows: [row],
+  } = planningFollowups(f.root);
+  disposeFollowup(f.root, {
+    id: row.id,
+    expectedRevision: revision,
+    sourceRevision: row.sourceRevision,
+    status: "settled",
+    reason: "The test passes.",
+    reopenWhen: base.reopenWhen,
+    targets: [],
+  });
+  assert.deepEqual(followupIds(f.root, order), []);
+  f.write(
+    file,
+    `${first}\n${entry({ id: "WO-999-D002", decision: "Check the new text.", reopens: { decisionId: id, observation: "New wording." } })}`,
+  );
+  assert.deepEqual(followupIds(f.root, order), [id]);
+  syncFollowups(f.root);
+  assert.deepEqual(followupIds(f.root, order), [id]);
+  const settle = () => {
+    const {
+      revision,
+      rows: [row],
+    } = planningFollowups(f.root);
+    disposeFollowup(f.root, {
+      id: row.id,
+      expectedRevision: revision,
+      sourceRevision: row.sourceRevision,
+      status: "settled",
+      reason: "Checked again.",
+      reopenWhen: base.reopenWhen,
+      targets: [],
+    });
+    assert.deepEqual(followupIds(f.root, order), []);
+  };
+  settle();
+  f.write(
+    "docs/evidence/WO-998/decisions.md",
+    entry({
+      id: "WO-998-D001",
+      decision: "Review it again.",
+      reopens: {
+        decisionId: id,
+        observation: "Another order changed the screen.",
+      },
+    }),
+  );
+  assert.deepEqual(followupIds(f.root, order), [id]);
+  syncFollowups(f.root);
+  settle();
+  const commit = (args) => {
+    const result = spawnGit(args, { cwd: f.root, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  commit(["add", "-A"]);
+  commit([
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=fixture@example.invalid",
+    "commit",
+    "-qm",
+    "Settle observations",
+  ]);
+  assert.deepEqual(followupIds(f.root, order, "HEAD"), []);
+  f.write(
+    "docs/evidence/WO-997/decisions.md",
+    entry({
+      id: "WO-997-D001",
+      decision: "Check the third order.",
+      reopens: { decisionId: id, observation: "A new observation." },
+    }),
+  );
+  assert.deepEqual(followupIds(f.root, order), [id]);
+  assert.deepEqual(followupIds(f.root, order, "HEAD"), []);
+});
+
+test("WO-354 criterion 1: completion names every publication fault", (t) => {
+  const form = "docs/control/document-forms.json";
+  const f = verifying(t, {
+    files: { [form]: readFileSync(join(source, form)) },
+  });
+  ok(f.judge("VER-001", "pass"));
+  assert.match(f.call("final-review").stdout, /phase-result-v2/);
+  assert.equal(f.events().at(-1).resultVersion, PUBLICATION_VERSION);
+  assert.equal(fold(f.events()).finalReviewVersion, PUBLICATION_VERSION);
+  const attempt = (publication, unread = []) =>
+    f.judge("FINAL-001", "pass", {
+      dispatch: false,
+      fields: { schemaVersion: PUBLICATION_VERSION, publication, unread },
+    });
+  const valid = publicationFixture();
+  const before = "b".repeat(201),
+    check = Array(6).fill(valid.check[0]);
+  refused(attempt(undefined), "publication");
+  refused(attempt({ ...valid, before }), "publication.before", "200");
+  refused(attempt({ ...valid, now: "Two\nlines" }), "publication.now");
+  refused(attempt({ ...valid, check }), "publication.check", "5");
+  refused(
+    attempt({ ...valid, before, check }),
+    "publication.before",
+    "publication.check",
+  );
+  refused(
+    attempt({ ...valid, other: 1 }, [{ what: "unread" }]),
+    "publication.other",
+    "unread[0].risk",
+  );
+  const id = "WO-999-D001";
+  const entry = {
+    id,
+    date: "2026-12-19",
+    dispatch: "resume: next",
+    decision: "Wait.",
+    evidence: ["Observed."],
+    rejected: [],
+    reopenWhen: "Later.",
+    followup: "Look.",
+  };
+  f.write(
+    `${evidenceRoot}/decisions.md`,
+    `# Decisions\n\n## ${id}\n\n\`\`\`json\n${JSON.stringify(entry)}\n\`\`\`\n`,
+  );
+  refused(attempt(valid), id);
+  assert.equal(f.events().at(-1).type, "FinalReviewRequested");
+  const publication = {
+    ...valid,
+    open: [{ id, what: "Wait.", reopen: "Later." }],
+  };
+  f.writeRecord(
+    "FINAL-001",
+    f.record("final-review", "FINAL-001", {
+      schemaVersion: PUBLICATION_VERSION,
+      publication,
+    }),
+  );
+  ok(f.node(join(source, "scripts/release.mjs"), ["render", order]));
+  ok(f.run("final-review-result", "pass", ...actorFlags));
+  assert.equal(f.events().at(-1).verdict, "pass");
+});
+
+test("WO-354 criterion 1: an older dispatch keeps its first version", (t) => {
+  const f = verifying(t);
+  ok(f.judge("VER-001", "pass"));
+  f.call("final-review");
+  const history = f.events();
+  delete history.at(-1).resultVersion;
+  assert.equal(Object.hasOwn(fold(history), "finalReviewVersion"), false);
+  f.write(segment, history.map(JSON.stringify).join("\n") + "\n");
+  const form = "docs/control/document-forms.json";
+  f.write(form, readFileSync(join(source, form)));
+  assert.match(f.call("briefing").stdout, /phase-result-v1/);
+  ok(f.judge("FINAL-001", "pass", { dispatch: false }));
+  assert.equal(f.events().at(-1).verdict, "pass");
 });

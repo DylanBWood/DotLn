@@ -1,0 +1,278 @@
+{
+  "schemaVersion": "phase-result-v2",
+  "kind": "final-review",
+  "workOrderId": "WO-354",
+  "id": "FINAL-001",
+  "verdict": "pass",
+  "subject": {
+    "tree": "cb407d1fd71c9e12fe2fa6034c0c3501c431f621",
+    "codeIdentity": "42199cc75d739eca294b3e941c92a2f4ee15fb3c20b212310f6187ef67383951"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.353",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 264256,
+    "handoff": 32106649,
+    "source": "claude-transcript-message-usage, dispatch scope, entry cutoff 2026-12-21T04:30:04.179Z and handoff cutoff 2026-12-21T05:05:04.590Z"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The complete review row recorded 2026-12-21T01:56:45.999Z passed resume among 123 fresh tasks at code identity 42199cc7, which this review did not move.",
+        "A record with 9 faults, given to publicationProblems under node scripts/harness.mjs bounded, is answered with 9 lines, among them publication.before exceeds 200 characters and publication.open omits WO-354-D062.",
+        "docs/evidence/WO-354/target-text-refused-after-pass.mjs exits 0, run bounded by the reviewer: the pass refuses a launchpad identifier in a target's text, and the corrected record publishes."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The complete review row passed github-body at code identity 42199cc7, and so did the verifier's own run of 2026-12-21T04:20:01Z with 9 tasks.",
+        "The case publication text keeps literal punctuation and the address it names of scripts/test-github-body.mjs passes here, run bounded, and fails where the www destination loses its &amp; and where the www form is dropped, each planted in memory.",
+        "The PR.md and RELEASE-NOTES.md rendered for this review hold the headings of the 2 forms in the forms' order."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "The complete review row passed release-preparation at code identity 42199cc7.",
+        "npm run release -- render WO-354 wrote docs/final-reviews/WO-354/PR.md and RELEASE-NOTES.md from this record before the document gate, and a second run reports that the publication is current.",
+        "docs/evidence/WO-354/accepted-record-judged-again.mjs exits 0, run bounded by the reviewer: 4 checks take an accepted record as it stands."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The complete review row passed worktree and target-worktree at code identity 42199cc7.",
+        "docs/evidence/WO-354/own-text-refused-after-pass.mjs exits 0, run bounded by the reviewer: both cases are refused before the pass by file, line and mode, and the corrected records publish.",
+        "The case WO-354 criterion 4: publication refuses a changed word of scripts/test-publication-record.mjs passes here, run bounded, and fails with the screen of the new control line disabled in memory, since the pass then accepts the inherited description."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The executor's document gate of 2026-12-21T02:03:33Z passed docs-check-fixtures at code identity 42199cc7, and this review's document gate runs it again at the final tree.",
+        "node scripts/lib/form-tables.mjs --check exits 0 in this worktree and in the updated scratch clones of the public starter and of a local instance.",
+        "scripts/lib/form-tables.mjs compares a form's growth with the forms file of the newest local release tag; v1.17.0 holds none, so the growth rule has run on fixtures alone."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-354/no-style-profiles.mjs, run bounded by the reviewer, prints 26 paths checked, no references.",
+        "The complete review row passed launchpad at code identity 42199cc7.",
+        "An update of a scratch clone of the public starter at v1.17.0 and of a local instance at v1.14.0 leaves docs/product/15-what-each-document-says.md and docs/control/document-forms.json in each, and scripts/reader.mjs in neither."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "The diffs of docs/product/07-execution-guide.md, 08-publication-compiler.md, 14-how-work-runs.md, 15-what-each-document-says.md and docs/KIT.md replace passages and add no dated account.",
+        "The final review split 1 paragraph of product 08 section PRs and commits in 3, so that the rule of no sentence quota names the request written by hand (WO-354-D064).",
+        "docs/evidence/WO-354/decisions.md holds D001 to D066, and docs/lineage/decisions-index.md lists D063 to D066 after npm run meta."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "The briefing reports a passing complete review row at code identity 42199cc7, recorded 2026-12-21T01:56:45.999Z, and this review changed no file of that identity.",
+        "git diff --check HEAD and git diff --check --cached each exit 0, and npm run test:docs runs once after the last document edit, where the completion consumes its row for the exact tree."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "WO-354-D063: a recorded account name, issue number or commit id reaches GitHub as a mention, a link or a shortened id.",
+      "reproduction": "docs/evidence/WO-354/recorded-mention-reaches-github.mjs"
+    },
+    {
+      "id": "F2",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "WO-354-D064: product 08 gave a summary no sentence quota beside the form's limits and named no request; this review rescoped the rule."
+    },
+    {
+      "id": "F3",
+      "route": "follow-up",
+      "class": "new-scope",
+      "summary": "WO-354-D065: the host-scratchpad grant refused this review's write into the scratchpad that Claude Code 2.1.353 printed, the defect of WO-342-D029."
+    },
+    {
+      "id": "F4",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "WO-354-D066: the release notes say that verification ran npm test at a time when the executor ran it and the verification used its row."
+    }
+  ],
+  "unread": [
+    {
+      "what": "A pull request opened on GitHub itself; this review's publish opens the first rendered one.",
+      "risk": "GitHub could show a whole body otherwise than its lines on the markdown endpoint."
+    },
+    {
+      "what": "An instance's own update route on a real instance: a merge of the starter, then the emit and the sync.",
+      "risk": "A conflict or an unresolved read could appear that core's route to 2 clones does not show."
+    },
+    {
+      "what": "The diffs of the test files, beyond the 3 cases that the planted faults reach.",
+      "risk": "A weakened assertion in another case would pass."
+    },
+    {
+      "what": "A target order's rendered request and records request on a real target repository.",
+      "risk": "The outward request could differ from the fixtures' on a real forge."
+    },
+    {
+      "what": "The suites as whole suites; the complete run's rows at this code identity are consumed.",
+      "risk": "A fault that only a second run shows would be missed."
+    },
+    {
+      "what": "The change on Linux and in a Copilot session; the executor ran in Codex.",
+      "risk": "A briefing or a path could differ there."
+    },
+    {
+      "what": "The generated fixtures and the console's expected pages, line by line.",
+      "risk": "A line that their generator and its check both miss would pass."
+    },
+    {
+      "what": "The 3 worker reports of the repair, beyond the decisions that answer them.",
+      "risk": "A reviewer could have met a case that no decision records."
+    },
+    {
+      "what": "The growth rule on 2 real releases; v1.17.0 holds no forms file, so fixtures alone show it.",
+      "risk": "The first form that grows after v1.18.0 could be judged otherwise than the fixtures show."
+    }
+  ],
+  "report": "docs/final-reviews/WO-354/FINAL-001.md",
+  "publication": {
+    "title": ":sparkles: Render the pull request and release notes from the final review's record",
+    "before": "A final reviewer wrote the pull request and the release notes by hand, and their parts, order and length differed from one order to the next.",
+    "now": "The reviewer fills in one record, the launchpad renders both documents from it in one form, and a pass is refused while the record breaks that form.",
+    "example": "A record that leaves the open follow-up WO-354-D062 out of Still open is refused with the line publication.open omits WO-354-D062.",
+    "maintainer": "docs/control/document-forms.json holds both forms and 3 modules of 965 lines render and check them, where the reader profiles' 2 modules held 904 lines.",
+    "upgrade": [
+      {
+        "what": "A final review opened before the update keeps its version 1 record.",
+        "action": "Finish it with its hand-written PR.md and RELEASE-NOTES.md."
+      },
+      {
+        "what": "A final review opened after the update writes a version 2 record.",
+        "action": "Fill in publication and run npm run release -- render WO-NNN before the document gate."
+      },
+      {
+        "what": "npm run reader, the reader profiles and their examples are gone.",
+        "action": "Remove the command from local scripts and take each form from product 15."
+      }
+    ],
+    "check": [
+      {
+        "what": "This request is the first that the launchpad renders and publishes from a record.",
+        "how": "Compare its parts with the Pull request table of docs/product/15-what-each-document-says.md."
+      },
+      {
+        "what": "The final review rewrote 1 paragraph of product 08 as 3.",
+        "how": "Read the 3 paragraphs above Commit distinct coherent changes in docs/product/08-publication-compiler.md."
+      },
+      {
+        "what": "GitHub turns a recorded account name or issue number into a mention or a link.",
+        "how": "Read WO-354-D063 in docs/evidence/WO-354/decisions.md before a recorded text names either with its sign."
+      },
+      {
+        "what": "The branch carries v1.17.0's tag record and the starter's refresh to it.",
+        "how": "See docs/control/release-history.json and docs/siblings/README.md, as the branch of WO-353 carried v1.16.0's."
+      },
+      {
+        "what": "The notes say that verification ran npm test at 01:56 UTC, where the executor ran it.",
+        "how": "Read the first line under Evidence and compatibility in RELEASE-NOTES.md beside WO-354-D066."
+      }
+    ],
+    "changed": [
+      {
+        "what": "Product 08 gives the rule of no sentence quota to a request written by hand alone.",
+        "why": "The section set that rule beside the form's limits and named no request for either."
+      },
+      {
+        "what": "Decisions D063 to D066 and 1 reproduction stand under docs/evidence/WO-354.",
+        "why": "Each records a defect that the review met: 3 are left open, and 1 is the edit to product 08."
+      }
+    ],
+    "open": [
+      {
+        "id": "WO-354-D021",
+        "what": "A recorded address, account name, issue number or commit id can reach GitHub as other characters or as a link.",
+        "reopen": "A pull request or a release note shows a recorded text with other characters."
+      },
+      {
+        "id": "WO-354-D062",
+        "what": "npm test -- --only runs a suite again where a passing row at the code identity already holds it.",
+        "reopen": "A verifier runs again a suite that a passing row holds at the same code identity, with no finding to reproduce."
+      },
+      {
+        "id": "WO-354-D066",
+        "what": "The release notes say that verification ran a gate where it used a row that another role recorded.",
+        "reopen": "A release's notes say that a role ran a gate that its session did not run."
+      }
+    ],
+    "substantive": [
+      {
+        "area": "Final review",
+        "change": "A version 2 pass needs a publication that fits the forms and names every open follow-up, and its refusal lists every fault of the record at once."
+      },
+      {
+        "area": "Rendering",
+        "change": "npm run release -- render WO-NNN writes PR.md and RELEASE-NOTES.md from the record, with the same headings each time and None. under an empty list."
+      },
+      {
+        "area": "Publishing",
+        "change": "The publish refuses a committed request or notes that differ from what the accepted record renders to, and names the render command."
+      },
+      {
+        "area": "Private terms",
+        "change": "The pass screens the title, the lines the order adds and its own new control record, so a refused text stops the review while it can still change."
+      },
+      {
+        "area": "Document checks",
+        "change": "The document gate compares product 15's tables with the forms file, and a form grows only where a planning pass's rules block names the part."
+      },
+      {
+        "area": "Kit and instances",
+        "change": "The kit carries the forms file and product 15, and an update writes them and the role texts' reads at the roots that the instance configures."
+      },
+      {
+        "area": "Naming conventions",
+        "change": "Each repository's entry in the outward vocabulary chooses its naming checks, and core keeps its gitmoji title and its plain commit subject."
+      },
+      {
+        "area": "Style profiles",
+        "change": "npm run reader, the reader profiles and the stop gate-reader-profiles are removed, and their examples are archived under docs/evidence/WO-191/style-profiles."
+      }
+    ],
+    "polish": [
+      "The publish no longer prints the last 5 merged titles.",
+      "docs/control/document-moves.json maps the 20 archived profile files to their new paths."
+    ]
+  }
+}

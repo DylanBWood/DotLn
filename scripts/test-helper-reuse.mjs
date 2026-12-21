@@ -348,7 +348,11 @@ test("no script defines a bare-hex sha256 or spawns Git outside the library", ()
         "scripts",
       ]).split("\0"),
     ),
-  ].filter((path) => path.endsWith(".mjs"));
+  ].filter(
+    (path) =>
+      path.endsWith(".mjs") &&
+      lstatSync(join(root, path), { throwIfNoEntry: false }),
+  );
   assert.ok(scripts.length > 50, "the script tree was listed");
   for (const path of scripts) {
     const source = readFileSync(join(root, path), "utf8");
