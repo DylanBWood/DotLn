@@ -376,7 +376,7 @@ route would end both, and it is declined below with what reopens it.
 | --- | --- | --- | --- |
 | Acts the plan asks of the operator | [Product 14 §4](../../product/14-how-work-runs.md#4-how-the-queue-runs) and this plan | 1: the merge, which is his decision | Read the section |
 | Steps by hand that a form still gives him | [The form of this document](../../product/15-what-each-document-says.md) and [the kit guide](../../KIT.md#what-core-should-hear) | 1: a block for an instance reaches it only when he carries it there. This pass wrote 2 | Read the form's row for _Answers for the instances_ |
-| Routes by which a core session could deliver a block | The planner's 4 outside-write grants, in its role text | None. No grant names another repository, and the work instance is on another machine | Read `.claude/skills/dotln-planner/SKILL.md:60` |
+| Routes by which a core session could deliver a block | The planner's 4 outside-write grants, in its role text | None. No grant names an instance, a release writes to the starter alone, and the work instance is on another machine | Read `.claude/skills/dotln-planner/SKILL.md:60` |
 
 No part of this plan waits on a block: each says in its second line that
 nothing in it stops an instance's next order. The pass found no route it
@@ -579,7 +579,7 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 | The other 440 pending rows of the register | The pass read 3: the 2 that name a withdrawn order and 1 whose condition occurred. A pass now reads the register as a check for stops | A row's condition names an order of the line or a row of the focus |
 | A route by which `worktree finish` takes a withdrawn order | 2 worktrees stay on disk, 7.3 GB with 27 intake entries. The command takes a closed order alone. WO-355's still reads ready for verification, with a build handed off after the withdrawal | A third withdrawn order leaves a worktree, a session removes one by hand, or a session is dispatched in one |
 | A change to the role texts that hand the operator a command | 23 sentences in 7 texts keep that fallback for a host's refusal. What a role does in its place is not designed, and role text is code | A session hands him a command after this merge |
-| A route that carries core's answers to an instance | A block reaches an instance only by the operator's hand. No core session may write in another repository, and what an export may carry about an instance's entries is undecided | The several-users design decides how an instance hears from core, or an uncarried block leaves one on a withdrawn rule |
+| A route that carries core's answers to an instance | A block reaches an instance only by the operator's hand. No core session reaches an instance, and what an export may carry about an instance's entries is undecided | The several-users design decides how an instance hears from core, or an uncarried block leaves one on a withdrawn rule |
 | A copy screen that tells a session's text under intake from the operator's | It refused 3 lines in this pass and none held his words: 2 matched this session's summaries, and 1 the kit's 5 trap names in a research run's files | A fourth refusal of text that is not his, or one that stops an instance's order |
 
 ## Red tags
@@ -744,7 +744,7 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 | --- | --- |
 | `npm run plan -- start`, the 3 withdrawals and `npm run work-orders -- index` | Exit 0 each. One withdrawal was refused once for its actor source, and passed on the retry |
 | `npm run work-orders -- index --check` | Passes, with 2 criteria advisories: WO-244 criterion 3 and WO-317 criterion 2. Both orders are parked |
-| `npm run plan -- followups --sync` and `--apply` | 6 batches of 11, 1, 1, 2, 2 and 1 dispositions. The register prints 452 pending of 2,069 |
+| `npm run plan -- followups --sync` and `--apply` | 7 batches of 11, 1, 1, 2, 2, 1 and 1 dispositions. The register prints 452 pending of 2,069 |
 | `npm run publication:check` | Failed after each of 3 changes to the guide, on the lock of the software-engineer edition. Passes with the lock set |
 | `npm run meta -- --plan-cost` | The sequence is 24,716 bytes against a ceiling of 8,192. It was 17,916 on `main`, and this pass added 6,800 |
 | The drawing's checks | 9 of 9 pass, and the module type-checks. The first drawing passed 2 of 3, and its feedback failed in both subscription orders |
@@ -753,8 +753,8 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 | The refutation, [receipt 080](../refutations/2026-12-21-planning-d2685acbf089312b-080.md) | Aligned with findings, and no hold. It judged WO-083 and WO-183, which the last pass changed after its receipt, and carried 23 verdicts. Its 10 known issues are on those 2 parked orders, for the pass that cuts either again. The first reads the goal standard this pass rewrote: WO-083 runs in the personal instance, and the focus is an instance on the work machine. 4 min 52 s and 133,847 tokens |
 | The second refutation, [receipt 081](../refutations/2026-12-21-planning-14ce07bae2b638df-081.md), after WO-288's withdrawal | Aligned with findings, and no hold. No order's text had changed, so the refuter judged none: it read the 24 entries of the sequence and the cost table and answered aligned. 24 verdicts carried, with 23 known issues on 13 orders. 2 min 39 s and 102,471 tokens. The copy screen refused its statement, so the same worker restated it, changing no finding, and the receipt was taken back and filed again. Its 23 min count from the dispatch to that second filing |
 | `node scripts/docs-check.mjs` | Refused 2 lines before the gate ran, both in _What the copy screen refused_: a table cell and the second refuter's statement. 0 failures after each repair |
-| `npm run test:docs` | Failed once, at the documents check: a heading shared 14 words running with a summary sentence in a capture. Passed after the repair, 27 of 27 at `92980536e`, and runs once more at this document's last commit before the publish |
+| `npm run test:docs` | Failed once, at the documents check: a heading shared 14 words running with a summary sentence in a capture. Passed after the repair, 27 of 27 at `92980536e` and again at `e6d13df05`, and runs once more at this document's last commit before the publish |
 | `node scripts/terms.mjs branch` | 0 lines to refuse and 0 in context, so 0 lines were read |
 | Workers | 10 of 20: 4 for the replay, 2 for the order judgment, 1 criteria review on Codex, 2 refuters and 1 re-task of the second refuter. The replay took 355,103 tokens and the order judgment 204,664 |
 | The kept folder | `docs/control/local/plan/planning-dispatch-2026-12-21-why-planning-files-orders-its-evidence-does-not-support/` holds the replay, the order judgment, the drawing and the 2 counting scripts: 20 files under `MANIFEST.sha256`, SHA-256 `6de3aa3dc71de15d75dea92e55e57ba65e4f72dd3d34a146fc13ec65c156799f` |
-| Tokens and time | 98,652,964 tokens at 19:42Z: 96,231,014 of cached input, 1,614,897 of cache writes and 806,189 of output. 3 h 40 min from the dispatch. From `node scripts/harness.mjs usage`, scope dispatch. The cost in dollars is unknown, since the host gives no counter |
+| Tokens and time | 101,638,271 tokens at 19:49Z: 99,174,131 of cached input, 1,640,144 of cache writes and 823,110 of output. 3 h 47 min from the dispatch. From `node scripts/harness.mjs usage`, scope dispatch. The cost in dollars is unknown, since the host gives no counter |

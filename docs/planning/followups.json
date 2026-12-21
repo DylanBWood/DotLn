@@ -69633,6 +69633,13 @@
           "title": "A route that carries core's answers to an instance.",
           "summary": "11. **A route that carries core's answers to an instance.** Not filed: a block reaches an instance only by the operator's hand, and the form asks each pass for one. No core session may write in another repository, the work instance is on another machine, and what an export may carry about an instance's entries is undecided. Reopen: the several-users design decides how an instance hears from core, or an uncarried block leaves an instance on a withdrawn rule.",
           "missing": false
+        },
+        {
+          "hash": "6ca81fae33d5c1d36d6196bd4fb5739d286af69b1fa257857926c5211154dbf5",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A route that carries core's answers to an instance.",
+          "summary": "11. **A route that carries core's answers to an instance.** Not filed: a block reaches an instance only by the operator's hand, and the form asks each pass for one. No core session reaches an instance, the work instance is on another machine, and what an export may carry about an instance's entries is undecided. Reopen: the several-users design decides how an instance hears from core, or an uncarried block leaves an instance on a withdrawn rule.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -69643,6 +69650,14 @@
           "reason": "A block reaches an instance only by the operator's hand, and the form asks each pass for one. No core session may write in another repository, the work instance is on another machine, and what an export may carry about an instance's entries is undecided. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
           "reopenWhen": "The several-users design decides how an instance hears from core, or an uncarried block leaves an instance on a withdrawn rule.",
           "at": "2026-12-21T19:28:00.140Z"
+        },
+        {
+          "sourceRevision": 2,
+          "targets": [],
+          "status": "deferred",
+          "reason": "A block reaches an instance only by the operator's hand, and the form asks each pass for one. No core session reaches an instance, the work instance is on another machine, and what an export may carry about an instance's entries is undecided. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The several-users design decides how an instance hears from core, or an uncarried block leaves an instance on a withdrawn rule.",
+          "at": "2026-12-21T19:48:42.835Z"
         }
       ]
     },
