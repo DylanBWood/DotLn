@@ -69365,6 +69365,14 @@
           "reopenWhen": "Both instances answer the question in their blocks.",
           "targets": [],
           "at": "2026-12-21T17:06:25.771Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "2 of the 5 findings that returned WO-354 rest on an instance that moved a folder, and whether an instance has is unknown. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "An order is returned on such a finding again.",
+          "targets": [],
+          "at": "2026-12-21T21:40:34.737Z"
         }
       ]
     },
@@ -69444,6 +69452,16 @@
           "reopenWhen": "The operator opens the several-users pass, or the work instance answers the question in its block.",
           "targets": [],
           "at": "2026-12-21T17:06:25.709Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "duplicate",
+          "reason": "Its source is replaced: application tests and documentation have a guide section, and the several-users design is a row of its own. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The row it points to is retired.",
+          "targets": [
+            "FUP-289e4a9589d6d178"
+          ],
+          "at": "2026-12-21T21:40:34.846Z"
         }
       ]
     },
@@ -69553,6 +69571,14 @@
           "reopenWhen": "The several-users pass files its work.",
           "targets": [],
           "at": "2026-12-21T17:06:25.724Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "deferred",
+          "reason": "Product 06 heads 5 rungs as pending. The sequence's focus table shows the state until then, and no queue has to drain first. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The several-users pass files its work.",
+          "targets": [],
+          "at": "2026-12-21T21:40:34.754Z"
         }
       ]
     },
@@ -69608,6 +69634,16 @@
           "reason": "23 sentences in 7 role texts keep that fallback for a host's refusal, what a role does in its place is not designed, and role text is code. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
           "reopenWhen": "A session hands the operator a command after this merge.",
           "at": "2026-12-21T19:09:49.160Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "duplicate",
+          "reason": "Its source is replaced by the row that WO-348 takes. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The row it points to is retired.",
+          "targets": [
+            "FUP-b5d64bd534703d32"
+          ],
+          "at": "2026-12-21T21:40:34.860Z"
         }
       ]
     },
@@ -69654,6 +69690,16 @@
           "reason": "The worktrees of WO-288 and WO-355 stay on disk, 7.3 GB with 27 intake entries and their journals, and they ask nothing of the operator. The command takes a closed order alone (scripts/worktree.mjs:2113). WO-355's worktree holds a build handed off after the plan withdrew the order, and its own log still reads ready for verification. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
           "reopenWhen": "A third withdrawn order leaves a worktree, a session removes one by hand, or a session is dispatched in one.",
           "at": "2026-12-21T19:28:00.122Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "duplicate",
+          "reason": "Its source is replaced by the row that WO-360 takes. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The row it points to is retired.",
+          "targets": [
+            "FUP-14da4612c6a95a79"
+          ],
+          "at": "2026-12-21T21:40:34.876Z"
         }
       ]
     },
@@ -69700,6 +69746,16 @@
           "reason": "A block reaches an instance only by the operator's hand, and the form asks each pass for one. No core session reaches an instance, the work instance is on another machine, and what an export may carry about an instance's entries is undecided. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
           "reopenWhen": "The several-users design decides how an instance hears from core, or an uncarried block leaves an instance on a withdrawn rule.",
           "at": "2026-12-21T19:48:42.835Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "duplicate",
+          "reason": "Its source is replaced by a row with the decision. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The row it points to is retired.",
+          "targets": [
+            "FUP-591aa8fd0da6481c"
+          ],
+          "at": "2026-12-21T21:40:34.889Z"
         }
       ]
     },
@@ -69731,6 +69787,16 @@
           "reason": "The screen refused 3 lines in the pass and none held the operator's words: 2 matched summaries the session wrote into a capture, and 1 was the kit's 5 trap names, which files of a research run of 2026-10-22 list under the intake root. The repairs took one re-task of a refuter and a receipt filed twice. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
           "reopenWhen": "A fourth refusal of text that is not the operator's, or one that stops an instance's order.",
           "at": "2026-12-21T19:41:44.770Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "duplicate",
+          "reason": "Its source is replaced by a row with the decision. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The row it points to is retired.",
+          "targets": [
+            "FUP-b09ad314be549da4"
+          ],
+          "at": "2026-12-21T21:40:34.904Z"
         }
       ]
     },
@@ -69747,7 +69813,18 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Filed as WO-360, with the withdrawal of WO-288 that the kit lost. Its first controls ran at ba2a2e7af. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "WO-360 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-360"
+          ],
+          "at": "2026-12-21T21:40:34.785Z"
+        }
+      ]
     },
     {
       "id": "FUP-b09ad314be549da4",
@@ -69762,7 +69839,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "The condition of WO-259-D006 occurred: the screen refused 3 lines whose words were not the operator's. 2 were a session's summaries in a capture, which now holds the operator's words alone. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "It refuses text that is not the operator's again, or it stops an instance's order.",
+          "targets": [],
+          "at": "2026-12-21T21:40:34.830Z"
+        }
+      ]
     },
     {
       "id": "FUP-591aa8fd0da6481c",
@@ -69777,7 +69863,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "An answer travels in the release that carries it, WO-351 puts the upgrade note in the starter, and no pass writes a block for the operator to carry. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "An instance is recorded acting on a rule that a release had withdrawn.",
+          "targets": [],
+          "at": "2026-12-21T21:40:34.815Z"
+        }
+      ]
     },
     {
       "id": "FUP-b5d64bd534703d32",
@@ -69792,7 +69887,18 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "allocated",
+          "reason": "Taken by WO-348 as its rows 19 to 23. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "WO-348 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-348"
+          ],
+          "at": "2026-12-21T21:40:34.799Z"
+        }
+      ]
     },
     {
       "id": "FUP-289e4a9589d6d178",
@@ -69807,7 +69913,16 @@
           "missing": false
         }
       ],
-      "dispositions": []
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its design is the operator's to open, before January, and it goes ahead of the whole line. The trial of 2 people on one instance is where it starts. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The operator opens that pass.",
+          "targets": [],
+          "at": "2026-12-21T21:40:34.770Z"
+        }
+      ]
     }
   ]
 }

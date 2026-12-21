@@ -195,7 +195,7 @@ a close removes and what a start does.
 **Known issues and carry-ins:** The change reaches `main`'s checkout, and
 each worktree runs the scripts it was opened with, so WO-288's and WO-355's
 keep reading as open until the first `worktree start` after this release
-retires them. The order takes the register row of candidate 9 in
+retires them. The order takes register row FUP-14da4612c6a95a79, candidate 9 in
 [the map](../planning/work-order-map.md). The cases use fixture repositories;
 no case touches the two real worktrees.
 
