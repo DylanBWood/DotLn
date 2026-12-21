@@ -32,7 +32,8 @@ pointers and continuation command. Untouched items persist across passes.
   ([the map's tracks](work-order-map.md#tracks-and-dispatch-dimensions)).
 - **Every open order has a place in this list.** Closed and withdrawn
   entries leave the list at the next planning pass (WO-158); the history
-  page is their record. A member of a workstream marked `track: separate`
+  page is their record. An entry outside the line opens with its standing,
+  so the generated index shows which orders are next. A member of a workstream marked `track: separate`
   is listed under Workstreams by the generated index and needs no entry
   here; a proposal the operator retires before activation leaves the live
   roots for `docs/retired/` with its bytes intact.
@@ -202,7 +203,7 @@ starts.
 
 | Order | Who it is for | What they get, or what it removes |
 | --- | --- | --- |
-| WO-346 | Every order of core, at its handoff, its verification and its final review | About ten minutes of each complete run in which one process runs and nothing beside it |
+| WO-346 | Every order of core, at each complete gate run it makes | About ten minutes of that run in which one process runs and nothing beside it |
 | WO-345 | The operator | A dispatch stopped at its bound for time it spent waiting, which cost him two interventions in five days |
 | WO-357 | The operator, when he runs a planning pass on Codex, and the executor of each order a pass files | An order whose gap cites no line and no output, and a pass document that starts as empty headings and can leave a message of his unanswered |
 | WO-349 | An instance's reviewer | A publication refused over a gate run that the briefing did not list |
@@ -323,21 +324,21 @@ and [the ledger](../lineage/idea-ledger.md) links each pass by its date.
 - WO-350 — An export rewrites every link to a file it does not carry
 - WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to
 - WO-356 — The phase reports and the decisions are rendered from their records
-- WO-315 — The form for an order with parts leaves the kit
-- WO-288 — Core's own tooling lands as one order
-- WO-358 — A completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill
-- WO-307 — A read of gate evidence starts nothing
-- WO-347 — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived
-- WO-352 — The failures reading prints its page when its summary outgrows it
-- WO-317 — An instance sets the time limits that a hook, a worker launch and a drive apply
-- WO-295 — The refuter judges whether each criterion can be settled, and a planning pass repairs what it holds
-- WO-083 — The real run from the operator's instance
-- WO-207 — An instance's kit updates: rollback, extension point and build channel
-- WO-193 — An instance's capability requests to core
-- WO-183 — Intent declaration and the stranger test
-- WO-088 — Planning documents as checked contracts
-- WO-091 — The full 5S set on the Repo Gardener
-- WO-096 — Feedback rule migration
-- WO-244 — Paired planning passes and the synthesis pass
-- WO-014 — Approval-burden baseline
+- WO-315 — On a trigger: the form for an order with parts leaves the kit
+- WO-288 — Held: core's own tooling lands as one order
+- WO-358 — Parked: a completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill
+- WO-307 — Parked: a read of gate evidence starts nothing
+- WO-347 — Parked: the owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived
+- WO-352 — Parked: the failures reading prints its page when its summary outgrows it
+- WO-317 — Parked: an instance sets the time limits that a hook, a worker launch and a drive apply
+- WO-295 — Parked: the refuter judges whether each criterion can be settled, and a planning pass repairs what it holds
+- WO-083 — Parked: the real run from the operator's instance
+- WO-207 — Parked: an instance's kit updates: rollback, extension point and build channel
+- WO-193 — Parked: an instance's capability requests to core
+- WO-183 — Parked: intent declaration and the stranger test
+- WO-088 — Parked: planning documents as checked contracts
+- WO-091 — Parked: the full 5S set on the Repo Gardener
+- WO-096 — Parked: feedback rule migration
+- WO-244 — Parked: paired planning passes and the synthesis pass
+- WO-014 — Parked: approval-burden baseline
 <!-- dotln-work-order-sequence:end -->

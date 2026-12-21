@@ -60,13 +60,15 @@ implementation aims to improve operator flow by moving recurring supervision,
 coordination, recovery and verification into dependable machinery, while
 preserving correctness, authority, evidence, privacy and recoverability.
 
-The current outcome is [the sequence's focus](../planning/sequence.md#focus):
-one instance on the operator's managed work machine, shared by a small team,
-and what it must do there. [Where the focus stands](../planning/sequence.md#where-the-focus-stands)
-says what an instance has today and what is missing, and an order is on the
-path when it moves one of those rows or removes a stop that an instance, the
-operator or every order meets. The
-[critical-path plan of 2026-09-08](../planning/passes/critical-path-2026-09-08.md)
+The current outcome is the one this root's owner has recorded. In core it is
+[the sequence's focus](../planning/sequence.md#focus "Core evidence"): one
+instance on the operator's managed work machine, shared by a small team, and
+what it must do there.
+[Where the focus stands](../planning/sequence.md#where-the-focus-stands "Core evidence")
+says what an instance has today and what is missing. An order is on the path
+when it moves that outcome or removes a stop that an instance, the operator
+or every order meets. The
+[critical-path plan of 2026-09-08](../planning/critical-path-2026-09-08.md)
 is the record of the path before it.
 
 <!-- dotln-goal-rules:start -->
@@ -2100,13 +2102,19 @@ Preconditions and inputs:
    Successful `plan publish`, the cutoff or `npm run plan -- cancel <slug>`
    ends the grant. A later pass reads its own policy.
    [Planning dispatch decision](../evidence/WO-318/decisions.md#wo-318-d004 "Core evidence").
-2. Start from the product. Read [the focus and where it stands](../planning/sequence.md#focus)
-   and [what the operator is trying to achieve](../planning/operator-intent.md),
-   and say in the pass's answer which row of the focus the pass moves, or
-   that it moves none. The kit's own readings, which follow, show what stops
-   an instance, the operator or every order. They are a check for those
-   stops and not the source of what the platform needs next: a pass that
-   plans from them alone plans the kit's work on itself
+2. Start from the product. Read what this root's owner is after and how far
+   it stands. In core that is
+   [the focus and where it stands](../planning/sequence.md#focus "Core evidence")
+   and [what the operator is trying to achieve](../planning/operator-intent.md "Core evidence").
+   In an instance it is the layout of the initiative the pass serves
+   ([Plan an initiative in waves](../KIT.md#plan-an-initiative-in-waves)) or,
+   where there is none, the owner's dispatch. Say in the pass's answer what
+   of it the pass moves, or that it moves nothing.
+
+   The kit's own readings, which follow, show what stops an instance, the
+   operator or every order. They are a check for those stops and not the
+   source of what the product needs next: a pass that plans from them alone
+   plans the kit's work on itself
    ([the pass of 2026-12-21](../planning/passes/the-line-serves-the-focus-2026-12-21.md#readings "Core evidence")).
 
    Read `npm run plan -- failures`; route each failed report's cause in the pass.
@@ -2150,11 +2158,12 @@ Preconditions and inputs:
    Unresolved items remain queued across passes even when this pass does not
    choose them. The feed is navigation, not authority to activate an order.
 3. Weigh before filing, as the operator's partner. Choosing what not to
-   build is the planner's work ([the core bet](00-vision.md#the-core-bet)),
+   build is the planner's work ([the core bet](00-vision.md#the-core-bet "Core evidence")),
    and an order that meets the letter of a request without its goal is
-   worth nothing ([Quality](05-pattern-library.md)). For each candidate, say
+   worth nothing ([Quality](05-pattern-library.md "Core evidence")). For each candidate, say
    what its owner gets that he lacks today or whose stop it removes (in
-   core, the row of [the focus](../planning/sequence.md#where-the-focus-stands)
+   core, the row of
+   [the focus](../planning/sequence.md#where-the-focus-stands "Core evidence")
    it moves), the least that would get that, and what the lenses of
    [§Goal-aligned decisions](#goal-aligned-decisions) show. The operator's
    own request is weighed the same way: where the pass disagrees with it,

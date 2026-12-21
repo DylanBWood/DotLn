@@ -12,23 +12,23 @@
 - [ ] [WO-350] — An export rewrites every link to a file it does not carry · **queued**
 - [ ] [WO-351] — A starter's tag and release carry the upgrade note of the release they refresh to · **queued**
 - [ ] [WO-356] — The phase reports and the decisions are rendered from their records · **queued**
-- [ ] [WO-315] — The form for an order with parts leaves the kit · **queued**
-- [ ] [WO-288] — Core's own tooling lands as one order · **queued**
-- [ ] [WO-358] — A completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill · **queued**
-- [ ] [WO-307] — A read of gate evidence starts nothing · **queued**
-- [ ] [WO-347] — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived · **queued**
-- [ ] [WO-352] — The failures reading prints its page when its summary outgrows it · **queued**
-- [ ] [WO-317] — An instance sets the time limits that a hook, a worker launch and a drive apply · **queued**
-- [ ] [WO-295] — The refuter judges whether each criterion can be settled, and a planning pass repairs what it holds · **queued**
-- [ ] [WO-083] — The real run from the operator's instance · **queued**
-- [ ] [WO-207] — An instance's kit updates: rollback, extension point and build channel · **queued**
-- [ ] [WO-193] — An instance's capability requests to core · **queued**
-- [ ] [WO-183] — Intent declaration and the stranger test · **queued**
-- [ ] [WO-088] — Planning documents as checked contracts · **queued**
-- [ ] [WO-091] — The full 5S set on the Repo Gardener · **queued**
-- [ ] [WO-096] — Feedback rule migration · **queued**
-- [ ] [WO-244] — Paired planning passes and the synthesis pass · **queued**
-- [ ] [WO-014] — Approval-burden baseline · **queued**
+- [ ] [WO-315] — On a trigger: the form for an order with parts leaves the kit · **queued**
+- [ ] [WO-288] — Held: core's own tooling lands as one order · **queued**
+- [ ] [WO-358] — Parked: a completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill · **queued**
+- [ ] [WO-307] — Parked: a read of gate evidence starts nothing · **queued**
+- [ ] [WO-347] — Parked: the owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived · **queued**
+- [ ] [WO-352] — Parked: the failures reading prints its page when its summary outgrows it · **queued**
+- [ ] [WO-317] — Parked: an instance sets the time limits that a hook, a worker launch and a drive apply · **queued**
+- [ ] [WO-295] — Parked: the refuter judges whether each criterion can be settled, and a planning pass repairs what it holds · **queued**
+- [ ] [WO-083] — Parked: the real run from the operator's instance · **queued**
+- [ ] [WO-207] — Parked: an instance's kit updates: rollback, extension point and build channel · **queued**
+- [ ] [WO-193] — Parked: an instance's capability requests to core · **queued**
+- [ ] [WO-183] — Parked: intent declaration and the stranger test · **queued**
+- [ ] [WO-088] — Parked: planning documents as checked contracts · **queued**
+- [ ] [WO-091] — Parked: the full 5S set on the Repo Gardener · **queued**
+- [ ] [WO-096] — Parked: feedback rule migration · **queued**
+- [ ] [WO-244] — Parked: paired planning passes and the synthesis pass · **queued**
+- [ ] [WO-014] — Parked: approval-burden baseline · **queued**
 
 Order and short labels come from [the proposed sequence](../planning/sequence.md); rows sharing a `pair N` mark are a lane pair, two parallel worktrees, and unmarked rows run one at a time.
 Checks mean passing final review. Settled orders (closed, withdrawn, superseded and historical), this index's sources and limits and its release-tag record are on [the history page](HISTORY.md).

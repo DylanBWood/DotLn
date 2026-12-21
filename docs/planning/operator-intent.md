@@ -27,9 +27,10 @@ operator's messages of 2026-12-15, on work that shows which model did it,
 were read into it that day (ignored captures SHA-256
 `ccd117c875809982887e0c4bd0d8a89480aecd4abe54c20ed9df94bfc491ba4c` and
 `0e8e53f8c678a07ca89420db31a8932cc8d09a656331322b3c0c40d55442b7a7`;
-[that pass](passes/every-document-says-what-it-holds-2026-12-15.md)). His
-messages of 2026-12-21, on an order whose promise its own evidence did not
-support and on a line full of the kit's own workings, were read into it
+[that pass](passes/every-document-says-what-it-holds-2026-12-15.md)).
+
+His messages of 2026-12-21, on an order whose promise its own evidence did
+not support and on a line full of the kit's own workings, were read into it
 that day, with his later word that a planning pass on Codex is still
 wanted, a page of a book he sent on work done without care, and his
 questions on whether a role cares for its result (ignored captures SHA-256
@@ -84,9 +85,8 @@ Claude, and it has to stay something he enjoys using in six months.
   He called orders that add or remove comments in test files useless work
   and objected to their standing first in the line. The planner reads from
   this that one hand in comments is a convention the writer follows, and
-  not a check or a rewrite. He still wants to run a planning pass on
-  Codex, and wants the fixes for where a Codex session fell short as a
-  planner (2026-12-21).
+  not a check or a rewrite. He still wants planning passes on Codex, with
+  fixes for where a Codex planner fell short (2026-12-21).
 - **A system that corrects itself.** A failure leaves something behind
   that prevents its class, and the repository gets easier to work in over
   time.
@@ -186,19 +186,17 @@ Claude, and it has to stay something he enjoys using in six months.
   it disagrees, and then acts without being asked twice.
 - **Care for the work.** He asks why a session botches a job, and answered
   with a page of _Zen and the Art of Motorcycle Maintenance_: the work was
-  done in a hurry by people who stood outside it and had no stake in how
-  it came out. He wants a session that identifies with the job, thinks
-  about what it is doing and answers for whether the platform got better.
-  The vision's [core bet](../product/00-vision.md#the-core-bet) rests on
-  the same book: the work is choosing what is useless and leaving it out,
-  and meeting the letter of a request without its goal is worth nothing.
-  He asked whether the kit's roles care for the result or work to pass
-  its checks, and where care comes from, and he calls a sentence that
-  tells a role to care the naive answer. He asks for the shape in RxJS.
-  When a session then drew one, he had to ask whether it was correct, how
-  it was validated, what it costs, what argues for and against it, what it
-  sets going and what would be done with it. A proposal reaches him with
-  those answers, and he does not ask for them (2026-12-21).
+  hurried by people who stood outside it, with no stake in how it came out.
+  He wants a session that identifies with the job and answers for whether
+  the platform got better. The vision's
+  [core bet](../product/00-vision.md#the-core-bet) rests on the same book:
+  the work is choosing what is useless and leaving it out. He asks whether
+  a role cares for its result or works to pass its checks, and calls a
+  sentence that tells it to care the naive answer (2026-12-21).
+- **A proposal arrives whole.** What a session proposes reaches him already
+  run, with its validation, its cost, the case for and against it, what it
+  sets going and what becomes of it. He does not ask for those. RxJS shows
+  him a shape better than prose does (2026-12-21).
 - **Antifragility.** His absence and small disruptions should leave the
   system better. Chaos belongs in sandboxes.
 - **Naive interventionism and doing nothing.** He asks whether an

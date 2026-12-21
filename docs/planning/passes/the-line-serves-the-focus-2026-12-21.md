@@ -25,7 +25,7 @@
   4 of 4 workers declined the rewrite on either text.
 - He asked whether the RxJS was correct. It had not been run. Run, its
   feedback loop failed and 4 claims about the kit were wrong. The corrected
-  drawing passes 8 checks, and nothing will run it.
+  drawing passes 9 checks, and nothing will run it.
 - The shape was weighed after he asked. A judgment line in each report is
   declined on a test: 2 blind readers would have stopped the rewrite and
   not the check, and doubted 5 and 4 of 6 orders.
@@ -75,6 +75,7 @@ pasted is kept whole in the ignored planning lane, SHA-256
 | --- | --- | --- | --- |
 | Hours from activation to the passing final review | The first and last event of `docs/control/orders/WO-NNN.jsonl` | WO-344: 92.0, with 6 verifications and 5 repairs. WO-353: 15.2, with 1. WO-354: 34.2, with 3 and 2 repairs | Subtract the two `recordedAt` values |
 | A complete gate | `npm run plan -- conditions`, the thirty-day median | 3,823.776 s, which is 1 h 4 min, against a threshold of 360 s | Run the command |
+| Complete gate runs for each order | The gate record at the main checkout, whose first row is of 2026-11-29, and the orders with a final review since | 79 runs, 65 h 8 min in all, for 21 orders: 3.8 each. The guide asks for 1, at final review | Count the rows of `readGateChecks` whose selection is `plain` or `review` |
 | What returned WO-354 | Its [first](../../verifications/WO-354/VER-001.json) and [second](../../verifications/WO-354/VER-002.json) verification | 5 blocking findings. 2 rest on an instance that moved a folder of the kit, 2 on a text that a publish refuses, and 1 on a record judged again after a later change | Read `findings` in each record |
 | The operator's messages to working sessions | `npm run plan -- failures --export`, since 2026-12-18 | 61: 38 in WO-354, 4 in WO-344, 4 in WO-353 and 15 in planning sessions | Read `interventions` |
 
@@ -94,9 +95,10 @@ far the page alone carries one is unknown.
 
 | What was asked | What the lens shows | What the pass does |
 | --- | --- | --- |
-| Fix the planner | Naive interventionism and shifting the burden: a check on planners would be the same answer once more | It replaces 1 sentence and adds 3 steps to product 07. It adds no command, check, stop or order |
-| Fixes for a planning pass on Codex | Rule beating: a form can be filled thinly. Seeking the wrong goal: an anchor shows where a claim comes from and not whether the order is worth filing | WO-357 returns to the line, with its own trial as the test. The pass does not claim that a form makes a pass good |
+| Fix the planner | Naive interventionism and shifting the burden: a check on planners would be the same answer once more | It replaces 1 sentence and adds 3 steps to product 07, and a replay shows no effect of that text. It adds no command, check, stop or order |
+| Fixes for a planning pass on Codex | Rule beating: a form can be filled thinly. Seeking the wrong goal: an anchor shows where a claim comes from and not whether the order is worth filing | WO-357 returns to the line, with the doubt of 2 blind readers beside it: no check refuses an order filed without its record. The pass does not claim that a form makes a pass good |
 | No one can tell which model did the work (2026-12-15) | Seeking the wrong goal: a check that hides a writer measures a proxy for work that serves its reader | The convention stays for what helps a maintainer. The check and the rewrite go |
+| What care looks like, drawn in RxJS | Naive interventionism: the session's first drawing proposed parts that nobody had run or weighed | 2 tests ran. 2 of its 4 parts exist, 1 costs nothing and stays, and the judgment line is declined |
 | Withdraw WO-355 and park the 12 lines behind it, which this session proposed | The session's own proposal, read against each order | 4 of the 12 stay, since they fix what an instance meets, and 2 return on his word about Codex |
 | Orders that take 92 hours, a gate of 1 h 4 min and sessions that stop to ask | Drift to low performance: each has been met by one more mechanism and then accepted | Each is named in _Declined_ with what reopens it. WO-346 and WO-345 lead the line |
 
@@ -178,14 +180,14 @@ Neither was told what became of any order.
 
 | What was counted | Result |
 | --- | --- |
-| Judgments on which the 2 readers chose the same act | 11 of 12 |
+| Orders on which the 2 readers chose the same act | 5 of 6. They differ on WO-354 |
 | Orders a reader doubted or refused | 5 of 6 and 4 of 6 |
 | The order each doubted most, and least | WO-359 and WO-346, for both |
 | Readers that set WO-355 apart from WO-353 | 0 of 2 |
 | Time and tokens | 3 min 39 s and 4 min 35 s, and 204,664 tokens together |
 
-A judgment written at the first read would have stopped the rewrite before
-a line of it was built, and it would not have stopped the check. Both
+A judgment written at the first read would have named the rewrite as one
+not to build, and it would not have named the check. Both
 readers saw that the check's promise rests on a trial not yet run, which is
 what its executor said when asked, and both would have built it, as they
 would WO-353. A reader of such a line would also meet a doubt on most
@@ -214,8 +216,8 @@ it. This is the drawing after it was run.
 | --- | --- |
 | Its first 2 blocks, run with the smallest bodies for the names they left out | Ran as described |
 | Its third block, in which a judgment fed back changes what is chosen next | Failed in both orders of subscription: the rewrite was built either way. A second subscriber after the stream completes starts the work again, and feeding a subject completes it |
-| Its claim that every input becomes an order | Wrong. `main`'s step 3 files on a direction or a condition that occurred, and the pass of 2026-12-15 declined 9 things |
-| Its claim that a build which fails its gates is dropped | Wrong. A build repeats until it passes, and WO-344 took 6 verifications |
+| Its claim that every input becomes an order | Wrong. `main`'s step 3 allows an order only on a direction or a condition that occurred, and the pass of 2026-12-15 declined 9 things |
+| Its claim that a build which fails its gates is dropped | Wrong. A build repeats until it passes or a third failed judgment holds it, and WO-344 went on to 6 verifications as its owner raised that ceiling 3 times |
 | Its claim that the purpose does not reach the worker | Wrong. An order's form has an objective, and WO-355 states one |
 | Its claim that nothing holds what was learned | Wrong. Each pass reads and rewrites the intent page and the sequence. What reaches them from use is the stops an instance's owner pastes |
 
@@ -235,14 +237,16 @@ export type PhaseEvent = ({ kind: 'judgment' } & Judgment) | ({ kind: 'result' }
 export const select = (rule: (candidate: Candidate) => Decision) => (candidate$: Observable<Candidate>) =>
   candidate$.pipe(map((candidate): Weighed => ({ candidate, decision: rule(candidate) })));
 
-// The rule on main: a direction of the operator or a condition that occurred files.
+// What the pass of 2026-12-15 did. The rule on main allowed an order only on a direction of the
+// operator or a condition that occurred, and that pass filed each candidate the rule allowed.
 export const bySource = (candidate: Candidate): Decision => (candidate.from === 'reading' ? 'decline' : 'file');
 
 // The rule the replay's reply form asked for: who meets it, and what it removes.
 export const byWorth = (candidate: Candidate): Decision =>
   candidate.meets && candidate.removes ? 'file' : candidate.meets ? 'defer' : 'decline';
 
-// A build repeats until its gates pass. The loop reads criteria and never the objective.
+// A build repeats until its gates pass. In the kit a third failed judgment holds it, and it goes
+// on only as its owner lets it. The loop reads criteria and never the objective.
 export const build = (order: Order): Observable<Result> =>
   of<Result>({ order: order.id, round: 1, pass: order.roundsToPass <= 1 }).pipe(
     expand((result) =>
@@ -259,7 +263,8 @@ export const judgmentOf = (order: Order, judge: (order: Order) => Judgment): Obs
 export const reminded = <T>(source$: Observable<T>, remind: (text: string) => void): Observable<T> =>
   source$.pipe(tap(() => remind('care for your work')));
 
-// The missing wire: the judgment is the phase's first value, and the stop the operator already has can end it there.
+// The wire that was tested and declined: the judgment is the phase's first value. A stop given
+// while it is delivered ends the phase there; a stop that comes later finds the build under way.
 export const phase = (
   order: Order,
   judge: (order: Order) => Judgment,
@@ -274,16 +279,17 @@ export const phase = (
 
 | Check | What it ties the drawing to |
 | --- | --- |
-| The rule on `main` files all 7 | The pass of 2026-12-15 filed WO-353 to WO-359, and each order names his dispatch or message as its nomination |
+| The choice of 2026-12-15 files all 7 | That pass filed WO-353 to WO-359. Each names his dispatch or message as its nomination, which the rule on `main` allowed and did not require |
 | The rule the replay asked for files 4, defers 2 and declines the rewrite | What 3 or 4 of the 4 replay workers did with each candidate |
 | That rule files the check once its 2 fields hold the words the pass of 2026-12-15 wrote | It reads whether the fields are filled and not whether they are true |
-| A build ends when its gates pass, and the judgment is never computed | WO-353, WO-354 and WO-344 took 1, 3 and 6 verifications, and none of WO-355's 16 decisions doubts the order |
+| A build ends when its gates pass, and the judgment is never computed | WO-353, WO-354 and WO-344 took 1, 3 and 6 verifications, the last on its owner's word, and none of WO-355's 16 decisions doubts the order |
 | A reminder to care changes no value | The replay found no effect of the changed text |
 | The judgment arrives before the build starts, and the work goes on | A judgment is a statement and adds no stop |
-| A stop on the judgment ends the phase before a line is built | The stop is one the operator already has |
+| A stop given as the judgment is delivered ends the phase before a line is built | The stop is one the operator already has |
+| A stop that comes later finds the build already run | His stop reaches a session through the host, after the judgment is written |
 | Every value completes | The checks see every value |
 
-All 8 pass on RxJS 7.8.2 and Node 26.9.0, and the module type-checks under
+All 9 pass on RxJS 7.8.2 and Node 26.9.0, and the module type-checks under
 `tsc` 7.0.2 with `--strict`. The 2 selection checks take the replay
 workers' own answers as their input. They show that the drawing agrees with
 the 2 records, and not that it predicts a third. To run it again, copy
@@ -305,7 +311,7 @@ standing page takes it.
 | --- | --- | --- | --- | --- | --- |
 | Each candidate carries who it is for, what they get or what it removes, and a decision | A pass writes a row for each order it files and for each thing it declines | Nothing more: 2 columns in the line's table, which this pass wrote | 4 of 4 replay workers declined the rewrite, and 3 of 4 deferred the check | It reads whether the columns are filled. 1 of 4 workers filled them and filed the check, and the pass of 2026-12-15 filled its own with a phrase | Each later pass fills 2 cells for an order it adds. A stop is easier to name than something new, so the columns take either |
 | The objective reaches the worker | It does: an order's form has it | Nothing | It is there | Nothing | Nothing |
-| A role's judgment of its order, written first, with a reader | No form asks for it. An executor may record a criterion unmet in 5 classes, and none is a criterion that passes without the objective | A part added to 3 report forms on the operator's word, and 1 order. The last 3 orders took 15 h 12 min, 34 h 12 min and 92 h from activation to a passing final review | It would have stopped the rewrite at its first read, and the judgment costs nothing to make | It would not have stopped the check, and its reader meets a doubt on 4 or 5 of 6 orders. On 2026-12-15 a part of the pass and 21 known issues of the refuter stated doubts, and all 7 orders were filed | A part on every report of both hosts in both instances. A line that a role is read by is written to be read: the comment convention drew a check, and the check drew a rewrite |
+| A role's judgment of its order, written first, with a reader | No form asks for it. An executor may record a criterion unmet in 5 classes, and none is a criterion that passes without the objective | A part added to 3 report forms on the operator's word, and 1 order. The last 3 orders took 15 h 12 min, 34 h 12 min and 92 h from activation to a passing final review | It would have named the rewrite at its first read, and the judgment costs nothing to make. A stop then reaches a build already under way | It would not have stopped the check, and its reader meets a doubt on 4 or 5 of 6 orders. On 2026-12-15 a part of the pass and 21 known issues of the refuter stated doubts, and all 7 orders were filed | A part on every report of both hosts in both instances. A line that a role is read by is written to be read: the comment convention drew a check, and the check drew a rewrite |
 | What is met in use reaches the next choice | For stops alone, as the entries an instance's owner pastes. Core cannot read the work instance | A question in each instance's block, which this pass wrote | It is the one route there is | Each answer costs the operator a paste, and he is the constraint | Nothing new |
 | RxJS as the kit's own machinery | Not in the kit | A dependency in every instance, and a process that outlives a session | The notation fits the logs the kit keeps | A command that reads a log at a known moment does the same with no process | Every instance takes the dependency, and both hosts must run it |
 
@@ -339,8 +345,31 @@ gave its judgment after he asked.
 | --- | --- | --- |
 | `npm run plan -- failures` | The page command refused, since one item is larger than its page. `--export` wrote 16 rows since 2026-12-18: 2 failed verifications, 3 repairs, 2 sets of review findings, 4 corrections, 3 off-ramps and 2 amendments | Nothing is filed. The 3 orders they belong to are closed, and 2 of the off-ramps are this pass's withdrawals |
 | `npm run plan -- conditions` | 2 hold: a complete gate's median, and 4 release tags absent from the generated table. 7 could not be measured | WO-346 leads the line. The index, run here, regenerated the table |
-| `npm run plan -- followups` | 443 pending of 2,057. 2 name a withdrawn order | Both are disposed again. The other 441 were not read |
+| `npm run plan -- followups` | 443 pending of 2,057. 2 name a withdrawn order, and the condition of 1 occurred | The 3 are disposed again. The other 440 were not read |
 | `npm run plan -- documents` | 391 standing documents, 357 that no observed session read in 5 releases, and no red tag | Nothing |
+
+### What the criteria review found
+
+One reviewer on Codex (`gpt-6.2-sol` at `max`) read this pass's first
+commit against `main` with the 4 captures, for 15 min and 3,693,795
+tokens. It returned 10 findings, 3 of them blocking, and said of each of 13
+items of the operator's messages whether the pass acted on it: 9 acted on
+and 4 reviewed. Each finding was checked here before any text changed. The
+session edited 4 cells of this document while the review ran, and the review
+judged the commit.
+
+| Finding | What the pass checked | What changed |
+| --- | --- | --- |
+| 1, blocking. The guide's edit broke an export test on a link to a moved record | The test failed here before the repair and passes after it | The guide keeps the old link, as on `main` |
+| 2, blocking. A new starter cannot follow the reads the guide now asks of a planner | `scripts/launchpad.mjs:931` rewrites a link only where it is marked, and a starter's sequence is seeded with one order | 7 links are marked as core's. An instance reads its initiative's layout or its owner's dispatch. A fixture that follows links is WO-350's work |
+| 3, blocking. The generated index listed 25 orders alike, and the 8 of the line could not be told | The index printed 25 rows as queued | Each of the 17 entries outside the line opens with its standing. The index still ends each row with its own word, queued |
+| 4. A stop that comes after the judgment finds the build under way | A ninth check shows it | The drawing's claim is narrowed, and its weighing says so |
+| 5. `bySource` is the choice of 2026-12-15 and not the rule on `main` | Both replay workers on `main`'s text deferred the check and declined the rewrite | Relabelled |
+| 6. A build does not repeat on every failure | WO-344's log has 3 acceptances of a higher ceiling on failed judgments, at 4, 5 and 6 | The drawing and 2 rows say that a third failed judgment holds a build |
+| 7. The condition that reopens the declined judgment line was already met | Both readers did set the withdrawn rewrite apart from a released order | It now names an order whose check cannot show its promise, here, in the map and in the register |
+| 8. Not every phase runs a complete gate | The guide has one at final review, and the gate record has 3.8 for each order | 2 rows count complete runs, and the count is a reading above |
+| 9. The readers agreed on 5 of 6 orders, and 11 of 12 was no count of agreement | The table's 6 rows | Corrected |
+| 10. The ledger had the dispatch 40 ms late | The capture has `16:01:48.955Z` | Corrected |
 
 ## Earlier fixes
 
@@ -363,7 +392,7 @@ gave its judgment after he asked.
 | --- | --- | --- |
 | WO-355 | Withdrawn as abandoned. Its file, its worktree and its checkpoints stay | Its check judges the form of a comment and cannot show what the order promises |
 | WO-359 | Withdrawn as abandoned | It would rewrite comments in code that no branch changes |
-| WO-346 | First, from ninth | Every order pays a complete gate of 1 h 4 min at each phase, and it takes about ten minutes off each |
+| WO-346 | First, from ninth | 21 orders made 79 complete gate runs since 2026-11-29, 65 h 8 min in all, and it takes about ten minutes off each run |
 | WO-345 | Second, from eighth | A dispatch stopped for time it spent waiting cost the operator 2 interventions in 5 days |
 | WO-357 | Third, from sixth | His word of 2026-12-21. It gives a planner the form and looks up each anchor. 2 blind readers doubt that a planner will use its record |
 | WO-349 | Fourth | An instance's reviewer meets a publication refused over a gate run that its briefing did not list |
@@ -482,11 +511,11 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 | A change to what the refuter is given as the critical path | `scripts/lib/plan-subject.mjs:1130` reads the plan of 2026-09-08, and a planning pass writes documents alone | A receipt after this merge judges an order of the line against a gate of that plan |
 | A wider cut of the gate's time | A complete gate's thirty-day median is 1 h 4 min, and WO-346 takes about ten minutes of it | WO-346 is released, and the pass after it reads the median again |
 | The removal of the settings that move a folder of the kit | 2 of the 5 findings that returned WO-354 rest on an instance that moved one, and a third such finding is a follow-up. Whether an instance has is unknown | Both instances answer the question in their blocks |
-| A first line in each phase's report for the role's own judgment of its order | 2 blind readers of 6 orders would have stopped the rewrite and not the check, and doubted 5 and 4 of the 6. A form also grows on the operator's word | A probe in which that judgment sets a withdrawn order apart from a released one |
-| A sentence in the role texts that tells a role to care | The operator calls it the naive approach. In the sketch it is a `tap`: it changes no value | Never as prose alone |
+| A first line in each phase's report for the role's own judgment of its order | 2 blind readers of 6 orders would have stopped the rewrite and not the check, and doubted 5 and 4 of the 6. A form also grows on the operator's word | A probe in which that judgment sets apart an order whose check cannot show its promise, as WO-355's could not |
+| A sentence in the role texts that tells a role to care | The operator calls it the naive approach. In the drawing it is a `tap`, and a replay found no effect of the planner's changed text | Never as prose alone |
 | New placement lines in WO-356 and WO-357 | The sequence places an order. Their text is unchanged, so no judgment of either is reopened | A session or a check reads the line as a dependency |
 | A meaning for the `Track` field | 20 of the 28 orders numbered 300 and up are labelled `delivery`. The line's table now says who meets each order | A pass again cannot tell product from machinery in the line |
-| The other 441 pending rows of the register | The pass read the 2 that name a withdrawn order. A pass now reads the register as a check for stops | A row's condition names an order of the line or a row of the focus |
+| The other 440 pending rows of the register | The pass read 3: the 2 that name a withdrawn order and 1 whose condition occurred. A pass now reads the register as a check for stops | A row's condition names an order of the line or a row of the focus |
 
 ## Red tags
 
@@ -518,7 +547,7 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
     "captureDigest": "sha256:02937818d0851438d69773c50853ada94f148ca1bbcf50cb06f0ccb3fcfdf163"
   },
   {
-    "rule": "A pass starts from the product. It reads the focus, where the focus stands and what the operator is trying to achieve, and says in its answer which row of the focus it moves, or that it moves none. The kit's own readings show what stops an instance, the operator or every order. They are a check for those stops and not the source of what the platform needs next.",
+    "rule": "A pass starts from the product. It reads what this root's owner is after and how far it stands: in core, the focus, where the focus stands and what the operator is trying to achieve; in an instance, the layout of the initiative the pass serves or, where there is none, the owner's dispatch. It says in its answer what of it the pass moves, or that it moves nothing. The kit's own readings show what stops an instance, the operator or every order. They are a check for those stops and not the source of what the product needs next.",
     "document": "docs/product/07-execution-guide.md",
     "section": "Operator-opened planning pass",
     "message": {
@@ -548,7 +577,7 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
     "captureDigest": "sha256:e9673524464390128c3b6c550a41c9c4e45b1db238a50df025135c2637a72e01"
   },
   {
-    "rule": "The current outcome is the sequence's focus. Where the focus stands says what an instance has today and what is missing, and an order is on the path when it moves one of those rows or removes a stop that an instance, the operator or every order meets.",
+    "rule": "The current outcome is the one this root's owner has recorded. In core it is the sequence's focus, and where the focus stands says what an instance has today and what is missing. An order is on the path when it moves that outcome or removes a stop that an instance, the operator or every order meets.",
     "document": "docs/product/07-execution-guide.md",
     "section": "Goal-aligned decisions",
     "message": {
@@ -586,6 +615,16 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
       "recordedAt": "2026-12-21T16:13:40.703Z"
     },
     "captureDigest": "sha256:02937818d0851438d69773c50853ada94f148ca1bbcf50cb06f0ccb3fcfdf163"
+  },
+  {
+    "rule": "An entry of the marked list that is outside the line opens with its standing, so the generated index shows which orders are next.",
+    "document": "docs/planning/sequence.md",
+    "section": "Rules in force",
+    "message": {
+      "sessionKey": "78550e40ef7f9d31c113de12edd829735b61c3182bbcb343f017add487758d12",
+      "recordedAt": "2026-12-21T16:02:13.475Z"
+    },
+    "captureDigest": "sha256:1c661dc76abe932df965af15d62e019634388bb8519bd2182f2baecdeee3a5a6"
   }
 ]
 ```
@@ -599,7 +638,7 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 | 1. Each message of the operator's is answered | Done, late: 2 turns ended on a question, and he asked 4 questions before the drawing was weighed |
 | 2. Each claim about the code has its line or output | Done: `plan-subject.mjs:1130`, and each count in _Readings_ names its command or record |
 | 3. Each earlier fix has a verdict | Done, in _Earlier fixes_ |
-| 4. Each failure, condition, follow-up and instance entry has a disposition | Done for 16 failure rows, 2 conditions, 2 register rows and the entries of the parked orders. 441 rows are unread |
+| 4. Each failure, condition, follow-up and instance entry has a disposition | Done for 16 failure rows, 2 conditions, 3 register rows and the parked orders' entries. 440 rows are unread |
 | 5. Each control that can run ran | None to run: the pass files no criterion |
 | 6. The criteria review and the refutation | Pending |
 | 7. Each request and each order is weighed, and the pass says where it disagrees | Done for the orders, in _Where the pass disagrees_. Late for its own drawing, after he asked |

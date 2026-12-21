@@ -69451,6 +69451,13 @@
           "title": "A first line in each phase's report for the role's own judgment of its order.",
           "summary": "6. **A first line in each phase's report for the role's own judgment of its order.** Declined: 2 blind readers of 6 filed orders would have stopped the comment rewrite and not the code check, and they doubted 5 and 4 of the 6, so its reader would sort a doubt on most orders. Reopen: a probe in which that judgment sets a withdrawn order apart from a released one.",
           "missing": false
+        },
+        {
+          "hash": "70824d64990ca4eaf30821d6f3827fc0a832b39e3bc578317aeebcd4905d498d",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A first line in each phase's report for the role's own judgment of its order.",
+          "summary": "6. **A first line in each phase's report for the role's own judgment of its order.** Declined: 2 blind readers of 6 filed orders would have stopped the comment rewrite and not the code check, and they doubted 5 and 4 of the 6, so its reader would sort a doubt on most orders. Reopen: a probe in which that judgment sets apart an order whose check cannot show its promise, as WO-355's could not, from a sound one.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -69469,6 +69476,14 @@
           "reopenWhen": "A probe in which that judgment sets a withdrawn order apart from a released one.",
           "targets": [],
           "at": "2026-12-21T17:32:07.363Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "declined",
+          "reason": "2 blind readers of 6 filed orders would have stopped the comment rewrite and not the code check, and they doubted 5 and 4 of the 6, so its reader would sort a doubt on most orders. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A probe in which that judgment sets apart an order whose check cannot show its promise, as WO-355's could not, from a sound one.",
+          "targets": [],
+          "at": "2026-12-21T18:08:13.525Z"
         }
       ]
     },

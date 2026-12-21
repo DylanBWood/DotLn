@@ -43,7 +43,7 @@ the index and `index --check` enforces this rule in `npm run test:docs`.
 ## 2026-12-21 — Planning pass: the line serves the focus (no order filed; WO-355 and WO-359 withdrawn, five orders parked; a pass starts from the product and weighs before it files); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-12-21, which the prompt hook
-journaled at 2026-12-21T16:01:48.995Z, and 22 messages and one image that
+journaled at 2026-12-21T16:01:48.955Z, and 22 messages and one image that
 followed it the same day. The host was Claude Code 2.1.353, and the operator
 had selected Fable 5.2 at `max`. The messages are captured in ignored
 intake (SHA-256
