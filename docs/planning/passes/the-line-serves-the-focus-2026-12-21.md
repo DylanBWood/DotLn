@@ -29,15 +29,16 @@
 
 ## Readings
 
-The operator's words are in 7 ignored captures of 55 messages and 2 images,
+The operator's words are in 8 ignored captures of 59 messages and 2 images,
 SHA-256
 `dffe953f5f8a69281d06a4d4d7f183c4ddcd5ca406f11a9ebe1c54e27990882a`,
 `c87c9b96546bc016f5fc224af0a468bec293b532b267bb742eb3764914f36d7a`,
 `57ca543dc2c12a71cc067cc3e1a07916bbefa22785e5ab5cdff017b917d56460`,
 `49cf982df33617443ff59cd4817408ada08aba5bfef5fec468a2ccc16fe6abe9`,
 `c01a634f44450a310c52ce34a45c6594119137626e7e3d964be1957d745d1317`,
-`8e1a798d2d82f13bbe2a44118572236fa110fe0d5fcdf6571dc963a146410767` and
-`dece4da3335cec4b191b6ce25d4d037d9b7276d36d6597c848ac6cdc63cf56e3`.
+`8e1a798d2d82f13bbe2a44118572236fa110fe0d5fcdf6571dc963a146410767`,
+`dece4da3335cec4b191b6ce25d4d037d9b7276d36d6597c848ac6cdc63cf56e3` and
+`be83b14aea9fcc290f4a4b11d155b4026913b2dc4a6f8351b70f888b21eead5f`.
 What others wrote and the operator pasted is kept whole in the ignored
 planning lane.
 
@@ -50,6 +51,8 @@ planning lane.
 | Orders filed since 2026-11-16 that name the work instance | The 44 order files | 10, most of them for a stop it had reported. This pass had told the operator that none names the focus | Search each file for the words |
 | Releases since v1.9.2 that concern the kit's own operation | [The history page](../../work-orders/HISTORY.md), by the outside analysis | All 12, to v1.18.0 | Read each release's order |
 | The size at which a planning session's context is cut to a summary | The host's records of 41 cuts, in the 25 sessions of this repository that changed last | 966,553 to 973,234 tokens in the first 4, and 364,465 to 383,715 in the 37 since 2026-12-03. This pass was cut 7 times | Read each `compact_boundary` row |
+
+| Judgments of a plan made by the critical-path plan of 2026-09-08 after the focus of 2026-11-09 had replaced it | The receipts dated after that day | 16, from 067 to 082. The refuter's code has named that file since 2026-09-15, and no pass changed it | `git log -S` on the file's name in `scripts/lib/plan-subject.mjs`, and the receipts by date |
 
 The stored design stopped being where orders come from in October. What took
 its place is the last complaint, the kit's own findings and what the
@@ -92,7 +95,7 @@ Each finding was checked against its source before anything changed.
 | The drain of the queue postponed the change of subject | [The roadmap](../../product/06-roadmap.md#v200--teammate-ready), on a direction of 2026-09-30, and the rule of 2026-09-27 in product 07 | Both sentences are gone |
 | The forms reward a complete account | Product 15's rules 5 and 6, its planner's duties, its blocks and its inventory of declines | Each is cut |
 | The role text asks a session to announce a change after every message | `packages/skeleton/src/loadouts/contributor.ts:119` and `:128` | WO-348 takes both sentences |
-| The refuter was given nothing new to judge | Receipt 081 carried 24 verdicts | The text of every order in the line has changed, so the refuter judges each one |
+| The refuter was given nothing new to judge | Receipt 081 carried 24 verdicts | 5 of the 7 orders in the line changed in what they promise, and the refuter judged those 5. WO-348 gives it the focus to judge by |
 | 7 gaps stood with no date | The list of 19:55Z | WO-360 and WO-348 take 2. The claims, the form, the refuter's subject and the sequence are 4 corrections here. The copy screen is declined below |
 
 This pass found one thing more of the same kind. Its first version had
@@ -236,6 +239,14 @@ ones again: 6 held and 4 did not. Each was checked before any text changed.
 The planner found one fault more in WO-360 while the review ran: an order
 that is activated again would have read as withdrawn. It has a case now.
 
+The refuter judged the 5 orders and held none. It said of each that no gate
+of the plan of 2026-09-08 names it, and that the focus is not in what it is
+given. WO-348 takes that. It also takes the refuter's doubt that a refusal
+only the operator can lift would be met again in silence: a session names
+the permission. A second refuter judged all 5 again with that in, and
+held none. The planner had read that gap before the first judgment and left
+it, so the second one is the cost of that choice.
+
 ## Earlier fixes
 
 | Fix | What it changed | Whether it held |
@@ -257,7 +268,7 @@ that is activated again would have read as withdrawn. It has a case now.
 | WO-345 | Second, from 8th. Read again at `ba2a2e7af` | It ends a stop that cost the operator 2 acts in 5 days |
 | WO-346 | Third, from 9th. It takes the source reader's second start from WO-355 | Each complete run of a later order gets shorter, and the last 21 orders made 3.8 each |
 | WO-349 | Fourth | An instance's reviewer was refused at publication in 3 shapes of order |
-| WO-348 | Fifth. It takes 7 more sentences | Every session reads them, and none stops an order |
+| WO-348 | Fifth. It takes 7 more sentences, and the refuter's yardstick | Every session reads them, and none stops an order. An order that serves nothing was let through by that yardstick once |
 | WO-360 | Filed, sixth. It also has the index call a parked order parked | The kit lost an act of the operator's once. A plan now carries such an act, so nothing waits on this |
 | WO-350 | Last, from 15th | Readers of an instance's guides meet dead links, and no order stops on one |
 | WO-357, WO-356 | Parked | A Codex planner on today's page is not thin. No Codex review has run since v1.18.0 |
@@ -278,7 +289,6 @@ displace is the several-users design, and it goes first.
 | A change to the copy screen, whose own condition occurred (WO-259-D006) | It refused 3 lines here. 2 were a session's summaries in a capture, which now holds the operator's words alone. 1 was a list of names in a research run's files | It refuses text that is not the operator's again, or it stops an instance's order |
 | A route of its own for core's answers to an instance | An answer travels in the release that carries it, and WO-351 puts the upgrade note in the starter | An instance is recorded acting on a rule that a release had withdrawn |
 | New rungs for the roadmap | It heads 5 rungs as pending. The focus table shows the state until then | The several-users pass files its work |
-| A change to what the refuter is given as the critical path | `scripts/lib/plan-subject.mjs:1130` reads the plan of 2026-09-08, and a planning pass writes documents alone | A receipt after this merge judges an order of the line against a gate of that plan |
 | The removal of the settings that move a folder of the kit | 2 of the 5 findings that returned WO-354 rest on an instance that moved one. Whether an instance has is unknown | An order is returned on such a finding again |
 
 ## Red tags
@@ -329,4 +339,16 @@ displace is the several-users design, and it goes first.
 
 | Check | Result |
 | --- | --- |
-| The checks of this commit | Recorded here once the refuter has judged the plan |
+| `npm run work-orders -- index --check` and `npm run plan -- check` | Both pass at the last commit. 2 criteria advisories stand on parked orders, WO-244 and WO-317 |
+| The refutations of this version, [receipt 082](../refutations/2026-12-21-planning-4dc6c15eb7d3a83f-082.md) and [083](../refutations/2026-12-21-planning-4dc6c15eb7d3a83f-083.md) | Aligned with findings, and no hold, both times. Each judged the same 5 orders and carried the verdicts on WO-349 and WO-350, with 14 known issues and what reopens each. 9 min 55 s and 175,944 tokens, then 12 min 39 s and 190,982. The second was needed because WO-348 changed after the first |
+| The refutations of the first version, [080](../refutations/2026-12-21-planning-d2685acbf089312b-080.md) and [081](../refutations/2026-12-21-planning-14ce07bae2b638df-081.md) | Aligned with findings, and no hold. 080 judged WO-083 and WO-183, and 081 judged no order. Their known issues wait for the pass that cuts one of those orders again |
+| The criteria reviews on Codex | 10 findings and 12, each answered above. 3,693,795 tokens and 9,378,412 |
+| The suites that read the changed guides | `launchpad-docs`, `launchpad-planning` and `docs-check-fixtures` pass at `bbfb95d73`. A first try had stopped on the formatting of the archived run. `launchpad-docs` passes again after the review's fixes |
+| `npm run test:docs` | 25 of 27 at `bbfb95d73`, where the 2 failures were the receipt this version still lacked. It runs again at the last commit, before the publish |
+| `npm run publication:check` | Passes, with the lock of the software-engineer edition set again after each change to the guide |
+| `npm run meta -- --plan-cost` | A row for each of the 25 orders. The sequence has 23,448 bytes, from 24,716 in the first version and 17,916 on `main` |
+| `node scripts/terms.mjs branch` | 0 lines to refuse and 0 in context, so 0 lines were read |
+| The critics' record | No worker read it for this pass. The operator asked for an outside analysis of the planner, which read this pass's corrections |
+| Workers | 18 of 20: 12 for the first version and the outside analysis, and 6 since: 2 runs of a Codex planner, the trial of 2 people, a review and 2 refuters |
+| The kept folder | `docs/control/local/plan/planning-dispatch-2026-12-21-why-planning-files-orders-its-evidence-does-not-support/` holds the trials, the replay, the order judgment, the drawing, the counting scripts and the analysis: 38 files under `MANIFEST.sha256`, SHA-256 `6e7866158665427ac703c957e7b30887468a75791aa70fa1b3d7d9de175c4f30` |
+| Tokens and time | 195,204,714 tokens in the 3 sessions at 22:37Z, from `node scripts/harness.mjs usage`, scope dispatch. The workers and the Codex runs count apart. 6 h 35 min from the dispatch. The cost in dollars is unknown, since the host gives no counter |

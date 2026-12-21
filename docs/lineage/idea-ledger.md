@@ -43,7 +43,7 @@ the index and `index --check` enforces this rule in `npm run test:docs`.
 ## 2026-12-21 — Planning pass: the line serves the focus (WO-360 filed; WO-355, WO-359 and WO-288 withdrawn, eight orders parked, six amended; no queue has to drain before product work); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-12-21, which the prompt hook
-journaled at 2026-12-21T16:01:48.955Z, with 54 messages and two images that
+journaled at 2026-12-21T16:01:48.955Z, with 58 messages and two images that
 followed it the same day, in three sessions of Claude Code 2.1.353 and
 2.1.354 on Fable 5.2 and Opus 5.6 at `max`. The messages are captured in
 ignored intake (SHA-256
@@ -52,8 +52,9 @@ ignored intake (SHA-256
 `57ca543dc2c12a71cc067cc3e1a07916bbefa22785e5ab5cdff017b917d56460`,
 `49cf982df33617443ff59cd4817408ada08aba5bfef5fec468a2ccc16fe6abe9`,
 `c01a634f44450a310c52ce34a45c6594119137626e7e3d964be1957d745d1317`,
-`8e1a798d2d82f13bbe2a44118572236fa110fe0d5fcdf6571dc963a146410767` and
-`dece4da3335cec4b191b6ce25d4d037d9b7276d36d6597c848ac6cdc63cf56e3`). The
+`8e1a798d2d82f13bbe2a44118572236fa110fe0d5fcdf6571dc963a146410767`,
+`dece4da3335cec4b191b6ce25d4d037d9b7276d36d6597c848ac6cdc63cf56e3` and
+`be83b14aea9fcc290f4a4b11d155b4026913b2dc4a6f8351b70f888b21eead5f`). The
 operator asked why planning files orders that its own evidence does not
 support, why a check on comments stood first, why the orders of two months
 show no progress, whether a role cares for its result, and why a withdrawn
