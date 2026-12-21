@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "subjectSourceHash": "sha256:a2ba73edb0812b471c9154451bd71ea8529a05fe672c8577f1da3cc8e656ba86",
+  "subjectSourceHash": "sha256:82d7eb355745fff89c47f2d5ab06fbae3b6326514c0dc5711bf1177ef31dc88b",
   "acceptances": [
     {
       "date": "2026-10-28",
@@ -251,127 +251,132 @@
       "reason": "WO-342 rewrites the author's rule on the operator's messages under its id question-pathways (answer first, once, then go on) and adds one clause to blocked-turn, on every role; the order's Design fixes both texts. The reviewer root measures 45,990 bytes in each installed skill root (CLAUDE.md 7,943 plus the reviewer skill 38,047), from 45,511 at the order's base, which already stood above its acceptance of 45,385 with no acceptance recorded; WO-342 VER-001 names the three breaches. Under product 07's standing 2026-09-17 route, preserve the reviewed rule and accept the measured bytes plus one 4,096-byte step. The byte-reduction question stays with FUP-293f524fe933d1d1. Reassess when another reviewed rule needs more. Decision: docs/evidence/WO-342/decisions.md#wo-342-d019."
     }
   ],
-  "observedAt": "2026-12-21T19:10:47.502Z",
-  "subjectRevision": "92980536e5897bb1e095384ed1593774141fe4fe",
+  "observedAt": "2026-12-21T22:04:21.862Z",
+  "subjectRevision": "f878dde6905ee4db18dd8be2448fc87fddd77f93",
   "rows": [
     {
-      "workOrder": "WO-346",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "workOrder": "WO-351",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-345",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
-      "workOrder": "WO-357",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "workOrder": "WO-346",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-349",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-348",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
+      "metrics": null
+    },
+    {
+      "workOrder": "WO-360",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-350",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
-      "workOrder": "WO-351",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "workOrder": "WO-357",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-356",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-315",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-358",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-307",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-347",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-352",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-317",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-295",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-083",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-207",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-193",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-183",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-088",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-091",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-096",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-244",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     },
     {
       "workOrder": "WO-014",
-      "observedAt": "2026-12-21T19:10:47.502Z",
+      "observedAt": "2026-12-21T22:04:21.862Z",
       "metrics": null
     }
   ],
@@ -959,7 +964,7 @@
       "reopenCandidate": false,
       "planningCaptures": [
         {
-          "pass": "planning-14ce07bae2b638df",
+          "pass": "planning-4dc6c15eb7d3a83f",
           "date": "2026-12-21",
           "captures": 0
         },
@@ -1486,8 +1491,8 @@
               },
               {
                 "selector": "docs/product/07-execution-guide.md#Verification review and attack",
-                "startLine": 4229,
-                "endLine": 4638,
+                "startLine": 4224,
+                "endLine": 4633,
                 "bytes": 28929
               }
             ],
@@ -1530,8 +1535,8 @@
               },
               {
                 "selector": "docs/product/07-execution-guide.md#Verification review and attack",
-                "startLine": 4229,
-                "endLine": 4638,
+                "startLine": 4224,
+                "endLine": 4633,
                 "bytes": 28929
               }
             ],
@@ -1583,19 +1588,19 @@
             "path": ".claude/skills/dotln-planner/SKILL.md",
             "skillBytes": 28165,
             "bytes": 36108,
-            "fixedReadBytes": 111502,
+            "fixedReadBytes": 109804,
             "fixedReads": [
               {
                 "selector": "docs/product/07-execution-guide.md#Operator-opened planning pass",
-                "startLine": 1950,
-                "endLine": 3167,
-                "bytes": 86889
+                "startLine": 1949,
+                "endLine": 3162,
+                "bytes": 86427
               },
               {
                 "selector": "docs/planning/sequence.md",
                 "startLine": 1,
-                "endLine": 354,
-                "bytes": 24613
+                "endLine": 324,
+                "bytes": 23377
               }
             ],
             "fixedReadCause": null,
@@ -1713,8 +1718,8 @@
               },
               {
                 "selector": "docs/product/07-execution-guide.md#Verification review and attack",
-                "startLine": 4229,
-                "endLine": 4638,
+                "startLine": 4224,
+                "endLine": 4633,
                 "bytes": 28929
               }
             ],
@@ -1757,8 +1762,8 @@
               },
               {
                 "selector": "docs/product/07-execution-guide.md#Verification review and attack",
-                "startLine": 4229,
-                "endLine": 4638,
+                "startLine": 4224,
+                "endLine": 4633,
                 "bytes": 28929
               }
             ],
@@ -1810,19 +1815,19 @@
             "path": ".agents/skills/dotln-planner/SKILL.md",
             "skillBytes": 28165,
             "bytes": 36108,
-            "fixedReadBytes": 111502,
+            "fixedReadBytes": 109804,
             "fixedReads": [
               {
                 "selector": "docs/product/07-execution-guide.md#Operator-opened planning pass",
-                "startLine": 1950,
-                "endLine": 3167,
-                "bytes": 86889
+                "startLine": 1949,
+                "endLine": 3162,
+                "bytes": 86427
               },
               {
                 "selector": "docs/planning/sequence.md",
                 "startLine": 1,
-                "endLine": 354,
-                "bytes": 24613
+                "endLine": 324,
+                "bytes": 23377
               }
             ],
             "fixedReadCause": null,
