@@ -1977,3 +1977,34 @@ A repository viewer following an old relative link can open the archived
   "reopenWhen": "A core commit carries a body without a required trailer, or a reviewer cites product 08 for one."
 }
 ```
+
+## WO-354-D068 — Board the request's meter that stops at the last release prepare
+
+```json
+{
+  "id": "WO-354-D068",
+  "date": "2026-12-21",
+  "dispatch": "resume: final review",
+  "decision": "The request of WO-354 keeps the meter that this review's release prepare saves at 04:51 UTC, and a planning pass decides how a rendered request gets the meter of its review's end.",
+  "because": "release render reads the saved snapshot and the reviewer's steps place release prepare before the record, so the request shows the reviewer's row 0 h 21 min into a review of 0 h 40 min.",
+  "evidence": [
+    "Pull request 324 shows WO-354/reviewer at 0 h 0 min and 264,256 tokens with the cutoff 2026-12-21T04:51:12.218Z; the session's hook observes 34,109,318 tokens at 05:06:17Z.",
+    "scripts/lib/review-publication.mjs lines 350 to 362 render the meter from docs/evidence/WO-354/meta.json unless release prepare or release close passes its live collection.",
+    "That snapshot holds 1 order, so renderMetaTable finds no closed predecessor and writes no comparison sentence; the request of WO-353 on main compares itself with WO-344.",
+    "The reviewer's step 4 prepares the release surfaces and step 6 files the record and renders; scripts/lib/release-preparation.mjs line 132 refuses release prepare once the order is closed.",
+    "On main release prepare alone writes the meter into a hand-written PR.md, so it runs after the body exists: WO-353's cutoff of 15:32 UTC precedes its pass of 15:39 UTC."
+  ],
+  "rejected": [
+    {
+      "option": "Run release prepare again after the pass",
+      "reason": "It refuses a closed order, and the publish has opened the request by then."
+    },
+    {
+      "option": "Edit the meter block by hand",
+      "reason": "The block is generated from the collector's observations, and a typed figure has no source."
+    }
+  ],
+  "followup": "Give a rendered request the meter of its review's end, with the comparison sentence: place release prepare after the record in the reviewer's steps, or refresh the block at the pass.",
+  "reopenWhen": "A published request shows its reviewer's row from before the review's work, or lacks the comparison that product 07 names while its collector holds a closed predecessor."
+}
+```

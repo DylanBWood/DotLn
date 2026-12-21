@@ -69297,6 +69297,21 @@
         }
       ],
       "dispositions": []
+    },
+    {
+      "id": "FUP-5db5748f5be8c015",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d068",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "cb05306eac077d7d49c5befa8e1c525a16e1c0d856f71fdd6dc51638d665b421",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d068--board-the-requests-meter-that-stops-at-the-last-release-prepare",
+          "title": "WO-354-D068: Give a rendered request the meter of its review's end, with the comparison sentence: place release prepare after the record in the reviewer's steps, or refresh the block at the pass.",
+          "summary": "{ \"id\": \"WO-354-D068\", \"date\": \"2026-12-21\", \"dispatch\": \"resume: final review\", \"decision\": \"The request of WO-354 keeps the meter that this review's release prepare saves at 04:51 UTC, and a planning pass decides how a rendered request gets the meter of its review's end.\", \"because\": \"release render reads the saved snapshot and the reviewer's steps place release prepare before the record, so the request shows the reviewer's row 0 h 21 min into a review of 0 h 40 min.\", \"evidence\": [ \"Pull request 324 shows WO-354/reviewer at 0 h 0 min and 264,256 tokens with the cutoff 2026-12-21T04:51:12.218Z; the session's hook observes 34,109,318 tokens at 05:06:17Z.\", \"scripts/lib/review-publication.mj",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }
