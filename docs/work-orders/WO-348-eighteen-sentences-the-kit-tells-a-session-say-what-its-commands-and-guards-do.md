@@ -7,14 +7,15 @@
 **Review ladder:** paired
 **Release classification:** patch. Text changes in the role roots, a
 worker's definition and briefs, two messages, one stop's row and one
-seeded file. No command, check or guard changes what it does. A session
-whose host refuses a command twice leaves that step open, where it handed
-its owner the command before. The classification is assigned at activation
+seeded file. One command changes what it gives: `plan refute` hands its
+worker the root's focus where the sequence has one. A session whose host
+refuses a command twice leaves that step open, where it handed its owner the
+command before. The classification is assigned at activation
 under the standing opt-out default.
 **Judged base:** `ba2a2e7af`.
-**Cost:** Replaces twenty-five sentences where they stand; the estimate is a
+**Cost:** Replaces twenty-six sentences where they stand; the estimate is a
 net addition of fewer than 900 bytes over the fourteen role roots and
-fewer than 40 lines elsewhere. It removes a finding that six of the last
+fewer than 60 lines elsewhere. It removes a finding that six of the last
 seven final reviews recorded (the scratchpad a role's grants name and a
 guard refuses), three review returns refused for a form their brief did
 not state, three records of a decision's dispatch field written without
@@ -43,7 +44,8 @@ the new text did.
 of its commands or guards behaves, the sentence is true of the command or
 guard at this commit, for the eighteen sentences that were found false or
 silent. No role hands the operator a command because a host refused it,
-and a session that still holds to its decision can say so.
+and a session that still holds to its decision can say so. The refuter
+judges an order by the outcome its root's owner has recorded.
 
 **Observed gap (dated 2026-12-13, and read again on 2026-12-21 at `main`
 `ba2a2e7af`, v1.18.0):**
@@ -88,6 +90,16 @@ each message.
 | 24 | the answer sentence of all seven roles (`:119`) | after any message, tell the operator what changes; and a message that asks for an action is a request, so do it |
 | 25 | the sentence on a message that arrives with a tool result (`:128`) | for an observation, a named phrase of thanks is enough |
 
+Row 26 is what the refuter is told to judge by. `plan refute` gives it one
+section of the critical-path plan of 2026-09-08
+(`scripts/lib/plan-subject.mjs:1027-1034` and `:1129-1132`) and nothing of
+the focus, and asks which gate of that plan an order unblocks
+(`packages/skeleton/src/plan-refutation-protocol.ts:754`). On 2026-12-15 it
+answered of WO-355 that no gate names it, and held nothing. On 2026-12-21 it
+answered the same of five orders and said that it could not check them
+against the current outcome
+([receipt 082](../planning/refutations/2026-12-21-planning-4dc6c15eb7d3a83f-082.md)).
+
 **Design (scope discipline):**
 
 - Each row's sentence is replaced where it stands, in its source, and the
@@ -103,16 +115,24 @@ each message.
   next session on the order runs the same command. A close that was refused
   is finished by the next `resume: release close`, whose command re-checks
   what exists and publishes nothing twice. A refused prune waits for the
-  next `plan start`, which prunes. A command the operator asks for is still
-  given whole.
+  next `plan start`, which prunes. The session's last message says which
+  permission the host refused, so that a refusal that only a setting can lift
+  is seen and not met again in silence. A command the operator asks for is
+  still given whole.
 - **An answer says what the evidence supports (rows 24 and 25).** The
   session still answers first and at the host's length. It says what
   changes only where something does, and where the evidence still supports
   what it was doing, it says so and why. A message that asks for an action
   stays a request whatever its grammar: the session weighs it, acts on it
   and says where it would do otherwise. The phrase of thanks goes.
-- No guard and no command changes. Row 1 keeps the grant as it is and
-  says what it admits.
+- **The refuter judges by the outcome in force (row 26).** Where the root's
+  sequence has a section _Where the focus stands_, `plan refute` gives that
+  section in the place of the critical path, and asks of each order which row
+  it moves or whose stop it removes. A root without the section is given what
+  it is given today. A receipt filed before this order keeps the standard it
+  was judged by.
+- No guard changes. Row 1 keeps the grant as it is and says what it
+  admits.
 - **Sessions told the new text.** The verification and the final review
   of this order run on roots it emitted. The final review reports, from
   the order's own records, what those sessions did at rows 4, 7 and 11
@@ -145,7 +165,8 @@ each message.
 
 1. Record the activation-base commit in the first decision. Before any
    source changes, run each criterion's cases at that base and keep the
-   output: every row fails there. If a row holds at the base, record the
+   output: every row fails there but criterion 6's rows 4 and 5, which hold.
+   If another row holds at the base, record the
    output in a decision and in the standing file, end the dispatch
    without a handoff and return the order for amendment.
 2. Change the sentences, a criterion at a time, and emit the roots.
@@ -255,6 +276,7 @@ each message.
    | each generated root | it holds no `give the operator the command` |
    | the release close's generated root for Claude | it holds `the next release close runs the same command` |
    | the planner's generated root for Claude | it holds `the step stays open in your record` |
+   | the reviewer's generated root for Claude | it holds `name the permission the host refused` |
    | each generated root | it holds no `what changes before your next tool call` |
    | each generated root | it holds no `so do it` |
    | each generated root | it holds no `Glad you can see it again` |
@@ -266,10 +288,29 @@ each message.
    root holds a fragment a row requires). The executor's first step runs
    the cases there.
 
-6. Write-backs land in the affected product documents and in
+6. The refuter is given the outcome in force (row 26). Supported input: the
+   subject that `plan refute` builds in a fixture repository whose sequence
+   has a section _Where the focus stands_ with one row, and in one whose
+   sequence has none. Command: `npm test -- --only plan-refutation`, cases of
+   `scripts/test-plan-refutation.mjs`.
+
+   | Given (one input) | Then (one observable) |
+   | --- | --- |
+   | the first subject | its goal review holds the text of that row |
+   | the same subject | its goal review holds no text of the critical-path plan |
+   | the output instructions printed with it | they hold `Which row of the focus does it move` |
+   | the second subject | its goal review equals the base's for the same repository |
+   | `plan check` in a fixture whose receipt was filed under the base's standard | it exits 0 |
+
+   Control: rows 1 to 3 fail at the base (read at `ba2a2e7af` in the lines
+   that row 26 names). Rows 4 and 5 hold there. Row 4 fails under the
+   planted fault that refuses a sequence without the section, and row 5
+   under the one that compares an earlier receipt with the new standard.
+
+7. Write-backs land in the affected product documents and in
    `docs/evidence/WO-348/decisions.md`; the decisions index is refreshed.
 
-7. `npm test`, `npm test -- --review` and `npm run test:docs` are green,
+8. `npm test`, `npm test -- --review` and `npm run test:docs` are green,
    and `git diff --check` is clean.
 
 **Preflight:** `npm test -- --only harness-fixtures`,
@@ -285,7 +326,8 @@ gate.
 **Write-back duty:** `docs/product/07-execution-guide.md`, where it says
 what the reviewer does over a standing defect record (its two passages
 disagree at the base), where it scopes `--keep-going` and where it hands
-the operator a refused close (`:3416-3418`); `docs/KIT.md`, where it states
+the operator a refused close (`:3416-3418`) and what it says the refuter is
+given; `docs/KIT.md`, where it states
 that flag, the host scratchpad and the gate wait. The release's Read before
 upgrading names row 18 for a root that edited its seeded convention.
 

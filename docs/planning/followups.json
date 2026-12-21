@@ -69530,6 +69530,13 @@
           "title": "A change to what the refuter is given as the critical path.",
           "summary": "5. **A change to what the refuter is given as the critical path.** Not filed: `scripts/lib/plan-subject.mjs:1130` reads the plan of 2026-09-08, and a planning pass writes documents alone. Reopen: a receipt after this merge judges an order of the line against a gate of that plan.",
           "missing": false
+        },
+        {
+          "hash": "62cd190495ad9cb05ad155045f74a465a837d83a27ca64ec5cafc6fca1ec5a47",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A change to what the refuter is given as the critical path.",
+          "summary": "5. **A change to what the refuter is given as the critical path.** Taken by WO-348, row 26: `scripts/lib/plan-subject.mjs:1130` reads the plan of 2026-09-08, and receipt 082 says of 5 orders that it cannot check them against the current outcome. Reopen: WO-348 is withdrawn, or closes without this item.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -69540,6 +69547,16 @@
           "reopenWhen": "A receipt after this merge judges an order of the line against a gate of that plan.",
           "targets": [],
           "at": "2026-12-21T17:06:25.739Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "allocated",
+          "reason": "Taken by WO-348 as its row 26: receipt 082 says of 5 orders that it cannot check them against the current outcome. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "WO-348 is withdrawn, or closes without this item.",
+          "targets": [
+            "WO-348"
+          ],
+          "at": "2026-12-21T22:20:22.813Z"
         }
       ]
     },

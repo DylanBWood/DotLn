@@ -73,7 +73,7 @@ release before the next starts
 | WO-345 | The operator | A dispatch stopped at its bound for time it spent waiting, which cost two interventions in five days |
 | WO-346 | Every order of core, at each complete gate run it makes | About ten minutes of that run in which one process runs and nothing beside it, and a run lost to a known fault of the source reader |
 | WO-349 | An instance's reviewer | A publication refused over a gate run that the briefing did not list |
-| WO-348 | The sessions of core and of both instances | Eighteen sentences that say what a command or a guard does not do, and seven that hand the operator a refused command or ask for a change where a judgment is due |
+| WO-348 | The sessions of core and of both instances | Eighteen sentences that say what a command or a guard does not do, and seven that hand the operator a refused command or ask for a change where a judgment is due. The refuter judges by the focus, and no longer by a plan of September |
 | WO-360 | The operator | A withdrawal that the kit loses: WO-288's, made on 2026-12-13, stood in one worktree's log and never reached this list. The worktree of a withdrawn order goes with it, and the index stops calling a parked order queued |
 | WO-350 | A reader in an instance | 475 links in its guides that open nothing, and a convention each write-back follows by hand |
 
