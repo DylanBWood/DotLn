@@ -24,6 +24,15 @@ pointers and continuation command. Untouched items persist across passes.
   (operator direction, 2026-12-21, ignored capture SHA-256
   `dffe953f5f8a69281d06a4d4d7f183c4ddcd5ca406f11a9ebe1c54e27990882a`;
   [the pass](passes/the-line-serves-the-focus-2026-12-21.md#rules-recorded)).
+- **Nothing by hand.** No role leaves the operator a step to do by hand: a
+  command to type, a session to stop, a block to paste or an order to
+  withdraw. What is his alone is his decision. A session carries it out on
+  his recorded word, or a plan carries it to his merge
+  ([how work runs §4](../product/14-how-work-runs.md#4-how-the-queue-runs)).
+  A pass that finds an order no longer continued withdraws it in its plan
+  (operator direction, 2026-12-21, ignored capture SHA-256
+  `c01a634f44450a310c52ce34a45c6594119137626e7e3d964be1957d745d1317`;
+  [the pass](passes/the-line-serves-the-focus-2026-12-21.md#rules-recorded)).
 - **Pairs where they pay.** The line is serial unless the operator says
   two orders run at once. Two entries between blank lines are a lane pair
   (the delivery order first, a machinery or evidence order second,
@@ -221,32 +230,34 @@ planner's judgment. Two blind readers doubt that a planner will use
 WO-357's record, since no check refuses an order filed without one
 ([the reading](passes/the-line-serves-the-focus-2026-12-21.md#whether-a-roles-judgment-of-its-order-tells-a-bad-order-from-a-good-one)).
 
-The planner placed them, and they are the operator's to drop or reorder by
-one edit of the list. They give way first when the planning for several
-users files work. [The pass of 2026-12-21](passes/the-line-serves-the-focus-2026-12-21.md#orders)
-withdrew WO-355 and WO-359 and parked five orders that stood in this line,
-and says of each why.
+The planner placed them. The operator drops or reorders one by saying so,
+and a session edits the list. They give way first when the planning for
+several users files work. [The pass of 2026-12-21](passes/the-line-serves-the-focus-2026-12-21.md#orders)
+withdrew WO-355, WO-359 and WO-288, parked five orders that stood in this
+line and WO-315 beside them, and says of each why.
 
 ## On a trigger
 
-Filed in full, it takes the next slot once its event is on record.
-
-- WO-315: WO-288 is closed or withdrawn.
+Filed in full, it takes the next slot once its event is on record. No
+order waits on a trigger.
 
 ## Held
 
-WO-288 is not continued
+No order is held. WO-288 is withdrawn as superseded: its parts went to
+orders that have shipped or stand in the list above, and what was left is
+declined with what reopens it
 ([the pass's answer](passes/standard-pass-instance-returns-2026-12-13.md#wo-288)).
-Its parts went to orders that have shipped or stand in the list above, and
-what is left is declined with what reopens it. It stays held, with its
-worktree and its checkpoints, until the operator withdraws it as
-superseded; no session starts it.
 
 ## Not now
 
 These orders are parked. Each keeps its file and the observation that
 reopens it, and a pass that reopens one cuts it again before it runs.
 
+- WO-315 (the form for an order with parts leaves the kit): its trigger
+  is on record, since WO-288 is withdrawn. It removes an option, a section
+  of the guide and a sentence of the executor's text that no order uses,
+  and none of them stops a session. Reopen when an order is filed in parts
+  or a session follows that form.
 - WO-358 (a completion command takes its actor and its verdict from the
   record, and no kit text leaves a blank the kit can fill): a command
   refused for its actor prints the flags it wants, and two of 92
@@ -324,8 +335,7 @@ and [the ledger](../lineage/idea-ledger.md) links each pass by its date.
 - WO-350 — An export rewrites every link to a file it does not carry
 - WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to
 - WO-356 — The phase reports and the decisions are rendered from their records
-- WO-315 — On a trigger: the form for an order with parts leaves the kit
-- WO-288 — Held: core's own tooling lands as one order
+- WO-315 — Parked: the form for an order with parts leaves the kit
 - WO-358 — Parked: a completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill
 - WO-307 — Parked: a read of gate evidence starts nothing
 - WO-347 — Parked: the owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived

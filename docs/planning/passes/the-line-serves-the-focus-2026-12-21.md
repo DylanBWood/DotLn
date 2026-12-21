@@ -8,9 +8,9 @@
 - The cause is the one in the page he sent. The pass of 2026-12-15 filed all
   7 things he had named, by its procedure, while its own reading said the
   standard was not shown to hide a writer.
-- WO-355 and WO-359 are withdrawn, 5 orders are parked and none is filed.
-  The line is 8 orders that each name who it is for and what it removes. The
-  code convention stays, with no check.
+- WO-355, WO-359 and WO-288 are withdrawn, 6 orders are parked and none is
+  filed. The line is 8 orders that each name who it is for and what it
+  removes. The code convention stays, with no check.
 - The sequence now shows where the focus stands in 7 rows. Nothing exists
   for planning real work for several users, or for tests and consumer
   documentation of the application.
@@ -30,20 +30,22 @@
   declined on a test: 2 blind readers would have stopped the rewrite and
   not the check, and doubted 5 and 4 of 6 orders.
 - WO-357 and WO-356 are back on his word, for a planning pass on Codex. His
-  merge puts the plan in force. WO-355's session on Codex is his to stop,
-  and striking the withdrawal keeps the order.
+  merge puts the plan in force and asks nothing else of him: he ruled that
+  no role leaves him a step to do by hand.
 
 ## Readings
 
-The operator's words are in four ignored captures, SHA-256
+The operator's words are in five ignored captures, SHA-256
 `dffe953f5f8a69281d06a4d4d7f183c4ddcd5ca406f11a9ebe1c54e27990882a` (the
 dispatch and 13 messages),
 `c87c9b96546bc016f5fc224af0a468bec293b532b267bb742eb3764914f36d7a` (1 message
 and 1 image),
 `57ca543dc2c12a71cc067cc3e1a07916bbefa22785e5ab5cdff017b917d56460` (4
-messages on whether a role cares) and
+messages on whether a role cares),
 `49cf982df33617443ff59cd4817408ada08aba5bfef5fec468a2ccc16fe6abe9` (4
-messages on the drawing in RxJS). The executor's reply that the dispatch
+messages on the drawing in RxJS) and
+`c01a634f44450a310c52ce34a45c6594119137626e7e3d964be1957d745d1317` (4
+messages on what the pass changes and on steps left to him). The executor's reply that the dispatch
 pasted is kept whole in the ignored planning lane, SHA-256
 `0422b91e8806a87e77376489b0bc6890389cfcae6aa8f1f7611804817fe340d4`.
 
@@ -333,11 +335,31 @@ such an act in its plan.
 | What was counted | Over what | Result | How to count it again |
 | --- | --- | --- | --- |
 | Questions the operator asked before this session weighed its own drawing | His messages from 17:11Z to 17:12Z | 4: what it is for, whether it is correct, what it costs and sets going, and why he had to ask | Read the fourth capture |
+| Steps this session left to him once the receipt was filed | Its answer to his message of 18:48Z | 3: stopping a session on Codex, making a withdrawal a second time should the branch be deleted, and giving his word ahead of the pull request | Read the fifth capture |
 
 The session put a drawing into this part, whose form asks how each
 measurement is counted again, with no run behind it, and it proposed a
 shape it had not weighed. It did both after he asked, as WO-355's executor
 gave its judgment after he asked.
+
+### What a withdrawn order leaves
+
+| What was counted | Over what | Result | How to count it again |
+| --- | --- | --- | --- |
+| The orders this plan withdraws | The 3 control logs this branch adds | WO-355 and WO-359 as abandoned, and WO-288 as superseded. Each withdrawal is the order's first event on `main` | Read `docs/control/orders/WO-NNN.jsonl` |
+| What a withdrawal asks of the operator | `scripts/resume.mjs:3478` and `:502` | Nothing. The phase is terminal, and its one legal action is the activation of a changed revision | Read both lines |
+| Days WO-288 stood in the list after a pass decided it | From the pass of 2026-12-13 to this one | 8. That pass named the withdrawal as the operator's one act, and no session made it | Read [its section](standard-pass-instance-returns-2026-12-13.md#wo-288) |
+| What the 2 started orders leave on disk | `du -sh`, `git status --short` and the intake folder of each worktree | WO-288: 6.3 GB, 423 changed paths, 24 intake entries and 364 files of journals. WO-355: 1.0 GB, 65 changed paths and 3 intake entries | Run them in each worktree |
+| The kit's route to remove such a worktree | `scripts/worktree.mjs:2113` | None. `worktree finish` keeps a worktree's intake and journals, and it takes a closed order alone | Read the line |
+| Sentences of role text that hand the operator a command | The 7 role texts under `.claude/skills` | 23, each a fallback for a host that refuses the session | Search each `SKILL.md` for a command given or handed to the operator |
+
+A withdrawal costs the operator nothing beyond the merge. WO-288 stayed in
+the list because a pass read an act that is his alone as an act he must
+type. The sequence, product 14 and product 07 now say that such an act is
+his decision, and that a session or a plan carries it out.
+
+The 2 worktrees stay on disk. Removing one by hand would lose the intake and
+the journals it alone holds, so no session does.
 
 ### What the kit's own readings showed at the start
 
@@ -385,6 +407,7 @@ judged the commit.
 | The sentence on supported input, 2026-12-18 | A case written by hand returns an order only where the order lists it | Held where it applied: none of WO-354's 5 blocking findings rests on a row written by hand |
 | The release of WO-344's hold, 2026-12-18 | `resume: fix` in its worktree at a ceiling of 6 | Held: WO-344 closed at v1.16.0 |
 | The roadmap rung renamed in WO-183 and WO-083, 2026-12-18 | Both name the rung v2.0.0 | Held: neither order has changed since |
+| The pass of 2026-12-13 on WO-288 | It decided that the order is not continued, and named its withdrawal as the operator's one act | Was not done: the order stood in the list for 8 days, until he asked why. This pass withdraws it |
 
 ## Orders
 
@@ -405,6 +428,8 @@ judged the commit.
 | WO-347 | Parked | The instance's own route works: a restore on its owner's word |
 | WO-352 | Parked | The export read what the page command refused, at the cost of one more command |
 | WO-317 | Parked | No instance has reported one of those limits ending its work |
+| WO-288 | Withdrawn as superseded | The pass of 2026-12-13 decided that it is not continued, and its parts shipped or stand in other orders. No session had made the withdrawal |
+| WO-315 | Parked, from a trigger | Its trigger is on record with WO-288's withdrawal. It removes an option, a guide section and a sentence that no order uses, and none stops a session |
 
 An old position counts the 18 lines of the list on `main`, 3 of which have
 closed. The header of WO-356 and of WO-357 each names an order to follow.
@@ -516,6 +541,8 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 | New placement lines in WO-356 and WO-357 | The sequence places an order. Their text is unchanged, so no judgment of either is reopened | A session or a check reads the line as a dependency |
 | A meaning for the `Track` field | 20 of the 28 orders numbered 300 and up are labelled `delivery`. The line's table now says who meets each order | A pass again cannot tell product from machinery in the line |
 | The other 440 pending rows of the register | The pass read 3: the 2 that name a withdrawn order and 1 whose condition occurred. A pass now reads the register as a check for stops | A row's condition names an order of the line or a row of the focus |
+| A route by which `worktree finish` takes a withdrawn order | 2 worktrees stay on disk, 7.3 GB with 27 intake entries. The command takes a closed order alone, and they ask nothing of the operator | A third withdrawn order leaves a worktree, or a session removes one by hand |
+| A change to the role texts that hand the operator a command | 23 sentences in 7 texts keep that fallback for a host's refusal. What a role does in its place is not designed, and role text is code | A session hands him a command after this merge |
 
 ## Red tags
 
@@ -625,6 +652,36 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
       "recordedAt": "2026-12-21T16:02:13.475Z"
     },
     "captureDigest": "sha256:1c661dc76abe932df965af15d62e019634388bb8519bd2182f2baecdeee3a5a6"
+  },
+  {
+    "rule": "Nothing by hand. No role leaves the operator a step to do by hand: a command to type, a session to stop, a block to paste or an order to withdraw. What is his alone is his decision. A session carries it out on his recorded word, or a plan carries it to his merge. A pass that finds an order no longer continued withdraws it in its plan.",
+    "document": "docs/planning/sequence.md",
+    "section": "Rules in force",
+    "message": {
+      "sessionKey": "78550e40ef7f9d31c113de12edd829735b61c3182bbcb343f017add487758d12",
+      "recordedAt": "2026-12-21T18:54:13.095Z"
+    },
+    "captureDigest": "sha256:39aeeb13b01d4394976fa28e982932912fec5db32703e8ee790903d144b0ad71"
+  },
+  {
+    "rule": "Each act that is the operator's alone is his decision, and none is a step a role leaves him to do by hand. A session carries it out on his recorded word, or a plan carries it to his merge. A pass that decides a held order is not continued withdraws it in its plan.",
+    "document": "docs/product/14-how-work-runs.md",
+    "section": "4. How the queue runs",
+    "message": {
+      "sessionKey": "78550e40ef7f9d31c113de12edd829735b61c3182bbcb343f017add487758d12",
+      "recordedAt": "2026-12-21T18:54:13.095Z"
+    },
+    "captureDigest": "sha256:39aeeb13b01d4394976fa28e982932912fec5db32703e8ee790903d144b0ad71"
+  },
+  {
+    "rule": "A pass records in its plan the withdrawal of an order that an earlier pass decided not to continue. It ends no turn to ask for an act that is the operator's alone and leaves him no step to do by hand. No session removes by hand the worktree a withdrawn order leaves.",
+    "document": "docs/product/07-execution-guide.md",
+    "section": "Operator-opened planning pass",
+    "message": {
+      "sessionKey": "78550e40ef7f9d31c113de12edd829735b61c3182bbcb343f017add487758d12",
+      "recordedAt": "2026-12-21T18:54:13.095Z"
+    },
+    "captureDigest": "sha256:39aeeb13b01d4394976fa28e982932912fec5db32703e8ee790903d144b0ad71"
   }
 ]
 ```
@@ -635,7 +692,7 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 
 | The planner's duty | Done |
 | --- | --- |
-| 1. Each message of the operator's is answered | Done, late: 2 turns ended on a question, and he asked 4 questions before the drawing was weighed |
+| 1. Each message of the operator's is answered | Done, late: 2 turns ended on a question, 4 questions came before the drawing was weighed, and 3 steps were left to him |
 | 2. Each claim about the code has its line or output | Done: `plan-subject.mjs:1130`, and each count in _Readings_ names its command or record |
 | 3. Each earlier fix has a verdict | Done, in _Earlier fixes_ |
 | 4. Each failure, condition, follow-up and instance entry has a disposition | Done for 16 failure rows, 2 conditions, 3 register rows and the parked orders' entries. 440 rows are unread |

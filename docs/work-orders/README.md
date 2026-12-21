@@ -12,8 +12,7 @@
 - [ ] [WO-350] — An export rewrites every link to a file it does not carry · **queued**
 - [ ] [WO-351] — A starter's tag and release carry the upgrade note of the release they refresh to · **queued**
 - [ ] [WO-356] — The phase reports and the decisions are rendered from their records · **queued**
-- [ ] [WO-315] — On a trigger: the form for an order with parts leaves the kit · **queued**
-- [ ] [WO-288] — Held: core's own tooling lands as one order · **queued**
+- [ ] [WO-315] — Parked: the form for an order with parts leaves the kit · **queued**
 - [ ] [WO-358] — Parked: a completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill · **queued**
 - [ ] [WO-307] — Parked: a read of gate evidence starts nothing · **queued**
 - [ ] [WO-347] — Parked: the owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived · **queued**
@@ -202,23 +201,6 @@ None.
 - Track: machinery
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md](WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md)
-
-### WO-288
-
-[WO-288 — Core's own tooling lands as one order: the critic the kit launches and what its critics find, the review helper, the discovery timeout and every time limit outside the gate path, under one activation, one verification, one final review and one release (version assigned at activation)](WO-288-cores-own-tooling-lands-as-one-order.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: typed; dependency-ready.
-- References: WO-284: satisfied-by-close (met) — the table of time limits and the instance's file, which Part D extends to every other limit; WO-287: satisfied-by-close (met) — the table of stops, to which Parts A and B add the two stops they introduce.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor max; verifier xhigh; reviewer xhigh.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-288-cores-own-tooling-lands-as-one-order.md](WO-288-cores-own-tooling-lands-as-one-order.md)
 
 ### WO-358
 
@@ -478,7 +460,6 @@ None.
 [WO-193]: WO-193-instance-capability-requests.md
 [WO-207]: WO-207-update-rollback.md
 [WO-244]: WO-244-paired-planning-passes-and-the-synthesis-pass.md
-[WO-288]: WO-288-cores-own-tooling-lands-as-one-order.md
 [WO-295]: WO-295-the-refuter-judges-whether-each-criterion-can-be-settled-and-a-planning-pass-repairs-what-it-holds.md
 [WO-307]: WO-307-a-read-of-gate-evidence-starts-nothing.md
 [WO-315]: WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md

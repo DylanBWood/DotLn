@@ -294,7 +294,7 @@ that workstream's grouping, and the workstream's document states its standing.
 | --- | --- |
 | In the sequence | It runs in its turn. The line is serial: one order runs, is reviewed and is released before the next starts. Two run side by side only when the owner says both are to |
 | On a trigger | It is filed in full and waits for a recorded event that its text names. When the event is on record it takes the next slot. The role whose record shows the event writes it down, in its handoff or its standing file. A trigger is never a date or a judgment |
-| Held | It has left the line and keeps its worktree. What others needed from it is filed separately. Nothing waits on it |
+| Held | It has left the line and keeps its worktree. What others needed from it is filed separately. Nothing waits on it. A pass that decides it is not continued withdraws it in its plan |
 | Parked | It keeps its file and the observation that reopens it, and it is cut again before it runs |
 
 **One sequence, written against `main`.** Every order is written against
@@ -332,6 +332,11 @@ setting. A pause, a stop or a cancellation, which act at once. The release of
 a held order. A change to an order that has started, except the re-cut of
 section 3. Each other choice reaches him already made, with its reason and how
 he reverses it.
+
+Each of these is his decision, and none is a step a role leaves him to do by
+hand. A session carries it out on his recorded word, or a plan carries it to
+his merge. No role hands him a command to type, a session to stop, a block
+to paste or an order to withdraw.
 
 **From the merge:** the sequence, every open order's standing, and the removal
 of every wait on WO-288.

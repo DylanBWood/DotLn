@@ -69558,6 +69558,54 @@
           "at": "2026-12-21T17:06:25.692Z"
         }
       ]
+    },
+    {
+      "id": "FUP-ef8b07935c660f30",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::0fa471669f91b1bf745086d521da937dabc799ab60ce4200f601c8f1e99689c1",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "54d945837196633b6d91dea804ff3b216f33bbfe846239f574868bda13f0d65a",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A change to the role texts that hand the operator a command.",
+          "summary": "10. **A change to the role texts that hand the operator a command.** Not filed: 23 sentences in 7 role texts keep that fallback for a host's refusal, what a role does in its place is not designed, and role text is code. Reopen: a session hands him a command after this merge.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "targets": [],
+          "status": "deferred",
+          "reason": "23 sentences in 7 role texts keep that fallback for a host's refusal, what a role does in its place is not designed, and role text is code. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A session hands the operator a command after this merge.",
+          "at": "2026-12-21T19:09:49.160Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-988ad36b6de96aa8",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::b2825716696715d52c69f37e232aa0be0ebf58891a001977fd24bb065be7f806",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "e0c7ddb81b09a92b3645339c327fcf19485d44ab2dfe577d2b4b261629b0b45b",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A route by which worktree finish takes a withdrawn order.",
+          "summary": "9. **A route by which `worktree finish` takes a withdrawn order.** Not filed: the worktrees of WO-288 and WO-355 stay on disk, 7.3 GB with 27 intake entries and their journals, and they ask nothing of the operator. The command keeps that material and takes a closed order alone (`scripts/worktree.mjs:2113`). Reopen: a third withdrawn order leaves a worktree, or a session removes one by hand.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "targets": [],
+          "status": "deferred",
+          "reason": "The worktrees of WO-288 and WO-355 stay on disk, 7.3 GB with 27 intake entries and their journals, and they ask nothing of the operator. The command takes a closed order alone (scripts/worktree.mjs:2113). [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A third withdrawn order leaves a worktree, or a session removes one by hand.",
+          "at": "2026-12-21T19:09:49.177Z"
+        }
+      ]
     }
   ]
 }

@@ -32,12 +32,14 @@ were read into it that day (ignored captures SHA-256
 His messages of 2026-12-21, on an order whose promise its own evidence did
 not support and on a line full of the kit's own workings, were read into it
 that day, with his later word that a planning pass on Codex is still
-wanted, a page of a book he sent on work done without care, and his
-questions on whether a role cares for its result (ignored captures SHA-256
+wanted, a page of a book he sent on work done without care, his questions
+on whether a role cares for its result, and his word that no role leaves
+him a step to do by hand (ignored captures SHA-256
 `dffe953f5f8a69281d06a4d4d7f183c4ddcd5ca406f11a9ebe1c54e27990882a`,
 `c87c9b96546bc016f5fc224af0a468bec293b532b267bb742eb3764914f36d7a`,
-`57ca543dc2c12a71cc067cc3e1a07916bbefa22785e5ab5cdff017b917d56460` and
-`49cf982df33617443ff59cd4817408ada08aba5bfef5fec468a2ccc16fe6abe9`;
+`57ca543dc2c12a71cc067cc3e1a07916bbefa22785e5ab5cdff017b917d56460`,
+`49cf982df33617443ff59cd4817408ada08aba5bfef5fec468a2ccc16fe6abe9` and
+`c01a634f44450a310c52ce34a45c6594119137626e7e3d964be1957d745d1317`;
 [that pass](passes/the-line-serves-the-focus-2026-12-21.md)).
 
 ## In five sentences
@@ -197,6 +199,11 @@ Claude, and it has to stay something he enjoys using in six months.
   run, with its validation, its cost, the case for and against it, what it
   sets going and what becomes of it. He does not ask for those. RxJS shows
   him a shape better than prose does (2026-12-21).
+- **Nothing by hand.** A session that inclines to leave him a step to do
+  by hand is wrong, whatever the step: a command to type, a session to
+  stop, a block to paste. What is his alone is his decision, and a session
+  or a plan carries it out. He does not find an order that a pass decided
+  was dead still on the list a week later (2026-12-21).
 - **Antifragility.** His absence and small disruptions should leave the
   system better. Chaos belongs in sandboxes.
 - **Naive interventionism and doing nothing.** He asks whether an

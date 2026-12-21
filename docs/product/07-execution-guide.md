@@ -2171,10 +2171,16 @@ Preconditions and inputs:
 
    A pass acts on what it recommends in the same turn. Where the route runs
    through an act that is the operator's alone, such as the withdrawal of an
-   order that has started, the pass records the act in its plan and says so
-   in its answer. His merge puts the plan in force
-   ([how work runs §4](14-how-work-runs.md#4-how-the-queue-runs)), and the
-   pass ends no turn to ask for it.
+   order that has started or that an earlier pass decided not to continue,
+   the pass records the act in its plan and says so in its answer. His merge
+   puts the plan in force
+   ([how work runs §4](14-how-work-runs.md#4-how-the-queue-runs)). The pass
+   ends no turn to ask for it and leaves him no step to do by hand.
+
+   A withdrawn order that had started leaves its worktree and its branch
+   on disk. They ask nothing of the operator, and no session removes them
+   by hand: the worktree holds intake and journals that exist nowhere else,
+   and `worktree finish`, which keeps them, takes a closed order alone.
 
    A direction of his and a reopening condition that has occurred are
    reasons to weigh a candidate, and neither is by itself a reason to file
