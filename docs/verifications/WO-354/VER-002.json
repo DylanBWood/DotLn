@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-354",
+  "id": "VER-002",
+  "verdict": "fail",
+  "subject": {
+    "tree": "ab8cb05b59be32bca7cd6c6bc10554ef1cf25851",
+    "codeIdentity": "b169aa4b50d6927ec71c24b5fc5f7bad963cb979fe4e6453c8dbead5a1670fc7"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.353",
+    "model": "claude-opus-5-5",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 114845,
+    "handoff": 44919432,
+    "source": "claude-transcript-message-usage"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "`npm test -- --only resume` passes, and its case fails under each of 4 planted faults: version 2 asked of every phase, a follow-up left out, no limit on a text and no limit on a list.",
+        "npm test -- --only resume: exit 0, recorded 2026-12-20T17:47:39.061Z, code identity b169aa4b."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "`npm test -- --only github-body` passes, and its case fails under each of 4 planted faults, among them an empty part left out and only the met criteria listed.",
+        "npm test -- --only github-body: exit 0, recorded 2026-12-20T17:24:13.766Z, code identity b169aa4b."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "`npm test -- --only release-preparation` passes, and its case fails under each of 4 planted faults: an old heading, an empty section left out, the time of the run and a gate row added late.",
+        "npm test -- --only release-preparation: exit 0, recorded 2026-12-20T17:24:56.577Z, code identity b169aa4b."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "`npm test -- --only worktree` and `--only target-worktree` pass, and their cases fail under each of 6 planted faults, among them the whole body compared as sent.",
+        "npm test -- --only worktree: exit 0, recorded 2026-12-20T17:35:15.526Z, code identity b169aa4b.",
+        "npm test -- --only target-worktree: exit 0, recorded 2026-12-20T18:15:10.459Z, code identity b169aa4b."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "`npm test -- --only docs-check-fixtures` passes, and its case fails under each of 6 planted faults, among them a page that is not read and sums that are compared.",
+        "npm test -- --only docs-check-fixtures: exit 0, recorded 2026-12-20T17:30:05.600Z, code identity b169aa4b."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "`no-style-profiles.mjs` finds no reference in 26 files, `npm test -- --only launchpad` passes, and each fails once the change that it guards is undone.",
+        "node docs/evidence/WO-354/no-style-profiles.mjs: exit 0, 26 paths checked, no references.",
+        "npm test -- --only launchpad: exit 0, recorded 2026-12-20T17:58:26.830Z, code identity b169aa4b."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "The write-backs stand in products 07, 08, 14 and 15 and in `docs/KIT.md`, and the index lists every decision of the order, D001 to D049.",
+        "node scripts/meta.mjs --check: exit 0, so docs/lineage/decisions-index.md holds D001 to D049."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "The complete review run and the document gate pass at this code, and `git diff --check` is clean.",
+        "The executor's rows at this code identity, each exit 0: npm test -- --review 2026-12-20T08:33:03.694Z, npm run test:docs 2026-12-20T08:52:00.417Z.",
+        "git diff --check: exit 0."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "An update moves the kit's guides to the configured folder, while the installed role texts still send 3 roles to the old one. Input: An instance of v1.17.0 that sets `roots.product` to `handbook` or `roots.docs` to `records`, and then takes this change's update. Result: The verifier, the reviewer and the planner lose 4 reads between them, and the document gate fails where `gate-harness-context` is set to refuse.",
+      "ground": {
+        "regression": "On v1.17.0 an instance with its own docs or product root takes an update, and each guide that a role is told to read is still there."
+      },
+      "reproduction": "docs/evidence/WO-354/moved-guides-unread.mjs"
+    },
+    {
+      "id": "F2",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "The pass accepts a private term that the launchpad's own publish refuses, the fault that VER-001 F1 named in a target's texts alone. Input: A term that the private list marks `refuse`, in an order whose criteria do not name `npm run test:docs`, as those of WO-335 do not. Result: The publish refuses the term, in a target order after the target's request is open, and no edit is accepted then, which leaves a second cycle by `activate`.",
+      "ground": {
+        "regression": "On v1.17.0 a reviewer rewords PR.md after the pass, and the launchpad's request goes out."
+      },
+      "reproduction": "docs/evidence/WO-354/own-text-refused-after-pass.mjs"
+    },
+    {
+      "id": "F3",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "An address inside other punctuation reaches GitHub with backslashes in its link, which WO-354-D048 records. Input: `https://example.com/a_b` in backquotes, angle brackets, square brackets, asterisks or a Markdown link. Result: GitHub links the one in backquotes to `https://example.com/a%5C_b%5C%60`, while a bare address comes out right."
+    },
+    {
+      "id": "F4",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "The reader of an order's release notes throws a `TypeError` where the newest final review failed, which WO-354-D049 records. Input: An order whose files were rendered for a pass, whose review was then recorded as a fail, and whose files were committed by hand. Result: `notePartsAt` finds no stored forms, and the text of the next release asks it for every order whose notes changed."
+    }
+  ],
+  "unread": [
+    "A pull request opened on GitHub itself. GitHub could refuse a part, or show it differently from the tests' recording forge.",
+    "The suites that no criterion names, which the executor's complete run covers. A fault that only a second run shows would be missed.",
+    "The change on Linux, and in Codex or Copilot sessions. A briefing or a path could differ there.",
+    "The generated hooks, skills and fixtures, line by line. A fault that their generators and checks both miss would pass.",
+    "An instance of a real owner, beside the exported fixtures. A layout that no probe tried could lose more than the 4 reads of F1."
+  ],
+  "report": "docs/verifications/WO-354/VER-002.md"
+}

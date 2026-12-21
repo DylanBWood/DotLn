@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "implementation",
+  "workOrderId": "WO-354",
+  "id": "handoff-1",
+  "verdict": "ready",
+  "subject": {
+    "tree": "1eb76e99c9e3a713e273e099f0a32d70f2842b2e",
+    "codeIdentity": "3498f3b50b181d41eb6496c191bc66e410a2def0095f88dbc548836e50f9e144"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.179.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 32304,
+    "handoff": 88418627,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-phase-result.mjs exercises the completion command with the six faulty records, the valid record and the earlier dispatch. The refusal names the simultaneous field errors and the omitted decision.",
+        "docs/evidence/WO-354/base-controls.txt records all 11 activation controls. Decisions 2 and 6 record the observations and the planted failures."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-github-body.mjs checks the same heading order with disjoint text, empty upgrade and check lists, the explicit None. text, a waiver row and a shortened notes form."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-release-preparation.mjs runs render twice with and without a saved meter, checks the corrected report link, exercises the missing-body refusal and matches the passing document row and unchanged files after completion."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-publication-record.mjs and scripts/test-target-worktree-publish.mjs use local recording forges. They refuse a committed word change, render again and check the title, text and complete sent headings.",
+        "scripts/test-target-worktree-release.mjs checks reviewed target notes. A separate fixture moved the records to the target before rendering and publishing. No live forge was used."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-docs-check.mjs covers all eight page and growth cases, message provenance from another worktree, added shared fields, target flags and moved control paths."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "node docs/evidence/WO-354/no-style-profiles.mjs checks the frozen 26 paths. scripts/test-launchpad-export.mjs exercises both carried files. The archive has the 20 original files and the score log remains.",
+        "The move map resolves the historical links inside the kit. Decision 8 provides direct archive links for viewers that ignore the map."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "docs/product/07-execution-guide.md, docs/product/08-publication-compiler.md, docs/product/15-what-each-document-says.md and docs/KIT.md give the record, upgrade and publication rules. npm run meta refreshed docs/lineage/decisions-index.md.",
+        "docs/evidence/WO-354/publication.json is the executor preview input for PR.md and RELEASE-NOTES.md in the same directory. It leaves both independent judgments pending. The final reviewer files the authoritative version 2 record."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "npm test -- --review --keep-going passed all 45 groups with 122 fresh tasks and zero reused tasks at 2026-12-20T03:00:20.011Z. That complete selection covers npm test, the declared preflight and the machinery suites.",
+        "npm run test:docs -- --keep-going passed all 27 tasks at 2026-12-20T00:41:58.633Z. Both gates judged tree 74187eab00c633fb72ee4fb671c33874bae6d5b0. The document row records the subject without this order's evidence.",
+        "git diff --check, npm run publication:check and the generated rule table check passed. The branch terms scan found zero context lines to read and zero refusal lines.",
+        "Decisions 16 through 20 record the repairs after the review rounds. The next run passed the shutdown assertion but scripts/test-git-floor.mjs reported no output for one quoted shell command. The same case passed alone and in the complete run without a code change. The cause remains unknown.",
+        "The final run began inside the dispatch time allowance and finished after it. The dispatch token readings span 2026-12-19T18:57:58.769Z through 2026-12-20T03:00:54.231Z. The session reported max effort against the order's xhigh assignment."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 32,
+    "fixed": 29,
+    "recorded": 3,
+    "rounds": 3,
+    "unreviewedLines": 251,
+    "reason": "Reports in docs/control/local/reviews/WO-354/ are round-1 and round-2 for criteria, design, consistency and combined, then round-3-combined.md. Round 1 had 24 findings grouped into 15, 14 fixed and 1 recorded. Round 2 had 21 grouped into 13, 11 fixed and 2 recorded. Round 3 had 4 and all 4 were fixed. The archive finding recurred. A human judges whether the recorded direction grants the cited change. Decisions 8 through 15 explain the judgments. Worker settings were gpt-6.2-sol at max, with no effective readback. The last fixes and gate repairs followed round 3 without another review. Against bcfd432a917ccb519bf56ac50de0723d970e792c the subject changed by 236 added or removed code, fixture and test lines plus 15 document lines. The order's separate evidence changed by 174 lines before this handoff."
+  }
+}

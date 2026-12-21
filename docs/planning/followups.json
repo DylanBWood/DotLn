@@ -65492,6 +65492,13 @@
           "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
           "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
           "missing": false
+        },
+        {
+          "hash": "ce8fe8b7af2ec25f17b5509d2264d0afaf649f6d03286afc0d2f893a5b609682",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -68982,6 +68989,310 @@
           "ref": "docs/evidence/WO-353/decisions.md#wo-353-d017--the-handoff-the-verification-and-14-decisions-of-this-order-depart-from-their-forms",
           "title": "WO-353-D017: Until WO-356 renders them, the executor's and the verifier's role texts name product 15 as the form of a handoff, a verification and a decision.",
           "summary": "{ \"id\": \"WO-353-D017\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: final review\", \"kind\": \"finding\", \"decision\": \"FINAL-001 boards that this order's handoff, verification and decisions D001 to D015 were written outside the forms of product 15, and rewrites none of them.\", \"because\": \"A record is never rewritten, no criterion of this order names a form, and WO-356 is filed to render these documents from their records.\", \"evidence\": [ \"docs/evidence/WO-353/README.md opens with # WO-353 implementation handoff and holds the parts Checks and limits and Review, where the handoff form has 8 parts from its first line to Process cost.\", \"docs/verifications/WO-353/VER-001.md opens with # WO-353 verific",
+          "missing": false
+        },
+        {
+          "hash": "33c0810804e8e6d694fde9af24354bab96e59d73d39586baa7f07744a6f04fc3",
+          "ref": "docs/evidence/WO-353/decisions.md#wo-353-d017--the-handoff-the-verification-and-14-decisions-of-this-order-depart-from-their-forms",
+          "title": "WO-353-D017: Until WO-356 renders them, the executor's and the verifier's role texts name product 15 as the form of a handoff, a verification and a decision.",
+          "summary": "{ \"id\": \"WO-353-D017\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: final review\", \"kind\": \"finding\", \"decision\": \"FINAL-001 boards that this order's handoff, verification and decisions D001 to D015 were written outside the forms of product 15, and rewrites none of them.\", \"because\": \"A record is never rewritten, no criterion of this order names a form, and WO-356 is filed to render these documents from their records.\", \"evidence\": [ \"docs/evidence/WO-353/README.md opens with # WO-353 implementation handoff and holds the parts Checks and limits and Review, where the handoff form has 8 parts from its first line to Process cost.\", \"docs/verifications/WO-353/VER-001.md opens with # WO-353 verific",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-bd9f087f38a1a873",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d021",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "00d4db9cacc542bd2dcb1b8089b20e05249e2f112be6e1865757fc770bd0d112",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d021--show-a-recorded-text-with-the-characters-it-was-recorded-with",
+          "title": "WO-354-D021: Escape ~ and & in a recorded text, keep an address whole, and cover both in criterion 2's test.",
+          "summary": "{ \"id\": \"WO-354-D021\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"decision\": \"A pull request shows every recorded text on GitHub with the characters it was recorded with, an address included.\", \"because\": \"The reviewer writes no Markdown, so no character of a recorded text is markup.\", \"evidence\": [ \"GitHub's markdown endpoint shows the rendered text HEAD~1 with HEAD~2 with the part between its 2 tildes struck out.\", \"The same endpoint links https://example.com/docs/course_list/all_terms to course%5C_list/all%5C_terms, which is another address.\", \"The kit's own parser shows the recorded text &amp; as a bare ampersand.\", \"scripts/lib/document-forms.mjs:193 escapes backslashes, backq",
+          "missing": false
+        },
+        {
+          "hash": "462f246791fa5d43982e46061118a5b3c9158a05ef64ff5c3468c1e69af699f7",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d021--show-a-recorded-text-with-the-characters-it-was-recorded-with",
+          "title": "WO-354-D021: Escape ~ and & in a recorded text, keep an address whole, and cover both in criterion 2's test.",
+          "summary": "{ \"id\": \"WO-354-D021\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"decision\": \"A pull request shows every recorded text on GitHub with the characters it was recorded with, an address included.\", \"because\": \"The reviewer writes no Markdown, so no character of a recorded text is markup.\", \"evidence\": [ \"GitHub's markdown endpoint shows the rendered text HEAD~1 with HEAD~2 with the part between its 2 tildes struck out.\", \"The same endpoint links https://example.com/docs/course_list/all_terms to course%5C_list/all%5C_terms, which is another address.\", \"The kit's own parser shows the recorded text &amp; as a bare ampersand.\", \"scripts/lib/document-forms.mjs:193 escapes backslashes, backq",
+          "missing": false
+        },
+        {
+          "hash": "66f2b48aadf1ae74a39df3bf90d169e430ae4174e424c9b9994fc5c4896015ef",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d021--show-a-recorded-text-with-the-characters-it-was-recorded-with",
+          "title": "WO-354-D021: Escape ~ and & in a recorded text, keep an address whole, and cover both in criterion 2's test.",
+          "summary": "{ \"id\": \"WO-354-D021\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"decision\": \"A pull request shows every recorded text on GitHub with the characters it was recorded with, an address included.\", \"because\": \"The reviewer writes no Markdown, so no character of a recorded text is markup.\", \"evidence\": [ \"GitHub's markdown endpoint shows the rendered text HEAD~1 with HEAD~2 with the part between its 2 tildes struck out.\", \"The same endpoint links https://example.com/docs/course_list/all_terms to course%5C_list/all%5C_terms, which is another address.\", \"The kit's own parser shows the recorded text &amp; as a bare ampersand.\", \"scripts/lib/document-forms.mjs:193 escapes backslashes, backq",
+          "missing": false
+        },
+        {
+          "hash": "11b957d79d92edc26863dc7102d4d7c85271e6fecfd7215625189b3e07cb827d",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d021--show-a-recorded-text-with-the-characters-it-was-recorded-with",
+          "title": "WO-354-D021: Escape ~ and & in a recorded text, keep an address whole, and cover both in criterion 2's test.",
+          "summary": "{ \"id\": \"WO-354-D021\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"decision\": \"A pull request shows every recorded text on GitHub with the characters it was recorded with, an address included.\", \"because\": \"The reviewer writes no Markdown, so no character of a recorded text is markup.\", \"evidence\": [ \"GitHub's markdown endpoint shows the rendered text HEAD~1 with HEAD~2 with the part between its 2 tildes struck out.\", \"The same endpoint links https://example.com/docs/course_list/all_terms to course%5C_list/all%5C_terms, which is another address.\", \"The kit's own parser shows the recorded text &amp; as a bare ampersand.\", \"scripts/lib/document-forms.mjs:193 escapes backslashes, backq",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "reason": "WO-354-D031 covers literal tildes, entities and links in the renderer and the publication text test.",
+          "reopenWhen": "A recorded address or literal text differs when displayed.",
+          "status": "settled",
+          "targets": [],
+          "sourceRevision": 1,
+          "at": "2026-12-20T05:42:07.047Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "WO-354-D053 documents the repair. Use the Markdown parser to locate addresses in plain text. Quote the surrounding text and delimit the original address in every rendered document.",
+          "reopenWhen": "The displayed text or destination differs from a recorded address.",
+          "targets": [],
+          "at": "2026-12-20T23:13:16.922Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-501cbbc53d37d44d",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d022",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "843300fadb3769cb37ceaf9c2f69e57cdaaf0fc6b654c2e1572f50614b945657",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d022--list-as-open-only-the-follow-ups-that-an-order-leaves",
+          "title": "WO-354-D022: Let a later decision of the order name the follow-up it settles, and ask the record for the rest.",
+          "summary": "{ \"id\": \"WO-354-D022\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"decision\": \"Still open lists the follow-ups that an order leaves, as page 15 says, and none that the order itself settled.\", \"because\": \"A reader takes each item under Still open as work that is left.\", \"evidence\": [ \"scripts/lib/review-publication.mjs:45 asks for every decision with a followup, whatever a later decision of the order says.\", \"WO-344 records 11 such decisions, and its pull request lists 5 as open. The change refuses that list and names the other 6.\", \"Criterion 1 row 5 of the order asks for each decision with a followup, so the program does what is written.\" ], \"rejected\": [ { \"option\": \"Remove the fo",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "reason": "WO-354-D032 uses existing settlement receipts, verified by the settled follow-up and reopening test.",
+          "reopenWhen": "A settled item stays open or a new observation is hidden.",
+          "status": "settled",
+          "targets": [],
+          "sourceRevision": 1,
+          "at": "2026-12-20T05:42:07.062Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-a943abd6aeea0a67",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d023",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "9371bef1cbaafbe46e4a0a738e82902386d452efd34cd9a346d4e189a48c0f1f",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d023--keep-every-unread-item-in-a-reviews-record",
+          "title": "WO-354-D023: Accept any number of unread items, and render the 5 most consequential with a link to the rest.",
+          "summary": "{ \"id\": \"WO-354-D023\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"decision\": \"A review's record holds every item it left unread, and the limit of 5 applies to the pull request alone.\", \"because\": \"An item left out to fit the limit is a gap that no later reader sees.\", \"evidence\": [ \"A failing version 2 record with 6 unread items is refused: unread exceeds 5 items. The same record with 5 is accepted.\", \"Page 15 gives a review's Unread part every item, and the pull request's Not checked part 5 items.\" ], \"rejected\": [ { \"option\": \"Join 2 items in one text\", \"reason\": \"A text holds 120 characters, so one item would hide the other.\" } ], \"followup\": \"Accept any number of unread items, ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "reason": "WO-354-D031 keeps and validates all items while rendering only the first items in the form.",
+          "reopenWhen": "A report loses an unchecked item or its risk.",
+          "status": "settled",
+          "targets": [],
+          "sourceRevision": 1,
+          "at": "2026-12-20T05:42:07.078Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b577bfc7e275b65f",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d024",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "7ae15dc3a558148a8e0f0c5c7335c6f196d0d33cd84b4fe7ceda3421351df1b6",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d024--tell-an-instances-owner-what-the-2-carried-files-are",
+          "title": "WO-354-D024: Word the advice for an instance, add both files to the guide's list, and drop the sentence on the old example.",
+          "summary": "{ \"id\": \"WO-354-D024\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"decision\": \"The guide and the docs-form advice say what an instance's owner does with the page and the file of forms.\", \"because\": \"The order lets an owner change a limit in the file, and the page stays a kit file.\", \"evidence\": [ \"With the title's limit set to 120, an instance prints: Pull request differs from docs/control/document-forms.json, run npm run sync.\", \"npm run sync leaves the page unchanged there, because scripts/lib/form-tables.mjs:234 writes it in core alone. The advice prints again.\", \"docs/KIT.md:3530-3537 lists the carried documents without these 2 files, and line 3555 calls all of docs/control/ the",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "reason": "WO-354-D033 covers the two carried files, local limits and the different advice verified in the document test.",
+          "reopenWhen": "The instance is told to sync away an intentional difference.",
+          "status": "settled",
+          "targets": [],
+          "sourceRevision": 1,
+          "at": "2026-12-20T05:42:07.092Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-20b9ccb3617546d8",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d025",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "9344409b7182332c23bf858cf887f4bb067f0f6dd6b117ddcb3a091d4101053c",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d025--keep-the-titles-form-until-a-planning-pass-changes-it",
+          "title": "WO-354-D025: Read every catalogue gitmoji as one character, and ask in a planning pass whether a target may use its team's titles.",
+          "summary": "{ \"id\": \"WO-354-D025\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"decision\": \"A title opens with a gitmoji, in a target's request too, until a planning pass decides otherwise.\", \"because\": \"The order's form says so, and a form changes only in a planning pass.\", \"evidence\": [ \"On v1.17.0 a target's request goes out with the title feat: add courses. The change refuses that title at the pass.\", \"docs/product/07-execution-guide.md:5058 still admits a conventional title with no length limit.\", \"The form refuses the title 🧑‍💻 Print the command to run and takes :technologist:, its shortcode.\" ], \"rejected\": [ { \"option\": \"Admit a conventional title in the repair\", \"reason\": \"No recorded",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "reason": "WO-354-D035 and D036 answer the operator’s title choice. A local forge accepted the team’s ticket title through review and publication.",
+          "reopenWhen": "A target cannot publish its team's title because the shared form imposes a naming convention.",
+          "status": "settled",
+          "targets": [],
+          "sourceRevision": 1,
+          "at": "2026-12-20T05:55:59.453Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-7ea162787bf6dbd6",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d027",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "5349c9500297273fa2f8a8da134adde94780aba6addfa4efa0e15177e7b53358",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d027--let-an-update-reach-an-instance-that-moved-its-docs-folder",
+          "title": "WO-354-D027: Let the update find the kit's documents at the configured roots, or say in the guide which files stay in docs.",
+          "summary": "{ \"id\": \"WO-354-D027\", \"date\": \"2026-12-19\", \"dispatch\": \"resume: verify\", \"decision\": \"An owner who moves the docs folder, as product 07 allows, can still take an update.\", \"because\": \"Without it, an instance that follows the guide takes no later release.\", \"evidence\": [ \"docs/product/07-execution-guide.md:1019-1027 names docs among the roots an owner may move, and says that a parent moves its children.\", \"With docs moved to records and committed, launchpad export --update exits 1: cannot read regular file, docs/KIT.md.\", \"v1.17.0 refuses its own update in the same instance with the same words, so this order did not cause it.\" ], \"rejected\": [ { \"option\": \"Return the order on it\", \"reason\":",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "reason": "WO-354-D029 verifies two updates with docs moved to records and a locally changed limit.",
+          "reopenWhen": "The kit loses a moved file or an owner's change.",
+          "status": "settled",
+          "targets": [],
+          "sourceRevision": 1,
+          "at": "2026-12-20T05:42:07.105Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-2cc7378fc3ca95d0",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d046",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "3ce32618d561a5c5b49fe79822ed1f83703aafd3ed8134cb05cb92a48a86981a",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d046--keep-a-roles-reads-working-when-an-update-moves-the-guides",
+          "title": "WO-354-D046: Write each configured path into the role texts that the update installs, in prose and Read lines alike, and run harness-context --check in both moved layouts in the export's suite.",
+          "summary": "{ \"id\": \"WO-354-D046\", \"date\": \"2026-12-20\", \"dispatch\": \"resume: verify\", \"decision\": \"An update that moves a guide also changes the role texts that name it. Every file that a role is told to read is there, in every layout that the configuration accepts.\", \"because\": \"scripts/launchpad.mjs:319-321 says that harness-context --check resolves every installed read inside an export, and v1.17.0 holds to that for each guide it carries.\", \"evidence\": [ \"docs/evidence/WO-354/moved-guides-unread.mjs exits 1 here and 0 in a built checkout of v1.17.0. In each of 2 moved layouts the verifier, the reviewer and the planner lose 4 reads of 07 and 08.\", \"With product at handbook, npm run test:docs advises ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "WO-354-D051 documents the repair. Use the configured roots in installed role text before hashing it. Preview, update, emit and check use the same paths. Decode each required path before resolving its section.",
+          "reopenWhen": "A role loses a read or an update changes an owner's form after any root moves.",
+          "targets": [],
+          "at": "2026-12-20T23:13:16.953Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-201b2b8d5aded3a8",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d047",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "b8f08a3a2866e014dfdb115c84d27dfe6cf4b452df03bb54c47e21b7283e63e4",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d047--screen-at-the-pass-what-the-launchpads-own-publish-refuses",
+          "title": "WO-354-D047: Run the publish's term screen on the order's uncommitted lines before the pass is recorded, for every order, and keep both cases in the suites.",
+          "summary": "{ \"id\": \"WO-354-D047\", \"date\": \"2026-12-20\", \"dispatch\": \"resume: verify\", \"decision\": \"The pass screens every line that the order's branch adds with the term screen of its publish, for a launchpad's own order and for the records of a target order.\", \"because\": \"An accepted record cannot change. A text that the publish alone refuses leaves the order a second cycle by activate.\", \"evidence\": [ \"docs/evidence/WO-354/own-text-refused-after-pass.mjs exits 1 here in both its cases and 0 in a built checkout of v1.17.0, where the corrected PR.md publishes.\", \"scripts/lib/review-publication.mjs:293 screens private terms in a target's texts alone. scripts/worktree.mjs:1881 refuses them in every line ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "WO-354-D052 documents the repair. Share the publisher's branch and title checks with the version 2 pass. Screen the working files for both kinds of order and repeat on committed bytes at publication.",
+          "reopenWhen": "An unchanged text gets past review and then fails an order's publication check.",
+          "targets": [],
+          "at": "2026-12-20T23:13:16.938Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-69dd90b3f985777e",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d049",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "14f078497f7e541a7318be79c7932b51f6d53fd30a79cea4dc1fed1a5917293e",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d049--read-the-notes-of-an-order-whose-final-review-failed",
+          "title": "WO-354-D049: Fall back to the forms at the revision where the review stored none, and cover a failed review whose notes are committed.",
+          "summary": "{ \"id\": \"WO-354-D049\", \"date\": \"2026-12-20\", \"dispatch\": \"resume: verify\", \"decision\": \"A reader of an order's notes uses the forms at that commit when the final review stored none.\", \"because\": \"Only a pass stores its forms. The reader takes them from the newest completed review, whatever its verdict.\", \"evidence\": [ \"A fixture order was rendered for a pass, recorded as a fail and committed by hand. notePartsAt then throws: Cannot read properties of undefined (reading 'Release notes').\", \"scripts/lib/review-publication.mjs:102 reads final.publicationForms. scripts/release.mjs:1714 asks for them for every order whose notes changed in the release's range.\", \"None of the 238 changes of release",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "WO-354-D054 documents the repair. Use the saved forms for a passing final review. For an open or failed review, read the forms at the revision that holds the draft.",
+          "reopenWhen": "A release cannot read draft notes at a failed review's commit or uses a later edition.",
+          "targets": [],
+          "at": "2026-12-20T23:13:16.967Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-fd0e688b16e533ea",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d062",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "e84f43fd1074c8d9d69a4bdbcf8fe7923a054bd716557e66de598643e5e3262e",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d062--consume-the-executors-rows-and-run-no-suite-they-hold-again",
+          "title": "WO-354-D062: Refuse npm test -- --only <suite> where a passing row at the code identity holds that suite, unless a reason is given, as a repeat complete run is refused.",
+          "summary": "{ \"id\": \"WO-354-D062\", \"date\": \"2026-12-20\", \"dispatch\": \"resume: verify\", \"decision\": \"VER-003 stands on the executor's passing rows at code identity 42199cc7 and runs no suite again that those rows hold.\", \"because\": \"A passing row at the subject's code identity is that suite's run. A second run of it adds no evidence and spends the operator's time.\", \"evidence\": [ \"The complete review row of 2026-12-21T01:56:45Z passed 123 fresh tasks at code identity 42199cc7, among them resume, github-body, release-preparation, worktree, target-worktree and launchpad.\", \"The verifier started those 6 suites again with npm test -- --only, one after another. github-body ran 9 fresh tasks and passed in 35 s",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-b700149b132c95f0",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d066",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "6578ee7dbab2c0f20716b11f139b9a7a80ae952b9a3bed21d5466696ff49ae14",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d066--say-whose-run-the-notes-evidence-line-names",
+          "title": "WO-354-D066: Word the notes' evidence line as the gate row that the verification used, and record with the row which role's session ran it.",
+          "summary": "{ \"id\": \"WO-354-D066\", \"date\": \"2026-12-21\", \"dispatch\": \"resume: final review\", \"decision\": \"The notes' evidence line names the gate row that the verification used and its time, and says that verification ran a gate only where its own session ran it.\", \"because\": \"A verification consumes a passing row at the subject's code identity, whichever role recorded it, so the line can name a run that the verifier never made.\", \"evidence\": [ \"docs/final-reviews/WO-354/RELEASE-NOTES.md, rendered for FINAL-001, says: Verification ran npm test at 2026-12-21T01:56:45.999Z.\", \"VER-003's gate table gives that row to the executor, and WO-354-D062 records that the verifier consumed it and ran no suite it hol",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-7d10477162dfb785",
+      "key": "decision:docs/evidence/WO-354/decisions.md#wo-354-d067",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "d9588225d62de8b3833fc275262efc76c540673d26c681f521c594f1aeb4dc11",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d067--board-product-08s-sentence-on-the-commit-body",
+          "title": "WO-354-D067: Reword product 08's commit paragraph so that it sends explanatory context to a commit's body only where the repository's conventions give a commit one.",
+          "summary": "{ \"id\": \"WO-354-D067\", \"date\": \"2026-12-21\", \"dispatch\": \"resume: final review\", \"decision\": \"Core's commits keep the subject and no body that page 15 gives them, and product 08's sentence that sends explanatory context to the commit body stays for a planning pass to reword.\", \"because\": \"The difference shows at the commit step, after the pass, where an edit to a standing document lies outside what the document gate and the review judged.\", \"evidence\": [ \"docs/product/08-publication-compiler.md lines 357 to 358 say: Subjects describe the change in plain, concise language; explanatory context belongs in the commit body.\", \"docs/product/15-what-each-document-says.md lines 258 to 260 say that i",
+          "missing": false
+        },
+        {
+          "hash": "e49e38e9a442fd4c5276389508f63195975651bdbaababfa2ff026bc983a1832",
+          "ref": "docs/evidence/WO-354/decisions.md#wo-354-d067--board-product-08s-sentence-on-the-commit-body",
+          "title": "WO-354-D067: Reword product 08's commit paragraph so that it sends explanatory context to a commit's body only where the repository's conventions give a commit one.",
+          "summary": "{ \"id\": \"WO-354-D067\", \"date\": \"2026-12-21\", \"dispatch\": \"resume: final review\", \"decision\": \"Core's commits keep the subject and no body that page 15 gives them, and product 08's sentence that sends explanatory context to the commit body stays for a planning pass to reword.\", \"because\": \"The difference shows at the commit step, after the pass, where an edit to a standing document lies outside what the document gate and the review judged.\", \"evidence\": [ \"docs/product/08-publication-compiler.md lines 357 to 359 say: Subjects describe the change in plain, concise language; explanatory context belongs in the commit body.\", \"docs/product/15-what-each-document-says.md lines 258 to 260 say that i",
           "missing": false
         }
       ],

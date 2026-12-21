@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-354",
+  "id": "handoff-3",
+  "verdict": "ready",
+  "subject": {
+    "tree": "b7280d6f4d075442ba855f47cfd11d446b5b175e",
+    "codeIdentity": "42199cc75d739eca294b3e941c92a2f4ee15fb3c20b212310f6187ef67383951"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.179.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 48670,
+    "handoff": 50249835,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The completion command names bad fields together and still accepts an older review. See scripts/test-phase-result.mjs.",
+        "The resume suite covers missing, long, multiline, excessive and combined fields, omitted follow-ups and both review versions."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The headings match, empty lists say None. and waived rows remain. scripts/test-github-body.mjs also checks link text and destinations.",
+        "Local Markdown tests cover the request, target request and notes. The local address probe checked 128 combinations."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-release-preparation.mjs checks repeat rendering, the gate receipt, unchanged files and the forms used after both verdicts.",
+        "A failed review reads its draft's commit. A pass retains its accepted forms after later cuts and new follow-ups."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "scripts/lib/target-worktree-fixture.mjs checks refusals, corrected publications, titles, headings and a stored link rewritten for the forge.",
+        "Both order types refuse a private term before a pass, including one in a staged file outside the publication. Local recording fixtures check the two publish routes.",
+        "The self-order fixture also refuses text inherited from a form before the new control line is filed. The earlier log remains unchanged and the corrected review can pass."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-docs-check.mjs catches an edited page and unapproved growth, permits cuts and applies approval to the named limit alone.",
+        "The docs-check-fixtures suite compares the form with a released edition and the published tables."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "no-style-profiles.mjs found 0 references in 26 files. scripts/test-launchpad-export.mjs checks both files and required reads after moves.",
+        "The default layout, a separate product root and a moved base passed the saved update probe. Repeated updates, a second move and a new emit kept the local form.",
+        "The opt-in update test checks the first installed evidence path and repeats the entire update byte for byte. All 19 tests in the parent passed."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "The kit guide, products 07, 08 and 15 and docs/lineage/decisions-index.md reflect the repair. npm run publication:check passed.",
+        "Both publication editions matched, with 29 and 45 linked sections. The follow-up register showed 0 pending matches for WO-354."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "npm test -- --review --keep-going passed 46 groups, npm run test:docs -- --keep-going passed 27 and git diff --check was clean.",
+        "The first complete run failed the repeated update case. WO-354-D059 records the repair and preserves its original assertion.",
+        "The passing product row covers code identity 42199cc75d739eca294b3e941c92a2f4ee15fb3c20b212310f6187ef67383951 and includes the required structural and preflight checks.",
+        "The first document check refused a link from First steps to a record. WO-354-D060 puts the citations in the update instructions.",
+        "The document row covers 27 fresh tasks on the same code. Subsequent edits update this handoff inside the excluded evidence directory only."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 3,
+    "fixed": 3,
+    "recorded": 0,
+    "rounds": 1,
+    "unreviewedLines": 359,
+    "reason": "One combined repair review at docs/control/local/reviews/WO-354/repair-10/round-3-combined.md found 3 and all 3 were fixed. The count covers added and removed lines since review through the gate candidate, including tests, decisions and refreshed documentation. The repair has no second round."
+  },
+  "report": "docs/evidence/WO-354/handoff-3.md"
+}

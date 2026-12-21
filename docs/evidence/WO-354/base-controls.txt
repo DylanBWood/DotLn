@@ -1,0 +1,28 @@
+Activation base 42f959f73d2ee3493858c0de29edfa611393e65b
+test-phase-result checkout and the gate-evidence writer, WO-999
+1.2 before 201, 1.3 multiline now, 1.4 six checks, 1.5 missing WO-999-D001, 1.6 before 201 and six checks, 1.7 valid, 1.1 absent.
+C1.2 1
+error: docs/final-reviews/WO-999/FINAL-001.json: unknown field publication in a final-review record
+C1.3 1
+error: docs/final-reviews/WO-999/FINAL-001.json: unknown field publication in a final-review record
+C1.4 1
+error: docs/final-reviews/WO-999/FINAL-001.json: unknown field publication in a final-review record
+C1.5 1
+error: docs/final-reviews/WO-999/FINAL-001.json: unknown field publication in a final-review record
+C1.6 1
+error: docs/final-reviews/WO-999/FINAL-001.json: unknown field publication in a final-review record
+C1.7 1
+error: docs/final-reviews/WO-999/FINAL-001.json: unknown field publication in a final-review record
+C1.1 0
+FinalReviewCompleted pass
+  evidenceRef: 'fixture-docs',
+C3.4 FINAL-001 0
+ FinalReviewCompleted pass {
+  evidenceRef: 'fixture-docs',
+target-worktree fixture with the recording forge and two local remotes
+C4.1 docs/final-reviews/WO-999/PR.md 0
+**Now** The page shows classes.
+C4.4 records/final-reviews/WO-999/TARGET-PR.md 0
+**Now** The page shows classes.
+C6.2 14-how-work-runs true
+C6.2 15-what-each-document-says false

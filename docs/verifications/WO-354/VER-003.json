@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-354",
+  "id": "VER-003",
+  "verdict": "pass",
+  "subject": {
+    "tree": "61652ebc61c70130c5e3e1389ece6783be10d29f",
+    "codeIdentity": "42199cc75d739eca294b3e941c92a2f4ee15fb3c20b212310f6187ef67383951"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.353",
+    "model": "claude-opus-5-5",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 105194,
+    "handoff": 20219490,
+    "source": "claude-transcript-message-usage"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The executor's complete review run passed `resume` at this code. The repair's new screen of the control line runs only for a version 2 pass, so a version 1 review passes as before.",
+        "npm test -- --review: exit 0, recorded 2026-12-21T01:56:45.999Z, 123 fresh tasks, code identity 42199cc7."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The complete run passed `github-body` at this code, and so did a run here before the reruns stopped. The repair's test edits add cases and weaken no row.",
+        "npm test -- --review: exit 0, recorded 2026-12-21T01:56:45.999Z, code identity 42199cc7.",
+        "npm test -- --only github-body: exit 0, recorded 2026-12-21T04:20:01.521Z, 9 fresh tasks, code identity 42199cc7."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "The complete run passed `release-preparation` at this code. The repair adds a failed review's case and keeps every row's assertion.",
+        "npm test -- --review: exit 0, recorded 2026-12-21T01:56:45.999Z, code identity 42199cc7."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The complete run passed `worktree` and `target-worktree` at this code. The fixture still refuses a changed word with the render command and sends the record's title, Now and headings.",
+        "npm test -- --review: exit 0, recorded 2026-12-21T01:56:45.999Z, code identity 42199cc7."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The executor's document gate passed `docs-check-fixtures` at this code, and the repair touched neither the check nor its test.",
+        "npm run test:docs: exit 0, recorded 2026-12-21T02:03:33.503Z, 27 fresh tasks, code identity 42199cc7."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "`no-style-profiles.mjs` found no reference in 26 files here, and the complete run passed `launchpad` at this code.",
+        "node docs/evidence/WO-354/no-style-profiles.mjs: exit 0, 26 paths checked, no references.",
+        "npm test -- --review: exit 0, recorded 2026-12-21T01:56:45.999Z, code identity 42199cc7."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "The write-backs stand in products 07, 08 and 15 and in `docs/KIT.md`, and the decisions index lists D001 to D062 after `npm run meta`.",
+        "node scripts/meta.mjs --check: exit 0 before this verification's 2 decisions, and npm run meta then indexed D061 and D062."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "The complete review run passed 123 fresh tasks at this code, `git diff --check` is clean, and the document gate runs once more after this page.",
+        "The executor's rows at this code identity, each exit 0: structural 2026-12-21T01:56:43.414Z, npm test -- --review 2026-12-21T01:56:45.999Z, npm run test:docs 2026-12-21T02:03:33.503Z.",
+        "git diff --check: exit 0."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "WO-354-D061: a character reference or a backslash inside a recorded address reaches GitHub as another address. Input: `https://example.com/?x=A&amp;y=B`, `&#38;`, `&lt;`, and `www.example.com/a\\_b`. Result: GitHub shows and links `&` and `<`, and the www link loses its backslash."
+    }
+  ],
+  "unread": [
+    "A pull request opened on GitHub itself, beyond its markdown endpoint. GitHub could refuse a part, or show a whole body otherwise than its 19 lines here.",
+    "Planted faults in the repair's new tests. A test of the new control-line screen or the www link could pass without telling a fault apart.",
+    "The suites that no criterion names, which the executor's complete run covers. A fault that only a second run shows would be missed.",
+    "The change on Linux, and in Codex or Copilot sessions. A briefing or a path could differ there.",
+    "The generated hooks, skills and fixtures, line by line. A fault that their generators and checks both miss would pass.",
+    "An instance of a real owner, beside the exported fixtures. A layout that no probe tried could lose a read."
+  ],
+  "report": "docs/verifications/WO-354/VER-003.md"
+}

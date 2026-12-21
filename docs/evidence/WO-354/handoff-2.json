@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-354",
+  "id": "handoff-2",
+  "verdict": "ready",
+  "subject": {
+    "tree": "5b8eb53f57f8585c49b4df7ae2ba6fb4ecfc940c",
+    "codeIdentity": "b169aa4b50d6927ec71c24b5fc5f7bad963cb979fe4e6453c8dbead5a1670fc7"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.179.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 96721,
+    "handoff": 60348268,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "Completion names invalid fields, counts unsettled items and accepts older reviews. See scripts/test-phase-result.mjs.",
+        "scripts/test-phase-result.mjs covers a reopening in a different order and both committed and working tree views. The register lists no open item for WO-354."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "Both documents keep their headings, empty sections and waived rows. Links keep their address. See scripts/test-github-body.mjs.",
+        "Six unchecked items remain in the record and five appear in the request. The target omits the launchpad reference. Punctuation and address round trips passed."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Two renders match. The pass leaves both files alone and keeps the accepted forms. See scripts/test-release-preparation.mjs.",
+        "accepted-record-judged-again.mjs passed after a change to a form and the follow-ups. The release-preparation cases also caught attribution while the record was editable."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "A changed word stops either publish. The local forge gets the corrected text. See worktree and target-worktree.",
+        "target-text-refused-after-pass.mjs and the local forge checked correction before the pass. The named target accepted a ticket title with naming checks off and still refused private text."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The page reflects the limits and an increase needs a matching rule. See scripts/test-docs-check.mjs.",
+        "The document suite checked controlled growth, page drift and advice to the owner of a changed limit."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "6",
+      "judgment": "met",
+      "evidence": [
+        "26 paths are clear. Export carries both files and respects local edits. See no-style-profiles.mjs and test-launchpad-export.mjs.",
+        "moved-control-root.mjs passed. The export cases covered a second move, split document roots, preview and the older lint interface."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "7",
+      "judgment": "met",
+      "evidence": [
+        "The kit guide and products 07, 08, 14 and 15 cover the change. The index reaches D045. See npm run meta and npm run publication:check.",
+        "docs/evidence/WO-354/decisions.md D028 to D045 cover the repair. The generated role table and publication checks passed. Local release preparation kept v1.18.0."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "8",
+      "judgment": "met",
+      "evidence": [
+        "All 45 review groups and 27 document groups passed. The diff was clean. See npm test -- --review, npm run test:docs and git diff --check.",
+        "npm test -- --review --keep-going passed 45 groups with 122 fresh tasks. npm run test:docs -- --keep-going passed 27 groups. git diff --check passed."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 8,
+    "fixed": 8,
+    "recorded": 0,
+    "rounds": 1,
+    "unreviewedLines": 899,
+    "reason": "Round 1 combined found 8, fixed 8 and recorded 0 in docs/control/local/reviews/WO-354/repair-6/since-e2458e726b4b/round-1-combined.md. The repair takes one review. Its fixes, gate repairs and write-backs follow that review. The diff from caaf4ca5878f43fbab5baecd2cd99e50587fdc6f to 741763d1bab345de727467c2c6fdcb01c99af664 counts 747 additions and 152 deletions before handoff, including 472 changed script and test lines. The executor read this delta and the gates passed."
+  },
+  "report": "docs/evidence/WO-354/handoff-2.md"
+}
