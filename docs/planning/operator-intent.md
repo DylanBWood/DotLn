@@ -201,9 +201,10 @@ Claude, and it has to stay something he enjoys using in six months.
   him a shape better than prose does (2026-12-21).
 - **Nothing by hand.** A session that inclines to leave him a step to do
   by hand is wrong, whatever the step: a command to type, a session to
-  stop, a block to paste. What is his alone is his decision, and a session
-  or a plan carries it out. He does not find an order that a pass decided
-  was dead still on the list a week later (2026-12-21).
+  stop, or his word for what his dispatch already allows. What is his
+  alone is his decision, and a session or a plan carries it out. He does
+  not find an order that a pass decided was dead still on the list a week
+  later (2026-12-21).
 - **Antifragility.** His absence and small disruptions should leave the
   system better. Chaos belongs in sandboxes.
 - **Naive interventionism and doing nothing.** He asks whether an

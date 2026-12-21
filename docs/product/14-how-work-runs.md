@@ -335,8 +335,9 @@ he reverses it.
 
 Each of these is his decision, and none is a step a role leaves him to do by
 hand. A session carries it out on his recorded word, or a plan carries it to
-his merge. No role hands him a command to type, a session to stop, a block
-to paste or an order to withdraw.
+his merge. No role hands him a command to type, a session to stop or an
+order to withdraw. One carry is still his: a block for an instance reaches
+it only when he takes it there, and no plan waits on it.
 
 **From the merge:** the sequence, every open order's standing, and the removal
 of every wait on WO-288.

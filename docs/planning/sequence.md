@@ -25,11 +25,13 @@ pointers and continuation command. Untouched items persist across passes.
   `dffe953f5f8a69281d06a4d4d7f183c4ddcd5ca406f11a9ebe1c54e27990882a`;
   [the pass](passes/the-line-serves-the-focus-2026-12-21.md#rules-recorded)).
 - **Nothing by hand.** No role leaves the operator a step to do by hand: a
-  command to type, a session to stop, a block to paste or an order to
-  withdraw. What is his alone is his decision. A session carries it out on
-  his recorded word, or a plan carries it to his merge
+  command to type, a session to stop or an order to withdraw. What is his
+  alone is his decision. A session carries it out on his recorded word, or
+  a plan carries it to his merge
   ([how work runs §4](../product/14-how-work-runs.md#4-how-the-queue-runs)).
-  A pass that finds an order no longer continued withdraws it in its plan
+  A pass that finds an order no longer continued withdraws it in its plan.
+  One step by hand remains: a block for an instance reaches it only when he
+  carries it there, and no plan waits on it
   (operator direction, 2026-12-21, ignored capture SHA-256
   `c01a634f44450a310c52ce34a45c6594119137626e7e3d964be1957d745d1317`;
   [the pass](passes/the-line-serves-the-focus-2026-12-21.md#rules-recorded)).

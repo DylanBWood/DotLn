@@ -29,9 +29,9 @@
 - The shape was weighed after he asked. A judgment line in each report is
   declined on a test: 2 blind readers would have stopped the rewrite and
   not the check, and doubted 5 and 4 of 6 orders.
-- WO-357 and WO-356 are back on his word, for a planning pass on Codex. His
-  merge puts the plan in force and asks nothing else of him: he ruled that
-  no role leaves him a step to do by hand.
+- WO-357 and WO-356 stay on his word, for planning on Codex. The plan asks
+  one act of him, the merge, which drops WO-355's build of 19:07Z. A block
+  still reaches an instance only by his hand.
 
 ## Readings
 
@@ -350,6 +350,8 @@ gave its judgment after he asked.
 | What a withdrawal asks of the operator | `scripts/resume.mjs:3478` and `:502` | Nothing. The phase is terminal, and its one legal action is the activation of a changed revision | Read both lines |
 | Days WO-288 stood in the list after a pass decided it | From the pass of 2026-12-13 to this one | 8. That pass named the withdrawal as the operator's one act, and no session made it | Read [its section](standard-pass-instance-returns-2026-12-13.md#wo-288) |
 | What the 2 started orders leave on disk | `du -sh`, `git status --short` and the intake folder of each worktree | WO-288: 6.3 GB, 423 changed paths, 24 intake entries and 364 files of journals. WO-355: 1.0 GB, 65 changed paths and 3 intake entries | Run them in each worktree |
+| What WO-355's worktree holds | Its own log and `git status --short` at 19:26Z | 2 events: the activation at 15:31Z and its executor's handoff at 19:07Z, kept at checkpoint 3. 65 changed paths, unverified, and no process at work there | Read `docs/control/orders/WO-355.jsonl` in that worktree |
+| What a session in that worktree reads after the merge | `scripts/resume.mjs:2195` | Its own log, which reads ready for verification. A withdrawal recorded on `main` does not reach a worktree | Read the line |
 | The kit's route to remove such a worktree | `scripts/worktree.mjs:2113` | None. `worktree finish` keeps a worktree's intake and journals, and it takes a closed order alone | Read the line |
 | Sentences of role text that hand the operator a command | The 7 role texts under `.claude/skills` | 23, each a fallback for a host that refuses the session | Search each `SKILL.md` for a command given or handed to the operator |
 
@@ -360,6 +362,39 @@ his decision, and that a session or a plan carries it out.
 
 The 2 worktrees stay on disk. Removing one by hand would lose the intake and
 the journals it alone holds, so no session does.
+
+The merge drops a finished build. WO-355's executor on Codex handed off at
+19:07Z, 2 h 41 min after this plan withdrew the order at 16:26Z. The check it
+built is the one its executor judged, so the reason for the withdrawal
+stands. After the merge that worktree still reads as ready for verification,
+and a session dispatched there would verify a withdrawn order. One missing
+route would end both, and it is declined below with what reopens it.
+
+### What the plan still leaves to his hand
+
+| What was counted | Over what | Result | How to count it again |
+| --- | --- | --- | --- |
+| Acts the plan asks of the operator | [Product 14 §4](../../product/14-how-work-runs.md#4-how-the-queue-runs) and this plan | 1: the merge, which is his decision | Read the section |
+| Steps by hand that a form still gives him | [The form of this document](../../product/15-what-each-document-says.md) and [the kit guide](../../KIT.md#what-core-should-hear) | 1: a block for an instance reaches it only when he carries it there. This pass wrote 2 | Read the form's row for _Answers for the instances_ |
+| Routes by which a core session could deliver a block | The planner's 4 outside-write grants, in its role text | None. No grant names another repository, and the work instance is on another machine | Read `.claude/skills/dotln-planner/SKILL.md:60` |
+
+No part of this plan waits on a block: each says in its second line that
+nothing in it stops an instance's next order. The pass found no route it
+could build in documents, and it declines one below.
+
+### What the copy screen refused
+
+| What was counted | Over what | Result | How to count it again |
+| --- | --- | --- | --- |
+| Lines the document check's copy screen refused in this pass | The 3 failing runs of that check | 3, and none held the operator's words. A heading and a table cell each matched a summary this session wrote into a capture. A refuter's statement named the kit's 5 traps in the cost table's order | Read the 2 rows on that check under _Validation and cost_ |
+| Where else the refuter's 16 words stand | The 851 text files the screen reads under the intake root | In 3 register files that a research run of 2026-10-22 wrote there. The screen reads every file under that root as his words | Compare the first statement with each file at a window of 12 words |
+| What the screen lets through | `scripts/lib/verbatim-screen.mjs:346` | A run the repository already held at the base. The base holds the 5 names with other fields between them | Read the comment above `baseRuns` |
+| What the third refusal cost | The 3 commits on receipt 081 | One re-task of the refuter, 23 s, and a receipt filed twice. 8 min from the refusal to the second filing | Run `git log --format='%h %s'` on the receipt's path |
+
+No list flagged those words: the local terms list matched no line of this
+branch. The screen is the one WO-259 built for his rule that no message of
+his is saved in committed text. It cannot tell a session's text under the
+intake root from his, and the pass declines a change to it below.
 
 ### What the kit's own readings showed at the start
 
@@ -413,7 +448,7 @@ judged the commit.
 
 | Order | What changes | Why it stands where it does |
 | --- | --- | --- |
-| WO-355 | Withdrawn as abandoned. Its file, its worktree and its checkpoints stay | Its check judges the form of a comment and cannot show what the order promises |
+| WO-355 | Withdrawn as abandoned. Its file and its worktree stay, with the unverified build of 19:07Z | Its check judges the form of a comment and cannot show what the order promises |
 | WO-359 | Withdrawn as abandoned | It would rewrite comments in code that no branch changes |
 | WO-346 | First, from ninth | 21 orders made 79 complete gate runs since 2026-11-29, 65 h 8 min in all, and it takes about ten minutes off each run |
 | WO-345 | Second, from eighth | A dispatch stopped for time it spent waiting cost the operator 2 interventions in 5 days |
@@ -437,8 +472,9 @@ The sequence places an order, and neither text is changed.
 
 ## Answers for the instances
 
-Each block is pasted whole into its instance. A core session wrote it. It is
-no direction of the operator's.
+Each block is whole, for its instance. A core session wrote it, and it is no
+direction of the operator's. A block reaches an instance only when he
+carries it there, and nothing in this plan waits on that.
 
 ### For the personal instance
 
@@ -541,8 +577,10 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 | New placement lines in WO-356 and WO-357 | The sequence places an order. Their text is unchanged, so no judgment of either is reopened | A session or a check reads the line as a dependency |
 | A meaning for the `Track` field | 20 of the 28 orders numbered 300 and up are labelled `delivery`. The line's table now says who meets each order | A pass again cannot tell product from machinery in the line |
 | The other 440 pending rows of the register | The pass read 3: the 2 that name a withdrawn order and 1 whose condition occurred. A pass now reads the register as a check for stops | A row's condition names an order of the line or a row of the focus |
-| A route by which `worktree finish` takes a withdrawn order | 2 worktrees stay on disk, 7.3 GB with 27 intake entries. The command takes a closed order alone, and they ask nothing of the operator | A third withdrawn order leaves a worktree, or a session removes one by hand |
+| A route by which `worktree finish` takes a withdrawn order | 2 worktrees stay on disk, 7.3 GB with 27 intake entries. The command takes a closed order alone. WO-355's still reads ready for verification, with a build handed off after the withdrawal | A third withdrawn order leaves a worktree, a session removes one by hand, or a session is dispatched in one |
 | A change to the role texts that hand the operator a command | 23 sentences in 7 texts keep that fallback for a host's refusal. What a role does in its place is not designed, and role text is code | A session hands him a command after this merge |
+| A route that carries core's answers to an instance | A block reaches an instance only by the operator's hand. No core session may write in another repository, and what an export may carry about an instance's entries is undecided | The several-users design decides how an instance hears from core, or an uncarried block leaves one on a withdrawn rule |
+| A copy screen that tells a session's text under intake from the operator's | It refused 3 lines in this pass and none held his words: 2 matched this session's summaries, and 1 the kit's 5 trap names in a research run's files | A fourth refusal of text that is not his, or one that stops an instance's order |
 
 ## Red tags
 
@@ -654,7 +692,7 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
     "captureDigest": "sha256:1c661dc76abe932df965af15d62e019634388bb8519bd2182f2baecdeee3a5a6"
   },
   {
-    "rule": "Nothing by hand. No role leaves the operator a step to do by hand: a command to type, a session to stop, a block to paste or an order to withdraw. What is his alone is his decision. A session carries it out on his recorded word, or a plan carries it to his merge. A pass that finds an order no longer continued withdraws it in its plan.",
+    "rule": "Nothing by hand. No role leaves the operator a step to do by hand: a command to type, a session to stop or an order to withdraw. What is his alone is his decision. A session carries it out on his recorded word, or a plan carries it to his merge. A pass that finds an order no longer continued withdraws it in its plan. One step by hand remains: a block for an instance reaches it only when he carries it there, and no plan waits on it.",
     "document": "docs/planning/sequence.md",
     "section": "Rules in force",
     "message": {
@@ -664,7 +702,7 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
     "captureDigest": "sha256:39aeeb13b01d4394976fa28e982932912fec5db32703e8ee790903d144b0ad71"
   },
   {
-    "rule": "Each act that is the operator's alone is his decision, and none is a step a role leaves him to do by hand. A session carries it out on his recorded word, or a plan carries it to his merge. A pass that decides a held order is not continued withdraws it in its plan.",
+    "rule": "Each act that is the operator's alone is his decision, and none is a step a role leaves him to do by hand. A session carries it out on his recorded word, or a plan carries it to his merge. A pass that decides a held order is not continued withdraws it in its plan. One carry is still his: a block for an instance reaches it only when he takes it there, and no plan waits on it.",
     "document": "docs/product/14-how-work-runs.md",
     "section": "4. How the queue runs",
     "message": {
@@ -697,25 +735,26 @@ CORE ASKS YOU for two things it cannot see. Write each as a new entry.
 | 3. Each earlier fix has a verdict | Done, in _Earlier fixes_ |
 | 4. Each failure, condition, follow-up and instance entry has a disposition | Done for 16 failure rows, 2 conditions, 3 register rows and the parked orders' entries. 440 rows are unread |
 | 5. Each control that can run ran | None to run: the pass files no criterion |
-| 6. The criteria review and the refutation | Done: 1 review on Codex, 10 findings, each answered. Receipt 080 is aligned with findings, with no hold |
+| 6. The criteria review and the refutation | Done: 1 review on Codex, 10 findings, each answered. Receipts 080 and 081 are aligned with findings, with no hold |
 | 7. Each request and each order is weighed, and the pass says where it disagrees | Done for the orders, in _Where the pass disagrees_. Late for its own drawing, after he asked |
 
 ## Validation and cost
 
 | Check | Result |
 | --- | --- |
-| `npm run plan -- start`, the 2 withdrawals and `npm run work-orders -- index` | Exit 0 each. One withdrawal was refused once for its actor source, and passed on the retry |
+| `npm run plan -- start`, the 3 withdrawals and `npm run work-orders -- index` | Exit 0 each. One withdrawal was refused once for its actor source, and passed on the retry |
 | `npm run work-orders -- index --check` | Passes, with 2 criteria advisories: WO-244 criterion 3 and WO-317 criterion 2. Both orders are parked |
-| `npm run plan -- followups --sync` and `--apply` | 3 batches of 11, 1 and 1 dispositions. The register prints 448 pending of 2,065 |
-| `npm run publication:check` | Failed after each of 2 changes to the guide, on the lock of the software-engineer edition. Passes with the lock set |
-| `npm run meta -- --plan-cost` | The sequence is 23,785 bytes against a ceiling of 8,192. It was 17,916 on `main`, and this pass added 5,869 |
+| `npm run plan -- followups --sync` and `--apply` | 6 batches of 11, 1, 1, 2, 2 and 1 dispositions. The register prints 452 pending of 2,069 |
+| `npm run publication:check` | Failed after each of 3 changes to the guide, on the lock of the software-engineer edition. Passes with the lock set |
+| `npm run meta -- --plan-cost` | The sequence is 24,716 bytes against a ceiling of 8,192. It was 17,916 on `main`, and this pass added 6,800 |
 | The drawing's checks | 9 of 9 pass, and the module type-checks. The first drawing passed 2 of 3, and its feedback failed in both subscription orders |
 | The export test on a link to a moved record | Failed on this pass's first commit, as the review said. Passes after the repair |
 | The criteria review on Codex | 10 findings, 3 of them blocking, each answered in _What the criteria review found_. 15 min and 3,693,795 tokens |
 | The refutation, [receipt 080](../refutations/2026-12-21-planning-d2685acbf089312b-080.md) | Aligned with findings, and no hold. It judged WO-083 and WO-183, which the last pass changed after its receipt, and carried 23 verdicts. Its 10 known issues are on those 2 parked orders, for the pass that cuts either again. The first reads the goal standard this pass rewrote: WO-083 runs in the personal instance, and the focus is an instance on the work machine. 4 min 52 s and 133,847 tokens |
-| `node scripts/docs-check.mjs` | 0 failures |
-| `npm run test:docs` | Failed once, at the documents check: a heading shared 14 words running with a summary sentence in a capture. Passes after the repair |
+| The second refutation, [receipt 081](../refutations/2026-12-21-planning-14ce07bae2b638df-081.md), after WO-288's withdrawal | Aligned with findings, and no hold. No order's text had changed, so the refuter judged none: it read the 24 entries of the sequence and the cost table and answered aligned. 24 verdicts carried, with 23 known issues on 13 orders. 2 min 39 s and 102,471 tokens. The copy screen refused its statement, so the same worker restated it, changing no finding, and the receipt was taken back and filed again. Its 23 min count from the dispatch to that second filing |
+| `node scripts/docs-check.mjs` | Refused 2 lines before the gate ran, both in _What the copy screen refused_: a table cell and the second refuter's statement. 0 failures after each repair |
+| `npm run test:docs` | Failed once, at the documents check: a heading shared 14 words running with a summary sentence in a capture. Passed after the repair, 27 of 27 at `92980536e`, and runs once more at this document's last commit before the publish |
 | `node scripts/terms.mjs branch` | 0 lines to refuse and 0 in context, so 0 lines were read |
-| Workers | 8 of 20: 4 for the replay, 2 for the order judgment, 1 criteria review on Codex and 1 refuter. The replay took 355,103 tokens and the order judgment 204,664 |
+| Workers | 10 of 20: 4 for the replay, 2 for the order judgment, 1 criteria review on Codex, 2 refuters and 1 re-task of the second refuter. The replay took 355,103 tokens and the order judgment 204,664 |
 | The kept folder | `docs/control/local/plan/planning-dispatch-2026-12-21-why-planning-files-orders-its-evidence-does-not-support/` holds the replay, the order judgment, the drawing and the 2 counting scripts: 20 files under `MANIFEST.sha256`, SHA-256 `6de3aa3dc71de15d75dea92e55e57ba65e4f72dd3d34a146fc13ec65c156799f` |
-| Tokens and time | 68,062,252 tokens at 18:29Z: 66,227,538 of cached input, 1,235,989 of cache writes and 598,117 of output. 2 h 28 min from the dispatch. From `node scripts/harness.mjs usage`, scope dispatch. The cost in dollars is unknown, since the host gives no counter |
+| Tokens and time | 98,652,964 tokens at 19:42Z: 96,231,014 of cached input, 1,614,897 of cache writes and 806,189 of output. 3 h 40 min from the dispatch. From `node scripts/harness.mjs usage`, scope dispatch. The cost in dollars is unknown, since the host gives no counter |

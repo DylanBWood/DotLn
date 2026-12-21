@@ -69594,6 +69594,13 @@
           "title": "A route by which worktree finish takes a withdrawn order.",
           "summary": "9. **A route by which `worktree finish` takes a withdrawn order.** Not filed: the worktrees of WO-288 and WO-355 stay on disk, 7.3 GB with 27 intake entries and their journals, and they ask nothing of the operator. The command keeps that material and takes a closed order alone (`scripts/worktree.mjs:2113`). Reopen: a third withdrawn order leaves a worktree, or a session removes one by hand.",
           "missing": false
+        },
+        {
+          "hash": "257903761790f1a21a8c9b7ff3761e2de5d26192e12b09fce43a8283c0547ebe",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A route by which worktree finish takes a withdrawn order.",
+          "summary": "9. **A route by which `worktree finish` takes a withdrawn order.** Not filed: the worktrees of WO-288 and WO-355 stay on disk, 7.3 GB with 27 intake entries and their journals, and they ask nothing of the operator. The command keeps that material and takes a closed order alone (`scripts/worktree.mjs:2113`). WO-355's worktree holds a build its executor handed off after the plan withdrew the order, and its own log still reads ready for verification. Reopen: a third withdrawn order leaves a worktree, a session removes one by hand, or a session is dispatched in one.",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -69604,6 +69611,62 @@
           "reason": "The worktrees of WO-288 and WO-355 stay on disk, 7.3 GB with 27 intake entries and their journals, and they ask nothing of the operator. The command takes a closed order alone (scripts/worktree.mjs:2113). [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
           "reopenWhen": "A third withdrawn order leaves a worktree, or a session removes one by hand.",
           "at": "2026-12-21T19:09:49.177Z"
+        },
+        {
+          "sourceRevision": 2,
+          "targets": [],
+          "status": "deferred",
+          "reason": "The worktrees of WO-288 and WO-355 stay on disk, 7.3 GB with 27 intake entries and their journals, and they ask nothing of the operator. The command takes a closed order alone (scripts/worktree.mjs:2113). WO-355's worktree holds a build handed off after the plan withdrew the order, and its own log still reads ready for verification. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A third withdrawn order leaves a worktree, a session removes one by hand, or a session is dispatched in one.",
+          "at": "2026-12-21T19:28:00.122Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-1bdba69b9ce707b1",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::0255011e53d39adc6ddef4b29930082c15b9e9c7b5bf15bf8a13507febb3b3ca",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "a9c38947bec136bcf0f38651ccffe997851dd3609d901b2baa1622520ed3e113",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A route that carries core's answers to an instance.",
+          "summary": "11. **A route that carries core's answers to an instance.** Not filed: a block reaches an instance only by the operator's hand, and the form asks each pass for one. No core session may write in another repository, the work instance is on another machine, and what an export may carry about an instance's entries is undecided. Reopen: the several-users design decides how an instance hears from core, or an uncarried block leaves an instance on a withdrawn rule.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "targets": [],
+          "status": "deferred",
+          "reason": "A block reaches an instance only by the operator's hand, and the form asks each pass for one. No core session may write in another repository, the work instance is on another machine, and what an export may carry about an instance's entries is undecided. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The several-users design decides how an instance hears from core, or an uncarried block leaves an instance on a withdrawn rule.",
+          "at": "2026-12-21T19:28:00.140Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-ec2ad52c0cee3d9c",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::40b3f46cc4ae00d6f193abdcea76d13d61476de5104656b9d4a35ab38f69d667",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "b6d2ad2a97b3768a5825d4919f95c45dc9d3ecef09c2c981f53c1b0d42badf4d",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A copy screen that tells a session's text under intake from the operator's.",
+          "summary": "12. **A copy screen that tells a session's text under intake from the operator's.** Not filed: the screen refused 3 lines in this pass and none held his words. 2 matched summaries this session wrote into a capture, and 1 was the kit's 5 trap names, which files of a research run of 2026-10-22 list under the intake root. The repairs took one re-task of a refuter and a receipt filed twice. Reopen: a fourth refusal of text that is not his, or one that stops an instance's order.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "targets": [],
+          "status": "deferred",
+          "reason": "The screen refused 3 lines in the pass and none held the operator's words: 2 matched summaries the session wrote into a capture, and 1 was the kit's 5 trap names, which files of a research run of 2026-10-22 list under the intake root. The repairs took one re-task of a refuter and a receipt filed twice. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A fourth refusal of text that is not the operator's, or one that stops an instance's order.",
+          "at": "2026-12-21T19:41:44.770Z"
         }
       ]
     }
