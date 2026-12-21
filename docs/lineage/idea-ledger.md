@@ -40,6 +40,36 @@ are now declared above. The [decision record](../evidence/WO-084/decisions.md)
 records the legacy ledger write-back; `node scripts/lineage.mjs index` generates
 the index and `index --check` enforces this rule in `npm run test:docs`.
 
+## 2026-12-21 — Planning pass: the line serves the focus (no order filed; WO-355 and WO-359 withdrawn, five orders parked; a pass starts from the product and weighs before it files); registration only; the record is the planning document
+
+Dispatch: the `planning:` dispatch of 2026-12-21, which the prompt hook
+journaled at 2026-12-21T16:01:48.995Z, and 22 messages and one image that
+followed it the same day. The host was Claude Code 2.1.353, and the operator
+had selected Fable 5.2 at `max`. The messages are captured in ignored
+intake (SHA-256
+`dffe953f5f8a69281d06a4d4d7f183c4ddcd5ca406f11a9ebe1c54e27990882a`,
+`c87c9b96546bc016f5fc224af0a468bec293b532b267bb742eb3764914f36d7a`,
+`57ca543dc2c12a71cc067cc3e1a07916bbefa22785e5ab5cdff017b917d56460` and
+`49cf982df33617443ff59cd4817408ada08aba5bfef5fec468a2ccc16fe6abe9`). The
+operator asked why an executor judged that its order promises more than its
+evidence supports, why planning files useless orders and puts a check on
+comments first, and why the orders of two months show no progress. He told
+the session to fix the causes it had named, as a partner who weighs his own
+requests, said that a planning pass on Codex is still wanted, sent a page of
+a published book on work done without care, and asked whether a role cares
+for its result and what the shape of care is. When the session drew that
+shape in RxJS he asked whether it was correct and what it would cost, and
+the session then ran it and weighed it. The pass withdrew WO-355 and
+WO-359, parked five orders, ordered the line by who meets each order, wrote
+where the focus stands into the sequence and replaced the sentence that let
+a direction file an order by itself. It filed no order. Clean-room screen:
+the readings are this repository's sources and records, the uncommitted
+records of WO-355's worktree, and this machine's session journals and Codex
+session records. The page is from a published book already among this
+repository's sources, and it is kept as a file in the ignored planning lane
+and not transcribed. Record:
+[the planning document](../planning/passes/the-line-serves-the-focus-2026-12-21.md).
+
 ## 2026-12-18 — Planning pass: an order returns only on what a writer wrote (no order filed; how work runs §3 changed); registration only; the record is the planning document
 
 Dispatch: the `planning:` dispatch of 2026-12-18, which the prompt hook

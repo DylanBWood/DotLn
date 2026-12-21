@@ -30157,6 +30157,14 @@
             "WO-355"
           ],
           "at": "2026-12-15T19:59:05.775Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "WO-355, which gave a test title one form, is withdrawn. The page of forms keeps the convention for new lines, and no order renames an existing test. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A reader of a failing gate cannot tell from a test's name what the test protects.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.800Z"
         }
       ]
     },
@@ -68167,6 +68175,14 @@
           "reopenWhen": "The count at the fifth release after WO-355, or a second blind reader, names one of them.",
           "targets": [],
           "at": "2026-12-15T21:42:37.488Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "declined",
+          "reason": "On twelve such counts the best cut names the host no better than always naming Codex, and a blind reader named none of them. WO-355 is withdrawn, so no fifth-release count follows it. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A blind reader names one of them as what gave a host away.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.815Z"
         }
       ]
     },
@@ -68343,6 +68359,14 @@
           "reopenWhen": "WO-344 is released.",
           "targets": [],
           "at": "2026-12-18T17:02:27.314Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Its condition occurred: WO-344 is released. This pass's session and the last one's each ended 2 turns on a question about an act read as the owner's alone, and product 07 now has the plan carry such an act. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A planning session ends a turn on a question after the merge of the 2026-12-21 pass.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.829Z"
         }
       ]
     },
@@ -69312,6 +69336,213 @@
         }
       ],
       "dispositions": []
+    },
+    {
+      "id": "FUP-d3e484347d7e46c3",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::03ef9aee17d5595d1df777f87daf3a056010e5b593d0478cd9a24b5066f76f9c",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "d790fb26eafcd096e662a9745bbed274c4019c4ac8d32848f210e7f75da82f28",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "The removal of the settings that move a folder of the kit.",
+          "summary": "7. **The removal of the settings that move a folder of the kit.** Not filed: 2 of the 5 findings that returned WO-354 rest on an instance that moved one, and whether an instance has is unknown. Reopen: both instances answer the question in their blocks.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "2 of the 5 findings that returned WO-354 rest on an instance that moved a folder, and whether an instance has is unknown. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "Both instances answer the question in their blocks.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.771Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-bcaa445be7d7f7b6",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::07e2ebcfa891fc3448701d072d86f37a48104dad27040723cf755005f48cb2ab",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "bed1c81e2de734169b1152dee2b50c7ef76f46fb88b6b99ffdc7e44b3c7cf95e",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A meaning for the Track field.",
+          "summary": "8. **A meaning for the `Track` field.** Declined: 20 of the 28 orders numbered 300 and up are labelled `delivery`, and the line's table now says who meets each order. Reopen: a pass again cannot tell product from machinery in the line.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "20 of the 28 orders numbered 300 and up are labelled delivery, and the line's table now says who meets each order. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A pass again cannot tell product from machinery in the line.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.785Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-e9689f3c2401dc0b",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::220384553f7adc54ff10c824c997ad6167a74030dcce2c9b76dae339eb80eb9d",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "34b147a07febdf4ded47e6499621c90f28b528c44c06ed21eafadc0756354ffb",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A check that refuses on the code convention.",
+          "summary": "1. **A check that refuses on the code convention.** Declined, and its order WO-355 withdrawn: its executor showed that the check passes a comment that says nothing, and the filing pass could not show that it hides a writer. Reopen: a final review records lines against the convention that the writer and the reviews passed, in 2 orders running.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Its order WO-355 is withdrawn: its executor showed that the check passes a comment that says nothing, and the filing pass could not show that it hides a writer. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A final review records lines against the convention that the writer and the reviews passed, in 2 orders running.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.675Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-f6d0466b4b83d8f4",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::5f4b4c13ec01e01a129e9ec9bccc6e44b14bca639541afddc938f75336abf3c3",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "0625c0852f372f2c165d6d8f6f898677aba0afd799a1bdaeb4b37c985ab25a65",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "Work for the 2 rows of the focus that have nothing.",
+          "summary": "3. **Work for the 2 rows of the focus that have nothing.** Not filed: the design of planning for several users is the operator's to open, and for tests and consumer documentation of the application no entry of an instance says what the kit lacks. Reopen: he opens that pass, or the work instance answers the question in its block.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "The design of planning for several users is the operator's to open, and no entry of an instance says what the kit lacks for tests and consumer documentation. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The operator opens the several-users pass, or the work instance answers the question in its block.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.709Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-4d2a7f4b9b1ba9e8",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::680b55ff7a608735691743aaa1ad67e1239a2411e8dfffcd348a16500ea7a5a0",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "8fa4fccaed071288b19d5f6e3a5e2d8d885b45b1c9c5b735e937e72365cfc207",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A first line in each phase's report for the role's own judgment of its order.",
+          "summary": "6. **A first line in each phase's report for the role's own judgment of its order.** Not filed: no form asks for it, WO-355's executor judged its order rightly within a minute of being asked, and a form grows on the operator's word. Reopen: he says so; WO-356, which renders those reports, would carry it.",
+          "missing": false
+        },
+        {
+          "hash": "c54853774f0064255875e65bbb23465b9820220ac9c2419b90913099164f7d13",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A first line in each phase's report for the role's own judgment of its order.",
+          "summary": "6. **A first line in each phase's report for the role's own judgment of its order.** Declined: 2 blind readers of 6 filed orders would have stopped the comment rewrite and not the code check, and they doubted 5 and 4 of the 6, so its reader would sort a doubt on most orders. Reopen: a probe in which that judgment sets a withdrawn order apart from a released one.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "No form asks for it, WO-355's executor judged its order rightly within a minute of being asked, and a form grows on the operator's word. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The operator says so; WO-356, which renders those reports, would carry it.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.755Z"
+        },
+        {
+          "sourceRevision": 2,
+          "status": "declined",
+          "reason": "2 blind readers of 6 filed orders would have stopped the comment rewrite and not the code check, and they doubted 5 and 4 of the 6, so its reader would sort a doubt on most orders. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A probe in which that judgment sets a withdrawn order apart from a released one.",
+          "targets": [],
+          "at": "2026-12-21T17:32:07.363Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-cfe672ecada2c4ef",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::80c9acd00e3dfe19f5473a291d987b553ee09fff020423bf1e8e89c38cd50290",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "947a1639c0399eeaf8585f01c030b26933d5b3b836f50a222f6a5ba5014e8a9e",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A change to what the refuter is given as the critical path.",
+          "summary": "5. **A change to what the refuter is given as the critical path.** Not filed: `scripts/lib/plan-subject.mjs:1130` reads the plan of 2026-09-08, and a planning pass writes documents alone. Reopen: a receipt after this merge judges an order of the line against a gate of that plan.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "scripts/lib/plan-subject.mjs:1130 reads the plan of 2026-09-08, and a planning pass writes documents alone. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "A receipt after this merge judges an order of the line against a gate of that plan.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.739Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-8b5a1df4dd46549d",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::c3e86d9b56ca685929e2824d1975de49ad4bb24abe8443d3f6819ebeb689602d",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "842098d6ddb79007b61617828543a61cfe8870b964b4ce950a71f3edff6e82c9",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "New rungs for the roadmap, or a new critical-path plan.",
+          "summary": "4. **New rungs for the roadmap, or a new critical-path plan.** Not filed: product 06 heads 5 rungs as pending and the operator brings their direction, and the sequence's focus table shows the state until then. Reopen: the several-users pass files its work.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Product 06 heads 5 rungs as pending and the operator brings their direction. The sequence's focus table shows the state until then. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The several-users pass files its work.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.724Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-b352e57d9e52e2e8",
+      "key": "candidate:docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21::d71cc292a3df11412779280d9b319f0c85316d0944e715b64b1da988a5fe66b1",
+      "kind": "candidate",
+      "revisions": [
+        {
+          "hash": "0980a0d8df59b312876aaf6f46b9c33f0886c47650a6ea31c5dde7a06c85217c",
+          "ref": "docs/planning/work-order-map.md#candidates--returns-from-the-pass-on-a-line-that-serves-the-focus-recorded-2026-12-21",
+          "title": "A rewrite of the existing comments.",
+          "summary": "2. **A rewrite of the existing comments.** Declined, and its order WO-359 withdrawn: no branch changes that code, and the operator calls the work useless. Reopen: the operator names a file whose comments mislead its reader.",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "declined",
+          "reason": "Its order WO-359 is withdrawn: no branch changes that code, and the operator calls the work useless. [the 2026-12-21 planning pass (docs/planning/passes/the-line-serves-the-focus-2026-12-21.md)]",
+          "reopenWhen": "The operator names a file whose comments mislead its reader.",
+          "targets": [],
+          "at": "2026-12-21T17:06:25.692Z"
+        }
+      ]
     }
   ]
 }

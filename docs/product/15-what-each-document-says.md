@@ -188,7 +188,9 @@ shows.
    instance a disposition.
 5. Ran each control that can run, and recorded the commit.
 6. Had the criteria review and the refutation, and answered each hold.
-7. Compared what the pass delivers with what its dispatch asked.
+7. Weighed each request and each order filed against the focus and the
+   lenses of product 07, said where the pass disagrees with what was asked,
+   and compared what it delivers with its dispatch.
 
 ## Decision
 
@@ -261,23 +263,22 @@ characters. In core a commit has no body unless it carries a required trailer.
 
 ## Code
 
-Comments and test titles give the writer away. One cut on the number of
-comment lines names the host in 166 of 173 orders of core, and in all 35 since
-November. On twelve other counts the best cut does little more than naming the
-commoner host each time. A reader who had seen examples of both still sorted 15
-of 16 functions whose comments were removed, and went by their messages and by
-strings joined with `+`. The standard is about those four.
-[WO-355](../work-orders/WO-355-code-has-one-standard-and-a-check-holds-every-changed-line-to-it.md "Core evidence")
-checks it on changed lines.
+Code has one convention for comments, test titles, messages and strings, so
+that a file reads the same whoever wrote it. Each row is there because it
+helps the next maintainer, and none is there to hide a writer. The writer
+follows it in the lines an order adds or changes, and the reviewer reads
+those lines against it. No check refuses on it, and no order rewrites
+existing code to meet it
+([decision](../planning/passes/the-line-serves-the-focus-2026-12-21.md#orders "Core evidence");
+[the counts that told the two hosts apart](../planning/passes/every-document-says-what-it-holds-2026-12-15.md#readings "Core evidence")).
 
-| Where | The standard |
+| Where | The convention |
 | --- | --- |
 | Every comment | One sentence on one line, inside the file's line width, with a full stop |
 | The top of a source file | One `//` comment that says what the file does. It starts with its verb: "Reads", "Holds" |
 | An exported declaration | One `/** */` comment directly above it that says what it does or holds. It starts with its verb: "Returns", "Writes", "Holds" |
-| A declaration that is not exported | No comment. Its name says what it is |
-| Inside a function | At most one `//` comment, directly above its line, and only for a fact from outside the code: a platform, a file format or another program's behavior |
-| A test file | No comment |
+| A declaration that is not exported | A comment only where its name cannot say why it is so |
+| Inside a function, and in a test file | A `//` comment directly above its line, only for what the code cannot show: a reason, or a fact from outside the code such as a platform, a file format or another program's behavior |
 | A test title | One present-tense sentence of at most 12 words: "`<subject>` `<does what>` when `<condition>`". `WO-NNN criterion N: ` stands before it where the test shows a criterion, and no other identifier stands anywhere. One test checks one behavior |
 | The message of an error or a refusal | At most 20 words, in lower case, with no full stop: "`<thing and place>` `<is what>`", then, after a semicolon, what to do, as in "line 4 is not JSON; write one object a line". A usage line is as long as its command |
 | A string that holds a value | One template literal. No string is joined with `+` |

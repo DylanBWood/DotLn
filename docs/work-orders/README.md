@@ -4,26 +4,21 @@
 
 ## Proposed order
 
-- [x] [WO-344] — A message the host holds reaches the session at its next tool call · **final-reviewed**
-- [x] [WO-353] — A publish is one command the kit finishes, and an altered one runs as the kit wrote it · **final-reviewed**
-- [x] [WO-354] — A pull request and its release notes are rendered from what the reviewer recorded · **final-reviewed**
-- [ ] [WO-355] — Code has one standard, and a check holds every changed line to it · **queued**
-- [ ] [WO-356] — The phase reports and the decisions are rendered from their records · **queued**
-- [ ] [WO-357] — A work order and a pass document are rendered from a record that shows its evidence · **queued**
-- [ ] [WO-358] — A completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill · **queued**
-- [ ] [WO-345] — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped · **queued**
 - [ ] [WO-346] — Test files chained inside two gate suites run as rows of their own · **queued**
-- [ ] [WO-359] — The existing code meets the comment standard · **queued**
-- [ ] [WO-307] — A read of gate evidence starts nothing · **queued**
-- [ ] [WO-348] — Eighteen sentences the kit tells a session say what its commands and guards do · **queued**
-- [ ] [WO-347] — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived · **queued**
+- [ ] [WO-345] — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped · **queued**
+- [ ] [WO-357] — A work order and a pass document are rendered from a record that shows its evidence · **queued**
 - [ ] [WO-349] — A final review is told the gate run its pass binds and its publication reads · **queued**
+- [ ] [WO-348] — Eighteen sentences the kit tells a session say what its commands and guards do · **queued**
 - [ ] [WO-350] — An export rewrites every link to a file it does not carry · **queued**
 - [ ] [WO-351] — A starter's tag and release carry the upgrade note of the release they refresh to · **queued**
-- [ ] [WO-352] — The failures reading prints its page when its summary outgrows it · **queued**
-- [ ] [WO-317] — An instance sets the time limits that a hook, a worker launch and a drive apply · **queued**
+- [ ] [WO-356] — The phase reports and the decisions are rendered from their records · **queued**
 - [ ] [WO-315] — The form for an order with parts leaves the kit · **queued**
 - [ ] [WO-288] — Core's own tooling lands as one order · **queued**
+- [ ] [WO-358] — A completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill · **queued**
+- [ ] [WO-307] — A read of gate evidence starts nothing · **queued**
+- [ ] [WO-347] — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived · **queued**
+- [ ] [WO-352] — The failures reading prints its page when its summary outgrows it · **queued**
+- [ ] [WO-317] — An instance sets the time limits that a hook, a worker launch and a drive apply · **queued**
 - [ ] [WO-295] — The refuter judges whether each criterion can be settled, and a planning pass repairs what it holds · **queued**
 - [ ] [WO-083] — The real run from the operator's instance · **queued**
 - [ ] [WO-207] — An instance's kit updates: rollback, extension point and build channel · **queued**
@@ -55,9 +50,9 @@ None.
 
 ## Open
 
-### WO-355
+### WO-346
 
-[WO-355 — Code has one standard, and a check holds every changed line to it (version assigned at activation)](WO-355-code-has-one-standard-and-a-check-holds-every-changed-line-to-it.md)
+[WO-346 — Test files chained inside two gate suites run as rows of their own (version assigned at activation)](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
 
 - State: draft.
 - Application target: unassigned.
@@ -68,60 +63,9 @@ None.
 - Release: none recorded.
 - Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
 - Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
+- Track: machinery
 - Review ladder: paired
-- Authority: [docs/work-orders/WO-355-code-has-one-standard-and-a-check-holds-every-changed-line-to-it.md](WO-355-code-has-one-standard-and-a-check-holds-every-changed-line-to-it.md)
-
-### WO-356
-
-[WO-356 — The phase reports and the decisions are rendered from their records (version assigned at activation)](WO-356-the-phase-reports-and-the-decisions-are-rendered-from-their-records.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: WO-354: control-closed.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-356-the-phase-reports-and-the-decisions-are-rendered-from-their-records.md](WO-356-the-phase-reports-and-the-decisions-are-rendered-from-their-records.md)
-
-### WO-357
-
-[WO-357 — A work order and a pass document are rendered from a record that shows its evidence (version assigned at activation)](WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: WO-354: control-closed.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md](WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md)
-
-### WO-358
-
-[WO-358 — A completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill (version assigned at activation)](WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: WO-353: control-closed.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md](WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md)
+- Authority: [docs/work-orders/WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
 
 ### WO-345
 
@@ -140,65 +84,14 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md](WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md)
 
-### WO-346
+### WO-357
 
-[WO-346 — Test files chained inside two gate suites run as rows of their own (version assigned at activation)](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md](WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md)
-
-### WO-359
-
-[WO-359 — The existing code meets the comment standard (version assigned at activation)](WO-359-the-existing-code-meets-the-comment-standard.md)
+[WO-357 — A work order and a pass document are rendered from a record that shows its evidence (version assigned at activation)](WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md)
 
 - State: draft.
 - Application target: unassigned.
 - Dependencies: conservative token view; does not block.
-- References: WO-355: not-control-closed.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: combined
-- Authority: [docs/work-orders/WO-359-the-existing-code-meets-the-comment-standard.md](WO-359-the-existing-code-meets-the-comment-standard.md)
-
-### WO-307
-
-[WO-307 — A read of gate evidence starts nothing (version assigned at activation)](WO-307-a-read-of-gate-evidence-starts-nothing.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: Each role may use any capable model. Each role records the model and effort used for its run.
-- Effort: executor xhigh, verifier xhigh, reviewer high.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-307-a-read-of-gate-evidence-starts-nothing.md](WO-307-a-read-of-gate-evidence-starts-nothing.md)
-
-### WO-348
-
-[WO-348 — Eighteen sentences the kit tells a session say what its commands and guards do (version assigned at activation)](WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
+- References: WO-354: control-closed.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -206,24 +99,7 @@ None.
 - Effort: executor xhigh; verifier xhigh; reviewer high.
 - Track: delivery
 - Review ladder: paired
-- Authority: [docs/work-orders/WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md](WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md)
-
-### WO-347
-
-[WO-347 — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived (version assigned at activation)](WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md](WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md)
+- Authority: [docs/work-orders/WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md](WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md)
 
 ### WO-349
 
@@ -241,6 +117,23 @@ None.
 - Track: delivery
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-349-a-final-review-is-told-the-gate-run-its-pass-binds-and-its-publication-reads.md](WO-349-a-final-review-is-told-the-gate-run-its-pass-binds-and-its-publication-reads.md)
+
+### WO-348
+
+[WO-348 — Eighteen sentences the kit tells a session say what its commands and guards do (version assigned at activation)](WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md](WO-348-eighteen-sentences-the-kit-tells-a-session-say-what-its-commands-and-guards-do.md)
 
 ### WO-350
 
@@ -276,31 +169,14 @@ None.
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md](WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md)
 
-### WO-352
+### WO-356
 
-[WO-352 — The failures reading prints its page when its summary outgrows it (version assigned at activation)](WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md](WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md)
-
-### WO-317
-
-[WO-317 — An instance sets the time limits that a hook, a worker launch and a drive apply (version assigned at activation)](WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md)
+[WO-356 — The phase reports and the decisions are rendered from their records (version assigned at activation)](WO-356-the-phase-reports-and-the-decisions-are-rendered-from-their-records.md)
 
 - State: draft.
 - Application target: unassigned.
 - Dependencies: conservative token view; does not block.
-- References: none declared.
+- References: WO-354: control-closed.
 - Verification: none recorded.
 - Final review: none recorded.
 - Release: none recorded.
@@ -308,7 +184,7 @@ None.
 - Effort: executor xhigh; verifier xhigh; reviewer high.
 - Track: delivery
 - Review ladder: paired
-- Authority: [docs/work-orders/WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md](WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md)
+- Authority: [docs/work-orders/WO-356-the-phase-reports-and-the-decisions-are-rendered-from-their-records.md](WO-356-the-phase-reports-and-the-decisions-are-rendered-from-their-records.md)
 
 ### WO-315
 
@@ -343,6 +219,91 @@ None.
 - Track: machinery
 - Review ladder: paired
 - Authority: [docs/work-orders/WO-288-cores-own-tooling-lands-as-one-order.md](WO-288-cores-own-tooling-lands-as-one-order.md)
+
+### WO-358
+
+[WO-358 — A completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill (version assigned at activation)](WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: WO-353: control-closed.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md](WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md)
+
+### WO-307
+
+[WO-307 — A read of gate evidence starts nothing (version assigned at activation)](WO-307-a-read-of-gate-evidence-starts-nothing.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: Each role may use any capable model. Each role records the model and effort used for its run.
+- Effort: executor xhigh, verifier xhigh, reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-307-a-read-of-gate-evidence-starts-nothing.md](WO-307-a-read-of-gate-evidence-starts-nothing.md)
+
+### WO-347
+
+[WO-347 — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived (version assigned at activation)](WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md](WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md)
+
+### WO-352
+
+[WO-352 — The failures reading prints its page when its summary outgrows it (version assigned at activation)](WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: machinery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md](WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md)
+
+### WO-317
+
+[WO-317 — An instance sets the time limits that a hook, a worker launch and a drive apply (version assigned at activation)](WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md)
+
+- State: draft.
+- Application target: unassigned.
+- Dependencies: conservative token view; does not block.
+- References: none declared.
+- Verification: none recorded.
+- Final review: none recorded.
+- Release: none recorded.
+- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
+- Effort: executor xhigh; verifier xhigh; reviewer high.
+- Track: delivery
+- Review ladder: paired
+- Authority: [docs/work-orders/WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md](WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md)
 
 ### WO-295
 
@@ -522,7 +483,6 @@ None.
 [WO-307]: WO-307-a-read-of-gate-evidence-starts-nothing.md
 [WO-315]: WO-315-the-form-for-an-order-with-parts-leaves-the-kit.md
 [WO-317]: WO-317-an-instance-sets-the-time-limits-that-a-hook-a-worker-launch-and-a-drive-apply.md
-[WO-344]: WO-344-a-message-the-host-holds-reaches-the-session-at-its-next-tool-call.md
 [WO-345]: WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md
 [WO-346]: WO-346-test-files-chained-inside-two-gate-suites-run-as-rows-of-their-own.md
 [WO-347]: WO-347-the-owner-sets-the-hosts-lane-capacity-with-a-kit-command-and-a-start-and-a-memory-stop-say-whether-it-was-set-or-derived.md
@@ -531,10 +491,6 @@ None.
 [WO-350]: WO-350-an-export-rewrites-every-link-to-a-file-it-does-not-carry.md
 [WO-351]: WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md
 [WO-352]: WO-352-the-failures-reading-prints-its-page-when-its-summary-outgrows-it.md
-[WO-353]: WO-353-a-publish-is-one-command-the-kit-finishes-and-an-altered-one-runs-as-the-kit-wrote-it.md
-[WO-354]: WO-354-a-pull-request-and-its-release-notes-are-rendered-from-what-the-reviewer-recorded.md
-[WO-355]: WO-355-code-has-one-standard-and-a-check-holds-every-changed-line-to-it.md
 [WO-356]: WO-356-the-phase-reports-and-the-decisions-are-rendered-from-their-records.md
 [WO-357]: WO-357-a-work-order-and-a-pass-document-are-rendered-from-a-record.md
 [WO-358]: WO-358-a-completion-command-takes-its-actor-and-its-verdict-from-the-record.md
-[WO-359]: WO-359-the-existing-code-meets-the-comment-standard.md

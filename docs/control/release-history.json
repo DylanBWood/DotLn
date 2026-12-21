@@ -956,6 +956,10 @@
     {
       "name": "v1.17.0",
       "object": "1796ccb7241cf63a04fe77cb6f231e7f7740cf42"
+    },
+    {
+      "name": "v1.18.0",
+      "object": "e50aaea6ebf31abbaa8c90e4d9a130b8feb0987d"
     }
   ],
   "table": "v1.14.0"

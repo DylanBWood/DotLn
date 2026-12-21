@@ -7160,3 +7160,17 @@ evidence for each. The pass filed no order. These were weighed and not filed.
 7. **An order that sends a planner's unfinished turn back.** Not filed: as built the send-back reaches 2 of the 10 turns that planning sessions ended with the pass open and nothing running since 2026-12-03, and one that goes on after a message it cannot class works past a stop until WO-344 delivers held messages. Reopen: WO-344 is released.
 8. **A way for a session outside an order's worktree to release its hold.** Not filed: WO-345 leaves the hold as it is by design, `resume: fix` in the worktree released WO-344 twice, and the sentence on supported input is meant to make a hold rare. Reopen: an order is held after the merge.
 9. **New wording for the review brief's blocking sentence.** Not filed: a review round holds a handoff and returns no order, and the execution guide now says so. Reopen: an executor's review round holds a handoff on an input written by hand.
+
+## Candidates — returns from the pass on a line that serves the focus (recorded 2026-12-21)
+
+Recorded by the [2026-12-21 pass](passes/the-line-serves-the-focus-2026-12-21.md), whose document holds the
+evidence for each. The pass filed no order. These were weighed and not filed.
+
+1. **A check that refuses on the code convention.** Declined, and its order WO-355 withdrawn: its executor showed that the check passes a comment that says nothing, and the filing pass could not show that it hides a writer. Reopen: a final review records lines against the convention that the writer and the reviews passed, in 2 orders running.
+2. **A rewrite of the existing comments.** Declined, and its order WO-359 withdrawn: no branch changes that code, and the operator calls the work useless. Reopen: the operator names a file whose comments mislead its reader.
+3. **Work for the 2 rows of the focus that have nothing.** Not filed: the design of planning for several users is the operator's to open, and for tests and consumer documentation of the application no entry of an instance says what the kit lacks. Reopen: he opens that pass, or the work instance answers the question in its block.
+4. **New rungs for the roadmap, or a new critical-path plan.** Not filed: product 06 heads 5 rungs as pending and the operator brings their direction, and the sequence's focus table shows the state until then. Reopen: the several-users pass files its work.
+5. **A change to what the refuter is given as the critical path.** Not filed: `scripts/lib/plan-subject.mjs:1130` reads the plan of 2026-09-08, and a planning pass writes documents alone. Reopen: a receipt after this merge judges an order of the line against a gate of that plan.
+6. **A first line in each phase's report for the role's own judgment of its order.** Declined: 2 blind readers of 6 filed orders would have stopped the comment rewrite and not the code check, and they doubted 5 and 4 of the 6, so its reader would sort a doubt on most orders. Reopen: a probe in which that judgment sets a withdrawn order apart from a released one.
+7. **The removal of the settings that move a folder of the kit.** Not filed: 2 of the 5 findings that returned WO-354 rest on an instance that moved one, and whether an instance has is unknown. Reopen: both instances answer the question in their blocks.
+8. **A meaning for the `Track` field.** Declined: 20 of the 28 orders numbered 300 and up are labelled `delivery`, and the line's table now says who meets each order. Reopen: a pass again cannot tell product from machinery in the line.

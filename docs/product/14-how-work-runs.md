@@ -109,9 +109,9 @@ that delete more than they cost. It does not buy the full migration now,
 because that would be the same answer that slowed the line: more machinery. He
 files any of the rest by saying so, since the texts exist.
 
-**Stops.** The filed orders add five: `contribution-signoff` (WO-298),
-`judgment-bound` (WO-293), `record-input` (WO-300), `finding-ground`
-(WO-301) and `code-standard` (WO-355). Each refuses in core
+**Stops.** The filed orders add four: `contribution-signoff` (WO-298),
+`judgment-bound` (WO-293), `record-input` (WO-300) and `finding-ground`
+(WO-301). Each refuses in core
 and advises in an instance, and its owner sets it in the `stops` section of
 `dotln.config.json`. Section 3 says what the bound does to a drive.
 

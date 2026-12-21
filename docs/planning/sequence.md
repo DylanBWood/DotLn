@@ -14,6 +14,16 @@ pointers and continuation command. Untouched items persist across passes.
 
 ## Rules in force
 
+- **Partner.** The planner answers the operator as his partner. It weighs
+  each request, his own included, against the focus below and the lenses
+  of [product 07](../product/07-execution-guide.md#goal-aligned-decisions),
+  says where it disagrees and what it recommends instead, and files an
+  order only where it would defend the order on those grounds. A request,
+  a complaint and a reopening condition that has occurred are each a
+  reason to weigh a candidate, and none is by itself a reason to file one
+  (operator direction, 2026-12-21, ignored capture SHA-256
+  `dffe953f5f8a69281d06a4d4d7f183c4ddcd5ca406f11a9ebe1c54e27990882a`;
+  [the pass](passes/the-line-serves-the-focus-2026-12-21.md#rules-recorded)).
 - **Pairs where they pay.** The line is serial unless the operator says
   two orders run at once. Two entries between blank lines are a lane pair
   (the delivery order first, a machinery or evidence order second,
@@ -162,27 +172,59 @@ What the operator is trying to achieve, avoid, implement and experience,
 as the planner reads it, is on [one page](operator-intent.md), which a
 pass reads before it weighs a new directive.
 
+### Where the focus stands
+
+Each row is one thing the focus asks of an instance. The middle column
+names what an instance has today, by the release that brought it and the
+section of [the kit guide](../KIT.md) that tells its owner how. A pass
+changes a row when a release or an instance's report changes what is so.
+
+| What the focus asks | What an instance has today | What is missing or unknown |
+| --- | --- | --- |
+| It runs on the managed work machine | Git 2.31.0 as the floor (WO-260), Claude Code alone in a new instance (WO-276, v1.0.0), every time limit of its gate in one file (WO-284, v1.3.0), and stops that advise where they guard the kit's own records (WO-287, v1.4.0) | The limits of a hook, a worker launch and a drive are fixed figures (WO-317, parked). No instance has reported one ending its work |
+| It takes core's updates and holds its owner's own tools | An update that keeps the owner's files and leaves nothing to repair by hand (WO-282, v1.2.0; _Taking upstream updates_), and a root for the owner's own tools (_Extending this instance_) | The owner cannot read a release's upgrade note from the starter (WO-351, in the line). A rollback and a build channel wait for a reported need (WO-207, parked) |
+| It studies the codebase and keeps what it learns | Notes on an area that the next session loads (WO-276; _Study a large target an area at a time_) | Unknown: core cannot read the work instance, and no entry either instance sent names this |
+| It lays out an initiative of 4 to 16 weeks and cuts it into orders that fit a daily budget | A layout in waves before the orders are cut, an order paced across days, and the model and the cost of each order (WO-276; _Plan an initiative in waves_, _Pace an order across days_, _The usage report_) | It serves one owner on local files. Planning for several users is the last row |
+| A small team shares it | One instance worked by a team against a repository that squashes its merges (WO-276; _Working as a team on one instance_) | Of the 64 open entries the two instances sent on 2026-12-13, none stops a next order. What the team meets beyond those entries is unknown |
+| It helps produce the tests and the consumer documentation of the application | Nothing that names it: no section of the kit guide, and no order numbered 250 or higher | Everything. Nothing is filed, and no instance has asked core for it |
+| Real work is planned for several users or tenants, before January | Nothing | The design. It starts from what those users experience, in a planning pass the operator opens (operator direction, 2026-12-13, ignored capture SHA-256 `28ebacc85af1b4354da67170c96a6a2a30cf316f9524fbe55eb083ec5751ed73`). No line of the queue stands ahead of what that pass files |
+
 ## The orders, one at a time
 
 [How work runs](../product/14-how-work-runs.md#4-how-the-queue-runs) says
 what each standing means.
 
-The list's first eighteen lines run in that order, each to its release
-before the next starts. WO-344 is first: a message the host holds reaches
-the session at its next tool call. WO-353 to WO-358 answer the operator's
-direction of 2026-12-15: the publish command first, then the pull request,
-the code, the reports, the planner's documents and the completion commands
-([the pass](passes/every-document-says-what-it-holds-2026-12-15.md#orders)).
-WO-345 counts worked time against the dispatch bound, and WO-346 shortens
-the gate. WO-359 brings the existing code to the standard. It touches most
-source files, so it starts only while no other order is open. It is the
-operator's to drop. The rest were placed by
-[the pass of 2026-12-13](passes/standard-pass-instance-returns-2026-12-13.md#first-page),
-and WO-307 and the last seven block no instance's next order. The planner
-proposes them as the first to drop when planning work for several users
-needs the line; that aim is the operator's, for before January (operator
-direction, 2026-12-13, ignored capture SHA-256
-`28ebacc85af1b4354da67170c96a6a2a30cf316f9524fbe55eb083ec5751ed73`).
+The line has eight orders, and each removes something that the operator, an
+instance or every order meets today. None moves a row of the focus. An
+order that does names who gets it and what they get, in the same two
+columns. They run in this order, each to its release before the next
+starts.
+
+| Order | Who it is for | What they get, or what it removes |
+| --- | --- | --- |
+| WO-346 | Every order of core, at its handoff, its verification and its final review | About ten minutes of each complete run in which one process runs and nothing beside it |
+| WO-345 | The operator | A dispatch stopped at its bound for time it spent waiting, which cost him two interventions in five days |
+| WO-357 | The operator, when he runs a planning pass on Codex, and the executor of each order a pass files | An order whose gap cites no line and no output, and a pass document that starts as empty headings and can leave a message of his unanswered |
+| WO-349 | An instance's reviewer | A publication refused over a gate run that the briefing did not list |
+| WO-348 | The sessions of both instances | Eighteen sentences that say what a command or a guard does not do |
+| WO-350 | A reader in an instance | 478 links in its guides that open nothing, and a convention each write-back follows by hand |
+| WO-351 | An instance's owner | A release's upgrade note that the starter does not hold |
+| WO-356 | The session that ends a phase, on either host, and whoever reads its report | A report written by hand that repeats the phase's record, in a form that follows its writer, and a thin review that reads like a full one |
+
+WO-357 and WO-356 are the fixes for where a Codex session fell short as a
+planner and as a final reviewer: given a fixed form, its 30 review findings
+all held
+([the reading](passes/every-document-says-what-it-holds-2026-12-15.md#where-the-evidence-qualifies-the-complaint)).
+A form does not decide whether an order is worth filing, which stays the
+planner's judgment. Two blind readers doubt that a planner will use
+WO-357's record, since no check refuses an order filed without one
+([the reading](passes/the-line-serves-the-focus-2026-12-21.md#whether-a-roles-judgment-of-its-order-tells-a-bad-order-from-a-good-one)).
+
+The planner placed them, and they are the operator's to drop or reorder by
+one edit of the list. They give way first when the planning for several
+users files work. [The pass of 2026-12-21](passes/the-line-serves-the-focus-2026-12-21.md#orders)
+withdrew WO-355 and WO-359 and parked five orders that stood in this line,
+and says of each why.
 
 ## On a trigger
 
@@ -204,6 +246,24 @@ superseded; no session starts it.
 These orders are parked. Each keeps its file and the observation that
 reopens it, and a pass that reopens one cuts it again before it runs.
 
+- WO-358 (a completion command takes its actor and its verdict from the
+  record, and no kit text leaves a blank the kit can fill): a command
+  refused for its actor prints the flags it wants, and two of 92
+  completion commands were refused that way. Reopen when a phase or a pass
+  is recorded under a wrong actor, or a session of either host fails to
+  complete one over a blank.
+- WO-307 (a read of gate evidence starts nothing): it stops no instance.
+  Reopen when a correction records a gate that a read started.
+- WO-347 (the owner sets a host's lane capacity with a kit command): the
+  instance's own route works, a restore on its owner's word. Reopen when an
+  instance records that restore again, or a memory stop ends an order.
+- WO-352 (the failures reading prints its page): at the entry of the pass
+  of 2026-12-21 the summary printed, the page command refused over one item
+  and the export answered. Reopen when a pass can read its failures by
+  neither.
+- WO-317 (an instance sets the time limits of a hook, a worker launch and a
+  drive): no instance has reported one of those limits ending its work.
+  Reopen when one does.
 - WO-295 (the refuter judges whether each criterion can be settled):
   parked as filed. Its rewrite gives the prediction of each control to the
   criteria review and needs an order's contract, so it is a draft in the
@@ -225,9 +285,9 @@ reopens it, and a pass that reopens one cuts it again before it runs.
 - WO-183 (intent declaration and the stranger test): reopen when the
   operator names a trial by someone who has not read the documents, or
   when intents become a route in use.
-- WO-088 (planning documents as checked contracts): WO-357 gives orders
-  and pass documents their records. What is left is one source for the
-  resume phrases; reopen when a copy of them diverges.
+- WO-088 (planning documents as checked contracts): WO-357, in the line
+  above, holds the records of orders and pass documents. What is left is one
+  source for the resume phrases; reopen when a copy of them diverges.
 - WO-091 (the full 5S set on the Repo Gardener): reopen when the operator
   directs the demonstration or a consumer needs a group with several
   active mechanics.
@@ -255,26 +315,21 @@ records what it declined in its own document, under _NoOps_ or _Declined_,
 and [the ledger](../lineage/idea-ledger.md) links each pass by its date.
 
 <!-- dotln-work-order-sequence:start -->
-- WO-344 — A message the host holds reaches the session at its next tool call
-- WO-353 — A publish is one command the kit finishes, and an altered one runs as the kit wrote it
-- WO-354 — A pull request and its release notes are rendered from what the reviewer recorded
-- WO-355 — Code has one standard, and a check holds every changed line to it
-- WO-356 — The phase reports and the decisions are rendered from their records
-- WO-357 — A work order and a pass document are rendered from a record that shows its evidence
-- WO-358 — A completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill
-- WO-345 — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped
 - WO-346 — Test files chained inside two gate suites run as rows of their own
-- WO-359 — The existing code meets the comment standard
-- WO-307 — A read of gate evidence starts nothing
-- WO-348 — Eighteen sentences the kit tells a session say what its commands and guards do
-- WO-347 — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived
+- WO-345 — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped
+- WO-357 — A work order and a pass document are rendered from a record that shows its evidence
 - WO-349 — A final review is told the gate run its pass binds and its publication reads
+- WO-348 — Eighteen sentences the kit tells a session say what its commands and guards do
 - WO-350 — An export rewrites every link to a file it does not carry
 - WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to
-- WO-352 — The failures reading prints its page when its summary outgrows it
-- WO-317 — An instance sets the time limits that a hook, a worker launch and a drive apply
+- WO-356 — The phase reports and the decisions are rendered from their records
 - WO-315 — The form for an order with parts leaves the kit
 - WO-288 — Core's own tooling lands as one order
+- WO-358 — A completion command takes its actor and its verdict from the record, and no kit text leaves a blank the kit can fill
+- WO-307 — A read of gate evidence starts nothing
+- WO-347 — The owner sets the host's lane capacity with a kit command, and a start and a memory stop say whether it was set or derived
+- WO-352 — The failures reading prints its page when its summary outgrows it
+- WO-317 — An instance sets the time limits that a hook, a worker launch and a drive apply
 - WO-295 — The refuter judges whether each criterion can be settled, and a planning pass repairs what it holds
 - WO-083 — The real run from the operator's instance
 - WO-207 — An instance's kit updates: rollback, extension point and build channel

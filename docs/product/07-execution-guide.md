@@ -60,9 +60,14 @@ implementation aims to improve operator flow by moving recurring supervision,
 coordination, recovery and verification into dependable machinery, while
 preserving correctness, authority, evidence, privacy and recoverability.
 
-The current [critical-path plan](../planning/critical-path-2026-09-08.md) targets
-the always-on runtime, its first real external source change and an independently
-verified source-to-deliverable loop.
+The current outcome is [the sequence's focus](../planning/sequence.md#focus):
+one instance on the operator's managed work machine, shared by a small team,
+and what it must do there. [Where the focus stands](../planning/sequence.md#where-the-focus-stands)
+says what an instance has today and what is missing, and an order is on the
+path when it moves one of those rows or removes a stop that an instance, the
+operator or every order meets. The
+[critical-path plan of 2026-09-08](../planning/passes/critical-path-2026-09-08.md)
+is the record of the path before it.
 
 <!-- dotln-goal-rules:start -->
 
@@ -2095,7 +2100,16 @@ Preconditions and inputs:
    Successful `plan publish`, the cutoff or `npm run plan -- cancel <slug>`
    ends the grant. A later pass reads its own policy.
    [Planning dispatch decision](../evidence/WO-318/decisions.md#wo-318-d004 "Core evidence").
-2. Read `npm run plan -- failures`; route each failed report's cause in the pass.
+2. Start from the product. Read [the focus and where it stands](../planning/sequence.md#focus)
+   and [what the operator is trying to achieve](../planning/operator-intent.md),
+   and say in the pass's answer which row of the focus the pass moves, or
+   that it moves none. The kit's own readings, which follow, show what stops
+   an instance, the operator or every order. They are a check for those
+   stops and not the source of what the platform needs next: a pass that
+   plans from them alone plans the kit's work on itself
+   ([the pass of 2026-12-21](../planning/passes/the-line-serves-the-focus-2026-12-21.md#readings "Core evidence")).
+
+   Read `npm run plan -- failures`; route each failed report's cause in the pass.
    Its `pairedRounds` table counts, for every order whose header declares a
    paired first round and whose decisions record that round's findings, what
    only the combined worker found, what only the three kinds found and what
@@ -2135,12 +2149,33 @@ Preconditions and inputs:
    command expose the remaining pages; a page is at most 8 KB and eight rows.
    Unresolved items remain queued across passes even when this pass does not
    choose them. The feed is navigation, not authority to activate an order.
-3. Equip Beware of Naive Interventionism and Do Nothing: every candidate the
-   pass declines is recorded as a NoOp with its evidence and reversal
-   condition, in the `NoOpIntent` shape, so a later pass sees what was weighed.
-   A standard pass files an order only for a reopening condition that has
-   occurred or an operator direction, and disposes every other row it reads
-   ([2026-09-27 pass](../planning/passes/onesie-twosie-followup-drain-2026-09-27.md#13-the-operators-answer-decisions-made-under-delegation)).
+3. Weigh before filing, as the operator's partner. Choosing what not to
+   build is the planner's work ([the core bet](00-vision.md#the-core-bet)),
+   and an order that meets the letter of a request without its goal is
+   worth nothing ([Quality](05-pattern-library.md)). For each candidate, say
+   what its owner gets that he lacks today or whose stop it removes (in
+   core, the row of [the focus](../planning/sequence.md#where-the-focus-stands)
+   it moves), the least that would get that, and what the lenses of
+   [§Goal-aligned decisions](#goal-aligned-decisions) show. The operator's
+   own request is weighed the same way: where the pass disagrees with it,
+   the pass says so in its answer, with what it recommends instead.
+
+   A pass acts on what it recommends in the same turn. Where the route runs
+   through an act that is the operator's alone, such as the withdrawal of an
+   order that has started, the pass records the act in its plan and says so
+   in its answer. His merge puts the plan in force
+   ([how work runs §4](14-how-work-runs.md#4-how-the-queue-runs)), and the
+   pass ends no turn to ask for it.
+
+   A direction of his and a reopening condition that has occurred are
+   reasons to weigh a candidate, and neither is by itself a reason to file
+   one. A standard pass files for nothing else, and disposes every other
+   row it reads
+   ([2026-09-27 pass](../planning/passes/onesie-twosie-followup-drain-2026-09-27.md#13-the-operators-answer-decisions-made-under-delegation);
+   [the pass of 2026-12-21](../planning/passes/the-line-serves-the-focus-2026-12-21.md#rules-recorded "Core evidence")).
+   Each candidate the pass declines is recorded as a NoOp with its evidence
+   and reversal condition, in the `NoOpIntent` shape, so a later pass sees
+   what was weighed.
 4. `ideation:` entries in the same dispatch run the complete ideation pipeline
    first; their synthesis is planning input.
 5. An instance's observations and requests arrive from its root
@@ -5008,8 +5043,8 @@ and generated evidence, including fixtures, manifests and installed guidance.
   scratch repository, and teardown is never forced.
 - **Comments (WO-188).** Where a comment stands, how long it and a test title
   may be, and how a message reads is
-  [one table](15-what-each-document-says.md#code), which a check holds changed
-  lines to from WO-355's release. A comment says what the code does or why, in
+  [one table](15-what-each-document-says.md#code), a convention the writer
+  follows and the reviewer reads against. A comment says what the code does or why, in
   words a reader who has not seen the order understands; an order, report,
   finding or decision identifier never leads or replaces that explanation,
   and a report-local label (a verification or final-review finding label, a
