@@ -19,6 +19,7 @@ import {
   readFileSync,
   readdirSync,
   readlinkSync,
+  renameSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -753,6 +754,8 @@ test("WO-074 criterion 1: the scripts are byte-identical to UPSTREAM.md's commit
     "docs/product/operator-reference.md",
     "docs/product/08-publication-compiler.md",
     "docs/product/14-how-work-runs.md",
+    "docs/product/15-what-each-document-says.md",
+    "docs/control/document-forms.json",
     "docs/PLAYBOOK.md",
     "docs/KIT.md",
     "docs/OPERATOR.md",
@@ -1218,14 +1221,6 @@ test("the exported instance checks runtime, coordination records and explicit di
     run(process.execPath, ["scripts/meta.mjs"], { cwd: destination }),
     "generate the instance decision index",
   );
-  const guidance = ok(
-    run(process.execPath, ["scripts/reader.mjs", "profile", "releasePage"], {
-      cwd: destination,
-    }),
-    "default reader guidance in an instance",
-  );
-  assert.match(guidance.stdout, /Profile source: balanced default/);
-  assert.doesNotMatch(guidance.stdout, /ENOENT|Nearest example:/);
   ok(
     run(process.execPath, ["scripts/lineage.mjs", "index", "--check"], {
       cwd: destination,
@@ -2560,8 +2555,10 @@ test("WO-074 criterion 3: the export holds no planted instance material and the 
     "node_modules/",
   ];
   for (const { path } of manifestOf(kit).files) {
+    // The forms travel with the kit. All other control records belong to the instance.
     assert.ok(
-      !instance.some((prefix) => path === prefix || path.startsWith(prefix)),
+      path === "docs/control/document-forms.json" ||
+        !instance.some((prefix) => path === prefix || path.startsWith(prefix)),
       `${path} is an instance path`,
     );
     assert.ok(!/^packages\/[^/]+\/src\/.*\.ts$/u.test(path), path);
@@ -3817,4 +3814,247 @@ test("WO-284 criterion 8: a fresh export's first order keeps a terms list that i
   );
   // The item still screens the files the order writes.
   assert.ok(item.includes("npm run terms -- check "), item);
+});
+
+test("WO-354 criterion 6: export carries the forms and their page", () => {
+  for (const file of [
+    "docs/product/15-what-each-document-says.md",
+    "docs/control/document-forms.json",
+  ]) {
+    assert.ok(
+      manifestOf(kit).files.some((row) => row.path === file),
+      file,
+    );
+    assert.ok(existsSync(join(kit, file)));
+  }
+});
+
+test("an update keeps a local lint with the earlier interface", () => {
+  const target = commitExport(join(scratch, "local-lint"));
+  const lint = join(target, "scripts/lib/outward-lint.mjs");
+  cpSync(lint, join(dirname(lint), "fixture-lint.mjs"));
+  const local = `import { lintOutwardArtifact as screen } from "./fixture-lint.mjs";
+export { outwardArtifactKinds, subjectLengthLimit, conventionalTypes, outwardFindingText,
+  runtimeIdentifierForms, launchpadIdentifierForms, validateOutwardVocabulary,
+  matchReviewTerms, matchLaunchpadIdentifiers, isReviewFinding } from "./fixture-lint.mjs";
+export function lintOutwardArtifact(input) {
+  const result = screen(input);
+  if (input.kind === "pr-title" && !input.text.startsWith("ship: ")) {
+    result.status = "refused";
+    result.findings.push({ rule: "fixture.title" });
+  }
+  return result;
+}
+`;
+  writeFileSync(lint, local);
+  const control = join(target, "docs/control");
+  mkdirSync(join(control, "local"), { recursive: true });
+  writeFileSync(
+    join(control, "local/terms.txt"),
+    "refuse:\nFixture forbidden\n",
+  );
+  writeFileSync(
+    join(control, "outward-vocabulary.json"),
+    JSON.stringify({ types: ["ship"], reviewTerms: [] }),
+  );
+  ok(
+    run(
+      process.execPath,
+      [join(source, "scripts/launchpad.mjs"), "export", "--update", target],
+      { cwd: scratch },
+    ),
+    "update with local lint",
+  );
+  assert.equal(readFileSync(lint, "utf8"), local);
+  ok(
+    run(process.execPath, ["scripts/lib/document-forms.mjs"], { cwd: target }),
+    "load forms",
+  );
+  const check = (input) =>
+    run(
+      process.execPath,
+      ["scripts/outward-lint.mjs", "pr-title", "--target"],
+      { cwd: target, input },
+    );
+  ok(check("ship: Add courses"), "local type");
+  for (const [title, rule] of [
+    ["✨ Add courses", "fixture.title"],
+    ["ship: Fixture forbidden", "vocabulary.local"],
+  ]) {
+    const result = check(title);
+    assert.equal(result.status, 1, result.stderr);
+    assert.ok(
+      JSON.parse(result.stdout).findings.some((row) => row.rule === rule),
+    );
+  }
+});
+
+function checkInstalledGuides(target) {
+  ok(
+    run(process.execPath, ["scripts/harness-context.mjs", "--check"], {
+      cwd: target,
+    }),
+    "resolve the installed roles' required files and sections",
+  );
+  const { roots } = loadConfig(target);
+  const installed = measureColdStarts(target).profiles.filter(
+    (row) => row.skillBytes !== null,
+  );
+  assert.ok(installed.length);
+  for (const row of installed) {
+    assert.equal(row.fixedReadCause, null, row.path);
+    const skill = readFileSync(join(target, row.path), "utf8");
+    if (row.role === "reviewer") {
+      const product = roots.product
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/")
+        .replaceAll(")", "%29");
+      assert.ok(
+        skill.includes(product + "/15-what-each-document-says.md"),
+        row.path,
+      );
+      assert.ok(skill.includes(product + "/14-how-work-runs.md"), row.path);
+    }
+    if (row.role === "planner")
+      assert.ok(skill.includes(roots.planning + "/sequence.md"), row.path);
+    if (row.role === "executor")
+      assert.ok(skill.includes(roots.control + "/budgets.json"), row.path);
+  }
+}
+
+test("updates install role reads when only the product guides move", () => {
+  const target = commitExport(join(scratch, "moved-guides"));
+  // Older kits left carried guides at their original paths.
+  writeFileSync(
+    join(target, "dotln.config.json"),
+    JSON.stringify({ version: 1, roots: { product: "handbook" } }),
+  );
+  ok(
+    run(
+      process.execPath,
+      [join(source, "scripts/launchpad.mjs"), "export", "--update", target],
+      { cwd: scratch },
+    ),
+    "update an instance whose guides still occupy their default paths",
+  );
+  checkInstalledGuides(target);
+  assert.equal(
+    existsSync(join(target, "docs/product/07-execution-guide.md")),
+    false,
+  );
+});
+
+test("updates keep the owner's forms under the moved document base", () => {
+  const target = commitExport(join(scratch, "moved-documents"));
+  git(target, ["mv", "docs", "records"]);
+  writeFileSync(
+    join(target, "dotln.config.json"),
+    JSON.stringify({ version: 1, roots: { docs: "records" } }),
+  );
+  const file = "records/control/document-forms.json";
+  const forms = JSON.parse(readFileSync(join(target, file), "utf8"));
+  forms["Pull request"][0].texts.title = 120;
+  const local = JSON.stringify(forms);
+  writeFileSync(join(target, file), local);
+  const preview = ok(
+    run(
+      process.execPath,
+      ["scripts/launchpad.mjs", "preview", "--from", "HEAD"],
+      { cwd: target },
+    ),
+    "preview after moving docs",
+  );
+  assert.match(
+    preview.stdout,
+    /records\/control\/document-forms\.json \(locally modified/u,
+  );
+  assert.doesNotMatch(preview.stdout, /docs\/control\/document-forms\.json/u);
+  assert.equal(readFileSync(join(target, file), "utf8"), local);
+  const update = () =>
+    ok(
+      run(
+        process.execPath,
+        [join(source, "scripts/launchpad.mjs"), "export", "--update", target],
+        { cwd: scratch },
+      ),
+      "update after moving docs",
+    );
+  for (let n = 0; n < 2; n++) {
+    const result = update();
+    checkInstalledGuides(target);
+    assert.match(
+      result.stdout,
+      /records\/control\/document-forms\.json \(locally modified/u,
+    );
+    assert.equal(readFileSync(join(target, file), "utf8"), local);
+    const paths = manifestOf(target).files.map((entry) => entry.path);
+    assert.ok(paths.includes(file));
+    assert.ok(paths.includes("records/product/15-what-each-document-says.md"));
+    assert.ok(paths.includes("records/KIT.md"));
+    assert.equal(
+      existsSync(join(target, "docs/control/document-forms.json")),
+      false,
+    );
+  }
+  mkdirSync(join(target, "handbook"));
+  renameSync(
+    join(target, "records/product"),
+    join(target, "handbook/guides #2)"),
+  );
+  renameSync(join(target, "records/control"), join(target, "records/ops"));
+  mkdirSync(join(target, "deep"));
+  renameSync(join(target, "records"), join(target, "deep/records"));
+  const roots = {
+    docs: "deep/records",
+    control: "deep/records/ops",
+    product: "handbook/guides #2)",
+  };
+  writeFileSync(
+    join(target, "dotln.config.json"),
+    JSON.stringify({ version: 1, roots, features: { "host-codex": true } }),
+  );
+  const again = ok(
+    run(
+      process.execPath,
+      ["scripts/launchpad.mjs", "preview", "--from", "HEAD"],
+      { cwd: target },
+    ),
+    "preview after a second move",
+  );
+  assert.match(again.stdout, /replace: deep\/records\/PLAYBOOK\.md/u);
+  assert.match(
+    again.stdout,
+    /deep\/records\/ops\/document-forms\.json \(locally modified/u,
+  );
+  update();
+  assert.ok(existsSync(join(target, ".agents/skills/dotln-reviewer/SKILL.md")));
+  checkInstalledGuides(target);
+  ok(harness(target, "emit"), "re-emit the moved layout");
+  ok(harness(target, "check"), "check the moved layout");
+  checkInstalledGuides(target);
+  assert.equal(
+    readFileSync(join(target, roots.control, "document-forms.json"), "utf8"),
+    local,
+  );
+  const guide = readFileSync(join(target, roots.docs, "KIT.md"), "utf8");
+  const formsPage = readFileSync(
+    join(target, roots.product, "15-what-each-document-says.md"),
+    "utf8",
+  );
+  assert.ok(
+    guide.includes(
+      "](../../handbook/guides%20%232%29/15-what-each-document-says.md#pull-request)",
+    ),
+  );
+  assert.ok(
+    formsPage.includes(
+      "](../../deep/records/KIT.md#choose-which-naming-checks-to-use)",
+    ),
+  );
+  assert.ok(
+    readFileSync(join(target, roots.docs, "PLAYBOOK.md"), "utf8").includes(
+      "](../../AI-HARNESS-SECURITY.md)",
+    ),
+  );
 });

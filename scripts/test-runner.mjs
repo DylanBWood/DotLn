@@ -721,6 +721,8 @@ export const suites = [
       "scripts/kit/",
       "docs/KIT.md",
       "docs/OPERATOR.md",
+      "docs/product/15-what-each-document-says.md",
+      "docs/control/document-forms.json",
       // launchpad commands prints the page through this module.
       "scripts/lib/operator-commands.mjs",
     ],
@@ -1012,7 +1014,7 @@ export const suites = [
     preflight: true,
   }),
   node("plan-refutation", "scripts/test-plan-refutation.mjs", {
-    kit: "core-only: core reader profiles, planning history, budgets and historical Git objects",
+    kit: "core-only: core planning history, budgets and historical Git objects",
     args: ["--fixtures-only"],
     needsBuild: true,
     protects:
@@ -1075,20 +1077,6 @@ export const suites = [
     instance: "document",
     args: ["check"],
     document: true,
-  }),
-  node("reader-profiles", "scripts/reader.mjs", {
-    instance: "document",
-    args: ["check"],
-    document: true,
-    protects:
-      "committed reader choices, complete example variants, fact anchors, comparison hashes and immutable score subjects agree",
-  }),
-  nodeTests("reader-fixtures", "scripts/test-reader.mjs", {
-    kit: "core-only: core historical publication examples and their recorded comparison",
-    document: true,
-    needsBuild: false,
-    protects:
-      "reader commands reject invalid profiles and quotations, name the contract and reader without ranking example size, retain tag profiles and record scores idempotently",
   }),
   node("entropy", "scripts/entropy.mjs", {
     args: ["check"],

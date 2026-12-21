@@ -18,6 +18,7 @@ import {
   spellsExtensionRoot,
   declaredElections,
   loadConfig,
+  checkoutRoots,
   validateConfig,
   defaultDocRelative,
   docRelative,
@@ -58,7 +59,7 @@ import {
   judgeNodeRuntime,
   readGitVersion,
 } from "./lib/node-engines.mjs";
-import { isMainModule } from "./lib/paths.mjs";
+import { documentLinkPath, isMainModule } from "./lib/paths.mjs";
 import { dispatchSession } from "./lib/dispatch-bound.mjs";
 import { requireOperatorCapture } from "./lib/off-ramps.mjs";
 import {
@@ -329,6 +330,8 @@ export const KIT_FILES = Object.freeze({
     ["product", "operator-reference.md"],
     ["product", "08-publication-compiler.md"],
     ["product", "14-how-work-runs.md"],
+    ["product", "15-what-each-document-says.md"],
+    ["control", "document-forms.json"],
     ["publication", "implementation-overlay-template.md"],
     ["releases", "tag-manifest.template.json"],
   ]),
@@ -375,7 +378,7 @@ const SEEDED_ROOTS = Object.freeze({
   publication:
     "The implementation overlay template the kit carries, and this instance's audience outlines and status index once it compiles any publication.",
   product:
-    "The kit carries the execution guide (07-execution-guide.md), the operator reference it names (operator-reference.md), the publication compiler (08-publication-compiler.md) and the judgment grounds in 14-how-work-runs.md. This instance's product overlay lives here as an instance file; core's other product documents are upstream pointers in UPSTREAM.md.",
+    "The kit carries the execution guide (07-execution-guide.md), the operator reference it names (operator-reference.md), the publication compiler (08-publication-compiler.md), the judgment grounds in 14-how-work-runs.md and the forms in 15-what-each-document-says.md. This instance's product overlay lives here as an instance file; core's other product documents are upstream pointers in UPSTREAM.md.",
   discovery:
     "Machine-audit outputs of this instance. Until environment.json records the harness versions and effort selectors observed here (the first order's deliverable), every lifecycle attestation prints the discovery advisory.",
   decisions:
@@ -415,14 +418,32 @@ export function checkDestination(destination) {
   return path;
 }
 
+function documentLayout(target) {
+  const roots = target && checkoutRoots(target);
+  return new Map(
+    KIT_FILES.documents.map(([key, ...parts]) => {
+      const path = defaultDocRelative(key, ...parts);
+      return [path, roots ? posix.join(roots[key], ...parts) : path];
+    }),
+  );
+}
+
 /** Every kit source as a Git blob at `commit` in `root`'s repository: the
  * allowlisted trees, files, licenses and documents plus the derivation
  * inputs. Never the work tree. */
-export function readKitSources(root, commit, { license = "default" } = {}) {
+export function readKitSources(
+  root,
+  commit,
+  { license = "default", target } = {},
+) {
+  const layout = documentLayout(target);
   const documents = KIT_FILES.documents.map(([key, ...segments]) => ({
     source: docRelative(root, key, ...segments),
-    destination: defaultDocRelative(key, ...segments),
+    destination: layout.get(defaultDocRelative(key, ...segments)),
   }));
+  const destinations = new Map(
+    documents.map(({ source, destination }) => [source, destination]),
+  );
   const explicit = [
     ...KIT_FILES.files,
     ...KIT_TEMPLATE_FILES.map((name) => `${KIT_TEMPLATES}/${name}`),
@@ -476,6 +497,7 @@ export function readKitSources(root, commit, { license = "default" } = {}) {
       bytes: blobs.get(entry.object),
       mode: entry.mode === "100755" ? 0o755 : 0o644,
       destination: document ? document.destination : path,
+      document: document && { from: path, destinations },
       input: KIT_INPUTS.includes(path),
     });
   }
@@ -484,7 +506,7 @@ export function readKitSources(root, commit, { license = "default" } = {}) {
 
 /** The kit manifest: schema 1, the commit and tag the kit was read at, and
  * every kit file with its SHA-256, sorted by path. Seeds are never listed. */
-export function kitManifest({ commit, tag, files }) {
+export function kitManifest({ commit, tag, files, layout = new Map() }) {
   // The reserved root is an instance's own: a manifest that listed a path
   // under it would make the next update overwrite an owner's file.
   const reserved = [...files].find(({ path }) => spellsExtensionRoot(path));
@@ -492,12 +514,21 @@ export function kitManifest({ commit, tag, files }) {
     throw new Error(
       `a kit manifest lists no path under ${EXTENSIONS_ROOT}/, the instance's own root: ${reserved.path}`,
     );
+  const originals = new Map(
+    [...layout]
+      .filter(([from, to]) => from !== to)
+      .map(([from, to]) => [to, from]),
+  );
   return {
     schemaVersion: KIT_MANIFEST_SCHEMA_VERSION,
     commit,
     tag,
     files: [...files]
-      .map(({ path, sha256: hash }) => ({ path, sha256: hash }))
+      .map(({ path, sha256: hash }) => ({
+        path,
+        sha256: hash,
+        ...(originals.has(path) && { document: originals.get(path) }),
+      }))
       .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)),
   };
 }
@@ -649,13 +680,7 @@ const upstreamDocument = (
     // An unreadable map leaves each link as written.
   }
   for (const [sourcePath, source] of sources) {
-    if (
-      !KIT_FILES.documents.some(
-        ([key, ...parts]) => docRelative(root, key, ...parts) === sourcePath,
-      ) ||
-      !sourcePath.endsWith(".md")
-    )
-      continue;
+    if (!source.document || !sourcePath.endsWith(".md")) continue;
     for (const { href } of markdownLinks(
       kitDocumentBytes(source).toString("utf8"),
     )) {
@@ -682,13 +707,7 @@ const upstreamDocument = (
       "--",
       `${productRoot}/`,
     ])
-      .filter(
-        (path) =>
-          path.endsWith(".md") &&
-          !carried.has(
-            defaultDocRelative("product", path.slice(productRoot.length + 1)),
-          ),
-      )
+      .filter((path) => path.endsWith(".md") && !sources.get(path)?.document)
       .map((path) => [
         path,
         "a product document the kit points to and does not carry",
@@ -852,28 +871,58 @@ const upstreamDocument = (
   ].join("\n");
 };
 
+function relocateLinks(text, from, destinations) {
+  if (![...destinations].some(([path, to]) => path !== to)) return text;
+  const directory = posix.dirname(destinations.get(from));
+  const edits = [];
+  for (const node of markdownNodes(parseMarkdown(text))) {
+    if (
+      !["link", "image", "definition"].includes(node.type) ||
+      !node.url ||
+      /^[a-z][a-z0-9+.-]*:|^[/#?]/iu.test(node.url)
+    )
+      continue;
+    const [path] = node.url.split(/[?#]/u);
+    const source = posix.join(posix.dirname(from), decodeURIComponent(path));
+    const target =
+      destinations.get(source) ??
+      ([UPSTREAM, "AI-HARNESS-SECURITY.md"].includes(source)
+        ? source
+        : undefined);
+    if (!target) continue;
+    const next = documentLinkPath(posix.relative(directory, target));
+    if (next === path) continue;
+    const start =
+      node.children?.at(-1)?.position.end.offset ?? node.position.start.offset;
+    const offset = text.indexOf(node.url, start);
+    if (offset >= start && offset + node.url.length <= node.position.end.offset)
+      edits.push({ offset, size: path.length, next });
+  }
+  for (const { offset, size, next } of edits.sort(
+    (a, b) => b.offset - a.offset,
+  ))
+    text = `${text.slice(0, offset)}${next}${text.slice(offset + size)}`;
+  return text;
+}
+
 // Instance security and core evidence have different destinations in the
 // export. Pointer collection keeps the source evidence links to locate their
 // original paths at the pinned revision.
 const kitDocumentBytes = (source, { linkCoreEvidence = false } = {}) => {
-  if (
-    !KIT_FILES.documents.some(
-      ([key, ...parts]) =>
-        defaultDocRelative(key, ...parts) === source.destination,
-    ) ||
-    !source.destination.endsWith(".md")
-  )
+  if (!source.document || !source.destination.endsWith(".md"))
     return source.bytes;
   const security = posix.relative(
     posix.dirname(source.destination),
     "AI-HARNESS-SECURITY.md",
   );
-  const text = source.bytes
-    .toString("utf8")
-    .replace(
-      /\]\((?:\.\.\/)*AI-HARNESS-SECURITY\.md(?:#[^\s)]*)?\)/gu,
-      `](${security})`,
-    );
+  const text = relocateLinks(
+    source.bytes.toString("utf8"),
+    source.document.from,
+    source.document.destinations,
+  ).replace(
+    /\]\((?:\.\.\/)*AI-HARNESS-SECURITY\.md(?:#[^\s)]*)?\)/gu,
+    `](${security})`,
+  );
   if (!linkCoreEvidence) return Buffer.from(text);
   const pointer = posix.relative(posix.dirname(source.destination), UPSTREAM);
   const links = [...markdownNodes(parseMarkdown(text))].filter(
@@ -1035,6 +1084,7 @@ async function expectedHarnessBundle(
   workers,
   settingsFragment,
   stops,
+  documentRoots,
 ) {
   // Imported after the build: a checkout that has never built has no dist for
   // scripts/lib/harness.mjs to load.
@@ -1050,6 +1100,7 @@ async function expectedHarnessBundle(
     runtimeRoot: root,
     runtimePackageFiles,
     features: hosts,
+    documentRoots,
     workers,
     settingsFragment,
     stops,
@@ -1118,6 +1169,8 @@ const rootReadme = (key, convention) =>
 export async function prepareKit({
   license = "default",
   launchpad = TOOL_ROOT,
+  target,
+  applyTo,
   preflight = () => {},
   hosts = freshHostFeatures(),
   workers,
@@ -1136,7 +1189,7 @@ export async function prepareKit({
   const commit = runGit(root, ["rev-parse", "HEAD"]);
   const { tag, nearest } = describeTag(root, commit);
   const forge = originTarget(root);
-  const sources = readKitSources(root, commit, { license });
+  const sources = readKitSources(root, commit, { license, target });
   preflight(sources);
   const dirty = dirtyKitPathCount(root, sources);
   const pinned = dirtyPinnedInputs(root, commit);
@@ -1212,15 +1265,37 @@ export async function prepareKit({
   addKit("dotln.config.example.json", template("dotln.config.example.json"));
   if (license === "none")
     addKit(LICENSE_PENDING, template("pending-license.template.md"));
-  const bundle = await expectedHarnessBundle(
-    root,
-    floor,
-    writes,
-    hosts,
-    workers,
-    settingsFragment,
-    stops,
-  );
+  const predict = (roots) =>
+    expectedHarnessBundle(
+      root,
+      floor,
+      writes,
+      hosts,
+      workers,
+      settingsFragment,
+      stops,
+      roots,
+    );
+  const roots = target && checkoutRoots(target);
+  let bundle = await predict(roots);
+  let instance = null;
+  if (applyTo) {
+    // Root actions must avoid every old and new kit path, including emitted
+    // files. Once those paths are known, render the bytes for the layout
+    // this update will leave, before screening or hashing them.
+    instance = planInstanceActions(
+      target,
+      readKitActions(sources.get(KIT_ACTIONS).bytes),
+      [
+        ...applyTo.files.map(({ path }) => path),
+        ...kit.map(({ path }) => path),
+        ...bundle.surfaces.keys(),
+        UPSTREAM,
+      ],
+    );
+    if (ROOT_KEYS.some((key) => roots[key] !== instance.roots[key]))
+      bundle = await predict(instance.roots);
+  }
   // The harness bundle is written by the export's own emit after the kit
   // lands; every surface but the operating contract is a kit file, listed at
   // the bytes that emit must reproduce.
@@ -1388,6 +1463,7 @@ export async function prepareKit({
     manifestBytes,
     writes,
     bundle,
+    instance,
     summary: {
       commit,
       tag,
@@ -1564,23 +1640,24 @@ const knownKeys = (value, keys, label) => {
 // roots, the operating contract, local settings, or an arbitrary destination.
 /** Whether a path is one of the kit's own, by the allowlist: never a path
  * under the reserved root, whatever the lists below come to hold. */
-export const kitPath = (path) =>
+export const kitPath = (path, documents) =>
   contained(path) &&
   !spellsExtensionRoot(path) &&
-  ([
-    UPSTREAM,
-    LICENSE_PENDING,
-    ...LICENSE_FILES,
-    "package.json",
-    "package-lock.json",
-    "dotln.config.example.json",
-    ...KIT_FILES.files,
-    ...KIT_FILES.documents.map(([key, ...parts]) =>
-      defaultDocRelative(key, ...parts),
-    ),
-    HARNESS_MANIFEST,
-    ".claude/settings.json",
-  ].includes(path) ||
+  (documents?.has(path) ||
+    [
+      UPSTREAM,
+      LICENSE_PENDING,
+      ...LICENSE_FILES,
+      "package.json",
+      "package-lock.json",
+      "dotln.config.example.json",
+      ...KIT_FILES.files,
+      ...KIT_FILES.documents.map(([key, ...parts]) =>
+        defaultDocRelative(key, ...parts),
+      ),
+      HARNESS_MANIFEST,
+      ".claude/settings.json",
+    ].includes(path) ||
     [
       ...KIT_FILES.trees,
       ...RUNTIME_PACKAGES.flatMap((name) =>
@@ -1737,12 +1814,11 @@ export function verifyKit(root = process.cwd()) {
   };
 }
 
-const readManifestFile = (root, name) => {
-  return readManifest(readDestination(root, name), join(root, name));
-};
+const readManifestFile = (root, name) =>
+  readManifest(readDestination(root, name), join(root, name), root);
 
 // Disk manifests and revision previews accept exactly the same schema.
-const readManifest = (bytes, label) => {
+const readManifest = (bytes, label, root, { incoming } = {}) => {
   const prior = readJson(bytes, label);
   knownKeys(prior, ["schemaVersion", "commit", "tag", "files"], label);
   if (
@@ -1760,10 +1836,32 @@ const readManifest = (bytes, label) => {
   )
     throw new Error(`malformed prior manifest: ${label}`);
   const paths = new Set();
+  const layout = documentLayout(root);
+  const documents = new Set(layout.values());
+  const originals = new Map();
   for (const entry of prior.files) {
-    knownKeys(entry, ["path", "sha256"], label);
+    knownKeys(entry, ["path", "sha256", "document"], label);
     if (
-      !kitPath(entry.path) ||
+      entry.document !== undefined &&
+      (!layout.has(entry.document) ||
+        !contained(entry.path) ||
+        spellsExtensionRoot(entry.path) ||
+        posix.basename(entry.path) !== posix.basename(entry.document))
+    )
+      throw new Error(
+        `malformed prior manifest entry in ${label}: ${entry.path}`,
+      );
+    const original = entry.path;
+    const moved = layout.get(entry.document ?? entry.path);
+    if (
+      moved &&
+      moved !== entry.path &&
+      (incoming || !destinationStat(root, entry.path))
+    )
+      entry.path = moved;
+    if (moved) originals.set(original, entry.path);
+    if (
+      !kitPath(entry.path, documents) ||
       typeof entry.sha256 !== "string" ||
       !HEX_64.test(entry.sha256 ?? "") ||
       paths.has(entry.path)
@@ -1772,6 +1870,18 @@ const readManifest = (bytes, label) => {
         `malformed prior manifest entry in ${label}: ${entry.path}`,
       );
     paths.add(entry.path);
+  }
+  if (incoming && [...originals].some(([from, to]) => from !== to)) {
+    const entries = new Map(prior.files.map((entry) => [entry.path, entry]));
+    for (const [from, to] of originals) {
+      if (!from.endsWith(".md")) continue;
+      const entry = entries.get(to);
+      const bytes = incoming(from);
+      if (sha256Hex(bytes) === entry.sha256)
+        entry.sha256 = sha256Hex(
+          Buffer.from(relocateLinks(bytes.toString("utf8"), from, originals)),
+        );
+    }
   }
   for (const path of paths) {
     const parts = path.split("/");
@@ -1911,6 +2021,7 @@ export function planUpdate(
   );
   const plan = [];
   const surfaces = harnessSurfaces(directory);
+  const documents = new Set(documentLayout(directory).values());
   const leftOut = harnessLeftOut(directory);
   // The instance's harness check loads the carried compiled runtime, so it
   // is asked only where every present compiled runtime file any kit listed
@@ -1942,7 +2053,7 @@ export function planUpdate(
   for (const path of [
     ...new Set([...previous.keys(), ...following.keys()]),
   ].sort()) {
-    if (!kitPath(path)) throw new Error(`invalid kit path: ${path}`);
+    if (!kitPath(path, documents)) throw new Error(`invalid kit path: ${path}`);
     const old = previous.get(path);
     const incoming = following.get(path);
     const stat = destinationStat(directory, path);
@@ -2280,14 +2391,17 @@ function planInstanceActions(
   }
   // Validate new defaults and root declarations through the same closed
   // configuration loader before a single instance or kit mutation.
-  validateConfig(join(directory, CONFIG_FILENAME), json(draft));
+  const { roots } = validateConfig(
+    join(directory, CONFIG_FILENAME),
+    json(draft),
+  );
   if (JSON.stringify(draft) !== original)
     writes.set(CONFIG_FILENAME, {
       bytes: Buffer.from(json(draft)),
       mode:
         (destinationStat(directory, CONFIG_FILENAME)?.mode ?? 0o644) & 0o777,
     });
-  return { renames, writes, results };
+  return { renames, writes, results, roots };
 }
 
 /** Plan from core without changing the destination, receipts or registry.
@@ -2320,6 +2434,8 @@ export async function planKitUpdate(
     : "default";
   const prepared = await prepareKit({
     launchpad,
+    target,
+    applyTo: apply ? prior : null,
     license,
     hosts: readHostFeatures(target),
     workers: loadConfig(target).workers,
@@ -2363,13 +2479,7 @@ export async function planKitUpdate(
   const plan = planUpdate(prior, prepared.manifest, target, pending, {
     generated: new Set([HARNESS_MANIFEST, ...prepared.bundle.surfaces.keys()]),
   });
-  const instance = apply
-    ? planInstanceActions(target, actions, [
-        ...new Set(
-          [...prior.files, ...prepared.manifest.files].map(({ path }) => path),
-        ),
-      ])
-    : null;
+  const { instance } = prepared;
   const retained = plan.flatMap((entry) =>
     entry.kind === "refuse"
       ? entry.retained
@@ -2384,7 +2494,11 @@ export async function planKitUpdate(
             },
           ],
   );
-  const manifest = kitManifest({ ...prepared.manifest, files: retained });
+  const manifest = kitManifest({
+    ...prepared.manifest,
+    files: retained,
+    layout: documentLayout(target),
+  });
   const date = new Date().toISOString();
   const { temporaryPruneSummary } =
     await import("./lib/temporary-prune-summary.mjs");
@@ -2574,7 +2688,12 @@ export async function previewFromRevision(root, ref, host = {}) {
       trim: false,
       encoding: null,
     });
-  const incoming = readManifest(blob(KIT_MANIFEST), `${ref}:${KIT_MANIFEST}`);
+  const incoming = readManifest(
+    blob(KIT_MANIFEST),
+    `${ref}:${KIT_MANIFEST}`,
+    root,
+    { incoming: blob },
+  );
   // A starter may itself be a true fork or have re-emitted its harness.
   // Its manifest deliberately retains old kit hashes for those edits; the
   // pinned revision's typed metadata is what the operator is taking.

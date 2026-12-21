@@ -68,14 +68,20 @@ const branchTypes = new Map([
   ["🔧", "chore"],
 ]);
 
-export function publicationBranch({ branch, orderPath }, title) {
+export function publicationBranch({ branch, orderPath }, title, vocabulary) {
   if (branch) return branch;
   const symbol = title.split(" ")[0].replace(/^:|:$|\uFE0F/gu, "");
   // The outward screen also accepts a conventional title without an emoji.
   const conventional = /^([a-z]+)(?:\([a-z0-9][a-z0-9._/-]*\))?!?: /u.exec(
     title,
   );
-  const type = conventional?.[1] ?? branchTypes.get(symbol) ?? "chore";
+  const inferred = conventional?.[1] ?? branchTypes.get(symbol) ?? "chore";
+  const type =
+    vocabulary &&
+    vocabulary.conventions?.branch !== false &&
+    !vocabulary.types.includes(inferred)
+      ? vocabulary.types[0]
+      : inferred;
   return `${type}/${basename(orderPath, ".md").replace(/^WO-\d{3}-/u, "")}`;
 }
 
@@ -158,6 +164,7 @@ export function publishCommand(root, subject) {
     },
     bodyFile: join(directory, bodies[kind]),
     orderPath: state.workOrderPath,
+    repositoryId: state.repositoryId,
     branch: publication.branch,
   };
 }

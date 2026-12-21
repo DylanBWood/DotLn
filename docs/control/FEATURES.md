@@ -157,7 +157,6 @@ This root is core, which builds the kit: where no line of its own says otherwise
 | gate-plan-refutation-current | record | current planning receipts that pass their own check | the gate's plan-refutation-current row | refuse | the kit | "stops": { "gate-plan-refutation-current": "advise" } |
 | gate-meta | record | the decisions index, the follow-up register and the features page kept current | the gate's meta row | refuse | the kit | "stops": { "gate-meta": "advise" } |
 | gate-plan | record | the planning record: a pass with its receipt, bound to the current subject | the gate's plan row | refuse | the kit | "stops": { "gate-plan": "advise" } |
-| gate-reader-profiles | record | reader profiles whose choices, anchors and hashes agree | the gate's reader-profiles row | refuse | the kit | "stops": { "gate-reader-profiles": "advise" } |
 | record-input | record | a completed change review bound to its prepared request | the review launcher and the in-session recorder | refuse | the kit | "stops": { "record-input": "advise" } |
 | gate-entropy | record | entropy receipts that are valid | the gate's entropy row | refuse | the kit | "stops": { "gate-entropy": "advise" } |
 | verbatim-operator-words | record | the author's rule that committed text paraphrases the operator | the gate's document check | refuse | the kit | "stops": { "verbatim-operator-words": "advise" } |

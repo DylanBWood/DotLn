@@ -512,10 +512,6 @@ export async function main(args = process.argv.slice(2), root = toolRoot) {
       for (const line of repeatedBlockers) console.log(line);
       return failures;
     });
-    const readerScores = await timed("reader scores", async () => {
-      const { readerScoresAtStart } = await import("./lib/reader-profiles.mjs");
-      return readerScoresAtStart(root);
-    });
     const conditions = await timed("conditions", () => conditionsAtStart(root));
     // The documents report and the red tags the new pass document carries.
     const { documentRows, documentsPage, redTagsFor } =
@@ -585,7 +581,6 @@ export async function main(args = process.argv.slice(2), root = toolRoot) {
       phase: "planning",
       authority: "document-only planning dispatch",
       failures,
-      readerScores,
       conditions,
       documents,
       features,

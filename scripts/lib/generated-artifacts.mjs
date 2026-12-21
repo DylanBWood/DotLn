@@ -92,6 +92,12 @@ export function generatedArtifacts(root) {
             ["--check"],
             [],
           ),
+          artifact(
+            "form-tables",
+            "scripts/lib/form-tables.mjs",
+            ["--check"],
+            [],
+          ),
           // The operator's commands page is core's: an instance carries it
           // as a kit file and never regenerates it from its own README.
           artifact(

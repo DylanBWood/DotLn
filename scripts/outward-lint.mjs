@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
-import { docPath, findLaunchpad } from "./lib/config.mjs";
+import { docPath, findLaunchpad, loadConfig } from "./lib/config.mjs";
 import { containedRegularFile, isMainModule } from "./lib/paths.mjs";
 import { localTermFindings } from "./lib/terms.mjs";
 import {
@@ -67,6 +67,9 @@ export function checkOutwardArtifact(
     kind,
     text,
     target = false,
+    repositoryId,
+    baseBranch,
+    planning,
     sections,
     exemptText = [],
     vocabulary = readOutwardVocabulary(root),
@@ -81,6 +84,9 @@ export function checkOutwardArtifact(
     vocabulary,
     localTerms,
     target,
+    repositoryId,
+    baseBranch,
+    planning,
     sections,
     exempt,
   });
@@ -109,10 +115,11 @@ if (isMainModule(import.meta.url)) {
     }
   } else if (
     !outwardArtifactKinds.includes(kind) ||
-    extra.length > (target ? 1 : 0)
+    extra.length > (target ? 2 : 0) ||
+    (extra.length === 2 && !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u.test(extra[1]))
   ) {
     console.error(
-      `usage: node scripts/outward-lint.mjs <${outwardArtifactKinds.join("|")}> [--target] < artifact`,
+      `usage: node scripts/outward-lint.mjs <${outwardArtifactKinds.join("|")}> [--target [repository-id]] < artifact`,
     );
     process.exitCode = 3;
   } else {
@@ -121,10 +128,16 @@ if (isMainModule(import.meta.url)) {
       // A pipe's final line terminator is transport framing for one-line kinds.
       if (kind === "branch" || kind === "pr-title")
         text = text.replace(/(?:\r\n|\n|\r)$/, "");
-      const result = checkOutwardArtifact(findLaunchpad(), {
+      const root = findLaunchpad();
+      const result = checkOutwardArtifact(root, {
         kind,
         text,
         target,
+        repositoryId: extra[1],
+        baseBranch:
+          kind === "branch" && extra[1]
+            ? loadConfig(root).repositories[extra[1]]?.baseBranch
+            : undefined,
       });
       console.log(JSON.stringify(result));
       process.exitCode = { pass: 0, refused: 1, unavailable: 2, review: 4 }[

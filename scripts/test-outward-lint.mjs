@@ -222,6 +222,142 @@ for (const [name, kind, text, expected] of [
   });
 }
 
+test("naming conventions vary independently of private and review findings", (t) => {
+  const { root, write, terms } = fixture(t, "records/control");
+  const vocabulary = {
+    types: ["fix"],
+    reviewTerms: ["ReviewFixture"],
+    repositories: {
+      team: false,
+      icons: { title: "gitmoji" },
+      plain: { title: "conventional", types: ["ship"], subjectLimit: 100 },
+    },
+  };
+  write("records/control/outward-vocabulary.json", JSON.stringify(vocabulary));
+  terms("refuse: TestPrivateTerm\n");
+  const check = (repositoryId, kind, text) =>
+    checkOutwardArtifact(root, {
+      repositoryId,
+      kind,
+      text,
+      target: true,
+      baseBranch: "main",
+    });
+  for (const [kind, text] of [
+    ["branch", "TICKET-42/frontend_v2"],
+    ["commit", `[TICKET-42] ${"a".repeat(80)}\nDetails`],
+    ["pr-title", "Add a course."],
+  ]) {
+    assert.equal(check("team", kind, text).status, "pass");
+    assert.equal(check("other", kind, text).status, "refused");
+    assert.equal(
+      lint(kind, text, { vocabulary: { reviewTerms: [] } }).status,
+      "pass",
+    );
+  }
+  for (const title of [":sparkles: Add courses", "🧑‍💻 Add courses"]) {
+    assert.equal(check("icons", "pr-title", title).status, "pass");
+    assert.equal(check("plain", "pr-title", title).status, "refused");
+  }
+  assert.equal(
+    check("icons", "pr-title", "fix: Add courses").status,
+    "refused",
+  );
+  assert.match(
+    check("icons", "pr-title", "fix: Add courses").advisories.join(" "),
+    /outward-vocabulary.json.*repositories.*false/u,
+  );
+  assert.equal(check("plain", "pr-title", "ship: Add courses").status, "pass");
+  assert.equal(
+    check("plain", "pr-title", "fix: Add courses").status,
+    "refused",
+  );
+  assert.equal(
+    check("plain", "commit", `ship: ${"x".repeat(94)}`).status,
+    "pass",
+  );
+  const tooLong = `ship: ${"x".repeat(95)}`;
+  assert.match(
+    outwardFindingText(check("plain", "commit", tooLong).findings[0], tooLong),
+    /101 of 100/u,
+  );
+  for (const [repo, prefix] of [
+    ["team", ""],
+    ["icons", "✨ "],
+    ["plain", "ship: "],
+  ]) {
+    for (const [text, rule] of [
+      ["TestPrivateTerm", "vocabulary.local"],
+      ["WO-999", "identifier.launchpad"],
+      ["evt_123", "identifier.runtime"],
+    ]) {
+      const result = check(repo, "pr-title", prefix + text);
+      assert.equal(result.status, "refused");
+      assert.deepEqual(rules(result), [rule]);
+      assert.doesNotMatch(JSON.stringify(result), /TestPrivateTerm/u);
+    }
+    assert.equal(
+      check(repo, "pr-title", prefix + "ReviewFixture").status,
+      "review",
+    );
+  }
+  for (const branch of [
+    "main",
+    "-D",
+    "refs/../main",
+    "custom:base",
+    "ticket\nother",
+    "a/.hidden",
+    "a.lock",
+    "",
+  ])
+    assert.equal(check("team", "branch", branch).status, "refused", branch);
+  for (const title of ["", "x\ny", "a\0b"])
+    assert.equal(check("team", "pr-title", title).status, "refused");
+  for (const [repo, result] of [
+    ["team", 0],
+    ["icons", 1],
+  ]) {
+    const cliResult = spawnSync(
+      process.execPath,
+      [cli, "pr-title", "--target", repo],
+      {
+        input: "Add courses",
+        encoding: "utf8",
+        env: { ...process.env, DOTLN_LAUNCHPAD: root },
+      },
+    );
+    assert.equal(cliResult.status, result, cliResult.stderr);
+  }
+});
+
+test("naming conventions can be declined together or selected separately", () => {
+  const vocabulary = {
+    types: ["fix"],
+    reviewTerms: [],
+    conventions: false,
+    repositories: { team: { title: "conventional" } },
+  };
+  const check = (kind, text) =>
+    lint(kind, text, { vocabulary, repositoryId: "team" });
+  assert.equal(check("pr-title", "Fix a course").status, "refused");
+  assert.equal(check("pr-title", "fix: repair course").status, "pass");
+  assert.equal(check("commit", "Fix a course").status, "pass");
+  assert.equal(check("branch", "TICKET-42").status, "pass");
+  for (const conventions of [
+    { title: "oops" },
+    { commit: 1 },
+    { subjectLimit: 0 },
+    { branch: "no" },
+    { unknown: true },
+    { types: [] },
+  ])
+    assert.throws(
+      () => validateOutwardVocabulary({ ...vocabulary, conventions }),
+      /outward vocabulary/u,
+    );
+});
+
 test("the conventional types a repository with no vocabulary file lints with are core's own", () => {
   assert.deepEqual([...conventionalTypes], policy.types);
 });
@@ -302,7 +438,17 @@ test("WO-227 criterion 2: public review words are review items with exact origin
 test("WO-227 criterion 2: the vocabulary file names its review list, reads the old key with an advisory and admits an empty list", () => {
   assert.deepEqual(
     validateOutwardVocabulary({ types: ["fix"], reviewTerms: [] }),
-    { types: ["fix"], reviewTerms: [], advisories: [] },
+    {
+      types: ["fix"],
+      conventions: {
+        title: "either",
+        commit: true,
+        branch: true,
+        subjectLimit: 72,
+      },
+      reviewTerms: [],
+      advisories: [],
+    },
   );
   assert.equal(
     lintOutwardArtifact({

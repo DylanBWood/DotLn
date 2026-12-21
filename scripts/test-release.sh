@@ -764,7 +764,6 @@ printf 'local release surfaces ignored an unrelated sibling tag and passed witho
 
 release_case_prepare_independent() {
 make_repo prepare_independent
-"$node_bin" "$script_dir/test-reader-fixture.mjs" "$main"
 git -C "$main" switch -qc unrelated-preparation
 git -C "$main" -c maintenance.auto=false commit --allow-empty -qm 'Unintegrated ordinary release'
 git -C "$main" tag -a v9.0.0 -m 'Ordinary unrelated release'
@@ -799,8 +798,6 @@ cmp "$main/docs/product/06-roadmap.md" "$fixture/roadmap-before"
 grep -Fxq '# WO-099 — fixture (v0.2.0)' "$main/docs/work-orders/WO-099-fixture.md"
 rm -rf "$main/docs/control/local" "$main/docs/evidence/WO-099"
 prepared="$(release_command prepare --local)"
-grep -Fq 'Reader profile (releaseNotes):' <<<"$prepared"
-grep -Fq 'Document kind: record. Reader: a user assessing a release before adoption' <<<"$prepared"
 grep -Fxq 'Retimed WO-099: v0.2.0 → v0.2.1 above the observed release baseline v0.2.0.' <<<"$prepared"
 # The collision is the order's decision; no product document changes (WO-086).
 grep -Fxq 'Recorded WO-099-D001 in docs/evidence/WO-099/decisions.md.' <<<"$prepared"
@@ -883,7 +880,6 @@ printf 'release preparation CLI recorded its collision and assignment as decisio
 
 release_case_meter_shape() {
 make_repo meter_shape
-"$node_bin" "$script_dir/test-reader-fixture.mjs" "$main"
 git -C "$main" switch -c wo-099 >/dev/null 2>&1
 mkdir -p "$main/docs/control/orders" "$main/docs/product" "$main/docs/final-reviews/WO-099"
 printf '# WO-099 — fixture (v0.2.0)\n\n**Release classification:** patch. Existing scope.\n\n**Objective:** Fixture retiming.\n' >"$main/docs/work-orders/WO-099-fixture.md"
@@ -955,7 +951,6 @@ printf 'release prepare keeps the meter block last and check-surfaces judges the
 
 release_case_criterion_records() {
 make_repo criterion_records
-"$node_bin" "$script_dir/test-reader-fixture.mjs" "$main"
 git -C "$main" switch -c wo-099 >/dev/null 2>&1
 mkdir -p "$main/docs/control/orders" "$main/docs/product" "$main/docs/final-reviews/WO-099"
 printf '# WO-099 — fixture (v0.2.0)\n\n**Release classification:** patch. Existing scope.\n\n**Objective:** Fixture criterion records.\n\n**Acceptance criteria (all required)**\n\n1. One.\n2. Two.\n3. Three.\n' >"$main/docs/work-orders/WO-099-fixture.md"
@@ -2636,12 +2631,11 @@ printf 'reviewer evidence notes are truthful; both historical note formats recon
 
 release_case_composed_evidence() {
 make_repo composed_evidence
-"$node_bin" "$script_dir/test-reader-fixture.mjs" "$main"
 git -C "$main" config user.email operator@example.invalid
 git -C "$main" config user.name 'Fixture Operator'
 printf '%s\n' '{"version":1,"contributions":{"operatorAuthor":"Fixture Operator <operator@example.invalid>"}}' >"$main/dotln.config.json"
-git -C "$main" add dotln.config.json docs/control/reader-profiles.json docs/publication/examples
-git -C "$main" -c maintenance.auto=false commit -m 'Fixture publication profiles' >/dev/null
+git -C "$main" add dotln.config.json
+git -C "$main" -c maintenance.auto=false commit -m 'Fixture contribution policy' >/dev/null
 subject="$fixture/project-wo099"
 git -C "$main" worktree add -b wo-099 "$subject" main >/dev/null 2>&1
 write_release_block "$subject" v0.2.1
@@ -2649,9 +2643,6 @@ write_release_block "$subject" v0.2.1
 export DOTLN_ONE_GATE_LOG="$fixture/one-gate.jsonl"
 (cd "$subject" && PATH="$bin:$PATH" DOTLN_NPM_LOG="$npm_log" "$node_bin" "$script_dir/test-release-composition.mjs" lifecycle "$subject") >"$fixture/lifecycle.log"
 PATH="$bin:$PATH" DOTLN_GH_LOG="$gh_log" DOTLN_GH_STATE="$gh_state" DOTLN_GH_ORIGIN="$origin" "$node_bin" "$subject/scripts/worktree.mjs" publish WO-099 --title 'Fixture one-gate lifecycle' --body-file docs/final-reviews/WO-099/PR.md >"$fixture/publish.log" || { cat "$fixture/publish.log"; exit 1; }
-grep -Fq 'Reader profile (prTitle):' "$fixture/publish.log"
-grep -Fq 'Reader profile (prBody):' "$fixture/publish.log"
-grep -Fq 'Document kind: record. Reader: a reviewer scanning pending changes' "$fixture/publish.log"
 printf 'Main-only documentation after review.\n' >"$main/docs/merge-note.md"
 git -C "$main" add docs/merge-note.md
 git -C "$main" -c maintenance.auto=false commit -m 'Synthetic main-only document' >/dev/null

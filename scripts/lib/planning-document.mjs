@@ -94,6 +94,11 @@ export function rulesRecordedBlock(source, file) {
         !/^[0-9a-f]{64}$/u.test(entry.message.sessionKey ?? "") ||
         !Number.isFinite(Date.parse(entry.message.recordedAt ?? "")) ||
         !/^(?:sha256:)?[0-9a-f]{64}$/u.test(entry.captureDigest ?? "") ||
+        (entry.grows !== undefined &&
+          (!text(entry.grows?.form) ||
+            !text(entry.grows?.part) ||
+            entry.section !== entry.grows.form ||
+            !Object.hasOwn(entry.grows, "limit"))) ||
         (entry.class !== undefined && !text(entry.class)) ||
         (entry.order !== undefined && !/^WO-\d{3}$/u.test(entry.order)),
     )
@@ -126,12 +131,7 @@ const journalFileRows = (file) => {
  * directory. Each place is reported by its display path. */
 const journalPlaces = (root, sessionKey, order) => {
   const name = `${sessionKey}.jsonl`;
-  const places = [
-    {
-      display: docRelative(root, "control", "local/harness"),
-      file: join(dispatchJournalDirectory(root), name),
-    },
-  ];
+  const places = [];
   const bases = [root];
   try {
     const main = mainWorktree(root);
@@ -140,6 +140,12 @@ const journalPlaces = (root, sessionKey, order) => {
     // A checkout with no main worktree reads its own lanes alone.
   }
   for (const base of bases) {
+    places.push({
+      display:
+        (base === root ? "" : "main checkout ") +
+        docRelative(base, "control", "local/harness"),
+      file: join(dispatchJournalDirectory(base), name),
+    });
     const retained = docPath(base, "control", "local/retained");
     if (!existsSync(retained)) continue;
     for (const lane of readdirSync(retained).sort())

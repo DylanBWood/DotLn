@@ -13,18 +13,16 @@ The operator asked for this on 2026-12-15 (ignored captures SHA-256
 [The pass of that day](../planning/passes/every-document-says-what-it-holds-2026-12-15.md#readings "Core evidence")
 holds the measurements.
 
-**From the merge** a session fills in these forms by hand, and each planning
-pass and final review reads its documents against them. **From the release of
-each order named below** the writer fills in a record and a command renders
-the document, so there is nothing left to arrange. From the release of WO-354
-the tables on this page are written from `docs/control/document-forms.json`,
-which the commands read too.
+The final reviewer fills in the version 2 record once and runs
+`npm run release -- render WO-NNN` before the document gate. A review
+opened under version 1 finishes with hand-written files. Other documents
+keep their forms by hand until their renderer ships.
 
-| Document | Rendered from |
+| Document | How to write it |
 | --- | --- |
-| [Pull request](#pull-request) and [release notes](#release-notes) | WO-354 |
-| [Handoff](#handoff), [verification and final review](#verification-and-final-review), [decision](#decision) | WO-356 |
-| [Work order](#work-order) and [planning pass](#planning-pass) | WO-357 |
+| [Pull request](#pull-request) and [release notes](#release-notes) | Render from the passing final review |
+| [Handoff](#handoff), [verification and final review](#verification-and-final-review), [decision](#decision) | By hand until WO-356 |
+| [Work order](#work-order) and [planning pass](#planning-pass) | By hand until WO-357 |
 
 ## Rules for every text
 
@@ -52,25 +50,49 @@ and the next planning pass answers it. No one invents a shape.
 
 ## Pull request
 
-| Part | What it says | Most |
-| --- | --- | --- |
-| Title and first line | What changed, as "`<gitmoji>` `<Verb>` `<thing>`", with no full stop. The two are the same text | 90 after the gitmoji |
-| **Before** | What a person who uses the product saw or had | 200 |
-| **Now** | What that person sees or has now. If they see no difference, it says so | 200 |
-| **For example** | One real case: the place, the input, and the exact value or text it gives | 200 |
-| **For maintainers** | What changed for a person who maintains the code, with the measured before and after | 200 |
-| _Read before upgrading_ | Each thing that stops working or must be done on taking the release: what, and what to do | 3 items of 120 + 120 |
-| _Check before you merge_ | Each thing the reader must look at or decide: what, and how to see it | 5 items of 120 + 160 |
-| _What the final review changed_ | Each change the reviewer made: what, and why | 3 items of 120 + 120 |
-| _Not checked_ | Each thing unread, unrun or inferred: what, and what could be wrong because of it | 5 items of 120 + 120 |
-| _Still open_ | Each follow-up the order leaves: its id, what, and what reopens it | every one, 120 + 120 |
-| _After the merge_ | The command to run | from the records |
-| _How it was judged_ | One row for each criterion, with the verifier's and the reviewer's judgment; each failed judgment with its link; each waiver with the command that undoes it | from the records |
-| Process cost | The meter block, which ends the stored file | from the records |
-| _Product gate_ | The gate run at the published commit | added by the publish, last |
+| Part | What it says | Most | Target |
+| --- | --- | --- | --- |
+| Title and first line | What changed, in the destination repository's own words and format. The title and heading are the same text | 90 | Yes |
+| **Before** | What a person who uses the product saw or had | 200 | Yes |
+| **Now** | What that person sees or has now. If they see no difference, it says so | 200 | Yes |
+| **For example** | One real case: the place, the input, and the exact value or text it gives | 200 | Yes |
+| **For maintainers** | What changed for a person who maintains the code, with the measured before and after | 200 | Yes |
+| _Read before upgrading_ | Each thing that stops working or must be done on taking the release: what, and what to do | 3 items of 120 + 120 | Yes |
+| _Check before you merge_ | Each thing the reader must look at or decide: what, and how to see it | 5 items of 120 + 160 | Yes |
+| _What the final review changed_ | Each change the reviewer made: what, and why | 3 items of 120 + 120 | Yes |
+| _Not checked_ | Each thing unread, unrun or inferred: what, and what could be wrong because of it | 5 items of 120 + 120 | Yes |
+| _Still open_ | Each follow-up the order leaves: its id, what, and what reopens it | every one, 120 + 120 | No |
+| _After the merge_ | The command to run | from the records | No |
+| _How it was judged_ | One row for each criterion, with the verifier's and the reviewer's judgment; each failed judgment with its link; each waiver with the command that undoes it | from the records | No |
+| Process cost | The meter block, which ends the stored file | from the records | No |
+| _Product gate_ | The gate run at the published commit | added by the publish | No |
+| _Launchpad identity_ | The launchpad identity for a target order's records | added by the publish | No |
+| _Change_ | The files in the target change | added by the publish | Yes |
+| _Target checks_ | The checks on the reviewed target commit | added by the publish | Yes |
 
-The pull request of a target leaves out _Still open_ and the parts after it,
-which name records of the launchpad. Its publish adds _Change_, the files, and
+The destination sets its [naming conventions](../KIT.md#choose-which-naming-checks-to-use).
+Count the entire title including any prefix. It must read back unchanged
+from the first Markdown heading.
+
+Write plain text, including addresses. The renderer preserves the
+destination of a link and shows any surrounding backquotes, brackets or
+asterisks as written.
+[Link destinations](../evidence/WO-354/decisions.md#wo-354-d053--keep-punctuation-out-of-link-destinations "Core evidence")
+
+Record every unread item, most consequential first. The default form shows
+the first 5. When more remain, the launchpad request links to the full
+review in the instance.
+For a review filed elsewhere, it links to the control log for the path and
+commit. The target request gives the remaining count.
+
+Include every follow-up decision in _Still open_ unless the register
+records it as `settled` for its current revision. A new observation in any
+order that reopens the decision puts it back on the list. Later decisions
+leave a passed review unchanged.
+[Follow-up decision](../evidence/WO-354/decisions.md#wo-354-d032--use-current-settlements-for-still-open "Core evidence")
+
+The Target column marks the parts that appear on the target repository.
+Its publish adds _Change_, the files, and
 _Target checks_, the gate, as the last two. The pull request that carries a
 target order's records has _Launchpad identity_ where _Product gate_ stands.
 A target's draft, opened before any final review exists, has the five parts down
@@ -85,11 +107,11 @@ from the pull request's record.
 
 | Section | What it says | Most |
 | --- | --- | --- |
-| Release overview | Before, Now and For example, as in the pull request | the same texts |
-| Read before upgrading | The same items as the pull request's | the same items |
+| Release overview | The pull request’s account of the change. Reuses Before, Now, For example | the same texts |
+| Read before upgrading | The same upgrade items as the pull request’s. Reuses Read before upgrading | the same items |
 | Substantive changes | Each change a user or maintainer meets: the part of the kit, and what it does now | 8 items of 40 + 200 |
 | Progressive polish | Each smaller change | 5 items of 120 |
-| Evidence and compatibility | The versions, the order, the gate run, the failed judgments and _Not checked_ | from the records |
+| Evidence and compatibility | The versions, the order, the gate run and the failed judgments. Reuses Not checked | from the records |
 
 ## Handoff
 
@@ -233,9 +255,9 @@ Work that needs more than this is more than one order.
 
 ## Commit subject
 
-One present-tense line that says what is so after the commit, with no
-gitmoji, at most 72 characters. A commit has no body unless it carries a
-trailer the repository requires.
+Follow the repository's conventions. Core uses one present-tense line
+that says what is so after the commit, with no gitmoji, at most 72
+characters. In core a commit has no body unless it carries a required trailer.
 
 ## Code
 
@@ -270,14 +292,34 @@ decisions.
 A form changes in a planning pass and nowhere else, and no session changes one
 for a single document.
 
-**It grows only on the operator's word.** One more part, a higher limit, or a
-list that loses its limit needs a message of the operator that asks for it,
-recorded in the pass's block of rules with this page, the form's heading, the
-part and its new limit. It admits that change and no other. From the release of
-WO-354 the document check compares the forms with the last release's and names
-each part that grew without that record. A ceiling that a session can raise
-would not hold: the ceilings on what a role reads were raised each time one was
-passed, 31 times by 2026-12-15.
+Before a pass the publication commands read `document-forms.json` in the
+configured control folder, by default `docs/control/`. In core,
+`npm run sync` writes the two publication tables above. An instance keeps
+the kit page and can set local limits in its copy of the file. A pass
+saves the forms it used for later rendering and comparison.
+The document check compares the tables with the file and checks
+each increase against the latest local release. A cut passes, as does a
+form that the release did not have.
+
+**A form grows only on the operator's word.** File a new planning pass
+with the message reference and capture digest in its rules block. The
+plan check verifies the source, class and digest. The operator reads
+the recorded rule to confirm it says what the message authorized.
+Set `document` to this page's path and
+`section` to the form's heading. A rule with
+`"grows": {"form":"Pull request","part":"before","limit":210}` admits
+only that increase. For an item count add `"field":"items"` and use
+`"all"` for an unbounded list. For one text in an item, `field` names
+that text. Adding an existing part to the target requires its own rule with
+`"field":"target"` and `"limit":true`. For an added part, `limit` is the object of all its text
+limits and its item count, if any. Include `"target":true` if the new
+part appears on the target and `"from"` with each shared field and its
+limits if the part reuses text. The overview reuses short texts, upgrading
+reuses one list and evidence can reuse several lists. An existing
+section that reuses a new text names
+the source field, for example `"field":"from.maintainer"` with
+`"limit":{"maintainer":200}`. Record each increase separately.
+[Publication decision](../evidence/WO-354/decisions.md#wo-354-d004--render-one-publication-from-the-final-review "Core evidence")
 
 **It is cut on evidence** that a part is always empty or that no reader used
 it.

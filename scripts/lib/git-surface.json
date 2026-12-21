@@ -146,6 +146,7 @@
     "check-ignore -v",
     "check-ignore -z",
     "check-ref-format",
+    "check-ref-format --branch",
     "checkout",
     "checkout --detach",
     "checkout --quiet",

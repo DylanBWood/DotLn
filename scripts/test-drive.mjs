@@ -1430,7 +1430,7 @@ test("a router and a phase worker differ in one computed profile", () => {
   const note = phaseWorkerNotes("/launchpad");
   assert.match(
     note,
-    /the lane admits these forms: sync, work-orders, meta, check-publication, adjacent-work and reader with their ordinary arguments/,
+    /the lane admits these forms: sync, work-orders, meta, check-publication and adjacent-work with their ordinary arguments/,
   );
   assert.match(
     note,
@@ -1468,12 +1468,13 @@ test("a router and a phase worker differ in one computed profile", () => {
     );
   assert.match(
     targetLaneClause(),
-    /^sync, work-orders, meta, check-publication, adjacent-work and reader with their ordinary arguments; resume status, briefing, times and usage beside this role's own lifecycle actions; release prepare --local; worktree integrate WO-NNN, for the executor and the reviewer; /,
+    /^sync, work-orders, meta, check-publication and adjacent-work with their ordinary arguments; resume status, briefing, times and usage beside this role's own lifecycle actions; release prepare --local and render WO-NNN; worktree integrate WO-NNN, for the executor and the reviewer; /,
   );
   for (const [script, args] of [
     ["release", ["close", "WO-999", "--publish"]],
     ["release", ["prepare"]],
     ["release", ["prepare", "--local", "--local"]],
+    ["release", ["render", "WO-998"]],
     ["worktree", ["start", "WO-999"]],
     ["harness", ["evidence"]],
     ["target-gate", ["WO-998"]],
@@ -3612,7 +3613,7 @@ test("driven target permissions admit the recorded pair and aliases, refuse anot
       `node ${shellQuote(join(scripts, "harness.mjs"))} evidence --wait`,
     ])
       assert.equal(helperCall(command), undefined, command);
-    for (const form of ["sync.mjs", "reader.mjs score --record"]) {
+    for (const form of ["sync.mjs", "release.mjs render WO-999"]) {
       const [script, ...args] = form.split(" ");
       assert.match(
         helperCall(
@@ -3665,7 +3666,7 @@ test("driven target permissions admit the recorded pair and aliases, refuse anot
       for (const form of [
         "sync.mjs",
         "meta.mjs",
-        "reader.mjs score --record",
+        "release.mjs render WO-999",
         "work-orders.mjs index",
         "adjacent-work.mjs apply request.json",
         "resume.mjs implementation-ready",

@@ -594,6 +594,9 @@ test("sync classifies real stale reports for every regenerable artifact and refu
     ],
     "console-fixtures": ["console fixture changed: selfhost.html"],
     publication: ["FAIL 2 edition(s) are stale"],
+    "form-tables": [
+      "docs/product/15-what-each-document-says.md: Pull request needs npm run sync\nDOTLN_ARTIFACT_STALE form-tables",
+    ],
     "operator-commands": [
       "stale docs/OPERATOR.md: it differs from the kit guide's marked command blocks; run npm run sync or node scripts/lib/operator-commands.mjs\nDOTLN_ARTIFACT_STALE operator-commands",
     ],

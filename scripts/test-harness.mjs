@@ -1249,8 +1249,6 @@ syncBuiltinESMExports();
     // the dispatch alone; a publishing attempt that stops before completing
     // is a stopped dispatch, so the Codex session's writer is released and
     // the stop journaled while its host process stays open.
-    for (const path of ["scripts/release.mjs", "scripts/license-surfaces.mjs"])
-      cpSync(join(sourceRoot, path), join(root, path));
     const close = (mode) =>
       spawnSync(
         process.execPath,
@@ -11244,6 +11242,29 @@ test("WO-132 whole-procedure context reports late and unaccounted reads with adv
     read: (path) => files[path],
   };
   const base = directedReads(options);
+  const installed = (name) =>
+    directedReads({
+      ...options,
+      skill: "Read: `" + name + "/late.md`\n",
+      read: () => files["late.md"],
+    });
+  assert.ok(
+    installed("guides%20%23%29").some(
+      (row) => row.path === "guides #)/late.md",
+    ),
+  );
+  for (const name of ["%2e%2e", "a%2fb", "a%5cb", "%00", "docs/%69ntake"])
+    assert.throws(() => installed(name), /Unsafe required path/);
+  assert.deepEqual(
+    directedReads({
+      ...options,
+      skill: skill.replace(
+        "Finish the ordinary role procedure.",
+        "Inspect `reports/*.md` when filing.",
+      ),
+    }),
+    base,
+  );
   for (const surface of ["instruction", "skill"]) {
     const changed = {
       ...options,

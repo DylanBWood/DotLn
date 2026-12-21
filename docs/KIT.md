@@ -577,10 +577,11 @@ CONTEXT docs/sample.md:2: a local term in context mode
 
 - A present list with no entries is `present` with counts of zero and
   refuses nothing.
-- An absent list is `unavailable`. The publish of a planning branch, of a
-  kit update and of a target's change refuses until a list is registered,
-  and an order's own publish says that the files its branch changes were not
-  screened.
+- An absent list is `unavailable`. A target's version 2 final review needs
+  the list before it can pass. Register it in the launchpad's main checkout
+  at the path the check prints and retry the same review. A planning branch,
+  a kit update and a target's change also need it to publish. For a launchpad
+  order, review and publication report how many files went unscreened.
 
 #### Where the list is applied
 
@@ -589,6 +590,7 @@ CONTEXT docs/sample.md:2: a local term in context mode
 | `npm run terms -- check <paths>` | The named files. |
 | `node scripts/terms.mjs branch` | The lines a branch adds against its merge base with `main` (on `main`, what the last merge brought in). |
 | `npm run test:docs` | The branch screen, as its `terms` task. It relays the `CONTEXT` lines when the task passes, and advises `local-terms list: unavailable` where no list is registered. |
+| A version 2 final review before a pass | The title, the lines the order adds on its launchpad branch and the new log entry that saves the forms. This includes uncommitted work and a target's records. |
 | The publish helpers for a planning branch, a kit update and an order branch | The lines their branch adds, before the first push. A refuse-mode match refuses before anything is pushed; a context-mode match is printed by file and line and the publish proceeds. |
 
 `npm run terms -- check <paths>` and `node scripts/terms.mjs branch` each
@@ -617,7 +619,17 @@ section; this subsection covers the rest of what a new instance sets.
 
 The example declares only the `docs` base, from which every other root
 derives. A root declared on its own stays where it is declared when the
-base moves.
+base moves. Move the files with their folders when changing a root. An
+export update uses the configured paths for carried documents, including
+`document-forms.json` under `control`. The manifest keeps the original
+kit path for a moved document so the next update can follow another move.
+The preview and update both account for links between carried documents
+when their relative paths change. A locally edited file keeps its previous
+kit hash. See [What an update replaces](#what-an-update-replaces).
+
+Run `node scripts/harness.mjs emit` after moving a folder by hand to update
+each host's role instructions. In a required read, `%20` means a space and `%23`
+means a literal `#`. An unescaped `#` starts the section name.
 
 #### A registered repository
 
@@ -792,6 +804,54 @@ does not carry:
 - an operator grant naming the registered repository in
   `packages/skeleton/loadouts/grants.json`.
 
+#### Choose which naming checks to use
+
+If your team already checks names, a new `outward-vocabulary.json` can
+contain just `{"reviewTerms":[]}`. Supply the public words you want reviewed.
+To keep an existing vocabulary and leave naming to your team, add
+`"conventions": false`. Private terms, review words, internal identifiers,
+safe branch references and the form of the review still apply.
+
+One instance can work with several teams. Use the registration id under
+`repositories`. Each entry overrides only the choices it names. Here
+`web` uses conventional titles, `mobile` wants an icon, and `tools`
+uses its own naming checks.
+
+```json
+{
+  "reviewTerms": [],
+  "conventions": false,
+  "repositories": {
+    "web": { "title": "conventional", "commit": true, "subjectLimit": 100 },
+    "mobile": { "title": "gitmoji" },
+    "tools": false
+  }
+}
+```
+
+| Choice | What it checks |
+| --- | --- |
+| `title` | `"conventional"` requires a type such as `fix:` at the start. `"gitmoji"` requires an emoji or shortcode and a subject. `"either"` accepts both formats. `"off"` leaves the wording to the team. |
+| `commit` | `true` checks the conventional type and the blank line before a body. `false` skips those checks. |
+| `subjectLimit` | A positive number limits the commit's first line. `null` removes that limit independently of `commit`. |
+| `branch` | `true` checks `type/lower-case-slug`. `false` allows the team's own branch names. |
+| `types` | Supply the allowed lowercase types when they differ from the built-in list. Include `docs` when checking the kit's records commits. |
+
+Earlier files with top-level `types` keep `"either"`, both conventional
+checks and the 72-character commit limit. To change just one, put its
+value in `conventions` or the repository entry. With no top-level `types`,
+only the checks you select run. The pull request's title limit comes from
+[`document-forms.json`](product/15-what-each-document-says.md#how-a-form-changes).
+
+Try a title from the launchpad with
+`node scripts/outward-lint.mjs pr-title --target web`, supplying the title
+on standard input. Use `commit` or `branch` for the other names. The
+review and publish read the target's choices from the launchpad's main
+checkout. A separate team lint runs only where you have wired it in,
+such as a registered target check, and sees only the inputs it reads.
+An update preserves local edits to the lint script. If you maintain a fork
+of that script, merge any new checks you want into that copy.
+
 #### How the registration lands
 
 1. The registration order lands four things from the values the operator
@@ -852,13 +912,19 @@ is studied area by area.
 
 ### Publish a target order's change
 
-Open each body with a level-one heading. Its text is the pull request
-title. Use the configured roots in place of the defaults below.
+Use the configured document roots in place of the defaults below.
+[What each document says](product/15-what-each-document-says.md#pull-request)
+gives the fields and their limits.
 
-1. Before committing the instance records, put the reviewed change in
-   `docs/final-reviews/WO-NNN/TARGET-PR.md` and the records pull request in
-   `docs/final-reviews/WO-NNN/PR.md`. A launchpad-only order uses just
-   `PR.md`. Commit the records after a passing final review.
+1. Fill in the version 2 passing record beside the final review. Run
+   `npm run release -- render WO-NNN` in the launchpad or the qualified
+   command in the target's briefing. Read `PR.md`, `RELEASE-NOTES.md` and,
+   for a target, `TARGET-PR.md` in `docs/final-reviews/WO-NNN/`. The first
+   heading gives each request its title. Correct the record and render again
+   before running the document gate. A refusal of the target text at
+   completion takes the same correction and a fresh document gate. Commit
+   the records after the pass. Later checks use the forms saved at the pass.
+   Reviews already open on version 1 finish with their hand-written files.
 2. For a target whose `records` value is `target` (the default), file the
    records with `npm run resume -- target-records`
    ([Where the order's records go](#where-the-orders-records-go)).
@@ -951,8 +1017,9 @@ pushes the target working tree. It reuses the recorded branch or derives
 one from the heading's gitmoji and the order filename. For example,
 `# :sparkles: Add courses` and `WO-999-scene-courses.md` give
 `feat/scene-courses`. An unmapped symbol uses `chore`. A conventional
-heading without a symbol keeps its own type. The reviewed
-change keeps the draft branch even when its title changes.
+heading without a symbol supplies its own type. If the repository's branch
+check excludes that type, the helper uses the first type on its list.
+The reviewed change keeps the draft branch even when its title changes.
 
 Run the publish command the kit printed, with nothing added. If the host
 declines that command, say so in the host's words, give the operator the
@@ -2061,11 +2128,10 @@ Entropy review:
 
 Before handing off the planning pass, run:
 
-<!-- operator-commands aside: the planning session runs these four checks before it hands the pass off -->
+<!-- operator-commands aside: the planning session runs these three checks before it hands the pass off -->
 ```sh
 node scripts/docs-check.mjs
 npm run publication:check
-npm run reader -- check
 npm run test:docs
 ```
 
@@ -2123,8 +2189,9 @@ its planning document committed:
 
 What it checks:
 
-- A title is a gitmoji and a subject, with or without a conventional type,
-  or a conventional type alone, and has no length limit.
+- A title fits on one line. The instance can select
+  [naming checks](#choose-which-naming-checks-to-use) for the title.
+  With no vocabulary file a kit instance requires no prefix.
 - A refuse-mode private term refuses, in the title, the body or the lines
   the branch adds, and so do an absent local-terms list and AI attribution.
 - A context-mode match refuses nothing. The command prints it before the
@@ -2219,14 +2286,12 @@ A fresh instance has no `docs/product/00-vision.md`,
 - The document check judges instance-owned product documents and links;
   carried operating documents retain their upstream history.
 - No publication editions means `publication: no editions declared`.
-- No reader profiles, examples or score rows means no editorial records to
-  verify. A recorded score whose tag object is missing fails with its
-  release, object and restoring fetch command.
-- `npm run reader -- profile <surface>` still supplies the balanced default
-  when no profile is declared. It creates no editorial records and links an
-  example only when examples are present. A malformed declared profile
-  remains an error; publication guidance reports it without rewriting the
-  text.
+- The kit carries `docs/control/document-forms.json` and its
+  [forms page](product/15-what-each-document-says.md). Change a local
+  limit in the JSON file. The `docs-form` check reports a difference from
+  the kit page, which sync leaves intact. Keep an intentional local limit
+  or restore the kit file to clear the difference. Completion requires the
+  record version the review opened with.
 
 The refutation goal standard contains the execution guide's marked
 `dotln-goal-rules` blocks and this instance's purpose, or an explicit
@@ -2285,6 +2350,9 @@ npm run plan -- target-publish <repository-id> --base <commit> --from <directory
 - It publishes only the directory's `product/` and `planning/` files under
   the target's documentation root, from the target commit the planner read,
   under the registered profile and operator grant.
+- The example uses the conventional `docs` type. Follow the target's
+  [naming checks](#choose-which-naming-checks-to-use) for the branch
+  and title. The title also serves as the commit subject.
 - It prints repository, commit and path links to keep in the instance's
   planning document; refutation still judges the instance's subject.
 - It refuses a review word or a context-mode term and has no confirmation:
@@ -2860,7 +2928,7 @@ observed harness smoke.
 The observed selections in a fresh fixture instance are:
 
 - `npm test`: `format`, `configuration`, `registrations`, `declarations`, `generated`, `host`, `kit-verify`.
-- `npm run test:docs`: `format`, `configuration`, `registrations`, `declarations`, `generated`, `host`, `kit-verify`, `license-surfaces`, `docs-check`, `terms`, `harness-context`, `plan-refutation-current`, `plan`, `reader-profiles`, `entropy`.
+- `npm run test:docs`: `format`, `configuration`, `registrations`, `declarations`, `generated`, `host`, `kit-verify`, `license-surfaces`, `docs-check`, `terms`, `harness-context`, `plan-refutation-current`, `plan`, `entropy`.
 - `npm test -- --review`: `format`, `configuration`, `registrations`, `declarations`, `generated`, `host`, `kit-verify`.
 
 - These checks run fresh: the active snapshot and coordination records can
@@ -2979,9 +3047,8 @@ run in core only.
 | `lineage-fixtures` | core idea ledger |
 | `local-runner-double` | role-qualification oracle reads core verification report WO-052/VER-001 |
 | `outward-lint` | core outward-vocabulary control data |
-| `plan-refutation` | core reader profiles, planning history, budgets and historical Git objects |
+| `plan-refutation` | core planning history, budgets and historical Git objects |
 | `process-debt` | historical Git trees, package sources, core budgets and work orders |
-| `reader-fixtures` | core historical publication examples and their recorded comparison |
 | `release` | core TypeScript and release records |
 | `resume` | core legacy lifecycle and timing observations WO-030 |
 | `resume-docs` | core legacy lifecycle and timing observations WO-030 |
@@ -3534,6 +3601,7 @@ files; a re-emit regenerates the bundle from the runtime.
 - These documents: `docs/product/07-execution-guide.md`,
   `docs/product/operator-reference.md`,
   `docs/product/08-publication-compiler.md`, `docs/product/14-how-work-runs.md`,
+  `docs/product/15-what-each-document-says.md`, `docs/control/document-forms.json`,
   `docs/PLAYBOOK.md`, this guide
   (`docs/KIT.md`), the operator commands page generated from it
   (`docs/OPERATOR.md`) and
@@ -3555,7 +3623,8 @@ Decisions:
 Instance files are yours:
 
 - `dotln.config.json`, the product overlay and the build overlay.
-- `docs/control/`, `docs/work-orders/`, `docs/evidence/`,
+- `docs/control/` except for the kit's `document-forms.json`,
+  `docs/work-orders/`, `docs/evidence/`,
   `docs/verifications/`, `docs/final-reviews/`, `docs/workstreams/`,
   `docs/repositories/` and `docs/planning/`.
 - `FOR-CORE.md`, seeded once with no entry and never rewritten by a refresh.
@@ -4529,8 +4598,16 @@ Decisions:
 
 ### What an update replaces
 
-- The kit's guide is `docs/KIT.md`, a manifest-listed file carried by every
-  kit update.
+- The kit carries this guide, the forms page and `document-forms.json`.
+  A preview or update finds them under the configured
+  [document roots](#document-roots). The manifest records where each
+  moved document came from.
+  [Document layout decision](evidence/WO-354/decisions.md#wo-354-d029--follow-the-configured-document-roots-on-update "Core evidence")
+- The installed role instructions use the configured paths. When an
+  [opted-in update](#opting-in-to-instance-actions) moves a root with
+  `--apply`, the instructions use its new path on that first update.
+  [Installed paths](evidence/WO-354/decisions.md#wo-354-d051--install-the-guides-where-roles-read-them "Core evidence")
+  [Update actions](evidence/WO-354/decisions.md#wo-354-d059--use-the-resulting-layout-on-the-first-update "Core evidence")
 - The root `README.md` is an instance seed, outside the manifest: a kit
   update never replaces it. The starter refresh replaces an unedited seed
   README with the current short front page and keeps a customized, missing
@@ -5445,6 +5522,7 @@ private local-terms list, whose two classes
 Decisions:
 [the screen](evidence/WO-259/decisions.md#wo-259-d009),
 [the two classes and what a match joins across](evidence/WO-276/decisions.md#wo-276-d008--the-lists-two-classes-and-the-runs-a-match-joins-across-step-a1),
+[how to retry a target review when the list was missing](evidence/WO-354/decisions.md#wo-354-d043--distinguish-missing-setup-from-refused-text "Core evidence"),
 [where each screen lists a match](evidence/WO-276/decisions.md#wo-276-d010--where-each-screen-lists-a-context-mode-match-steps-a2-to-a4).
 
 ### Artifacts follow their contract

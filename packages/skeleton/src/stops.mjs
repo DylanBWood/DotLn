@@ -551,13 +551,6 @@ export const STOPS = Object.freeze([
     ["S132", "S133"],
   ),
   row(
-    "gate-reader-profiles",
-    "record",
-    "reader profiles whose choices, anchors and hashes agree",
-    `${GATE}'s reader-profiles row`,
-    ["S134"],
-  ),
-  row(
     "record-input",
     "record",
     "a completed change review bound to its prepared request",
@@ -853,7 +846,6 @@ export const GATE_TASK_STOPS = Object.freeze({
   "plan-refutation-current": "gate-plan-refutation-current",
   meta: "gate-meta",
   plan: "gate-plan",
-  "reader-profiles": "gate-reader-profiles",
   entropy: "gate-entropy",
 });
 

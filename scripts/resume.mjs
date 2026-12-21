@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { formsFile, formsPage, readForms } from "./lib/document-forms.mjs";
 import { readBudgets } from "./lib/process-budget.mjs";
 import { formatDuration } from "./lib/duration.mjs";
 import {
@@ -47,6 +48,7 @@ import {
 import { createHash } from "node:crypto";
 import { recordPendingOverride } from "./lib/pending-overrides.mjs";
 import { captureFiledRevision, createCheckpoint } from "./lib/checkpoint.mjs";
+import { screenOrderRecord } from "./lib/branch-terms.mjs";
 import { verificationKnownIssues } from "./lib/verification-briefing.mjs";
 import { recutCommands, recutEpisode } from "./lib/recut.mjs";
 import { basename, dirname, join, posix, resolve } from "node:path";
@@ -83,6 +85,8 @@ import {
 import { requireLifecycleEvidence } from "./lib/lifecycle-evidence.mjs";
 import {
   PHASE_RESULT_KINDS,
+  PHASE_RESULT_VERSION,
+  PUBLICATION_VERSION,
   evidenceFile,
   handoffRecordId,
   handoffRecordPath,
@@ -144,6 +148,7 @@ import {
 } from "./lib/control-time.mjs";
 import {
   containedRegularFile,
+  readDocumentInput,
   readJsonFile,
   workOrderAuthorityFiles,
   workOrderAuthorityPath,
@@ -546,7 +551,14 @@ const appendTransition = (action, event) => {
   // fold refuses is never written, and every later read folds what was
   // recorded. It runs before the checkpoint too, which a refusal then never
   // creates.
-  foldWithRecord(control, segment, controlRecord(event), storage);
+  const proposed = foldWithRecord(
+    control,
+    segment,
+    controlRecord(event),
+    storage,
+  );
+  if (event.type === "FinalReviewCompleted" && event.publicationForms)
+    screenOrderRecord(repoRoot, segment, proposed.sources.get(segment));
   const recovery = checkpoint(action, event.workOrderId);
   const filedRevision =
     event.type === "WorkOrderActivated" && !recovery.checkpointSha
@@ -1443,12 +1455,14 @@ const orderSegment = (control, state) => {
 const storedBodyPath = (state) =>
   docRelative(repoRoot, "finalReviews", `${state.workOrderId}/PR.md`);
 const storedBodyHint = (state) =>
-  existsSync(join(repoRoot, storedBodyPath(state))) &&
-  criterionRecordsApply(repoRoot, state)
-    ? state.repositoryId
-      ? " The stored pull-request body's criterion lines are now stale: a target order's records body carries the record's lines written by hand, before the final review's pass."
-      : " The stored pull-request body's criterion lines are now stale: npm run release -- prepare --local rewrites them before the final review's pass."
-    : "";
+  state.finalReviewVersion === PUBLICATION_VERSION
+    ? ` Run npm run release -- render ${state.workOrderId} before the document gate.`
+    : existsSync(join(repoRoot, storedBodyPath(state))) &&
+        criterionRecordsApply(repoRoot, state)
+      ? state.repositoryId
+        ? " The stored pull-request body's criterion lines are now stale: a target order's records body carries the record's lines written by hand, before the final review's pass."
+        : " The stored pull-request body's criterion lines are now stale: npm run release -- prepare --local rewrites them before the final review's pass."
+      : "";
 // The order's own executor judges its own work, so it never records a waiver,
 // a defect or a retraction for its criteria (WO-158 criterion 2, WO-249). The
 // commands check it once the phase admits them and their arguments and actor
@@ -1541,6 +1555,15 @@ let orderLog = [];
  * and the fields, with the order's declared criteria where they can be
  * read. A criteria list the reader refuses is refused at completion, with
  * its line. */
+const publicationForms = (state, kind) =>
+  kind === "final-review" && state.finalReviewVersion === PUBLICATION_VERSION
+    ? readForms(
+        readDocumentInput(
+          repoRoot,
+          docRelative(repoRoot, "control", formsFile),
+        ),
+      )
+    : undefined;
 const recordBriefing = (state, kind, id, path, report) => {
   let criteria = null;
   try {
@@ -1549,6 +1572,7 @@ const recordBriefing = (state, kind, id, path, report) => {
     // The completion names the unread list; the briefing goes on without it.
   }
   return phaseResultBriefing(path, {
+    forms: publicationForms(state, kind),
     kind,
     workOrderId: state.workOrderId,
     id,
@@ -1586,6 +1610,7 @@ const verifySentence = `A finding names its class and the rule a repair must hol
 // launchpad's scripts for the npm commands and plan-first. Publication
 // resolves its own script path. A test:docs claim with no -- stays verbatim.
 const launchpadScripts = {
+  release: "release",
   resume: "resume",
   worktree: "worktree",
   plan: "refute-plan",
@@ -1877,7 +1902,9 @@ async function phaseRecord(
   const kind = PHASE_RESULT_KINDS[action];
   const criteria = reportCriteria(state);
   const evidenceRoot = orderEvidenceRoot(repoRoot, state.workOrderId);
+  const forms = publicationForms(state, kind);
   const { record, digest } = readPhaseResult(repoRoot, path, directory, {
+    forms,
     kind,
     workOrderId: state.workOrderId,
     id,
@@ -1886,6 +1913,14 @@ async function phaseRecord(
     criteria,
   });
   const result = validatePhaseResult(record, {
+    forms,
+    followups:
+      forms && verdict === "pass"
+        ? (await import("./lib/review-publication.mjs")).followupIds(
+            repoRoot,
+            state.workOrderId,
+          )
+        : [],
     path,
     kind,
     workOrderId: state.workOrderId,
@@ -2801,14 +2836,27 @@ const run = async (argv) => {
         "finalReviews",
         `${state.workOrderId}/${finalReviewId}.md`,
       );
+      const installed =
+        existsSync(docPath(repoRoot, "control", formsFile)) ||
+        existsSync(docPath(repoRoot, "product", formsPage)) ||
+        isKitRoot(repoRoot) ||
+        existsSync(join(repoRoot, "packages/skeleton/tsconfig.json"));
+      const resultVersion = installed
+        ? PUBLICATION_VERSION
+        : PHASE_RESULT_VERSION;
+      const briefing = finalReviewBriefing(
+        { ...state, finalReviewVersion: resultVersion },
+        reportPath,
+      );
       appendTransition(action, {
         type: "FinalReviewRequested",
+        resultVersion,
         workOrderId: state.workOrderId,
         throughVerificationId: state.latestVerificationId,
         finalReviewId,
         reportPath,
       });
-      message = finalReviewBriefing(state, reportPath);
+      message = briefing;
       break;
     }
     case "final-review-result": {
@@ -2872,7 +2920,15 @@ const run = async (argv) => {
       // order closes, so the pass refuses it while preparation can still
       // rewrite the lines (WO-249).
       const storedBody = join(repoRoot, storedBodyPath(state));
-      if (verdict === "pass" && existsSync(storedBody)) {
+      let acceptedPublication;
+      if (
+        verdict === "pass" &&
+        state.finalReviewVersion === PUBLICATION_VERSION
+      ) {
+        const { acceptPublication } =
+          await import("./lib/review-publication.mjs");
+        acceptedPublication = await acceptPublication(repoRoot, state);
+      } else if (verdict === "pass" && existsSync(storedBody)) {
         const problem = criterionRecordRefusal(
           repoRoot,
           readFileSync(storedBody, "utf8"),
@@ -2920,6 +2976,7 @@ const run = async (argv) => {
       appendTransition(action, {
         type: "FinalReviewCompleted",
         ...fields,
+        ...acceptedPublication,
         ...(targetSubject ? { targetSubject } : {}),
         ...(targetGate ? { targetGate } : {}),
         // The counts by class come from the record's findings.

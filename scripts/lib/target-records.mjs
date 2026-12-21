@@ -468,10 +468,11 @@ export function commitTargetRecords(root, state, control) {
     kind: "commit",
     text: message,
     target: true,
+    repositoryId: state.repositoryId,
   });
   if (!["pass", "review"].includes(lint.status))
     throw refuse(
-      `record commit outward lint ${lint.status}: ${lint.findings.map((row) => row.rule).join(", ")}`,
+      `record commit outward lint ${lint.status}: ${[...lint.findings.map((row) => row.rule), ...lint.advisories].join(", ")}`,
     );
   // The first filing reads the sources and their links at HEAD, after every
   // byte, path and term screen: what the footer's commit does not hold, a

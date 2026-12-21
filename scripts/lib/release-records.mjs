@@ -99,6 +99,7 @@ export const reviewedLaunchpadIdentity = (
   root,
   workOrderId,
   revision = "HEAD",
+  heading,
 ) => {
   const baseCommit = runGit(root, ["merge-base", revision, "origin/main"]);
   const headIdentity = gateCodeIdentity(root, revision),
@@ -109,7 +110,7 @@ export const reviewedLaunchpadIdentity = (
         headIdentity,
         baseIdentity,
         baseCommit,
-        body: `<!-- dotln-product-gate:start -->\n## Launchpad identity\n\nNo launchpad code changed. HEAD code identity \`${headIdentity}\` equals code identity \`${baseIdentity}\` at merge base \`${baseCommit}\`. Target validation is bound in the recorded final review.\n\n<!-- dotln-product-gate:end -->`,
+        body: `<!-- dotln-product-gate:start -->\n## ${heading ?? "Launchpad identity"}\n\nNo launchpad code changed. HEAD code identity \`${headIdentity}\` equals code identity \`${baseIdentity}\` at merge base \`${baseCommit}\`. Target validation is bound in the recorded final review.\n\n<!-- dotln-product-gate:end -->`,
       }
     : {
         unchanged: false,
@@ -120,11 +121,12 @@ export const reviewedLaunchpadIdentity = (
           reviewedProductGate(root, workOrderId, revision, {
             liveInstance: true,
           }),
+          heading,
         ),
       };
 };
 
-export const productGateBody = (gate) => {
+export const productGateBody = (gate, heading = "Product gate") => {
   const record = {
     checkId: gate.checkId,
     codeIdentity: gate.codeIdentity,
@@ -138,5 +140,5 @@ export const productGateBody = (gate) => {
     evidenceRef: gate.evidenceRef,
     recordedAt: gate.recordedAt,
   };
-  return `<!-- dotln-product-gate:start -->\n## Product gate\n\nReviewer \`npm test\` passed in ${gate.durationMs} ms. Reports and release metadata may follow this reviewed tree without changing its code identity.\n\n\`\`\`json\n${JSON.stringify(record, null, 2)}\n\`\`\`\n<!-- dotln-product-gate:end -->`;
+  return `<!-- dotln-product-gate:start -->\n## ${heading}\n\nReviewer \`npm test\` passed in ${gate.durationMs} ms. Reports and release metadata may follow this reviewed tree without changing its code identity.\n\n\`\`\`json\n${JSON.stringify(record, null, 2)}\n\`\`\`\n<!-- dotln-product-gate:end -->`;
 };

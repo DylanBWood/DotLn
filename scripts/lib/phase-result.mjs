@@ -1,8 +1,5 @@
-// PhaseResult v1: the one record a phase ends with. An executor's handoff,
-// a verification and a final review each write it as JSON at the path their
-// briefing prints; the completion command validates it and binds its bytes
-// in the lifecycle event. The Markdown report beside it is for people, and
-// no program reads it.
+// Validates and binds each phase's record under the version its dispatch printed.
+import { publicationFields, publicationProblems } from "./document-forms.mjs";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -13,6 +10,7 @@ import { containedRegularFile } from "./paths.mjs";
 import { usageCauseCodes } from "./receipt-cost.mjs";
 
 export const PHASE_RESULT_VERSION = "phase-result-v1";
+export const PUBLICATION_VERSION = "phase-result-v2";
 /** The record's kind for each completion command. */
 export const PHASE_RESULT_KINDS = Object.freeze({
   "implementation-ready": "implementation",
@@ -104,12 +102,13 @@ export function phaseResultFields({
   report,
   evidenceRoot,
   criteria = null,
+  forms,
 }) {
   const declared = criteria?.length
     ? ` (${criteria.map((criterion) => criterion.id).join(", ")})`
     : "";
   return [
-    `schemaVersion "${PHASE_RESULT_VERSION}"`,
+    `schemaVersion "${forms ? PUBLICATION_VERSION : PHASE_RESULT_VERSION}"`,
     `kind "${kind}"`,
     `workOrderId "${workOrderId}"`,
     `id "${id}"`,
@@ -123,7 +122,12 @@ export function phaseResultFields({
     ...(JUDGMENT_KINDS.includes(kind)
       ? [
           `findings [{"id": "F<n>", "route": "${ROUTES.join("|")}", "class": "${CLASSES.join("|")}", "summary": "<one line>", "ground", "reproduction"}], a blocking one with its ground (${GROUND_FORMS}) and its reproduction, a file under ${evidenceRoot}/`,
-          "unread [<line>, ...], what you name as unread",
+          ...(forms
+            ? [
+                "unread [{what, risk}, ...], every unchecked item and its risk, most consequential first",
+                `on pass only, publication {${publicationFields(forms)}}. Use the limits in What each document says. Name each unsettled follow-up by its decision id. Run npm run release -- render ${workOrderId} before the document gate`,
+              ]
+            : ["unread [<line>, ...], what you name as unread"]),
           `report "${report}"`,
         ]
       : [
@@ -337,7 +341,16 @@ export function validatePhaseResult(record, context) {
     "criteria",
     ...(judgment ? ["findings", "unread", "report"] : ["selfReview"]),
   ];
-  const optional = judgment ? [] : ["report"];
+  const version =
+    kind === "final-review"
+      ? (state.finalReviewVersion ?? PHASE_RESULT_VERSION)
+      : PHASE_RESULT_VERSION;
+  const publication = version === PUBLICATION_VERSION;
+  const optional = judgment
+    ? publication && verdict === "pass"
+      ? ["publication"]
+      : []
+    : ["report"];
   const shape = [
     ...required
       .filter((key) => !Object.hasOwn(fields, key))
@@ -346,9 +359,17 @@ export function validatePhaseResult(record, context) {
       .filter((key) => ![...required, ...optional].includes(key))
       .map((key) => `unknown field ${key} in a ${kind} record`),
   ];
+  if (publication)
+    shape.push(
+      ...publicationProblems(
+        context.forms,
+        { ...fields, verdict },
+        context.followups,
+      ),
+    );
+  if (fields.schemaVersion !== version)
+    shape.push(`schemaVersion is not "${version}"`);
   if (shape.length) refuse(shape);
-  if (fields.schemaVersion !== PHASE_RESULT_VERSION)
-    refuse(`schemaVersion is not "${PHASE_RESULT_VERSION}"`);
 
   const problems = [];
   // The dispatch the record belongs to.
@@ -500,7 +521,8 @@ export function validatePhaseResult(record, context) {
 
   // A judgment's findings and what it could not read.
   if (!Array.isArray(fields.findings)) refuse("findings is not a list");
-  if (!lines(fields.unread)) refuse("unread is not a list of one-line strings");
+  if (!publication && !lines(fields.unread))
+    refuse("unread is not a list of one-line strings");
   const ids = new Set();
   for (const [index, row] of fields.findings.entries()) {
     const finding = object(row);

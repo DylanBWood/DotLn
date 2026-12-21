@@ -126,7 +126,11 @@ const sectionBody = (text) => {
   return body.join("\n");
 };
 
-export const parseReleaseNotes = (markdown, displayPath) => {
+export const parseReleaseNotes = (
+  markdown,
+  displayPath,
+  requiredHeadings = releaseNoteHeadings,
+) => {
   const reserved = /^(DOTLN-MANIFEST-(?:BEGIN|END))\r?$/m.exec(markdown);
   if (reserved)
     throw new Error(
@@ -138,7 +142,7 @@ export const parseReleaseNotes = (markdown, displayPath) => {
   const headings = sectionHeadings(source, displayPath, { marked });
   const observed = headings.map(({ name }) => name);
 
-  for (const required of releaseNoteHeadings) {
+  for (const required of requiredHeadings) {
     const duplicates = headings.filter(({ name }) => name === required);
     if (duplicates.length > 1)
       throw new Error(
@@ -146,24 +150,22 @@ export const parseReleaseNotes = (markdown, displayPath) => {
       );
   }
 
-  const extra = headings.find(
-    ({ name }) => !releaseNoteHeadings.includes(name),
-  );
+  const extra = headings.find(({ name }) => !requiredHeadings.includes(name));
   if (extra)
     throw new Error(
       `${displayPath}: extra level-two heading "## ${extra.name}" at line ${extra.line}`,
     );
 
-  for (const required of releaseNoteHeadings) {
+  for (const required of requiredHeadings) {
     if (!observed.includes(required))
       throw new Error(
         `${displayPath}: missing required heading "## ${required}"`,
       );
   }
 
-  if (observed.some((heading, index) => heading !== releaseNoteHeadings[index]))
+  if (observed.some((heading, index) => heading !== requiredHeadings[index]))
     throw new Error(
-      `${displayPath}: required headings are misordered; expected ${releaseNoteHeadings.map((heading) => `"## ${heading}"`).join(", ")}`,
+      `${displayPath}: required headings are misordered; expected ${requiredHeadings.map((heading) => `"## ${heading}"`).join(", ")}`,
     );
 
   const preamble = sectionBody(source.slice(0, headings[0].start));

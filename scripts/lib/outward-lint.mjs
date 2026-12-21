@@ -27,7 +27,7 @@ export const conventionalTypes = Object.freeze([
 // private term's mode (never the term).
 export const outwardFindingText = (finding, text) => {
   if (finding.rule === "subject.length")
-    return `${finding.rule}: ${[...text.split(/\r\n|\n|\r/u)[0]].length} of ${subjectLengthLimit} characters`;
+    return `${finding.rule}: ${[...text.split(/\r\n|\n|\r/u)[0]].length} of ${finding.limit} characters`;
   if (finding.rule === "identifier.launchpad")
     return `${finding.rule}: ${text.slice(finding.span.start, finding.span.end)}`;
   if (finding.rule === "vocabulary.review")
@@ -73,21 +73,74 @@ const termKey = (text) =>
 const validTerms = (terms) =>
   Array.isArray(terms) &&
   terms.every((term) => typeof term === "string" && termKey(term));
-/** The vocabulary file's shape: nonempty conventional types and the review
- * word list, `reviewTerms`, which may be empty. `terms`, the key WO-063
- * wrote, is read as the same list for one kit release, because an instance
- * cannot migrate a JSON key through a kit action; a file carrying both keys
- * refuses. Returns the normalized vocabulary with its advisories. */
-export function validateOutwardVocabulary(vocabulary) {
-  if (
-    vocabulary === null ||
-    typeof vocabulary !== "object" ||
-    Array.isArray(vocabulary) ||
-    !Array.isArray(vocabulary.types) ||
-    !vocabulary.types.length ||
-    vocabulary.types.some(
-      (type) => typeof type !== "string" || !/^[a-z]+$/.test(type),
+const noConventions = {
+  title: "off",
+  commit: false,
+  branch: false,
+  subjectLimit: null,
+};
+const existingConventions = {
+  title: "either",
+  commit: true,
+  branch: true,
+  subjectLimit: subjectLengthLimit,
+};
+const record = (value) =>
+  value && typeof value === "object" && !Array.isArray(value);
+const validTypes = (types) =>
+  Array.isArray(types) &&
+  types.length > 0 &&
+  types.every((type) => typeof type === "string" && /^[a-z]+$/u.test(type));
+
+function conventionsFor(vocabulary, repositoryId) {
+  const { repositories = {}, conventions, types } = vocabulary;
+  if (!record(repositories))
+    throw new Error(
+      "invalid outward vocabulary: repositories must map repository ids to conventions",
+    );
+  // Earlier vocabulary files always declared types.
+  let rules = {
+    ...(types ? existingConventions : noConventions),
+    types: types ?? conventionalTypes,
+  };
+  const apply = (choice, key) => {
+    if (choice === false) {
+      rules = { ...rules, ...noConventions };
+      return;
+    }
+    if (
+      !record(choice) ||
+      Object.keys(choice).some((name) => !Object.hasOwn(rules, name))
     )
+      throw new Error(
+        `invalid outward vocabulary: ${key} needs false or title, commit, subjectLimit, branch or types`,
+      );
+    rules = { ...rules, ...choice };
+    if (
+      !["off", "either", "conventional", "gitmoji"].includes(rules.title) ||
+      typeof rules.commit !== "boolean" ||
+      typeof rules.branch !== "boolean" ||
+      !(
+        rules.subjectLimit === null ||
+        (Number.isSafeInteger(rules.subjectLimit) && rules.subjectLimit > 0)
+      ) ||
+      !validTypes(rules.types)
+    )
+      throw new Error(
+        `invalid outward vocabulary: check ${key} in outward-vocabulary.json`,
+      );
+  };
+  if (conventions !== undefined) apply(conventions, "conventions");
+  if (repositoryId && Object.hasOwn(repositories, repositoryId))
+    apply(repositories[repositoryId], "repositories entry");
+  return rules;
+}
+
+/** Reads the shared review words and the repository's conventions. */
+export function validateOutwardVocabulary(vocabulary, repositoryId) {
+  if (
+    !record(vocabulary) ||
+    (Object.hasOwn(vocabulary, "types") && !validTypes(vocabulary.types))
   )
     throw new Error("invalid outward vocabulary: require nonempty types");
   const legacy = Object.hasOwn(vocabulary, "terms");
@@ -105,8 +158,10 @@ export function validateOutwardVocabulary(vocabulary) {
     throw new Error(
       `invalid outward vocabulary: ${current ? "reviewTerms" : "terms"} must be an array of words`,
     );
+  const { types, ...conventions } = conventionsFor(vocabulary, repositoryId);
   return {
-    types: vocabulary.types,
+    types,
+    conventions,
     reviewTerms,
     advisories: legacy
       ? [
@@ -385,6 +440,22 @@ export const matchLaunchpadIdentifiers = (text) =>
     launchpadIdentifiers,
   ).map(([start, end]) => ({ identifier: text.slice(start, end), start, end }));
 
+const gitmojiPrefix = (subject) =>
+  /^(?:\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*|:[a-z0-9_+-]+:) /u.exec(
+    subject,
+  )?.[0] ?? "";
+
+const safeBranch = (name) =>
+  !["", "@", "HEAD"].includes(name) &&
+  !name.startsWith("-") &&
+  !name.endsWith(".") &&
+  !name.includes("..") &&
+  !name.includes("@{") &&
+  !/[\s\p{Cc}~^:?*\[\\]/u.test(name) &&
+  name
+    .split("/")
+    .every((part) => part && !part.startsWith(".") && !part.endsWith(".lock"));
+
 const formatRules = /^(?:subject|commit|title|branch|text)\./u;
 const localStatuses = ["present", "unavailable", "refused", "review", "error"];
 // The private list's modes, as terms.mjs defines them; this module does not
@@ -411,6 +482,9 @@ export function lintOutwardArtifact({
   kind,
   text,
   vocabulary,
+  repositoryId,
+  baseBranch,
+  planning = false,
   localTerms = { status: "unavailable" },
   target = false,
   sections,
@@ -418,8 +492,8 @@ export function lintOutwardArtifact({
 }) {
   if (!outwardArtifactKinds.includes(kind) || typeof text !== "string")
     throw new Error("require an outward artifact kind and string text");
-  const { types, reviewTerms, advisories } =
-    validateOutwardVocabulary(vocabulary);
+  const { types, conventions, reviewTerms, advisories } =
+    validateOutwardVocabulary(vocabulary, repositoryId);
   const lines = text.split(/\r\n|\n|\r/);
   const starts = [0];
   for (const match of text.matchAll(/\r\n|\n|\r/g))
@@ -440,37 +514,50 @@ export function lintOutwardArtifact({
   const subject = lines[0];
 
   if (kind === "commit" || kind === "pr-title") {
-    // One leading gitmoji, in its Unicode form or its `:shortcode:` form as
-    // core's own titles spell it, precedes the conventional type. A
-    // pull-request title may stop at the gitmoji and a subject, the form
-    // core's own titles take; a commit always keeps its type.
-    const emoji =
-      /^(?:\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*|:[a-z0-9_+-]+:) /u.exec(
-        subject,
-      )?.[0] ?? "";
-    const rest = subject.slice(emoji.length);
-    if (!(kind === "pr-title" && emoji && /^\S(?:.*\S)?$/u.test(rest))) {
-      const match =
-        /^([a-z]+)(?:\(([a-z0-9][a-z0-9._/-]*)\))?(!)?: (\S(?:.*\S)?)$/u.exec(
-          rest,
-        );
-      if (!match) add("subject.shape", 0, subject.length);
-      else if (!types.includes(match[1]))
-        add("subject.type", emoji.length, emoji.length + match[1].length);
+    const commit = kind === "commit";
+    const style = commit
+      ? conventions.commit
+        ? "conventional"
+        : "off"
+      : conventions.title;
+    if (!subject.trim()) add("subject.empty", 0, subject.length);
+    else if (style !== "off") {
+      const emoji = gitmojiPrefix(subject);
+      const rest = subject.slice(emoji.length);
+      if (!commit && (style === "gitmoji" || (style === "either" && emoji))) {
+        if (!emoji || !/^\S(?:.*\S)?$/u.test(rest))
+          add("subject.shape", 0, subject.length);
+      } else {
+        const match =
+          /^([a-z]+)(?:\(([a-z0-9][a-z0-9._/-]*)\))?(!)?: (\S(?:.*\S)?)$/u.exec(
+            rest,
+          );
+        if (!match || (!commit && emoji))
+          add("subject.shape", 0, subject.length);
+        else if (planning && match[1] !== "docs")
+          add("subject.docs", 0, subject.length);
+        else if (!types.includes(match[1]))
+          add("subject.type", emoji.length, emoji.length + match[1].length);
+      }
     }
-    // The limit is a commit subject's. A title is sized by its content, so
-    // the titles core merges, well past this limit, pass as written.
-    if (kind === "commit" && [...subject].length > subjectLengthLimit)
-      add("subject.length", 0, subject.length, { limit: subjectLengthLimit });
-    if (kind === "commit" && lines.length > 1 && lines[1] !== "")
+    const limit = conventions.subjectLimit;
+    if (commit && limit !== null && [...subject].length > limit)
+      add("subject.length", 0, subject.length, { limit });
+    if (commit && conventions.commit && lines.length > 1 && lines[1] !== "")
       add("commit.blank-line", starts[1], starts[1] + lines[1].length);
     if (kind === "pr-title" && lines.length > 1)
       add("title.single-line", subject.length, text.length);
   }
   if (kind === "branch") {
     const match = /^([a-z]+)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.exec(text);
-    if (!match || match[0] !== text) add("branch.shape", 0, text.length);
-    else if (!types.includes(match[1])) add("branch.type", 0, match[1].length);
+    if (text === baseBranch) add("branch.base", 0, text.length);
+    else if (conventions.branch) {
+      if (!match || match[0] !== text) add("branch.shape", 0, text.length);
+      else if (planning && match[1] !== "docs")
+        add("branch.docs", 0, text.length);
+      else if (!types.includes(match[1]))
+        add("branch.type", 0, match[1].length);
+    } else if (!safeBranch(text)) add("branch.ref", 0, text.length);
   }
   // Control characters must not disguise a subject or an outward body.
   for (const match of text.matchAll(
@@ -594,6 +681,16 @@ export function lintOutwardArtifact({
     findings.some((finding) => finding.rule === rule) ? "refused" : "pass";
   const reviews = findings.filter(isReviewFinding).length;
   const refusing = findings.some((finding) => !isReviewFinding(finding));
+  if (
+    findings.some(({ rule }) =>
+      /^(?:subject\.(?:shape|type|length|docs)|branch\.(?:shape|type|docs)|commit\.blank-line)$/u.test(
+        rule,
+      ),
+    )
+  )
+    advisories.push(
+      `check ${kind} conventions in outward-vocabulary.json. The owner can change ${repositoryId ? "the repositories entry" : "conventions"} or set it to false`,
+    );
   return {
     kind,
     target,

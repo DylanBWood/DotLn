@@ -19,7 +19,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { TOOL_ROOT, docPath, docRelative } from "./config.mjs";
+import { TOOL_ROOT, defaultRoots, docPath, docRelative } from "./config.mjs";
+import { markdownHeadings, markdownFields } from "./markdown-links.mjs";
 import { runGit } from "./git.mjs";
 import { write } from "./helpers.mjs";
 import {
@@ -35,7 +36,10 @@ import {
 } from "./plan-first.mjs";
 import { runtimeModuleDirectory } from "./harness.mjs";
 import { PHASE_RESULT_KINDS } from "./phase-result.mjs";
-import { phaseRecordFixture } from "./phase-result-fixture.mjs";
+import {
+  phaseRecordFixture,
+  publicationFixture,
+} from "./phase-result-fixture.mjs";
 import { installBeaconFixture } from "../test-beacon-fixture.mjs";
 import {
   installTargetPublicationFixture,
@@ -878,3 +882,190 @@ export {
   publicationSetup,
   launchpadCommands,
 };
+
+/** Exercises a changed word and its repair on the recorded local forge. */
+export function publishChangedWord(selfOrder) {
+  return withFixture(
+    (f) => {
+      const id = "WO-999",
+        root = f.orderRoot;
+      const source = readFileSync(
+        docPath(TOOL_ROOT, "control", "document-forms.json"),
+        "utf8",
+      );
+      const phrase = "Private Fixture Term";
+      const inherited = JSON.parse(source);
+      const parts = inherited["Pull request"];
+      // A form change needs a launchpad gate. Keep the target order on
+      // its records-only route and exercise the form edit on the self order.
+      if (selfOrder) parts.find((part) => part.id === "before").says = phrase;
+      write(
+        f.main,
+        docRelative(f.main, "control", "document-forms.json"),
+        JSON.stringify(inherited),
+      );
+      f.config.contributions = {
+        operatorAuthor: "Fixture <fixture@example.invalid>",
+      };
+      if (!selfOrder) f.config.repositories.target.records = "instance";
+      releaseSurfaces(f);
+      if (selfOrder)
+        write(
+          f.main,
+          f.order,
+          "# WO-999 — publication fixture, v0.1.0\n\n**Model:** any.\n**Effort:** executor any; verifier any; reviewer any.\n\n**Objective:** Publish the fixture.\n",
+        );
+      const forge = publicationSetup(f, { launchpadForge: true });
+      if (!selfOrder) f.mapClone();
+      f.start();
+      if (selfOrder) {
+        for (const args of [
+          ["implementation-ready", ...actorArgs],
+          ["verify"],
+          ["verification-result", "pass", ...actorArgs],
+          ["final-review"],
+        ])
+          f.ok(f.resume(args, {}, root));
+      } else {
+        write(f.target, "reviewed.txt", "Reviewed change.\n");
+        git(f.target, "add", "-A");
+        git(f.target, "commit", "-qm", "feat: add courses");
+        prepareFinalReview(f);
+      }
+      // Neither order claims a document gate. A term in the target's
+      // records-only notes never reaches the outward request.
+      const judge = (changes = {}) =>
+        f.resume(
+          ["final-review-result", "pass", ...actorArgs],
+          {},
+          root,
+          root,
+          {
+            fields: {
+              publication: { ...publicationFixture(), ...changes },
+              unread: Array.from({ length: 6 }, (_, i) => ({
+                what: `Case ${i + 1}`,
+                risk: "Not exercised.",
+              })),
+            },
+          },
+        );
+      const refused = judge(
+        selfOrder
+          ? { now: phrase }
+          : { substantive: [{ area: "Courses", change: phrase }] },
+      );
+      assert.notEqual(refused.status, 0);
+      assert.match(refused.stderr, /FINAL-001\.json:\d+.*refuse mode/u);
+      assert.match(refused.stderr, /RELEASE-NOTES\.md:\d+/u);
+      assert.doesNotMatch(
+        refused.stderr + refused.stdout,
+        /Private Fixture Term/u,
+      );
+      assert.equal(existsSync(forge.body), false);
+      const extra = docRelative(root, "evidence", id, "extra.md");
+      write(root, extra, phrase);
+      git(root, "add", extra);
+      const staged = judge();
+      assert.notEqual(staged.status, 0);
+      assert.match(staged.stderr, /extra\.md:1: a local term in refuse mode/u);
+      write(root, extra, "Reviewed data.\n");
+      if (selfOrder) {
+        // Only the new log entry copies the inherited form description.
+        const log = docPath(root, "orders", id + ".jsonl");
+        const prior = readFileSync(log, "utf8");
+        const blocked = judge();
+        assert.notEqual(blocked.status, 0);
+        assert.match(
+          blocked.stderr,
+          /WO-999\.jsonl:\d+: a local term in refuse mode/u,
+        );
+        assert.doesNotMatch(
+          blocked.stdout + blocked.stderr,
+          /Private Fixture Term/u,
+        );
+        assert.equal(readFileSync(log, "utf8"), prior);
+        assert.equal(existsSync(forge.body), false);
+        write(
+          root,
+          docRelative(root, "control", "document-forms.json"),
+          source,
+        );
+      }
+      f.ok(judge());
+      if (selfOrder) {
+        f.ok(
+          spawnSync(
+            process.execPath,
+            [
+              join(TOOL_ROOT, "scripts/test-release-composition.mjs"),
+              "record",
+              root,
+              id,
+            ],
+            { env: f.env, encoding: "utf8" },
+          ),
+        );
+      }
+      const path = docRelative(
+        root,
+        "finalReviews",
+        id,
+        selfOrder ? "PR.md" : "TARGET-PR.md",
+      );
+      const read = (path) => readFileSync(path, "utf8");
+      const body = read(join(root, path));
+      commitInstanceRecords(f);
+      const now = (source) =>
+        markdownFields(source).find((field) => field.label === "Now");
+      const { valueStart, end, value } = now(body);
+      const changed = body.slice(0, valueStart) + " Classes" + body.slice(end);
+      assert.notEqual(changed, body);
+      write(root, path, changed);
+      commitInstanceRecords(f, "docs: change one word");
+      const refusal = f.worktree("publish", id);
+      assert.notEqual(refusal.status, 0);
+      assert.match(
+        refusal.stderr + refusal.stdout,
+        /npm run release -- render WO-999/,
+      );
+      assert.equal(existsSync(forge.body), false);
+      f.ok(f.call(root, root, "release", ["render", id]));
+      assert.equal(read(join(root, path)), body);
+      commitInstanceRecords(f, "docs: render the reviewed text");
+      f.ok(f.worktree("publish", id));
+      const sent = read(forge.body),
+        create = read(forge.log)
+          .trim()
+          .split("\n")
+          .map(JSON.parse)
+          .find((args) => args[0] === "pr" && args[1] === "create");
+      assert.equal(create[create.indexOf("--title") + 1], ":sparkles: Courses");
+      assert.equal(now(sent).value, value);
+      if (selfOrder) {
+        assert.ok(body.includes("](FINAL-001.json)"));
+        assert.match(sent, /\]\(https:\/\/[^)]+\/FINAL-001\.json\)/u);
+      }
+      const expected = parts
+        .filter((p) =>
+          p.source === "publish"
+            ? selfOrder
+              ? p.id === "gate"
+              : p.target
+            : (selfOrder || p.target) &&
+              p.id !== "meter" &&
+              p.id !== "title" &&
+              (!p.texts || p.items),
+        )
+        .map((p) => p.heading);
+      assert.deepEqual(
+        markdownHeadings(sent)
+          .filter((p) => p.depth === 2)
+          .map((h) => h.title),
+        expected,
+      );
+      if (!selfOrder) f.ok(f.worktree("publish", id));
+    },
+    selfOrder ? { selfOrder, roots: defaultRoots() } : {},
+  );
+}

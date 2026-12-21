@@ -10,6 +10,7 @@ esac
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 source "$script_dir/test-temp-root.sh"
+if [[ -z "$signoff_case" ]]; then node --test "$script_dir/test-publication-record.mjs"; fi
 tmp_base="${TMPDIR:-/tmp}"
 tmp_base="$(resolve_test_tmp_base "$tmp_base")"
 test_root_prefix="dotln-worktree-test"

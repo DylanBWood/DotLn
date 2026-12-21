@@ -25,6 +25,7 @@ import {
 import {
   TOOL_ROOT,
   adviseOnce,
+  defaultRoots,
   declaredElections,
   docRelative,
   findLaunchpad,
@@ -80,7 +81,7 @@ import {
   loweredStops,
   resolveStopLevels,
 } from "../../packages/skeleton/src/stops.mjs";
-import { containedRegularFile } from "./paths.mjs";
+import { containedRegularFile, documentLinkPath } from "./paths.mjs";
 import {
   decodeBuildOverlay as decodeOverlay,
   mergeSettingsFragment,
@@ -105,10 +106,27 @@ export {
   SETTINGS_FRAGMENT,
   readSettingsFragment,
 } from "./build-overlay.mjs";
-/** A bundle's files with the instance's settings fragment merged into the
- * settings file, where the bundle has one and the instance a fragment. Emit,
- * check and the kit's prediction all take the files from here, so each
- * writes or compares the one merged text. */
+// The compiler supplies the kit's default paths. Install an instance's paths
+// in both prose and Read directives, before hashing the installed files.
+// Match the most specific root first and substitute once, since an owner
+// can place one folder under another folder's previous name.
+function withDocumentRoots(files, roots) {
+  if (!roots) return files;
+  const defaults = defaultRoots();
+  const paths = new Map(
+    Object.entries(defaults).map(([key, from]) => [from, roots[key]]),
+  );
+  if ([...paths].every(([from, to]) => from === to)) return files;
+  const names = [...paths.keys()].sort((a, b) => b.length - a.length);
+  const prefix = new RegExp(`(?<![\\w./-])(?:${names.join("|")})(?=/)`, "gu");
+  const relocate = (name) => documentLinkPath(paths.get(name));
+  return files.map((file) =>
+    file.path.endsWith("/SKILL.md")
+      ? { ...file, contents: file.contents.replace(prefix, relocate) }
+      : file,
+  );
+}
+
 /** The fragment a caller names, or the root's own where it names none. A
  * caller that read another root's and found none says so with null, so
  * that emit and check, however each was reached, merge the same one. */
@@ -459,7 +477,7 @@ export function harnessInstallation(options = {}) {
       if (!previous) shared.set(file.path, file);
     }
   const files = withSettingsFragment(
-    [...shared.values()],
+    withDocumentRoots([...shared.values()], options.documentRoots),
     options.settingsFragment,
   );
   const block = mergeHarnessFragments(bundles);
@@ -574,6 +592,7 @@ export function emitHarness(
   options = {},
   installation = harnessInstallation({
     ...options,
+    documentRoots: options.documentRoots ?? loadConfig(root).roots,
     features: options.features ?? readFeatures(root),
     declaredFeatures: loadConfig(root).features,
     workers: options.workers ?? loadConfig(root).workers,
@@ -1212,6 +1231,7 @@ export function checkHarness(root, options = {}) {
   root = realpathSync(root);
   const expected = harnessInstallation({
     ...options,
+    documentRoots: options.documentRoots ?? loadConfig(root).roots,
     features: options.features ?? readFeatures(root),
     declaredFeatures: loadConfig(root).features,
     // Compared with what this root's own configuration resolves to, so a

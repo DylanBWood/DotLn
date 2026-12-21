@@ -522,6 +522,17 @@ test("WO-287 criterion C1: in an instance the paraphrase rule's stop advises wit
 
   // The same root as an exported instance that sets nothing: the check
   // passes, each file is one advised line, and the stop names itself once.
+  const file = "docs/control/document-forms.json";
+  const forms = JSON.parse(
+    readFileSync(resolve(import.meta.dirname, "..", file), "utf8"),
+  );
+  f.write(file, JSON.stringify(forms));
+  f.write(
+    "docs/product/15-what-each-document-says.md",
+    Object.keys(forms)
+      .map((name) => `## ${name}\n\n${formTable(name, forms)}\n`)
+      .join("\n"),
+  );
   f.write("KIT-MANIFEST.json", JSON.stringify({ files: [] }));
   let run = f.cli();
   assert.equal(run.status, 0, run.stdout + run.stderr);
@@ -2528,7 +2539,7 @@ test("a reader binding is an entry point, a link from a reachable standing or ge
   f.write("docs/orphan.md", "# Orphan\n");
   f.write("docs/read-by-code.md", "# Data\n");
   f.write(
-    "scripts/reader.mjs",
+    "scripts/guide.mjs",
     'export const input = "docs/read-by-code.md";\n',
   );
   f.write("scripts/test-reader.mjs", 'const fixture = "docs/orphan.md";\n');
@@ -6054,4 +6065,174 @@ test("WO-276 criterion L2: the document check passes an area note whose block li
   f.write(file, note(good));
   f.write("docs/repositories/README.md", "# Repository profiles\n");
   assert.deepEqual(f.check().failures, []);
+});
+
+import { formFindings, formTable, formGrowth } from "./lib/form-tables.mjs";
+import { renderRulesRecordedBlock } from "./lib/planning-document.mjs";
+import { runGit } from "./lib/git.mjs";
+
+test("WO-354 criterion 5: growth needs the exact new limit", (t) => {
+  const { root, write } = fixture(t),
+    file = "docs/control/document-forms.json",
+    page = "docs/product/15-what-each-document-says.md";
+  const base = JSON.parse(
+    readFileSync(resolve(import.meta.dirname, "..", file), "utf8"),
+  );
+  const name = "Pull request";
+  const extra = {
+    id: "later",
+    heading: "Later",
+    says: "A later step",
+    source: "writer",
+    texts: { later: 10 },
+  };
+  const stage = (forms, stale = false) => {
+    write(file, JSON.stringify(forms));
+    const text = Object.keys(forms)
+      .map((key) => `## ${key}\n\n${formTable(key, forms)}\n`)
+      .join("\n");
+    write(page, stale ? text.replace("200", "210") : text);
+  };
+  const git = (...args) =>
+    runGit(root, [
+      "-c",
+      "user.name=Fixture",
+      "-c",
+      "user.email=fixture@example.invalid",
+      ...args,
+    ]);
+  stage(base);
+  git("branch", "-M", "main");
+  git("add", "-A");
+  git("commit", "-qm", "release");
+  git("tag", "-a", "v0.1.0", "-m", "DotLn v0.1.0");
+  const run = (mutate, stale = false) => {
+    const current = structuredClone(base);
+    mutate(current[name], current);
+    stage(current, stale);
+    return formFindings(root).join("\n");
+  };
+  const rule = (grows) =>
+    write(
+      "docs/planning/passes/forms-2026-12-19.md",
+      renderRulesRecordedBlock([
+        {
+          rule: "Change the named limit.",
+          document: page,
+          section: name,
+          grows,
+          message: {
+            sessionKey: "a".repeat(64),
+            recordedAt: "2026-12-19T00:00:00Z",
+          },
+          captureDigest: "b".repeat(64),
+        },
+      ]),
+    );
+  assert.match(
+    run(() => {}, true),
+    /15-what-each-document-says\.md: Pull request/,
+  );
+  assert.match(
+    run((parts) => parts.push(extra)),
+    /Pull request later/,
+  );
+  assert.match(
+    run((parts) => (parts[1].texts.before += 10)),
+    /Pull request before/,
+  );
+  assert.match(
+    run((parts) => {
+      parts[1].texts.before += 10;
+      parts[2].texts.now -= 10;
+    }),
+    /before/,
+  );
+  rule({ form: name, part: "later", limit: extra.texts });
+  assert.match(
+    run((parts) => parts.push(extra)),
+    /later.*names no operator message/,
+  );
+  write(
+    `docs/control/local/harness/${"a".repeat(64)}.jsonl`,
+    JSON.stringify({
+      typedEvent: "OperatorMessageObserved",
+      class: "direction",
+      recordedAt: "2026-12-19T00:00:00Z",
+      digest: "b".repeat(64),
+    }) + "\n",
+  );
+  assert.equal(
+    run((parts) => parts.push(extra)),
+    "",
+  );
+  // A planning pass records its authorization in the main checkout.
+  // The delivery branch sees the same pass with its own local directory.
+  git("add", file, page, "docs/planning");
+  git("commit", "-qm", "Authorize the new part");
+  const delivery = join(root, "delivery");
+  git("worktree", "add", "-q", "-b", "wo-999", delivery);
+  assert.deepEqual(formFindings(delivery), []);
+  git("worktree", "remove", delivery);
+  rule({ form: name, part: "title", limit: 120 });
+  const both = run((parts) => {
+    parts[0].texts.title = 120;
+    parts[1].texts.before = 210;
+  });
+  assert.match(both, /before/);
+  assert.doesNotMatch(both, /title/);
+  assert.match(
+    run((parts) => (parts.find((p) => p.id === "open").target = true)),
+    /open.*target/,
+  );
+  assert.equal(
+    run((parts) => parts.pop()),
+    "",
+  );
+  assert.equal(
+    run((parts, forms) => (forms.Another = [extra])),
+    "",
+  );
+  assert.match(
+    run((parts) => delete parts.find((p) => p.id === "check").items),
+    /check/,
+  );
+  assert.match(
+    run((parts, forms) => {
+      forms["Release notes"].find((p) => p.id === "substantive").from = [
+        "changed",
+      ];
+    }),
+    /invalid reference.*Substantive/,
+  );
+  const expanded = structuredClone(base);
+  expanded["Release notes"][0].from.push("maintainer");
+  const cut = structuredClone(base);
+  cut["Release notes"].shift();
+  assert.notDeepEqual(formGrowth(cut, base), formGrowth(cut, expanded));
+  stage(base);
+  write(file, JSON.stringify(expanded));
+  assert.match(formFindings(root).join("\n"), /Release notes differs/);
+  stage(expanded);
+  assert.match(
+    formFindings(root).join("\n"),
+    /Release notes overview.*from.maintainer/,
+  );
+  stage(base);
+  write(
+    "dotln.config.json",
+    JSON.stringify({ version: 1, roots: { control: "docs/ops" } }),
+  );
+  const moved = structuredClone(base);
+  moved[name][1].texts.before += 10;
+  stage(moved);
+  write("docs/ops/document-forms.json", JSON.stringify(moved));
+  unlinkSync(join(root, file));
+  assert.match(formFindings(root).join("\n"), /Pull request before/);
+  stage(base);
+  assert.match(formFindings(root).join("\n"), /run npm run sync/u);
+  write("KIT-MANIFEST.json", JSON.stringify({ files: [] }));
+  const advice = formFindings(root).join("\n");
+  assert.match(advice, /intentional local limit/u);
+  assert.doesNotMatch(advice, /npm run sync/u);
 });

@@ -135,6 +135,8 @@ const copyCoreSource = (source) => {
     "docs/product/operator-reference.md",
     "docs/product/08-publication-compiler.md",
     "docs/product/14-how-work-runs.md",
+    "docs/product/15-what-each-document-says.md",
+    "docs/control/document-forms.json",
     "docs/PLAYBOOK.md",
     "docs/KIT.md",
     "docs/OPERATOR.md",
@@ -1097,7 +1099,6 @@ test("planning and release-close reads run in a fresh exported instance", async 
     nodeObserve(["scripts/docs-check.mjs"]);
     observe(["publication:check"]);
     nodeObserve(["scripts/lineage.mjs", "index"]);
-    observe(["reader", "--", "check"]);
     observe(["release", "--", "check-surfaces", "--local"]);
     nodeObserve([
       "scripts/operator-control.mjs",
@@ -1828,11 +1829,7 @@ test("planning and release-close reads run in a fresh exported instance", async 
       /PASS release-block: not carried \(kit root without markers\)/u,
     );
     write(kit, "README.md", readme);
-    write(
-      kit,
-      "publication-body.md",
-      "# WO-001\n\n## Result\n\nRecord the reviewed environment.\n",
-    );
+    rmSync(join(kit, "docs/final-reviews/WO-001/RELEASE-NOTES.md"));
     commit(kit, "docs: restore release declaration");
     const kitMain = join(scratch, "kit");
     const targetOrigin = join(scratch, "target.git"),
@@ -1893,14 +1890,14 @@ test("planning and release-close reads run in a fresh exported instance", async 
       "publish",
       "WO-001",
       "--title",
-      "docs: record environment",
+      ":sparkles: Courses",
       "--body-file",
-      "publication-body.md",
+      "docs/final-reviews/WO-001/PR.md",
     ]);
     assert.notEqual(noNotes.status, 0);
     assert.match(
       `${noNotes.stdout}${noNotes.stderr}`,
-      /release-notes file is missing/u,
+      /RELEASE-NOTES\.md.*npm run release -- render WO-001/u,
     );
     assert.equal(existsSync(forge.log), false);
     kit = kitMain;
@@ -2017,11 +2014,22 @@ test("planning and release-close reads run in a fresh exported instance", async 
     ok(observe(["meta"]), "moved-record meta in export");
     ok(nodeObserve(["scripts/lineage.mjs", "index"]), "moved-record lineage");
     ok(observe(["format"]), "format moved-record export");
+    assert.equal(
+      git(kit, [
+        "diff",
+        "--name-only",
+        "origin/main",
+        "--",
+        "scripts",
+        "packages",
+      ]),
+      "",
+      "filing records must leave launchpad code unchanged",
+    );
     const movedGate = ok(observe(["test:docs"]), "moved-record document gate");
     for (const name of [
       "docs-check",
       "entropy",
-      "reader-profiles",
       "plan",
       "plan-refutation-current",
     ])
@@ -2042,11 +2050,7 @@ test("planning and release-close reads run in a fresh exported instance", async 
     assert.equal(final.targetSubject.commit, reviewed);
     assert.equal(final.targetGate.commit, reviewed);
     assert.equal(final.evidence.productGate, undefined);
-    write(
-      kit,
-      "publication-body.md",
-      "# Reviewed target text\n\n## Result\n\nPreserve the reviewed target text and its validation.\n",
-    );
+    const recordsBody = "docs/final-reviews/WO-002/PR.md";
     ok(
       publicationRun(kit, process.execPath, [
         "scripts/work-orders.mjs",
@@ -2101,9 +2105,9 @@ test("planning and release-close reads run in a fresh exported instance", async 
         "publish",
         "WO-002",
         "--title",
-        "docs: record target validation",
+        ":sparkles: Courses",
         "--body-file",
-        "publication-body.md",
+        recordsBody,
       ]);
     write(
       kit,
@@ -2116,7 +2120,10 @@ test("planning and release-close reads run in a fresh exported instance", async 
     commit(kit, "test: omit records binding");
     const unrecorded = selfPublish();
     assert.notEqual(unrecorded.status, 0);
-    assert.match(unrecorded.stderr, /no TargetRecordsCommitted/u);
+    assert.match(
+      unrecorded.stderr + unrecorded.stdout,
+      /no TargetRecordsCommitted|FINAL-001\.json is absent/u,
+    );
     assert.equal(existsSync(forge.log), false);
     write(kit, targetSegment, segmentBytes);
     commit(kit, "docs: restore records binding");
@@ -2124,29 +2131,32 @@ test("planning and release-close reads run in a fresh exported instance", async 
     commit(kit, "test: duplicate moved decisions");
     const copied = selfPublish();
     assert.notEqual(copied.status, 0);
-    assert.match(copied.stderr, /adds moved target records.*decisions.md/u);
+    assert.match(
+      copied.stderr + copied.stdout,
+      /adds moved target records.*decisions.md|decisions\.md: retained source differs/u,
+    );
     assert.equal(existsSync(forge.log), false);
     rmSync(join(kit, "docs/evidence/WO-002/decisions.md"));
     commit(kit, "docs: retain target record links");
-    // The body names exactly the criterion-record lines the order's record
-    // gives, so the operator never merges on a stale reading; a target order's
-    // records body carries them by hand, and this order's record holds none,
-    // so a body naming one is refused (WO-249, WO-257).
-    const reviewedBody = readFileSync(join(kit, "publication-body.md"), "utf8");
+    // A records publication cannot add a criterion record that was never filed.
+    const reviewedBody = readFileSync(join(kit, recordsBody), "utf8");
     write(
       kit,
-      "publication-body.md",
-      `${reviewedBody}\n<!-- dotln-criterion-records:start -->\n\n- Criterion 3: defective (bookkeeping) by ordinal 9; npm run resume -- retract 9 --work-order WO-002 in the order's worktree undoes a wrong record before the merge.\n\n<!-- dotln-criterion-records:end -->\n`,
+      recordsBody,
+      reviewedBody.replace(
+        "## How it was judged",
+        "## How it was judged\n\n- Criterion 3: defective (bookkeeping) by ordinal 9.",
+      ),
     );
     commit(kit, "test: name a record the control lacks");
     const staleRecords = selfPublish();
     assert.notEqual(staleRecords.status, 0);
     assert.match(
-      staleRecords.stderr,
-      /publication-body\.md: the body names criterion records the order's record no longer holds; a target order's records publication body carries these lines, written by hand as its last block, since release preparation writes nothing for a target order:\n\(none\)\nRemove the lines, commit the body and publish again\./u,
+      staleRecords.stderr + staleRecords.stdout,
+      /npm run release -- render WO-002/u,
     );
     assert.equal(existsSync(forge.log), false);
-    write(kit, "publication-body.md", reviewedBody);
+    write(kit, recordsBody, reviewedBody);
     commit(kit, "docs: restore reviewed body");
     const targetPublication = ok(
       publicationRun(kitMain, process.execPath, [
@@ -2157,9 +2167,9 @@ test("planning and release-close reads run in a fresh exported instance", async 
         "--branch",
         "fix/reviewed-target-text",
         "--title",
-        "fix: preserve reviewed target text",
+        ":sparkles: Courses",
         "--body-file",
-        "publication-body.md",
+        "docs/final-reviews/WO-002/TARGET-PR.md",
       ]),
       "publish exported target branch",
     );
@@ -2174,11 +2184,11 @@ test("planning and release-close reads run in a fresh exported instance", async 
         "publish",
         "WO-002",
         "--title",
-        "docs: record target validation",
+        ":sparkles: Courses",
         "--body-file",
-        "publication-body.md",
+        recordsBody,
       ]),
-      "publish exported records branch without release notes",
+      "publish exported records branch without a launchpad release",
     );
     assert.match(recordPublication.stdout, /target order records no release/u);
     assert.match(
@@ -2855,7 +2865,7 @@ test("an instance exported at v0.81.0 takes this release by the kit guide's proc
     const output = `${published.stdout}${published.stderr}`;
     assert.match(published.stdout, /^PASS /mu);
     assert.notEqual(published.status, 0);
-    assert.match(output, /notes.*missing|missing.*notes/u);
+    assert.match(output, /npm run release -- render WO-001/u);
     assert.doesNotMatch(output, /^FAIL /mu);
     assert.deepEqual(
       readFileSync(forge.log, "utf8")

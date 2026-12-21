@@ -26,6 +26,9 @@ export const machinerySources = {
     // release.mjs, worktree.mjs and plan failures import.
     "scripts/lib/release-steps.mjs",
     "scripts/lib/release-preparation.mjs",
+    "scripts/lib/review-publication.mjs",
+    "scripts/lib/document-forms.mjs",
+    "scripts/lib/form-tables.mjs",
     "scripts/lib/proposal-delivery.mjs",
     "scripts/test-runner.mjs",
     "scripts/lib/machinery-sources.mjs",
@@ -47,6 +50,11 @@ export const machinerySources = {
     defaultDocRelative("docs", "OPERATOR.md"),
   ],
   "launchpad-planning": [
+    "scripts/lib/document-forms.mjs",
+    "scripts/lib/form-tables.mjs",
+    "scripts/lib/review-publication.mjs",
+    defaultDocRelative("control", "document-forms.json"),
+    defaultDocRelative("product", "15-what-each-document-says.md"),
     // A phase's record, which each completion of the suite's lifecycles
     // reads, and the fixture that writes one.
     "scripts/lib/phase-result.mjs",
@@ -89,8 +97,6 @@ export const machinerySources = {
     "scripts/lib/meta.mjs",
     "scripts/docs-check.mjs",
     "scripts/check-publication.mjs",
-    "scripts/lib/reader-profiles.mjs",
-    "scripts/reader.mjs",
     "scripts/work-orders.mjs",
     "scripts/test-runner.mjs",
     "scripts/lib/machinery-sources.mjs",
@@ -467,7 +473,6 @@ export const machinerySources = {
     "scripts/lib/recut.mjs",
     "scripts/lib/recut-rounds.mjs",
     "scripts/refute-plan.mjs",
-    "scripts/lib/reader-profiles.mjs",
     "scripts/lib/plan-",
     // plan-failures reads the persisted correction ids through meta.mjs.
     "scripts/lib/meta.mjs",
@@ -515,6 +520,9 @@ export const machinerySources = {
     "packages/skeleton/src/usage-reading.mjs",
   ],
   "runner-fixtures": [
+    "scripts/lib/form-tables.mjs",
+    "scripts/lib/document-forms.mjs",
+    defaultDocRelative("control", "document-forms.json"),
     // The gate records the scan's case reads, the kit's own writer's
     // (WO-299).
     "scripts/test-gate-record-fixture.mjs",
@@ -637,7 +645,6 @@ export const machinerySources = {
     "scripts/test-gate-deadlines.mjs",
     "scripts/test-release-fixtures.mjs",
     "scripts/test-release.sh",
-    "scripts/test-reader-fixture.mjs",
     "scripts/test-close-admission.mjs",
     "scripts/lib/worktree-removal.mjs",
     "scripts/lib/release-steps.mjs",

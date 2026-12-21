@@ -266,6 +266,11 @@ before(() => {
     "docs/control/outward-vocabulary.json",
     JSON.stringify(publicationVocabulary),
   );
+  write(
+    launchpad,
+    "docs/control/local/terms.txt",
+    "refuse: SyntheticPrivateName\n",
+  );
   const members = Object.entries(ids).map(([repositoryId, workOrderId]) => ({
     workOrderId,
     repositoryId,

@@ -1622,3 +1622,228 @@ await test("WO-184 criterion 8: build/lint not-applicable requires a reason and 
     "absent",
   );
 });
+
+import {
+  readForms,
+  renderPublication,
+  publicationProblems,
+} from "./lib/document-forms.mjs";
+import { parseReleaseNotes } from "./lib/release-notes.mjs";
+import { publicationFixture } from "./lib/phase-result-fixture.mjs";
+import {
+  markdownHeadings,
+  markdownLinks,
+  markdownSection,
+  markdownText,
+  parseMarkdown,
+} from "./lib/markdown-links.mjs";
+import { docPath, TOOL_ROOT } from "./lib/config.mjs";
+const forms = readForms(
+  await readFile(docPath(TOOL_ROOT, "control", "document-forms.json"), "utf8"),
+);
+const edition = (word, empty) => {
+  const record = {
+    publication: { ...publicationFixture(word), [empty]: [] },
+    verdict: "pass",
+    unread: [],
+    criteria: ["met", "waived", "met"].map((judgment, i) => ({
+      id: String(i + 1),
+      judgment,
+    })),
+  };
+  assert.deepEqual(publicationProblems(forms, record), []);
+  const files = renderPublication(forms, record, {
+    target: true,
+    verified: record.criteria,
+    failures: [],
+    after: "Close.",
+    evidence: "Reviewed.",
+  });
+  for (const [name, body] of Object.entries(files)) {
+    assertGitHubBodyProfile(body, name);
+    if (name !== "RELEASE-NOTES.md") assertPullRequestBodyShape(body, name);
+  }
+  return files;
+};
+for (const file of ["PR.md", "RELEASE-NOTES.md", "TARGET-PR.md"]) {
+  test(`WO-354 criterion 2: ${file} keeps its headings when a list empties`, () => {
+    const headings = (body) =>
+      markdownHeadings(body)
+        .filter((h) => h.depth === 2)
+        .map((h) => h.title);
+    assert.deepEqual(
+      headings(edition("Maples", "upgrade")[file]),
+      headings(edition("Oaks", "check")[file]),
+    );
+  });
+}
+test("WO-354 criterion 2: an empty check says None", () => {
+  assert.equal(
+    markdownSection(
+      edition("Oaks", "check")["PR.md"],
+      "Check before you merge",
+    ).body.trim(),
+    "None.",
+  );
+});
+test("WO-354 criterion 2: a waiver keeps its row", () => {
+  assert.ok(
+    edition("Oaks", "check")["PR.md"].includes("| 2 | waived | waived |"),
+  );
+});
+
+test("publication text keeps literal punctuation and the address it names", () => {
+  const address = "https://example.com/docs/course_list/all_terms?x=A&y=B";
+  for (const [now, expected] of [
+    [`Compare HEAD~1 with HEAD~2 &amp; see ${address}.`, [address]],
+    [`Run \`open ${address}\`.`, [address]],
+    [`<${address}> and [${address}]`, [address, address]],
+    [`*${address}* and [reference](${address})`, [address, address]],
+    [`See **${address}** and (${address}).`, [address, address]],
+    [`“${address}” and {${address}}.`, [address, address]],
+    [`«${address}»`, [address]],
+    [
+      "See ‘www.example.com/a_b?x=A&amp;y=B’ and {www.example.com/a_b}.",
+      ["http://www.example.com/a_b?x=A&amp;y=B", "http://www.example.com/a_b"],
+    ],
+    [
+      "www.example.com/a_b?x=A&amp;y=B",
+      ["http://www.example.com/a_b?x=A&amp;y=B"],
+    ],
+    [
+      "[www.example.com/a_b] or `a_b@example.com`",
+      ["http://www.example.com/a_b", "mailto:a_b@example.com"],
+    ],
+    [
+      '"www.example.com/a_b" or __www.me@example.com__',
+      ["http://www.example.com/a_b", "mailto:www.me@example.com"],
+    ],
+    [
+      "See https://example.com/a_(b)?x[]=2.",
+      ["https://example.com/a_(b)?x[]=2"],
+    ],
+  ]) {
+    const files = renderPublication(
+      forms,
+      {
+        publication: { ...publicationFixture(), now },
+        unread: [],
+        criteria: [],
+      },
+      { target: true, failures: [], after: "Close.", evidence: "Reviewed." },
+    );
+    for (const source of Object.values(files)) {
+      assert.ok(markdownText(parseMarkdown(source)).includes(now), now);
+      const published = absoluteBodyLinks(source, {
+        from: "docs/PR.md",
+        repository: { selector: "github.com/fixture/project" },
+        revision: "reviewed",
+      });
+      for (const body of [source, published])
+        assert.deepEqual(
+          markdownLinks(body).map((link) => link.href),
+          expected,
+          now,
+        );
+    }
+  }
+});
+
+test("publication shows the first unread items and keeps the rest recorded", () => {
+  const unread = Array.from({ length: 6 }, (_, index) => ({
+    what: `Case ${index + 1}`,
+    risk: "Unknown.",
+  }));
+  const record = {
+    publication: publicationFixture(),
+    verdict: "pass",
+    unread,
+    criteria: [],
+  };
+  assert.deepEqual(publicationProblems(forms, record), []);
+  assert.deepEqual(publicationProblems(forms, { verdict: "fail", unread }), []);
+  const files = renderPublication(forms, record, {
+    target: true,
+    failures: [],
+    after: "Close.",
+    evidence: "Reviewed.",
+    unreadLink: "[Full review](FINAL-001.json)",
+  });
+  assert.equal(record.unread.length, 6);
+  for (const [file, source] of Object.entries(files)) {
+    assert.match(source, /Case 5/u);
+    assert.doesNotMatch(source, /Case 6/u);
+    if (file === "TARGET-PR.md") assert.doesNotMatch(source, /FINAL-001/u);
+    else assert.match(source, /FINAL-001\.json/u);
+  }
+  unread[5].risk = "";
+  assert.match(
+    publicationProblems(forms, record).join(" "),
+    /unread\[5\]\.risk/u,
+  );
+});
+
+test("a publication title counts every character in the heading", () => {
+  const problems = (title) =>
+    publicationProblems(forms, {
+      publication: { ...publicationFixture(), title },
+      verdict: "pass",
+      unread: [],
+    });
+  for (const prefix of ["", "🧑‍💻 ", ":sparkles: ", "feat: ", "[UI-42] "]) {
+    const full = prefix + "A".repeat(90 - [...prefix].length);
+    assert.deepEqual(problems(full), []);
+    assert.match(problems(`${full}B`).join(" "), /exceeds 90/u);
+  }
+  assert.deepEqual(problems("feat: add courses."), []);
+  for (const title of [" Leading", "Trailing ", "Title ##", "#"])
+    assert.match(problems(title).join(" "), /publication.title.*Markdown/u);
+});
+
+test("WO-354 criterion 4: a cut removes only the selected target sections and their row offsets", () => {
+  const input = {
+    body: "# Title\n\nOne course.",
+    baseCommit: "a",
+    headCommit: "b",
+    files: [{ path: "course.md", added: 1, deleted: 0 }],
+    gate: "## Target checks\n\nPassed.",
+  };
+  const checks = composeTargetBody({ ...input, publishParts: ["checks"] });
+  assert.deepEqual(checks.rows, []);
+  assert.equal(checks.text, `${input.body}\n\n${input.gate}\n`);
+  const changed = composeTargetBody({ ...input, publishParts: ["files"] });
+  assert.equal(changed.rows.length, 1);
+  assert.doesNotMatch(changed.text, /Target checks/);
+  assert.equal(
+    composeTargetBody({ ...input, publishParts: [] }).text,
+    input.body + "\n",
+  );
+});
+
+test("WO-354 criterion 2: release notes share only the fields the forms retain", () => {
+  const reduced = structuredClone(forms);
+  reduced["Pull request"] = reduced["Pull request"].filter(
+    (p) => p.id !== "example",
+  );
+  reduced["Release notes"] = reduced["Release notes"].filter(
+    (p) => p.id !== "polish",
+  );
+  const publication = publicationFixture();
+  delete publication.example;
+  delete publication.polish;
+  const record = { verdict: "pass", publication, criteria: [], unread: [] };
+  assert.deepEqual(publicationProblems(reduced, record), []);
+  const files = renderPublication(reduced, record, {
+    failures: [],
+    evidence: "Reviewed.",
+    after: "Close.",
+  });
+  const notes = files["RELEASE-NOTES.md"];
+  parseReleaseNotes(
+    notes,
+    "RELEASE-NOTES.md",
+    reduced["Release notes"].map((p) => p.heading),
+  );
+  assert.doesNotMatch(notes, /For example|Progressive polish|undefined/);
+  assert.ok(notes.includes("**Now** Courses"));
+});

@@ -10,8 +10,6 @@ import { execGit } from "./lib/git.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { absoluteBodyLinks, relativeLinkFailures } from "./lib/github-body.mjs";
-import { writingGuidance } from "./lib/reader-profiles.mjs";
-import { seedReaderProfiles } from "./test-reader-fixture.mjs";
 
 import {
   existsSync,
@@ -31,26 +29,6 @@ import {
 } from "./lib/release-preparation.mjs";
 
 const decisionsPath = "docs/evidence/WO-099/decisions.md";
-test("release preparation guidance gives the release-note profile without editing the draft", (t) => {
-  const f = fixture();
-  t.after(f.dispose);
-  const root = f.root;
-  seedReaderProfiles(root);
-  const example = join(
-    root,
-    "docs/publication/examples/releaseNotes/balanced.md",
-  );
-  const before = readFileSync(example, "utf8");
-  const guidance = writingGuidance("releaseNotes", root);
-  assert.match(guidance, /Reader profile \(releaseNotes\):/);
-  assert.match(guidance, /neither refuses nor rewrites text/);
-  assert.match(
-    guidance,
-    /Document kind: record. Reader: a user assessing a release before adoption/,
-  );
-  assert.doesNotMatch(guidance, /Best comparable:|smallest|shorten/);
-  assert.equal(readFileSync(example, "utf8"), before);
-});
 const readmeWith = (blockLine, leading = "") =>
   `# Fixture\n\n<!-- DOTLN-RELEASE-BEGIN -->\n${leading}${blockLine}\n<!-- DOTLN-RELEASE-END -->\n\nHistorical v0.1.0 stays.\n`;
 const generatedReadme = (version) =>
@@ -1440,3 +1418,305 @@ test("WO-276 criterion R1: the passing final review of an order numbered as core
   assert.deepEqual(source.match(/[!=]==?\s*"WO-\d{3}"/gu), ['=== "WO-024"']);
   assert.equal(source.split("activatesNotesContract(root, ").length - 1, 2);
 });
+
+import { spawnSync } from "node:child_process";
+import { TOOL_ROOT, docPath } from "./lib/config.mjs";
+import { write } from "./lib/helpers.mjs";
+import {
+  phaseRecordFixture,
+  publicationFixture,
+} from "./lib/phase-result-fixture.mjs";
+import {
+  gateTreeHash,
+  gateCodeIdentity,
+  recordGateChecks,
+} from "./lib/gate-evidence.mjs";
+import { parseReleaseNotes } from "./lib/release-notes.mjs";
+
+import { checkPublication, notePartsAt } from "./lib/review-publication.mjs";
+
+test("WO-354 criterion 3: completion consumes the rendered document row unchanged", (t) =>
+  reviewedPublication(t, "pass"));
+
+test("WO-354 criterion 3: notes left by a failed review use that revision's forms", (t) =>
+  reviewedPublication(t, "fail"));
+
+function reviewedPublication(t, verdict) {
+  const root = realpathSync(
+    createFixtureRoot(join(tmpdir(), "dotln-review-files-")),
+  );
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  git(root, "init", "-q", "-b", "wo-999");
+  excludeFixtureOwnership(root);
+  const id = "WO-999",
+    log = "docs/control/orders/WO-999.jsonl",
+    dir = "docs/final-reviews/WO-999";
+  const authority = "docs/work orders/WO-999-fixture.md";
+  write(
+    root,
+    "dotln.config.json",
+    JSON.stringify({ version: 1, roots: { workOrders: "docs/work orders" } }),
+  );
+  const env = { ...process.env, DOTLN_LAUNCHPAD: root };
+  for (const key of Object.keys(env))
+    if (/^(CODEX|CLAUDE|COPILOT|GIT_|DOTLN_ACCOUNT)/.test(key)) delete env[key];
+  const run = (script, ...args) =>
+    spawnSync(
+      process.execPath,
+      [join(TOOL_ROOT, "scripts", `${script}.mjs`), ...args],
+      { cwd: root, env, encoding: "utf8" },
+    );
+  const ok = (r) => assert.equal(r.status, 0, r.stderr);
+  const read = (path) => readFileSync(join(root, path), "utf8");
+  write(
+    root,
+    authority,
+    `# WO-999 — Fixture (v0.1.0)\n\n**Model:** any.\n**Effort:** executor any; verifier any; reviewer any.\n\n**Objective:** Exercise the release.\n\n**Acceptance criteria (all required)**\n\n1. Run \`npm run test:docs\`.\n`,
+  );
+  write(root, ".gitignore", "docs/control/local/\n.control-beacons/\n");
+  write(
+    root,
+    "docs/control/document-forms.json",
+    readFileSync(docPath(TOOL_ROOT, "control", "document-forms.json"), "utf8"),
+  );
+  write(root, "scripts/test-runner.mjs", "process.exit(1);\n");
+  const actor = {
+    harness: "human",
+    harnessVersion: "not-applicable",
+    model: "human",
+    effort: "unknown",
+    source: "operator-attested",
+  };
+  const flags = Object.entries(actor).flatMap(([k, v]) => [
+    `--${k === "harnessVersion" ? "harness-version" : k}`,
+    v,
+  ]);
+  const first = {
+    verificationId: "VER-001",
+    reportPath: "docs/verifications/WO-999/VER-001.md",
+  };
+  const latestPath = "docs/verifications/WO-999/earlier trial.md";
+  write(root, latestPath, "# First trial\n");
+  const rows = [
+    {
+      type: "WorkOrderActivated",
+      workOrderPath: authority,
+      effortDeclarationValidated: true,
+    },
+    { type: "ImplementationReady", actor },
+    { type: "VerificationRequested", ...first },
+    { type: "VerificationCompleted", ...first, verdict: "fail", actor },
+    {
+      type: "RecordCorrected",
+      subject: { ordinal: 4, type: "VerificationCompleted", ...first },
+      fields: { reportPath: latestPath },
+      previous: { reportPath: first.reportPath },
+      reason: "Moved the report",
+      actor,
+    },
+    { type: "RepairRequested" },
+    { type: "RepairCompleted", actor },
+    {
+      type: "VerificationRequested",
+      verificationId: "VER-002",
+      reportPath: "docs/verifications/WO-999/VER-002.md",
+    },
+    {
+      type: "VerificationCompleted",
+      verificationId: "VER-002",
+      reportPath: "docs/verifications/WO-999/VER-002.md",
+      verdict: "pass",
+      actor,
+    },
+  ];
+  write(
+    root,
+    log,
+    rows
+      .map((row) =>
+        JSON.stringify({ schemaVersion: 1, workOrderId: id, ...row }),
+      )
+      .join("\n") + "\n",
+  );
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "fixture");
+  ok(run("resume", "final-review"));
+  const args = ["final-review-result", "pass", ...flags];
+  phaseRecordFixture(args, {
+    cwd: root,
+    env,
+    choices: {
+      render: false,
+      fields: {
+        publication: {
+          ...publicationFixture(),
+          upgrade: [],
+          polish: ["## Settings opens faster.", "1. ## Settings opens faster."],
+        },
+      },
+    },
+  });
+  const missing = run("resume", ...args);
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /npm run release -- render WO-999/);
+  const render = () => ok(run("release", "render", id));
+  const files = () =>
+    ["PR.md", "RELEASE-NOTES.md"].map((path) => read(`${dir}/${path}`));
+  const resultPath = `${dir}/FINAL-001.json`;
+  const originalReview = read(resultPath);
+  const attributed = JSON.parse(originalReview);
+  attributed.publication.title = "Generated with Codex";
+  write(root, resultPath, JSON.stringify(attributed));
+  render();
+  const rejected = run("resume", ...args);
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stderr, /PR title or body contains AI attribution/u);
+  write(root, resultPath, originalReview);
+  write(root, `${dir}/PR.md`, "# Earlier\n");
+  render();
+  const before = files();
+  assert.equal(
+    before[0].split("\n")[0],
+    `# ${JSON.parse(read(`${dir}/FINAL-001.json`)).publication.title}`,
+  );
+  parseReleaseNotes(before[1], "RELEASE-NOTES.md");
+  assert.ok(before[1].includes("work%20orders/WO-999-fixture.md"));
+  for (const body of before)
+    assert.ok(
+      body.includes("[VER-001](../../verifications/WO-999/earlier%20trial.md)"),
+    );
+  render();
+  assert.deepEqual(files(), before);
+  const formsFile = "docs/control/document-forms.json";
+  const shorter = JSON.parse(read(formsFile));
+  const headings = shorter["Release notes"].map((part) => part.heading);
+  shorter["Release notes"].pop();
+  if (verdict === "fail") {
+    const fail = ["final-review-result", "fail", ...flags];
+    phaseRecordFixture(fail, { cwd: root, env, choices: { regression: true } });
+    ok(run("resume", ...fail));
+    assert.deepEqual(files(), before);
+    git(root, "add", "-A");
+    git(root, "commit", "-qm", "Keep the draft after the failed review");
+    write(root, formsFile, JSON.stringify(shorter));
+    assert.deepEqual(
+      notePartsAt(root, id, "HEAD").map((part) => part.heading),
+      headings,
+    );
+    return;
+  }
+  const treeHash = gateTreeHash(root),
+    evidenceRef = "fixture:rendered";
+  recordGateChecks(root, [
+    {
+      checkId: "npm run test:docs",
+      treeHash,
+      subject: treeHash,
+      codeIdentity: gateCodeIdentity(root),
+      durationMs: 1,
+      executed: true,
+      exitCode: 0,
+      evidenceRef,
+      recordedAt: new Date().toISOString(),
+    },
+  ]);
+  ok(run("resume", ...args));
+  assert.equal(
+    JSON.parse(read(log).trim().split("\n").at(-1)).evidence.documentGate
+      .evidenceRef,
+    evidenceRef,
+  );
+  assert.deepEqual(files(), before);
+
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "file the reviewed publication");
+  write(root, "docs/evidence/WO-999/decisions.md", "# Uncommitted draft\n");
+  checkPublication(root, id, { revision: "HEAD" });
+  rmSync(join(root, "docs/evidence/WO-999/decisions.md"));
+  // The meter can change when a later phase records its costs.
+  write(root, "docs/control/budgets.json", "{}\n");
+  checkPublication(root, id, { revision: "HEAD" });
+  write(
+    root,
+    "docs/evidence/WO-999/meta.json",
+    JSON.stringify({ orders: [], observedAt: "first" }),
+  );
+  render();
+  const saved = files();
+  render();
+  assert.deepEqual(files(), saved);
+  const metered = files()[0];
+  assert.ok(metered.includes("first"));
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "Save the metered body");
+  const layout = read("dotln.config.json");
+  write(
+    root,
+    "dotln.config.json",
+    JSON.stringify({ version: 1, roots: { control: "docs/ops" } }),
+  );
+  assert.equal(checkPublication(root, id, { revision: "HEAD" })?.metered, true);
+  assert.throws(
+    () =>
+      checkPublication(root, id, {
+        revision: "HEAD",
+        body: metered.replace("Courses", "Classes"),
+      }),
+    /npm run release -- render WO-999/,
+  );
+  write(root, "dotln.config.json", layout);
+  rmSync(join(root, "docs/control/budgets.json"));
+  checkPublication(root, id, { revision: "HEAD" });
+  write(root, "docs/control/budgets.json", "{}\n");
+  write(root, `${dir}/PR.md`, metered.replace("first", "later"));
+  checkPublication(root, id);
+  write(root, `${dir}/PR.md`, metered.replace("Courses", "Classes"));
+  assert.throws(
+    () => checkPublication(root, id),
+    /npm run release -- render WO-999/,
+  );
+  write(root, `${dir}/PR.md`, metered);
+  shorter["Pull request"] = shorter["Pull request"].filter(
+    (part) => part.id !== "example",
+  );
+  write(root, formsFile, JSON.stringify(shorter));
+  const later = {
+    id: "WO-999-D001",
+    date: "2026-12-20",
+    dispatch: "resume: final review",
+    decision: "Keep the wording.",
+    evidence: ["Feedback."],
+    rejected: [],
+    reopenWhen: "The term changes.",
+    followup: "Review the next edition.",
+  };
+  write(
+    root,
+    "docs/evidence/WO-999/decisions.md",
+    `# Decisions\n\n## ${later.id}\n\n\`\`\`json\n${JSON.stringify(later)}\n\`\`\`\n`,
+  );
+  checkPublication(root, id);
+  render();
+  assert.deepEqual(files(), saved);
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "Board feedback and change the next edition");
+  assert.deepEqual(
+    notePartsAt(root, id, "HEAD").map((part) => part.heading),
+    headings,
+  );
+  checkPublication(root, id, { revision: "HEAD" });
+  const accepted = read(`${dir}/FINAL-001.json`);
+  write(root, `${dir}/FINAL-001.json`, accepted.replace("Courses", "Classes"));
+  assert.throws(
+    () => checkPublication(root, id),
+    /differs from the accepted record/u,
+  );
+  write(root, `${dir}/FINAL-001.json`, accepted);
+  git(root, "switch", "-qc", "planning/2026-12-19-shorter");
+  shorter["Pull request"][1].heading = "Formerly";
+  write(root, formsFile, JSON.stringify(shorter));
+  checkPublication(root, id, { optional: true });
+  git(root, "add", formsFile);
+  git(root, "commit", "-qm", "Shorten the next publication");
+  checkPublication(root, id, { optional: true });
+}

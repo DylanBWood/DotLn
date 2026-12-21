@@ -463,6 +463,7 @@ try {
           instance: options.instance,
         });
         options.workers = loadConfig(findLaunchpad()).workers;
+        options.documentRoots = loadConfig(findLaunchpad()).roots;
         // The launchpad's fragment, or none: never the output root's own.
         options.settingsFragment =
           readSettingsFragment(findLaunchpad()) ?? null;

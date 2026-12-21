@@ -31,6 +31,7 @@ import { workOrderAuthorityPath } from "./paths.mjs";
 import {
   PHASE_RESULT_KINDS,
   PHASE_RESULT_VERSION,
+  PUBLICATION_VERSION,
   handoffRecordId,
   judgmentRecordPath,
   phaseSubject,
@@ -140,7 +141,15 @@ export async function writePhaseRecord(
     Object.assign(choices, fixtureRegression(root, state.workOrderId));
   const declared = criteriaOf(root, state).map((criterion) => criterion.id);
   const record = {
-    schemaVersion: PHASE_RESULT_VERSION,
+    schemaVersion:
+      kind === "final-review"
+        ? (state.finalReviewVersion ?? PHASE_RESULT_VERSION)
+        : PHASE_RESULT_VERSION,
+    ...(kind === "final-review" &&
+    state.finalReviewVersion === PUBLICATION_VERSION &&
+    verdict === "pass"
+      ? { publication: publicationFixture() }
+      : {}),
     kind,
     workOrderId: state.workOrderId,
     id,
@@ -186,6 +195,10 @@ export async function writePhaseRecord(
   write(path, JSON.stringify(record, null, 2) + "\n");
   if (judgment && !existsSync(join(root, report)))
     write(report, `# ${id}\n\nA person reads this report.\n`);
+  if (record.publication && given.render !== false)
+    await (
+      await import("./review-publication.mjs")
+    ).writePublication(root, state.workOrderId);
   return path;
 }
 
@@ -251,4 +264,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
   const path = await writePhaseRecord(args, options);
   if (path) console.log(path);
+}
+
+/** Supplies independent short texts for every publication field. */
+export function publicationFixture(word = "Courses") {
+  return {
+    title: `:sparkles: ${word}`,
+    before: word,
+    now: word,
+    example: word,
+    maintainer: word,
+    upgrade: [{ what: word, action: word }],
+    check: [{ what: word, how: word }],
+    changed: [],
+    open: [],
+    substantive: [{ area: word, change: word }],
+    polish: [word],
+  };
 }

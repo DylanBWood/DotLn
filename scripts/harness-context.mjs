@@ -18,6 +18,7 @@ import {
   directedReads,
   legacyDirectedReads,
   readDirectives,
+  readSelector,
   sectionRange,
 } from "./lib/harness-context.mjs";
 import {
@@ -207,13 +208,10 @@ export function unresolvedInstalledReads(launchpad) {
           continue;
         }
         for (const { selector, line } of directives) {
-          const [path, ...anchor] = selector
-            .replace(/^@skills\//, `${skillsRoot}/`)
-            .split("#");
-          if (path.startsWith("@")) continue;
+          const name = selector.replace(/^@skills\//, `${skillsRoot}/`);
+          if (name.startsWith("@")) continue;
           try {
-            if (path.startsWith("/") || path.split("/").includes(".."))
-              throw new Error(`Unsafe required path: ${path}`);
+            const [path, ...anchor] = readSelector(name);
             const target = text(path);
             if (target === null)
               throw new Error(`Unresolved required file: ${path}`);

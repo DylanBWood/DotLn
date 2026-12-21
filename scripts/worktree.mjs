@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { checkPublication } from "./lib/review-publication.mjs";
 import { partialClone } from "./lib/merged-change.mjs";
 import { markdownMarkerBlocks } from "./lib/markdown-links.mjs";
 import { pathToFileURL } from "node:url";
@@ -159,7 +160,7 @@ const timed = (name, operation) => {
 
 /** The order's reviewed release notes at HEAD: present, a contained regular
  * file, parsed as the five-section edition and laid out for the forge. */
-const requireReleaseNotes = (subject, workOrderId) => {
+const requireReleaseNotes = (subject, workOrderId, headings) => {
   const releaseNotesPath = releaseNotesPathFor(workOrderId, subject);
   const releaseNotesFile = resolve(subject, releaseNotesPath);
   if (!existsSync(releaseNotesFile))
@@ -179,7 +180,7 @@ const requireReleaseNotes = (subject, workOrderId) => {
     releaseNotesPath,
     releaseNotesPath,
   );
-  parseReleaseNotes(releaseNotes, releaseNotesPath);
+  parseReleaseNotes(releaseNotes, releaseNotesPath, headings);
   assertGitHubBodyProfile(releaseNotes, releaseNotesPath);
   return releaseNotes;
 };
@@ -1797,11 +1798,23 @@ const main = async () => {
     const { publishTargetWorktree, publishTargetDraft } =
       await import("./lib/target-publish.mjs");
     const title = next ? publicationTitle(body, bodyFile) : flag("--title");
+    let vocabulary;
+    if (next && !next.branch) {
+      const { readOutwardVocabulary } = await import("./outward-lint.mjs");
+      const { validateOutwardVocabulary } =
+        await import("./lib/outward-lint.mjs");
+      vocabulary = validateOutwardVocabulary(
+        readOutwardVocabulary(mainWorktree(subject)),
+        next.repositoryId,
+      );
+    }
     try {
       (draft ? publishTargetDraft : publishTargetWorktree)({
         launchpad: subject,
         workOrderId,
-        branch: next ? publicationBranch(next, title) : flag("--branch"),
+        branch: next
+          ? publicationBranch(next, title, vocabulary)
+          : flag("--branch"),
         title,
         body,
         confirmTerms,
@@ -1850,28 +1863,9 @@ const main = async () => {
       }
     }
     ensureClean(subject);
-    // The files the branch carries are screened as the document gate's terms
-    // task screens them, before anything reaches the remote: a refuse-mode
-    // match refuses, and a context-mode match is listed for the stage to read.
-    {
-      const { branchChanges } = await import("./lib/branch-changes.mjs");
-      const { branchTermClasses, branchTermFindings, branchTermLines } =
-        await import("./lib/branch-terms.mjs");
-      const changed = branchTermFindings(subject, {
-        changes: branchChanges(subject, { committed: true }),
-      });
-      if (changed.status === "unavailable")
-        process.stdout.write(
-          `local-terms list: unavailable; the ${changed.files} files ${branch} changes were not screened\n`,
-        );
-      const { refused, context } = branchTermClasses(changed.findings);
-      if (refused.length)
-        throw new Error(
-          `the local-terms list refuses lines ${branch} adds: ${branchTermLines(refused).join("; ")}`,
-        );
-      for (const line of branchTermLines(context))
-        process.stdout.write(`CONTEXT ${line}\n`);
-    }
+    const { screenOrderBranch, screenOrderTitle } =
+      await import("./lib/branch-terms.mjs");
+    screenOrderBranch(subject, { branch, committed: true });
     resolveGitHubPushTarget(subject);
     const surfaces = spawnSync(
       process.execPath,
@@ -1906,6 +1900,11 @@ const main = async () => {
     const title = next
       ? publicationTitle(body, bodyFile)
       : actionArgs[titleAt + 1];
+    const publication = checkPublication(subject, workOrderId, {
+      revision: "HEAD",
+      body,
+      title,
+    });
     assertGitHubBodyProfile(body, bodyFile);
     assertPullRequestBodyShape(body, bodyFile);
     const { hasAiAttribution } =
@@ -1914,23 +1913,7 @@ const main = async () => {
       throw new Error(
         "PR title or body contains AI attribution or a session trailer/URL",
       );
-    // The title is the one published text no file of the branch holds, so
-    // the branch screen above never read it: it is screened here against the
-    // same list, named by its place and never by the entry.
-    {
-      const { localTermFindings, localTermLine } =
-        await import("./lib/terms.mjs");
-      const found =
-        localTermFindings(subject, [{ name: "pr-title", text: title }])
-          .findings ?? [];
-      const refused = found.filter(({ mode }) => mode === "refuse");
-      if (refused.length)
-        throw new Error(
-          `the local-terms list refuses the pull request's title: ${refused.map(localTermLine).join("; ")}`,
-        );
-      for (const finding of found)
-        process.stdout.write(`CONTEXT ${localTermLine(finding)}\n`);
-    }
+    screenOrderTitle(subject, title);
     const control = readControl(subject, "HEAD");
     const state = control.orders.get(workOrderId)?.state;
     // The operator merges by hand and reads the order's waived and defective
@@ -1938,7 +1921,8 @@ const main = async () => {
     // lines release preparation writes for the committed record. The pass
     // already refused stale lines while preparation could rewrite them, so a
     // refusal here means the body changed after it (WO-249).
-    const recordProblem = criterionRecordRefusal(subject, body, state);
+    const recordProblem =
+      !publication && criterionRecordRefusal(subject, body, state);
     if (recordProblem)
       throw new Error(
         `${bodyFile}: ${recordProblem}\n${criterionRecordsApply(subject, state) ? (state?.repositoryId ? (expectedCriterionRecordLines(subject, state).length ? "Add the lines, commit" : "Remove the lines, commit") : "Restore the reviewed lines, commit") : "Commit"} the body and publish again.`,
@@ -2002,42 +1986,43 @@ const main = async () => {
           state.workOrderPath,
         ) === "reviewed"
       )
-        requireReleaseNotes(subject, workOrderId);
-      gateBlock = reviewedLaunchpadIdentity(subject, workOrderId).body;
+        requireReleaseNotes(subject, workOrderId, publication?.noteHeadings);
+      gateBlock = reviewedLaunchpadIdentity(
+        subject,
+        workOrderId,
+        "HEAD",
+        publication?.headings.identity,
+      ).body;
       process.stdout.write(
         inInstance
           ? `${workOrderId}: target order records no release; its records are in this instance (repositories.${state.repositoryId}.records is "instance") and this pull request publishes them.\n`
           : `${workOrderId}: target order records no release; records live in ${state.targetRecords.repositoryId} at ${state.targetRecords.commit}.${registration?.records === "instance" ? ` repositories.${state.repositoryId}.records is now "instance": this order's records were already filed into the target at that commit and are published from there.` : ""}\n`,
       );
     } else {
-      requireReleaseNotes(subject, workOrderId);
+      requireReleaseNotes(subject, workOrderId, publication?.noteHeadings);
       gateBlock = productGateBody(
         reviewedProductGate(subject, workOrderId, "HEAD", {
           liveInstance: true,
         }),
+        publication?.headings.gate,
       );
     }
     checkPublicationSignoff(subject);
     const repository = ensureGh(subject);
-    const { mergedSubjects } = await import("./lib/meta.mjs");
-    process.stdout.write(
-      "Last five merged subjects (characters; visibility only):\n",
-    );
-    for (const row of mergedSubjects(mainPath))
-      process.stdout.write(`  ${row.characters}: ${row.title}\n`);
-    process.stdout.write(`Proposed ${[...title].length}: ${title}\n`);
-    const { writingGuidance } = await import("./lib/reader-profiles.mjs");
-    process.stdout.write(
-      `${writingGuidance("prTitle", subject)}\n${writingGuidance("prBody", subject)}\n`,
-    );
     const [gateInBody] = markdownMarkerBlocks(
       body,
       "dotln-product-gate:start",
       "dotln-product-gate:end",
     );
-    const publicationBody = gateInBody
-      ? `${body.slice(0, gateInBody.start)}${gateBlock}${body.slice(gateInBody.end)}`
-      : `${body.trimEnd()}\n\n${gateBlock}\n`;
+    // Evidence is checked even when the form omits its display block.
+    const includeGate =
+      !publication ||
+      publication.headings[state.repositoryId ? "identity" : "gate"];
+    const publicationBody = !includeGate
+      ? body
+      : gateInBody
+        ? `${body.slice(0, gateInBody.start)}${gateBlock}${body.slice(gateInBody.end)}`
+        : `${body.trimEnd()}\n\n${gateBlock}\n`;
     // The stored body links file-relative, the form the document gate
     // resolves; on the forge those resolve nowhere, so the published body
     // links absolute to the repository at the reviewed revision.

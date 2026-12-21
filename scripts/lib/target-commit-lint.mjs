@@ -59,6 +59,7 @@ export function lintReviewedTargetCommits(launchpad, state, subject) {
       kind: "commit",
       text: message,
       target: true,
+      repositoryId: state.repositoryId,
     });
     if (result.checks.format.status !== "pass")
       throw refuseCommit(
@@ -66,7 +67,9 @@ export function lintReviewedTargetCommits(launchpad, state, subject) {
         `commit message format refused before final review: ${result.findings
           .filter((finding) => /^(?:subject|commit|text)\./u.test(finding.rule))
           .map((finding) => outwardFindingText(finding, message))
-          .join(", ")}`,
+          .join(
+            ", ",
+          )}${result.advisories.length ? ` (${result.advisories.join(", ")})` : ""}`,
       );
     // A commit carrying a launchpad identifier cannot be repaired after the
     // review without a new commit; review words wait for the publish, where

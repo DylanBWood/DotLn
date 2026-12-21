@@ -622,6 +622,15 @@ const scanControl = (events, visit) => {
         state.unmetCriteria = unmetCriteria(event, index + 1);
         break;
       case "FinalReviewRequested":
+        if (
+          event.resultVersion !== undefined &&
+          !["phase-result-v1", "phase-result-v2"].includes(event.resultVersion)
+        )
+          throw new Error(`invalid final review version at line ${index + 1}`);
+        // A request without a version predates the field. Readers default
+        // to v1, and a new request never inherits a prior review's version.
+        if (event.resultVersion === undefined) delete state.finalReviewVersion;
+        else state.finalReviewVersion = event.resultVersion;
         Object.assign(state, {
           phase: "final-review",
           finalReviewId: event.finalReviewId,
