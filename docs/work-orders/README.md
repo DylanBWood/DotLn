@@ -5,7 +5,7 @@
 ## Proposed order
 
 - [x] [WO-351] — A starter's tag and release carry the upgrade note of the release they refresh to · **final-reviewed**
-- [ ] [WO-345] — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped · **queued**
+- [x] [WO-345] — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped · **final-reviewed**
 - [ ] [WO-346] — Test files chained inside two suites run as gate rows of their own, and a failed source reader starts once more · **queued**
 - [ ] [WO-349] — A final review is told the gate run its pass binds and its publication reads · **queued**
 - [ ] [WO-348] — The kit tells a session what its commands and guards do, and no role hands the operator a command · **queued**
@@ -49,23 +49,6 @@ None.
 None.
 
 ## Open
-
-### WO-345
-
-[WO-345 — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped (version assigned at activation)](WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: machinery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md](WO-345-the-dispatch-bound-counts-worked-time-and-the-operators-phrase-continues-a-dispatch-it-stopped.md)
 
 ### WO-346
 

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "repair",
+  "workOrderId": "WO-345",
+  "id": "handoff-2",
+  "verdict": "ready",
+  "subject": {
+    "tree": "5e13247dc8842ddd549275114efa58ce6ec70871",
+    "codeIdentity": "dff81d951fa4e6c7606200e10e07e92ecb24bc092a10268771599c1e33e7f620"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.355",
+    "model": "claude-opus-5-6",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 869725,
+    "handoff": 49303864,
+    "source": "claude-transcript-message-usage"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-dispatch-bound.mjs, WO-345 criterion 1: the 8 rows pass in the complete run, with the 23 cases of a call that has no end row. The repair changes no line of the meter.",
+        "base-controls.txt: rows 1 and 2 are unmet at 8bcfe62c3 and rows 3 to 8 hold, before the first source edit.",
+        "planted-faults.txt: rows 4 to 8 each fail under the fault the criterion names. Row 3's control is the one in VER-001-reproduction.txt, by the correction WO-345-D012."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-dispatch-bound.mjs, WO-345 criterion 2: the 15 rows pass on roots made by the kit's own lifecycle commands and installed hooks.",
+        "The same suite, only a line that dispatches: 5 cases send F1's line and lines like it to a fresh Codex thread, the thread that stopped, a verification under way and a paused session of each host. Each continues once, by the digest of the whole message, after it refused a line of prose.",
+        "repair-1.txt: the 5 cases are refused on the code VER-001 judged, pass on the candidate, and fail under the planted faults that aim at them.",
+        "repair-1.txt: Codex CLI 0.179.0 ran the installed hook on 8 prompts. The 3 phrases that name workers after a stop recorded 1 acceptance each, and both lines of prose were refused."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-dispatch-bound.mjs rows 1 to 3 and scripts/test-drive.mjs rows 4 to 6, WO-345 criterion 3: all pass in the complete run. The repair changes neither text.",
+        "planted-faults.txt: rows 1, 2 and 4 to 6 fail on the base's text, and row 3 with the command dropped from the routes."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md: which lines continue a dispatch, and what to do where no prompt hook journals them. docs/product/07-execution-guide.md: the one reader of the phrase, and what each host journals during a pause.",
+        "docs/evidence/WO-345/decisions.md holds D001 to D016, and docs/lineage/decisions-index.md lists the sixteen."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "npm test -- --review: exit 0, 46 groups and 123 tasks passed, 0 failed, 1 h 6 min, recorded 2026-12-22T17:16:02.172Z at code identity dff81d951fa4. It covers npm test and Preflight.",
+        "npm run test:docs: exit 0, 27 groups passed, 0 failed, 3 min, recorded 2026-12-22T17:19:14.239Z at the same code identity.",
+        "git diff --check printed nothing."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 2,
+    "fixed": 1,
+    "recorded": 1,
+    "rounds": 1,
+    "unreviewedLines": 86,
+    "reason": "A repair has one combined round, and no line of code changed after it. Of the 86 lines added since, 5 correct a sentence in product 07 for its first note, 79 are decisions and evidence and 2 are generated. The executor read them, and the document gate passed on them."
+  },
+  "report": "docs/evidence/WO-345/handoff-2.md"
+}

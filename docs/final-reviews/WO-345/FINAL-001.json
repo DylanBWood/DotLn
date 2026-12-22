@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "phase-result-v2",
+  "kind": "final-review",
+  "workOrderId": "WO-345",
+  "id": "FINAL-001",
+  "verdict": "pass",
+  "subject": {
+    "tree": "2a24185be74b0feefb1966797fef93ebd8bfb882",
+    "codeIdentity": "dff81d951fa4e6c7606200e10e07e92ecb24bc092a10268771599c1e33e7f620"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.355",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 116265,
+    "handoff": 45895113,
+    "source": "claude-transcript-message-usage"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The reviewer's bounded run of scripts/test-dispatch-bound.mjs passed the 8 rows of criterion 1 at this tree (FINAL-001-probes.txt, part 2).",
+        "base-controls.txt and planted-faults.txt show rows 1 and 2 failing on the base and rows 4 to 8 under their faults, and VER-001-reproduction.txt shows row 3 failing under the fault of WO-345-D012.",
+        "idleTime and runningCalls in scripts/lib/dispatch-bound.mjs were read against the order's design, and real-journals.txt reads no kept journal as more worked than the base does."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The same run passed rows 1 to 15, with the fix, verify and final-review cases of row 7, and the 5 cases of a line that dispatches.",
+        "The kept case of VER-001 F1 passed unchanged in an isolated copy of the suite (FINAL-001-probes.txt, part 3).",
+        "phraseContinuation, openStop and recordContinuation were read: only a phrase journaled after the latest unanswered stop continues, and a driven session never does.",
+        "F1 of this review, the actor's source for a Codex thread that holds CLAUDE_EFFORT, names no row of the criterion and is boarded as WO-345-D017."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "The reviewer's runs passed rows 1 to 3 in scripts/test-dispatch-bound.mjs and rows 4 to 6 in scripts/test-drive.mjs.",
+        "This session's own usage readback prints the new routes, with both ways to continue before analysis:."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md, docs/product/07-execution-guide.md, docs/PLAYBOOK.md and docs/AI-HARNESS-SECURITY.md were read as their readers would and replace the earlier passages with no dated account.",
+        "The instruction block's sentence comes from HARNESS_REFUSALS in packages/compiler/src/harness.ts, and node scripts/harness.mjs check matches 37 generated surfaces.",
+        "docs/evidence/WO-345/decisions.md holds D001 to D018, and docs/lineage/decisions-index.md lists the 18 after npm run meta."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The gate index holds a passing npm test review row at code identity dff81d951fa4, recorded 2026-12-22T17:16:02.172Z with 123 tasks in 1 h 6 min, and no source file changed after it.",
+        "Completion consumes the passing npm run test:docs row for this candidate tree, run after the last document edit, and git diff --check prints nothing."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "A phrase's acceptance attests effort and claude-session-readback from CLAUDE_EFFORT for a Codex thread; WO-345-D017 boards it with its probe.",
+      "reproduction": "docs/evidence/WO-345/FINAL-001-probes.txt"
+    },
+    {
+      "id": "F2",
+      "route": "follow-up",
+      "class": "new-scope",
+      "summary": "The reviewer's host-scratchpad grant refused the scratchpad that Claude Code 2.1.355 printed for this session; WO-345-D018 boards it.",
+      "reproduction": "docs/evidence/WO-345/FINAL-001-probes.txt"
+    }
+  ],
+  "unread": [
+    {
+      "what": "No live session was started in this review, so a model's use of the stop's new words rests on the recorded sessions.",
+      "risk": "A session can still spend calls on the bound before it works, as one live Codex session did for 22 s."
+    },
+    {
+      "what": "A wait directly after a call that was cancelled, interrupted or died with its session, as WO-345-D009 to D011 record.",
+      "risk": "The host writes no row for such a call, so the wait reads as worked and can stop a dispatch within its bound."
+    },
+    {
+      "what": "A model request of more than 10 minutes that makes no tool call, which WO-345-D002 records as read idle.",
+      "risk": "A dispatch can run past its bound unnoticed for the length of such a request."
+    },
+    {
+      "what": "A session started inside a target's worktree and a Codex session whose project hooks are not trusted (WO-345-D015).",
+      "risk": "No hook journals the phrase there, so the command refuses it until the session records the operator's words."
+    },
+    {
+      "what": "Copilot's response to a stopped dispatch, since the account's policy refused both launches of its CLI (WO-345-D007).",
+      "risk": "Its prompt hook is Claude's registration, which is proven for the phrase by reading alone."
+    },
+    {
+      "what": "The complete run was not repeated, and the row of 17:16 UTC at this code identity was consumed in its place.",
+      "risk": "A failure that depends on the machine's state after that run would not show."
+    },
+    {
+      "what": "The generated hooks' text and the changes to the bound suite's cases older than this order were not read line by line.",
+      "risk": "A weak assertion or an emitted difference that harness check and the complete run both pass would go unseen."
+    }
+  ],
+  "report": "docs/final-reviews/WO-345/FINAL-001.md",
+  "publication": {
+    "title": ":sparkles: Count only worked time at the dispatch bound and continue a stop by its phrase",
+    "before": "The dispatch bound counted the operator's wait as worked where a helper ended after the turn or the host paused inside it, and it refused the lifecycle phrase sent after a stop.",
+    "now": "A gap of more than 10 minutes with no tool call open counts for nothing, and the phase's lifecycle phrase sent again after a stop continues the dispatch by one more allotment, which the kit records.",
+    "example": "Read over the journals of WO-301's dispatch of 2026-12-10, 20 h 42 min elapsed, the standing gives 4 h 31 min worked where it gave 20 h 42 min.",
+    "maintainer": "idleTime in scripts/lib/dispatch-bound.mjs reads a gap as idle whatever row begins it, and over 569 kept journals it reads 278 h 40 min idle where main reads 145 h 5 min.",
+    "upgrade": [
+      {
+        "what": "After a stop at the dispatch bound, the phase's lifecycle phrase sent again continues it by one more allotment.",
+        "action": "Do nothing; a root that sets dispatch-bound to advise or off sees no change."
+      },
+      {
+        "what": "A DispatchBoundAccepted event that a phrase records holds phrase and no capture or captureHash.",
+        "action": "Read boundAcceptances[].phrase from status --json in a program that reads captureHash."
+      },
+      {
+        "what": "A model request of more than 10 minutes that makes no tool call reads as a pause, so the bound no longer counts it.",
+        "action": "Read the standing, which prints the worked time and the elapsed time where they differ."
+      }
+    ],
+    "check": [
+      {
+        "what": "The phrase also continues a verification and a final review, past the next and fix that the order's design names.",
+        "how": "Read WO-345-D004 in docs/evidence/WO-345/decisions.md and the table under Accept an overrun in docs/KIT.md."
+      },
+      {
+        "what": "Production source gains 466 lines and loses 108, where the order estimated 60 to 90 added.",
+        "how": "Run git diff --numstat over scripts/lib, scripts/resume.mjs and the src of packages/compiler and packages/skeleton, and read handoff-1.md."
+      },
+      {
+        "what": "Recorded Claude Code and Codex sessions went on with the order's work once the phrase was taken, one after reading 22 s.",
+        "how": "Read docs/evidence/WO-345/recorded-sessions.txt and part 4 of docs/evidence/WO-345/repair-1.txt."
+      },
+      {
+        "what": "A phrase's acceptance attests a Claude readback for a Codex thread whose environment holds CLAUDE_EFFORT.",
+        "how": "Read part 5 of docs/evidence/WO-345/FINAL-001-probes.txt and WO-345-D017, which boards the fix."
+      },
+      {
+        "what": "The phrase is read from a journal that a session can write, so it is evidence and no guard against a forged row.",
+        "how": "Read the paragraph on the bound's refusal in docs/AI-HARNESS-SECURITY.md."
+      }
+    ],
+    "changed": [
+      {
+        "what": "Decisions WO-345-D017 and D018 and FINAL-001-probes.txt join the order's evidence, and the index and register follow.",
+        "why": "Each of the 2 defects met and not fixed has a named follow-up and a kept reproduction."
+      }
+    ],
+    "open": [
+      {
+        "id": "WO-345-D007",
+        "what": "Record one Copilot CLI session stopped at a fixture bound and sent its phrase again, once the account admits the CLI.",
+        "reopen": "A session entering on a lifecycle phrase after a recorded stop is again recorded diagnosing before it works."
+      },
+      {
+        "id": "WO-345-D009",
+        "what": "Journal the host's session end and a worker's cancellation, so that a call which died with either reads as over.",
+        "reopen": "A phase is recorded stopped at its bound for a wait that followed a killed session or a stopped worker."
+      },
+      {
+        "id": "WO-345-D015",
+        "what": "Journal a lifecycle phrase in a session started inside a target's worktree, whose prompt hook records only the controls.",
+        "reopen": "A control's answer is lost or late because the hook journals first."
+      },
+      {
+        "id": "WO-345-D017",
+        "what": "Take the acceptance's effort and readback source from CLAUDE_EFFORT only where the session's host is Claude Code.",
+        "reopen": "An order's log holds a DispatchBoundAccepted whose actor pairs another harness with claude-session-readback."
+      },
+      {
+        "id": "WO-345-D018",
+        "what": "Let the host-scratchpad grant cover the scratchpad that Claude Code prints for a session in its current layout.",
+        "reopen": "A second role session is recorded refused at the scratchpad its host printed."
+      }
+    ],
+    "substantive": [
+      {
+        "area": "The bound's meter",
+        "change": "A gap of more than 10 minutes in a phase's journals with no tool call open is idle whatever row begins it, so a wait after a helper's end or a pause inside a turn no longer counts as worked."
+      },
+      {
+        "area": "Lifecycle commands",
+        "change": "After a recorded stop, next, fix, verify and final-review go on when the session's journal holds the phrase sent after it, and append one DispatchBoundAccepted for each metric the stop named."
+      },
+      {
+        "area": "The stop's words",
+        "change": "A refusal at the bound and a drive's line for it name the two ways to continue first, by saying so or by the phase's lifecycle phrase, and name analysis: last as a pause to ask for."
+      },
+      {
+        "area": "Prompt hooks",
+        "change": "Claude's hook journals a lifecycle phrase before it runs its command, and Codex's hook names the phrase on its rows, also during analysis: or operator override: and with worker names on the line."
+      },
+      {
+        "area": "Journal rows",
+        "change": "Every row of a worker names the worker by a digest, so a worker's call with no end row is over at that worker's next step or end."
+      },
+      {
+        "area": "Status",
+        "change": "While a stop waits, status --json lists the phase's own command among the legal next actions, and boundAcceptances shows the phrase's journal row in place of a capture hash."
+      },
+      {
+        "area": "Recorded sessions",
+        "change": "Stopped at a fixture bound and sent the phrase twice, Claude Code and Codex both went on with the order's work on the second, and Copilot is not recorded because the account's policy refused its CLI."
+      }
+    ],
+    "polish": [
+      "The compiler is 0.50.0, the skeleton 0.109.0 and the harness host 0.48.0.",
+      "The console's self-host fixture reads this order's feedback record.",
+      "docs/KIT.md has a table of what each message sent after a stop at the bound does.",
+      "The sibling record holds v1.18.1's tag and the starter's refresh to it."
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-345",
+  "id": "VER-002",
+  "verdict": "pass",
+  "subject": {
+    "tree": "b8285b3528ab5180ac7ad86799b523bc9a0d2d05",
+    "codeIdentity": "dff81d951fa4e6c7606200e10e07e92ecb24bc092a10268771599c1e33e7f620"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.179.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 78350,
+    "handoff": 7990207,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "All 8 listed idleTime rows and 23 cases without end rows passed in the focused runs.",
+        "Six independent checks across the interval boundary and an overlapping call gave the expected idle time. D012 and VER-001-reproduction.txt retain the corrected open-call control."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "All 15 rows passed, as did VER-001 F1 unchanged in scratch. The same command twice recorded one acceptance with the full digest.",
+        "Five isolated CLI turns confirmed both named forms, refusal of extra prose and continuation on the following valid phrase. Each acceptance matched the actual hook row.",
+        "Both installed hooks passed with instance-specific names. Bound Codex sessions kept one repair or review request and retained the whole digest during a pause.",
+        "The captured acceptance, driven refusal and third-failure hold cases passed."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "The dispatch and drive suites passed all 6 route checks. Both continuations precede the optional pause in the observed probe refusal and its drive rendering."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The kit guide and product 07 name the supported lines and the target exception. The compiler and generated instructions agree on the stop.",
+        "The harness matched 37 generated surfaces. Metadata and publication checks passed, D001 through D016 are indexed and the D013 follow-up is settled."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The standing npm test -- --review row at 2026-12-22T17:16:02.172Z matches the repair's product reference and this code identity. It covers npm test and all Preflight suites.",
+        "The repair's npm run test:docs row at 2026-12-22T17:19:14.239Z passed. Completion consumes the fresh document row for this report and checks git diff --check.",
+        "The independent format and diff checks passed."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [],
+  "unread": [
+    "The independent CLI replay used a local stub. Live model behavior rests on the repair recording.",
+    "D007 records the lack of a live Copilot run. D015 covers target sessions without a phrase-recording hook.",
+    "No new live interruption trace was collected for the observation limits in D002 and D009 through D011.",
+    "The integrated tree and the release upgrade notice remain for final review."
+  ],
+  "report": "docs/verifications/WO-345/VER-002.md"
+}
