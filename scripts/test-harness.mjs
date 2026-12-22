@@ -11509,10 +11509,12 @@ test("WO-276 criterion J1: an instance's named workers and its models file decid
       ".claude/agents/dotln-executor.md",
       ".claude/agents/dotln-verifier.md",
       ".claude/hooks/session.mjs",
+      ".codex/hooks/continuation.mjs",
       ".claude/skills/dotln-executor/SKILL.md",
       ".claude/skills/dotln-router/SKILL.md",
       ".agents/skills/dotln-executor/SKILL.md",
     ];
+    const promptHooks = paths.filter((path) => path.includes("/hooks/"));
     const emitted = () =>
       Object.fromEntries(
         paths.map((path) => [path, readFileSync(join(root, path), "utf8")]),
@@ -11579,11 +11581,12 @@ test("WO-276 criterion J1: an instance's named workers and its models file decid
     );
     for (const path of paths.filter((name) => name.endsWith("SKILL.md")))
       assert.equal(rebound[path], never[path], path);
-    assert.equal(
-      rebound[".claude/hooks/session.mjs"],
-      never[".claude/hooks/session.mjs"],
-      "the names a dispatch line may close with are the same",
-    );
+    for (const path of promptHooks)
+      assert.equal(
+        rebound[path],
+        never[path],
+        `${path}: the names a dispatch line may close with are the same`,
+      );
     // A model and two workers of the instance's own.
     configure(
       {
@@ -11616,19 +11619,27 @@ test("WO-276 criterion J1: an instance's named workers and its models file decid
     ]);
     for (const path of paths.filter((name) => name.endsWith("SKILL.md")))
       assert.equal(configured[path], never[path], path);
-    // The session hook is given the instance's names, so a dispatch line
-    // that closes on one still resolves its role.
-    const names = JSON.parse(
-      /"workerNames": (\[[^\]]*\])/u.exec(
-        configured[".claude/hooks/session.mjs"],
-      )[1],
-    );
-    assert.deepEqual(names, [
+    // Each host's prompt hook is given the instance's names, so a dispatch
+    // line that closes on one still resolves its role and its phrase.
+    const names = [
       ...Object.keys(KIT_WORKERS),
       "night",
       ...Object.keys(KIT_MODELS),
       "haiku",
-    ]);
+    ];
+    assert.deepEqual(
+      JSON.parse(
+        /"workerNames": (\[[^\]]*\])/u.exec(
+          configured[".claude/hooks/session.mjs"],
+        )[1],
+      ),
+      names,
+    );
+    assert.ok(
+      configured[".codex/hooks/continuation.mjs"].includes(
+        `(prompt, ${JSON.stringify(names)})`,
+      ),
+    );
     invoke(
       root,
       "session",
@@ -25694,7 +25705,7 @@ test("dispatch-bound hooks refuse expensive starts, preserve diagnostic reads an
       );
       assert.match(
         result.hookSpecificOutput.permissionDecisionReason,
-        /DOTLN_DISPATCH_BOUND.*analysis:.*accept-overrun/u,
+        /DOTLN_DISPATCH_BOUND.*accept-overrun.*analysis:/u,
       );
     }
     for (const command of [
@@ -28128,7 +28139,7 @@ test("WO-276 criterion P2: a prompt's facts carry the day's use beside a declare
   }
 });
 
-test("a tool call's start rows and end rows carry one identifier of the call, a digest of the host's, and a row of a call the host does not identify carries none", () => {
+test("a tool call's start rows and end rows carry one identifier of the call, a digest of the host's, a row of a call the host does not identify carries none, and a worker's rows name the worker", () => {
   const root = fixture();
   try {
     beginHarnessSession(root, "synthetic-session", "executor");
@@ -28174,6 +28185,39 @@ test("a tool call's start rows and end rows carry one identifier of the call, a 
     assert.ok(starts.some((row) => row.call === sha256("use-2").slice(0, 16)));
     assert.ok(starts.some((row) => row.call === undefined));
     assert.doesNotMatch(JSON.stringify(tool), /use-1|use-2/u);
+    // A worker's calls and its stop name the worker by one digest, which tells
+    // its rows from another worker's. The session's own rows name none.
+    const helper = { ...call("use-3"), agent_id: "helper-1" };
+    invoke(root, "write-observer", input(root, "PreToolUse", helper));
+    invoke(
+      root,
+      "read-observer",
+      input(root, "PostToolUse", {
+        ...helper,
+        tool_response: { type: "text", file: { content: "" } },
+      }),
+    );
+    invoke(
+      root,
+      "agent-finished",
+      input(root, "SubagentStop", { agent_id: "helper-1" }),
+    );
+    const named = rows().filter((row) => row.worker);
+    assert.deepEqual([...new Set(named.map((row) => row.event))].sort(), [
+      "PostToolUse",
+      "PreToolUse",
+      "SubagentStop",
+    ]);
+    assert.ok(
+      named.every((row) => row.worker === sha256("helper-1").slice(0, 16)),
+    );
+    assert.ok(
+      named.every(
+        (row) => !row.tool || row.call === sha256("use-3").slice(0, 16),
+      ),
+    );
+    assert.ok(tool.every((row) => row.worker === undefined));
+    assert.doesNotMatch(JSON.stringify(rows()), /helper-1/u);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -29326,7 +29370,7 @@ const spentDispatch = (root, session) => {
 // identifiers and the measured clock in the two places that report it.
 const refusalDigests = {
   "dispatch-bound":
-    "8bf1cc3000680bc9ac70dd8f4355ed1fd79f7be53d0e6072e98f650c8ec5ad23",
+    "09bf7033c15032e221696792327678627adbb126ae18b549c88c2d60f61cdb44",
   "live-gate":
     "fc02d3b243d0b8103b0fbdee42681671afc0f8e8a896836ac72c1a37a031bc75",
   "worker-cap":
@@ -29376,7 +29420,12 @@ for (const level of ["refuse", "advise"]) {
       "bounded-run",
     );
     for (const [stop, result, found, request] of [
-      ["dispatch-bound", spent, /wall clock=/u, /Use analysis:|can authorize/u],
+      [
+        "dispatch-bound",
+        spent,
+        /wall clock=/u,
+        /operator continues this dispatch|analysis:/u,
+      ],
       [
         "live-gate",
         gated,

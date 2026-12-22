@@ -29,7 +29,10 @@ import { containedRegularFile } from "./paths.mjs";
 import { actorFlagUsage } from "./control-actor.mjs";
 import { readAcceptedPhaseResult } from "./phase-result.mjs";
 import { mergedChange, partialClone } from "./merged-change.mjs";
-import { LIFECYCLE_ROUTES as lifecycleRoutes } from "./lifecycle-actions.mjs";
+import {
+  LIFECYCLE_ROUTES as lifecycleRoutes,
+  RECORDED_DISPATCHES,
+} from "./lifecycle-actions.mjs";
 
 // The phrases a drive routes are the lifecycle's own table, kept beside its
 // phases and legal actions.
@@ -240,7 +243,7 @@ export function routeOrder(state, events = [], facts = {}) {
     stop: null,
     mode: worker?.addressable
       ? "resume"
-      : ["verifying", "repairing", "final-review"].includes(state.phase)
+      : Object.hasOwn(RECORDED_DISPATCHES, state.phase)
         ? "briefing"
         : "dispatch",
     ...(worker?.addressable ? { worker: worker.id } : {}),

@@ -3,6 +3,85 @@ const { text } = await import("node:stream/consumers");
 try {
 const source = await text(process.stdin);
 if (Buffer.byteLength(source) > 1048576) throw new Error("oversized hook input");
+const harnessPromptLine = (function harnessPromptLine(prompt) {
+    const lines = (prompt ?? "").split(/\r?\n/u);
+    const blocks = [
+        "local-command-caveat",
+        "command-name",
+        "command-message",
+        "command-args",
+        "local-command-stdout",
+    ];
+    const wrappers = ["pasted_content"];
+    let index = 0;
+    const skipBlanks = () => {
+        while (index < lines.length && !lines[index].trim())
+            index++;
+    };
+    skipBlanks();
+    for (;;) {
+        const opening = /^\s*<([A-Za-z][\w-]*)(?:\s[^<>]*)?>/u.exec(lines[index] ?? "");
+        if (!opening)
+            break;
+        const name = opening[1];
+        if (blocks.includes(name)) {
+            const closing = `</${name}>`;
+            const opened = index;
+            while (index < lines.length && !lines[index].includes(closing))
+                index++;
+            if (index >= lines.length) {
+                index = opened;
+                break;
+            }
+            const line = lines[index];
+            const after = line.slice(line.indexOf(closing) + closing.length);
+            if (after.trim()) {
+                lines[index] = after;
+                break;
+            }
+            index++;
+        }
+        else if (wrappers.includes(name)) {
+            const rest = lines[index].slice(opening[0].length);
+            if (rest.trim()) {
+                lines[index] = rest;
+                break;
+            }
+            index++;
+        }
+        else
+            break;
+        skipBlanks();
+    }
+    if (/^\s*```[^`]*$/u.test(lines[index] ?? "")) {
+        index++;
+        skipBlanks();
+    }
+    const text = (lines[index] ?? "").trim();
+    const element = /^<([A-Za-z][\w-]*)(?:[\s/>]|$)/u.exec(text)?.[1] ?? null;
+    return { text, index, element };
+});
+const harnessPromptIntent = (function harnessPromptIntent(prompt, names = []) {
+    const text = harnessPromptLine(prompt).text;
+    const phrase = /^(?:resume: (?:next|fix|verify|final review|release close|status|times)|planning: refute(?: full)?)(?=$|[ \t;])/u.exec(text)?.[0];
+    if (phrase === undefined)
+        return text;
+    const end = text.indexOf(";", phrase.length);
+    const words = text
+        .slice(phrase.length, end < 0 ? text.length : end)
+        .trim()
+        .split(/[ \t]+/u)
+        .filter(Boolean)
+        .map((word) => word.toLowerCase());
+    if (!words.length)
+        return phrase;
+    const named = (word) => word !== undefined && names.includes(word);
+    return named(words[0]) &&
+        words.at(-1) !== "and" &&
+        words.every((word) => named(word) || word === "and" || /^[0-9]+(?:\.[0-9]+)*$/u.test(word))
+        ? phrase
+        : text;
+});
 const output = await (async function codexContinuation(input, operatorControl, classify, loadRuntime, phaseOf) {
     const event = input?.hook_event_name;
     if (!["PostCompact", "SessionStart", "Stop", "UserPromptSubmit"].includes(event) ||
@@ -15,7 +94,9 @@ const output = await (async function codexContinuation(input, operatorControl, c
         return {};
     // Recovery controls remain usable without Git, a build, or saved task state.
     const control = await operatorControl(input, event);
-    if (control && !/ordinary workflow checks resume/.test(control.systemMessage))
+    const recovering = control !== null &&
+        !/ordinary workflow checks resume/.test(control.systemMessage);
+    if (recovering && event !== "UserPromptSubmit")
         return event === "SessionStart"
             ? {
                 ...control,
@@ -166,23 +247,26 @@ const output = await (async function codexContinuation(input, operatorControl, c
         // for a compaction to restore, and a resumed turn reserves its writer.
         // Each step fails alone, so a lost capture never costs the writer and an
         // unreadable state never withholds the operator's prompt.
-        let dispatched = false;
+        const prompt = typeof input.prompt === "string" ? input.prompt : "";
+        /** @type {ReturnType<NonNullable<typeof classify>>} */
+        let form = { prefix: null, prefixLine: null, class: "unclassified" };
         try {
-            dispatched =
-                typeof classify === "function" &&
-                    ["resume:", "planning:"].includes(classify(typeof input.prompt === "string" ? input.prompt : "")
-                        .prefix ?? "");
+            if (typeof classify === "function")
+                form = classify(prompt);
         }
         catch {
             // An unread line makes no lane; one that stands is still read.
         }
+        const messageDigest = digest(prompt);
         let found = null;
         /** @type {Record<string, any> | null} */
         let session = null;
         try {
             // A dispatch line makes the lane in a checkout that has none yet, so
             // the session it starts is journaled from its first line.
-            found = lane({ create: dispatched });
+            found = lane({
+                create: ["resume:", "planning:"].includes(form.prefix ?? ""),
+            });
             if (found)
                 session = read(join(found.directory, `${key}.json`));
         }
@@ -197,7 +281,19 @@ const output = await (async function codexContinuation(input, operatorControl, c
         if (!session ||
             (!planning && !/^WO-\d{3}$/.test(session.workOrder ?? ""))) {
             try {
-                append(journal, { event, codexPromptObserved: true });
+                // A lifecycle phrase is named, so that the command it asks for finds
+                // the operator's sending in a session that has no order yet.
+                append(journal, {
+                    event,
+                    codexPromptObserved: true,
+                    ...(form.phrase
+                        ? {
+                            source: "codex-prompt-hook",
+                            phrase: form.phrase,
+                            digest: messageDigest,
+                        }
+                        : {}),
+                });
             }
             catch {
                 // The marker only admits a later stop's release; without it the
@@ -205,11 +301,6 @@ const output = await (async function codexContinuation(input, operatorControl, c
             }
             return control ?? {};
         }
-        const prompt = typeof input.prompt === "string" ? input.prompt : "";
-        const form = typeof classify === "function"
-            ? classify(prompt)
-            : { prefix: null, prefixLine: null, class: "unclassified" };
-        const messageDigest = digest(prompt);
         try {
             append(journal, {
                 event,
@@ -235,7 +326,7 @@ const output = await (async function codexContinuation(input, operatorControl, c
             // The journal row is an observation; the capture and the writer remain.
         }
         // Planning needs the host's message digest. It has no order to restore.
-        if (planning)
+        if (planning || recovering)
             return control ?? {};
         try {
             // The text itself stays out of the metadata journal, in its own lane
@@ -795,7 +886,7 @@ const output = await (async function codexContinuation(input, operatorControl, c
         // A broken recovery-state store must not become another recovery gate.
         return message(requested && requested !== "normal" ? requested : "unavailable", "Recovery state could not be read or persisted; this hook remains advisory.");
     }
-}, (prompt) => (function operatorMessageClass(prompt, promptLine = harnessPromptLine) {
+}, (prompt) => (function operatorMessageClass(prompt, names = []) {
     const prefixes = {
         "resume:": "direction",
         "planning:": "direction",
@@ -806,10 +897,19 @@ const output = await (async function codexContinuation(input, operatorControl, c
         "conversation only:": "other step",
         "quality pass:": "direction",
     };
-    const line = promptLine(prompt);
+    const line = harnessPromptLine(prompt);
     const prefix = Object.keys(prefixes).find((candidate) => line.text.startsWith(candidate)) ?? null;
-    if (prefix)
-        return { prefix, prefixLine: line.index, class: prefixes[prefix] };
+    if (prefix) {
+        // The dispatch reader alone says where a phrase ends, so a journal names
+        // every phrase that a dispatch takes and no other line.
+        const phrase = /^resume: (?:next|fix|verify|final review|release close)$/u.exec(harnessPromptIntent(prompt, names))?.[0];
+        return {
+            prefix,
+            prefixLine: line.index,
+            class: prefixes[prefix],
+            ...(phrase ? { phrase } : {}),
+        };
+    }
     const unprefixed = {
         prefix: null,
         prefixLine: null,
@@ -821,64 +921,7 @@ const output = await (async function codexContinuation(input, operatorControl, c
     if (line.element)
         unprefixed.leadingElement = line.element;
     return unprefixed;
-})(prompt, function harnessPromptLine(prompt) {
-    const lines = (prompt ?? "").split(/\r?\n/u);
-    const blocks = [
-        "local-command-caveat",
-        "command-name",
-        "command-message",
-        "command-args",
-        "local-command-stdout",
-    ];
-    const wrappers = ["pasted_content"];
-    let index = 0;
-    const skipBlanks = () => {
-        while (index < lines.length && !lines[index].trim())
-            index++;
-    };
-    skipBlanks();
-    for (;;) {
-        const opening = /^\s*<([A-Za-z][\w-]*)(?:\s[^<>]*)?>/u.exec(lines[index] ?? "");
-        if (!opening)
-            break;
-        const name = opening[1];
-        if (blocks.includes(name)) {
-            const closing = `</${name}>`;
-            const opened = index;
-            while (index < lines.length && !lines[index].includes(closing))
-                index++;
-            if (index >= lines.length) {
-                index = opened;
-                break;
-            }
-            const line = lines[index];
-            const after = line.slice(line.indexOf(closing) + closing.length);
-            if (after.trim()) {
-                lines[index] = after;
-                break;
-            }
-            index++;
-        }
-        else if (wrappers.includes(name)) {
-            const rest = lines[index].slice(opening[0].length);
-            if (rest.trim()) {
-                lines[index] = rest;
-                break;
-            }
-            index++;
-        }
-        else
-            break;
-        skipBlanks();
-    }
-    if (/^\s*```[^`]*$/u.test(lines[index] ?? "")) {
-        index++;
-        skipBlanks();
-    }
-    const text = (lines[index] ?? "").trim();
-    const element = /^<([A-Za-z][\w-]*)(?:[\s/>]|$)/u.exec(text)?.[1] ?? null;
-    return { text, index, element };
-}), undefined, function harnessSessionPhase(session) {
+})(prompt, ["default","advanced","judge","verifier","opus","fable","sol","astra","sonnet","luna"]), undefined, function harnessSessionPhase(session) {
     if (session.intent === "resume: fix")
         return "repair";
     const phases = {

@@ -45,6 +45,12 @@ export const dispatchSession = (env = process.env) =>
     .map((name) => env[name])
     .find((value) => typeof value === "string" && value.trim());
 const keyOf = (id) => createHash("sha256").update(id).digest("hex");
+/** The journal's names for the hosts' prompt hooks. */
+const PROMPT_HOOKS = [
+  "claude-prompt-hook",
+  "copilot-prompt-hook",
+  "codex-prompt-hook",
+];
 const directory = dispatchJournalDirectory;
 export const dispatchPhase = (journal) =>
   journal.role === "executor"
@@ -502,11 +508,7 @@ function grantMessage(root, pass, words, runtime) {
       row.recordedAt >= pass.attached.recordedAt &&
       row.role === "planner" &&
       row.attribution === "operator" &&
-      [
-        "claude-prompt-hook",
-        "copilot-prompt-hook",
-        "codex-prompt-hook",
-      ].includes(row.source) &&
+      PROMPT_HOOKS.includes(row.source) &&
       row.class !== "question" &&
       row.event === "UserPromptSubmit"
     )
@@ -637,8 +639,8 @@ export function currentDrivenLimits(root, workOrder, budgets, roots) {
   );
 }
 
-/** A gap in a phase's journals that begins at a turn's end row and is longer
- * than this is idle and adds nothing to the phase's wall-clock value. */
+/** A gap in a phase's journals that is longer than this, with no tool call
+ * open across it, is idle and adds nothing to the phase's wall-clock value. */
 export const IDLE_INTERVAL_MS = 10 * 60 * 1000;
 
 const callEnds = (row) =>
@@ -685,22 +687,87 @@ function callSpans(events) {
   return spans;
 }
 
+/** The thread a row belongs to: the session's own, a worker's by the name the
+ * row gives, or null for a worker's row of an earlier kit, which gave none. */
+const threadOf = (row) => row.worker ?? (row.workerCall ? null : "session");
+
+/** The spans in which one session's calls with no end row may have run. A
+ * call has no end row while it runs, and it never gets one where a hook or
+ * the host refused it, where the operator interrupted it or where its session
+ * was killed. A refused call never ran. Any other spans from its start to the
+ * first row of its session that shows it is over: the session starting anew,
+ * which a compaction does not do; the end of its thread, which is the turn's
+ * end or, for a worker, the worker's; or the start of another call of its
+ * thread after one has ended, which begins the thread's next step. While no
+ * row does, the span has no end. A message shows nothing, since one can arrive
+ * while a call runs, and a worker's call outlives the turn that launched the
+ * worker. */
+function runningCalls(events) {
+  const spans = [];
+  const running = new Map();
+  const threads = new Map();
+  const seen = new Set();
+  const ended = new Map();
+  for (const { row, at } of events) {
+    const call = row.call || row.tool;
+    const close = (name, to = at) => {
+      if (running.has(name)) running.get(name).to = to;
+      running.delete(name);
+    };
+    const over = (thread, since = -Infinity) => {
+      for (const [name, span] of running)
+        if (
+          thread !== null &&
+          threads.get(name) === thread &&
+          span.from <= since
+        )
+          close(name);
+    };
+    if (row.event === "Stop") over("session", at);
+    else if (row.event === "SubagentStop") over(row.worker ?? null, at);
+    else if (row.event === "SessionStart" && row.turnReset)
+      for (const name of running.keys()) close(name);
+    else if (row.refusal || row.event === "PermissionDenied") {
+      seen.add(call);
+      close(call, -Infinity);
+    } else if (row.event === "PreToolUse" && !seen.has(call)) {
+      const thread = threadOf(row);
+      over(thread, ended.get(thread));
+      const span = { from: at, to: Infinity };
+      threads.set(call, thread);
+      seen.add(call);
+      running.set(call, span);
+      spans.push(span);
+    } else if (callEnds(row)) {
+      close(call);
+      ended.set(threads.has(call) ? threads.get(call) : threadOf(row), at);
+      // A row that names no call names its tool, which may start again.
+      if (!row.call) seen.delete(call);
+    }
+  }
+  return spans;
+}
+
 /** The idle time between two instants in the journals of a phase's sessions,
  * given as one list of rows for each session. A gap between two rows that
- * follow one another, or between the last row and `to`, is idle only when it
- * begins at a turn's end row (the hosts' `Stop` event), is longer than the
- * interval, and no tool call's start row and end row lie on either side of
- * it. Every other span is worked. A turn's end row counts only in a session
- * whose journal holds a tool call's start row: a host whose tool calls no
- * hook sees writes nothing while it works, so its journal cannot show a gap
- * as idle and its phase reads elapsed time. Only a hook event's own row marks
- * activity: the rows a hook derives while it handles an event carry no event
- * and are passed over.
+ * follow one another, or between the last row and `to`, is idle when it is
+ * longer than the interval and no tool call is open across it, whatever row
+ * it begins at: the operator's wait can begin at a helper's end after the
+ * turn's own, and a pause the host makes inside a turn at a call's end.
+ * Every other span is worked. A call with no end row is open until a later
+ * row shows that it is over, except across a gap that begins at a turn's end,
+ * after which its start row alone proves nothing. A gap that begins at a row
+ * of a session whose journal holds no tool call's start row is never idle: a
+ * host whose tool calls no hook sees writes nothing while it works, so its
+ * phase reads elapsed time. Only a hook event's own row marks activity: the
+ * rows a hook derives while it handles an event carry no event and are passed
+ * over.
  * @param {readonly (readonly Record<string, any>[])[]} journals
  * @param {number} from @param {number} to @param {number} [interval] */
 export function idleTime(journals, from, to, interval = IDLE_INTERVAL_MS) {
   const marks = [];
   const calls = [];
+  const running = [];
   for (const rows of journals) {
     const events = rows
       .filter((row) => typeof row?.event === "string")
@@ -710,20 +777,23 @@ export function idleTime(journals, from, to, interval = IDLE_INTERVAL_MS) {
     const showsWork = events.some(({ row }) => row.event === "PreToolUse");
     for (const { row, at } of events)
       if (at >= from && at <= to)
-        marks.push({ at, turnEnd: showsWork && row.event === "Stop" });
+        marks.push({ at, showsWork, turnEnd: row.event === "Stop" });
     calls.push(...callSpans(events));
+    running.push(...runningCalls(events));
   }
-  // At one instant a row that is no turn's end sorts last, so a tie never
-  // makes the gap after it idle.
-  marks.sort((a, b) => a.at - b.at || Number(b.turnEnd) - Number(a.turnEnd));
+  // At one instant a turn's end sorts first and a row of a session that shows
+  // no work last, so a tie never makes the gap after it idle.
+  const rank = (mark) => (mark.showsWork ? (mark.turnEnd ? 0 : 1) : 2);
+  marks.sort((a, b) => a.at - b.at || rank(a) - rank(b));
+  const across = (mark, next) => (call) =>
+    call.from <= mark.at && call.to >= next;
+  const open = (mark, next) =>
+    calls.some(across(mark, next)) ||
+    (!mark.turnEnd && running.some(across(mark, next)));
   let idle = 0;
   marks.forEach((mark, index) => {
-    if (!mark.turnEnd) return;
     const next = marks[index + 1]?.at ?? to;
-    if (
-      next - mark.at > interval &&
-      !calls.some((call) => call.from <= mark.at && call.to >= next)
-    )
+    if (mark.showsWork && next - mark.at > interval && !open(mark, next))
       idle += next - mark.at;
   });
   return idle;
@@ -754,6 +824,13 @@ function phaseJournalRows(root, journal, key) {
     readJournalRows(join(directory(root), `${session}.jsonl`)),
   );
 }
+
+/** How the operator takes a dispatch past its bound. The phrase is offered
+ * only for a phase of an order, whose own command reads it. */
+const continuationRoutes = (phase) => {
+  const byPhrase = Object.hasOwn(phaseCompletion, phase ?? "");
+  return `The operator continues this dispatch by saying so in this conversation${byPhrase ? " or by sending its lifecycle phrase again" : ""}. The session records the words, for a stated stretch or for as long as needed, with npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags>${byPhrase ? "; the kit records the phrase, as one more allotment of the bound" : ""}. The work then goes on in this session, with no diagnosis, set wording, session exit or command of the operator's first. analysis: is a pause the operator may ask for.`;
+};
 
 /** The gate and hooks share the same checkout-local journal and run census.
  * Missing journals and old budget keys are observable unset bounds. A malformed
@@ -790,8 +867,6 @@ export function dispatchStanding(
     });
     journal = recovered?.journal ?? journal;
   }
-  const routes =
-    "Use analysis: to diagnose. The operator can authorize proceeding in ordinary language in this conversation, including an early run for as long as needed; the agent records the contextual authorization with npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceiling <value|unlimited> --reason <text> --capture <path> --capture-hash sha256:<digest> <actor-flags> and continues in the same session. No special phrase, session exit or manual operator command is required.";
   if (!journal?.role || !Number.isFinite(Date.parse(journal.startedAt)))
     return {
       role: journal?.role ?? null,
@@ -803,7 +878,7 @@ export function dispatchStanding(
       acceptance: null,
       state: "unset",
       cause: "no-journal",
-      routes,
+      routes: continuationRoutes(),
     };
   const phase = dispatchPhase(journal);
   events ??= dispatchEvents(root, journal.workOrder);
@@ -869,7 +944,7 @@ export function dispatchStanding(
         ? "unset"
         : "within",
     exceeded,
-    routes,
+    routes: continuationRoutes(phase),
   };
 }
 
@@ -946,7 +1021,9 @@ export function recordBoundStop(
  * before it starts its child, and a re-dispatch. It answers at the level of
  * the bound's stop in this root, as the hook does: past the bound it throws
  * at `refuse`, says what it found and lets the command go on at `advise`,
- * and says nothing at `off`. `options.advise` receives the advisory. */
+ * and says nothing at `off`. `options.advise` receives the advisory. At
+ * `refuse`, what `options.continuation` returns for the standing lets the
+ * command go on, and the standing carries it for the command to record. */
 export function requireDispatchBound(root, options = {}) {
   const standing = dispatchStanding(root, options);
   if (standing.state === "exceeded") {
@@ -959,6 +1036,8 @@ export function requireDispatchBound(root, options = {}) {
         );
       return standing;
     }
+    const continuation = options.continuation?.(standing);
+    if (continuation) return { ...standing, continuation };
     let recording = "";
     try {
       recordBoundStop(root, standing, options.source ?? "probe");
@@ -1051,9 +1130,109 @@ export function phaseDispatchAnchor(
     )[0];
 }
 
+/** The sources of a journal row that holds a message of the operator's: each
+ * host's prompt hook, and the phrase a Codex dispatch command journals. */
+const PHRASE_SOURCES = new Set([...PROMPT_HOOKS, "codex-dispatch-phrase"]);
+/** Whether a journal row holds the operator's sending of a lifecycle phrase:
+ * the row names the phrase, or, where the kit that wrote it named none, its
+ * digest is the bare phrase's. */
+const holdsPhrase = (row, phrase) =>
+  PHRASE_SOURCES.has(row.source) &&
+  (row.phrase ?? (row.digest === keyOf(phrase) ? phrase : null)) === phrase;
+
+/** The stop at a dispatch's bound that still waits for the operator: the
+ * latest one journaled by a session of its phase since it began, unless an
+ * acceptance of a metric it names was recorded since. */
+function openStop(root, standing, anchor) {
+  const stop = phaseJournalRows(root, anchor.journal, anchor.key)
+    .flat()
+    .filter(
+      (row) =>
+        row.boundStop &&
+        row.workOrder === standing.workOrder &&
+        row.phase === standing.phase &&
+        Date.parse(row.at) >= Date.parse(standing.startedAt),
+    )
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+    .at(-1);
+  if (!stop) return null;
+  const at = Date.parse(stop.at);
+  const metrics = (stop.boundStop.exceeded ?? [stop.boundStop]).map(
+    (row) => row.metric,
+  );
+  const answered = standing.acceptance?.some(
+    (event) =>
+      metrics.includes(event.metric) && Date.parse(event.recordedAt) >= at,
+  );
+  return answered ? null : { at, metrics };
+}
+
+/** What the operator's phrase continues: a dispatch whose stop still waits,
+ * by one more base bound of each metric the stop names, where the session
+ * that runs the command journaled the dispatch's own phrase after the stop.
+ * A session a drive started holds the driver's phrase, which continues
+ * nothing. Null where the stop stands. */
+function phraseContinuation(root, standing, anchor, env = process.env) {
+  const session = dispatchSession(env);
+  if (!session || env.DOTLN_DRIVEN_WORKER) return null;
+  const stop = openStop(root, standing, anchor);
+  if (!stop) return null;
+  const sessionKey = keyOf(session);
+  // A message's own row follows the command it asks for, so it names the
+  // moment the phrase came in, which a stop that command records follows.
+  const phrase = readJournalRows(
+    join(directory(root), `${sessionKey}.jsonl`),
+  ).findLast(
+    (row) =>
+      holdsPhrase(row, anchor.journal.intent) &&
+      Date.parse(row.phraseAt ?? row.recordedAt) > stop.at,
+  );
+  if (!phrase) return null;
+  const base = effectiveDispatchLimits(
+    readBudgets(root, { cutoff: standing.startedAt }),
+    standing.role,
+    standing.phase,
+    [],
+  );
+  const value = {
+    wallClockMs: standing.workedMs,
+    completeRuns: standing.completeRuns,
+  };
+  const ceilings = stop.metrics
+    .filter((metric) => Number.isFinite(base[metric]))
+    .map((metric) => ({ metric, ceiling: value[metric] + base[metric] }));
+  if (!ceilings.length) return null;
+  const { recordedAt, digest } = phrase;
+  return { phrase: { sessionKey, recordedAt, digest }, ceilings };
+}
+
+/** Whether a phase under way was stopped at its bound and waits for the
+ * operator, so that its own dispatch command is one of its next actions. A
+ * journal that cannot be read answers no: the bound names that itself. */
+export function dispatchStopOpen(root, { workOrder, intent }) {
+  try {
+    if (stopLevel(root, "dispatch-bound") !== "refuse") return false;
+    const events = dispatchEvents(root, workOrder);
+    const anchor = phaseDispatchAnchor(root, { workOrder, intent, events });
+    if (!anchor) return false;
+    const standing = dispatchStanding(root, {
+      journal: anchor.journal,
+      sessionKey: anchor.key,
+      events,
+    });
+    return (
+      standing.state === "exceeded" && openStop(root, standing, anchor) !== null
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** A new thread cannot erase an unfinished phase's original dispatch. A completed
  * repair starts a new attempt on its next failure rather than carrying debt
- * from an already completed attempt. Reads and completion never call this. */
+ * from an already completed attempt. Reads and completion never call this.
+ * Past the bound it returns the standing with the `continuation` that the
+ * operator's phrase gives, for the command to record, or refuses. */
 export function requireRedispatchBound(root, { workOrder, intent, now } = {}) {
   const events = dispatchEvents(root, workOrder);
   const anchor = phaseDispatchAnchor(root, { workOrder, intent, events });
@@ -1064,6 +1243,7 @@ export function requireRedispatchBound(root, { workOrder, intent, now } = {}) {
       now,
       events,
       source: "redispatch",
+      continuation: (standing) => phraseContinuation(root, standing, anchor),
     });
   return null;
 }

@@ -123,9 +123,11 @@ bound; desktop control and the operator's own browser sessions without the
 instance's `features.desktop-control` election; a test-runner gate started
 by a `dotln-worker` review or refutation worker; and a `gh pr` or `gh issue`
 command naming no repository in a clone whose `origin` and `upstream` differ and
-whose gh default is unset. The bound's stop names `analysis:` and the
-operator's `resume accept-overrun` route, retaining diagnosis and focused
-reproductions. Descendants count at their first attributable
+whose gh default is unset. The bound's stop names how the operator continues
+the dispatch: by saying so, which the session records with
+`resume accept-overrun`, or, in a phase of an order, by sending its lifecycle
+phrase again. It retains diagnosis and focused reproductions. Descendants
+count at their first attributable
 tool call; unresolved direct/child overlap is a reported minimum and unobserved
 agents remain unknown. Claude enforces these observed boundaries; Codex carries
 writer reservation and dispatch-bound checks in process; its other duties

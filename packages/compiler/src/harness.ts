@@ -123,16 +123,18 @@ export function harnessPromptLine(prompt: string | undefined): {
  * it; otherwise a message that ends in a question mark is a `question`, and
  * any other is `unclassified`. An interrogative opening alone ("Do not ...",
  * "Can you ...") makes no question, and a question may still ask for an
- * action. The function is self-contained so the generated Codex hook embeds
- * it with the line reader it is given.
+ * action. A line that dispatches a lifecycle phrase is also named by it, as
+ * the dispatch reads that line with the same `names`. The generated Codex
+ * hook embeds the function beside the two readers it calls.
  */
 export function operatorMessageClass(
   prompt: string | undefined,
-  promptLine: typeof harnessPromptLine = harnessPromptLine,
+  names: readonly string[] = [],
 ): {
   prefix: string | null;
   prefixLine: number | null;
   class: string;
+  phrase?: string;
   leadingElement?: string;
 } {
   const prefixes: Record<string, string> = {
@@ -145,13 +147,25 @@ export function operatorMessageClass(
     "conversation only:": "other step",
     "quality pass:": "direction",
   };
-  const line = promptLine(prompt);
+  const line = harnessPromptLine(prompt);
   const prefix =
     Object.keys(prefixes).find((candidate) =>
       line.text.startsWith(candidate),
     ) ?? null;
-  if (prefix)
-    return { prefix, prefixLine: line.index, class: prefixes[prefix]! };
+  if (prefix) {
+    // The dispatch reader alone says where a phrase ends, so a journal names
+    // every phrase that a dispatch takes and no other line.
+    const phrase =
+      /^resume: (?:next|fix|verify|final review|release close)$/u.exec(
+        harnessPromptIntent(prompt, names),
+      )?.[0];
+    return {
+      prefix,
+      prefixLine: line.index,
+      class: prefixes[prefix]!,
+      ...(phrase ? { phrase } : {}),
+    };
+  }
   const unprefixed: {
     prefix: null;
     prefixLine: null;
@@ -232,6 +246,11 @@ export function harnessPromptIntent(
     : text;
 }
 
+/** The names that may close a dispatch line, as the last argument of a prompt
+ * reader's call in emitted text; a program with none emits no argument. */
+const emittedNames = (names: readonly string[] = []): string =>
+  names.length ? `, ${JSON.stringify(names)}` : "";
+
 /** Source for the emitted stale-main recovery hook. Generated hook text is
  * data; the compiler never loads Node built-ins or executes this recovery.
  * It reads the dispatch phrase with the names a line may close with, as the
@@ -242,7 +261,7 @@ const releaseCloseRecovery = (
 ) => `async function recoverReleaseClose(root, hook, input, event) {
     const harnessPromptLine = (${harnessPromptLine.toString()});
     if (event !== "UserPromptSubmit" ||
-        (${harnessPromptIntent.toString()})(input?.prompt${names.length ? `, ${JSON.stringify(names)}` : ""}) !== "resume: release close" ||
+        (${harnessPromptIntent.toString()})(input?.prompt${emittedNames(names)}) !== "resume: release close" ||
         process.env.COPILOT_PROJECT_DIR ||
         process.env.COPILOT_AGENT_SESSION_ID)
         return null;
@@ -544,8 +563,8 @@ export interface HarnessProgram {
   readonly worker?: HarnessWorker;
   readonly workers?: readonly HarnessWorker[];
   /** The names an operator may close a dispatch line with: the instance's
-   * workers and models, supplied by the emitter. The session hook reads them
-   * to tell where the lifecycle phrase ends. */
+   * workers and models, supplied by the emitter. Every prompt hook reads
+   * them to tell where the lifecycle phrase ends. */
   readonly workerNames?: readonly string[];
 }
 
@@ -1245,7 +1264,7 @@ ${appendFallbackRow("turnReset: true")}
       : "";
     const controlledStep =
       name === "session"
-        ? "host.recordControlledSession(root, input);"
+        ? `host.recordControlledSession(root, input${emittedNames(program.workerNames)});`
         : journalsCalls
           ? `control = host.controlledHookAnswer(control, root, input, { kind: ${JSON.stringify(kind)}, compilerPackageVersion: ${JSON.stringify(COMPILER_PACKAGE_VERSION)}, runtime: pinnedRuntime, unequippedRules: ${JSON.stringify(unequippedRules)} });`
           : "";
@@ -1757,7 +1776,9 @@ process.stdout.write(JSON.stringify(response)); }`;
         `const { text } = await import("node:stream/consumers");\n` +
         `try {\nconst source = await text(process.stdin);\n` +
         `if (Buffer.byteLength(source) > 1048576) throw new Error("oversized hook input");\n` +
-        `const output = await (${codexContinuation.toString()})(JSON.parse(source), ${operatorControl.toString()}, (prompt) => (${operatorMessageClass.toString()})(prompt, ${harnessPromptLine.toString()}), undefined, ${harnessSessionPhase.toString()});\n` +
+        `const harnessPromptLine = (${harnessPromptLine.toString()});\n` +
+        `const harnessPromptIntent = (${harnessPromptIntent.toString()});\n` +
+        `const output = await (${codexContinuation.toString()})(JSON.parse(source), ${operatorControl.toString()}, (prompt) => (${operatorMessageClass.toString()})(prompt${emittedNames(program.workerNames)}), undefined, ${harnessSessionPhase.toString()});\n` +
         `process.stdout.write(JSON.stringify(output));\n` +
         `} catch { process.stdout.write(JSON.stringify({systemMessage:"DotLn Codex continuation input unavailable; native stopping remains available."})); }\n`,
       names,
@@ -1916,7 +1937,7 @@ export const HARNESS_REFUSALS = [
     stop: "dispatch-bound",
     source: "WO-234",
     clause:
-      "refuses a complete gate, bounded probe or worker launch past the dispatch bound, naming analysis: and the operator's accept-overrun route",
+      "refuses a complete gate, bounded probe or worker launch past the dispatch bound, naming how the operator continues it: by saying so, recorded with accept-overrun, or, in a phase of an order, by sending its lifecycle phrase again",
   },
   {
     id: "desktop-control",

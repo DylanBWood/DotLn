@@ -3844,8 +3844,8 @@ After an edit of either file, run `node scripts/harness.mjs emit`:
 - The one worker definition and the phase definitions under
   `.claude/agents/` hold what `default` and `verifier` resolve to for
   Claude.
-- The session hook is given the table's names, so that a dispatch line may
-  close with them, as in `resume: next night-review`.
+- Each host's prompt hook is given the table's names, so that a dispatch
+  line may close with them, as in `resume: next night-review`.
 - `node scripts/harness.mjs check` compares them with the two files from
   then on, so a definition emitted from them is neither drift nor, to an
   update or to `node scripts/launchpad.mjs verify`, a local modification.
@@ -5152,15 +5152,22 @@ What an instance may set:
 `wallClockMs` bounds the time a phase worked, not the time since its
 dispatch:
 
-- A gap in the journals of the phase's sessions that begins at a turn's end
-  and is longer than ten minutes counts for nothing.
-- A tool call counts from its start to its end however long it runs.
+- A gap of more than ten minutes in the journals of the phase's sessions,
+  with no tool call open across it, counts for nothing. It can follow a
+  turn's end, a helper that ends after the turn, or a pause the host makes
+  inside a turn, such as one at a usage limit.
+- A tool call counts from its start to its end however long it runs. One that
+  is still running counts too, except after a turn has ended, where it counts
+  once it has ended itself. The host records no end for a call that is
+  cancelled, interrupted or dies with its session, so a wait directly after
+  one counts.
 - Every other span counts.
 
 So an order paused overnight is not refused the next morning for the hours
 it sat. The standing prints the worked time and, where the two differ, the
-elapsed time beside it. A phase on a host whose tool calls reach no hook
-(Codex) leaves nothing in its journal while it works and reads elapsed
+elapsed time beside it. A model request of more than ten minutes that makes
+no tool call reads as a pause. A phase on a host whose tool calls reach no
+hook (Codex) leaves nothing in its journal while it works and reads elapsed
 time.
 
 What holds a bound, and what stays available:
@@ -5187,9 +5194,35 @@ Decisions:
 
 ### Accept an overrun
 
-Where a bound's stop refuses, the bound holds without the operator's
-authorization. When the operator authorizes proceeding in ordinary
-language, the session:
+Where a bound's stop refuses, the bound holds until the operator continues
+the dispatch. The stop names both ways to do that:
+
+- Say so in the conversation. The session records the words, as below.
+- Send the phase's lifecycle phrase again, such as `resume: next`, in a
+  session of the order's worktree. The line may name workers and carry
+  direction, as in `resume: next astra; keep it short`. The kit records the
+  phrase and the dispatch goes on.
+
+The phrase gives one more allotment of each bound the stop named: what the
+phase has used so far plus its configured bound. It works for an
+implementation, a repair, a verification and a review.
+
+| What is sent after the bound is passed | What happens |
+| --- | --- |
+| The phrase, with a stop already on record | The dispatch goes on. |
+| `resume: next`, with no stop on record yet | It is refused once and the stop is recorded. The next phrase continues. |
+| The phrase of a repair, verification or review under way, with no stop on record yet | The session gets its briefing again and goes on until its next gate, probe or worker meets the bound. The phrase sent after that stop continues. |
+| The phrase with other words after it, such as `resume: next when you can` | It is read as conversation. The session records your words, as below. |
+| The phrase a drive launches its session with | The stop stands, and the drive's line says where to send yours. |
+| The same command, run by a session on its own | The stop stands. |
+
+The kit reads the phrase from the prompt hook of the order's worktree. Where
+that hook does not run, as in Codex before you trust the project's hooks or in
+a session started inside a target, say so in the conversation instead. Where
+the stop is set to `advise` or `off` nothing is refused, so nothing is
+recorded.
+
+When the operator authorizes proceeding in ordinary language, the session:
 
 1. interprets the conversation context;
 2. captures the actual words and context in ignored intake;
@@ -5223,7 +5256,8 @@ npm run resume -- accept-overrun <wallClockMs|completeRuns|subagentCap> --ceilin
   records keep their declared units.
 
 Decisions:
-[a cap accepted for one dispatch is read by every counter of that dispatch](evidence/WO-276/decisions.md#wo-276-d016--a-cap-accepted-for-one-dispatch-is-read-by-every-counter-of-that-dispatch-step-a11).
+[a cap accepted for one dispatch is read by every counter of that dispatch](evidence/WO-276/decisions.md#wo-276-d016--a-cap-accepted-for-one-dispatch-is-read-by-every-counter-of-that-dispatch-step-a11);
+[the phrase continues each phase through its own command](evidence/WO-345/decisions.md#wo-345-d004--each-phases-own-command-continues-it-and-status-offers-that-command-while-the-stop-waits).
 
 ### A planning pass that needs more workers
 

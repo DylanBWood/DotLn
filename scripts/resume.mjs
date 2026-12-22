@@ -8,13 +8,16 @@ import {
   effectiveDispatchLimits,
   dispatchEvents,
   dispatchStanding,
+  dispatchStopOpen,
   requireRedispatchBound,
 } from "./lib/dispatch-bound.mjs";
 import { closeLeftoverCodexServers } from "./lib/codex-background.mjs";
 import { isMainModule } from "./lib/paths.mjs";
 import {
   LEGAL_ACTIONS,
+  LIFECYCLE_ROUTES,
   PHASE_LEGAL_ACTIONS,
+  RECORDED_DISPATCHES,
 } from "./lib/lifecycle-actions.mjs";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -213,6 +216,7 @@ import {
   executorOf,
   recordingSession,
   requireOperatorCapture,
+  sessionHarness,
   sha256Bytes,
 } from "./lib/off-ramps.mjs";
 import {
@@ -383,6 +387,19 @@ const legalActions = (state, plan = planFirstView(repoRoot, state)) => {
     : actions;
 };
 
+/** The command of a phase under way that stopped at its dispatch bound and
+ * waits for the operator, or undefined. The phase's phrase, sent again, asks
+ * for that command. */
+const stoppedDispatch = (state) => {
+  const action = RECORDED_DISPATCHES[state.phase];
+  return action &&
+    dispatchStopOpen(repoRoot, {
+      workOrder: state.workOrderId,
+      intent: LIFECYCLE_ROUTES[action].phrase,
+    })
+    ? action
+    : undefined;
+};
 // Local recovery state the fold cannot hold: once its event folds, a records
 // removal that was interrupted still needs the rerun that finishes it. Only
 // the live views show it (status --json, refusal hints and one status line
@@ -394,10 +411,14 @@ const recoveryActions = (state, events) =>
   targetRecordsUnfinished(repoRoot, state, events)
     ? ["target-records"]
     : [];
-const liveActions = (state, events) => [
-  ...recoveryActions(state, events),
-  ...legalActions(state),
-];
+const liveActions = (state, events) => {
+  const stopped = stoppedDispatch(state);
+  return [
+    ...recoveryActions(state, events),
+    ...(stopped ? [stopped] : []),
+    ...legalActions(state),
+  ];
+};
 
 // Off-ramps sit beside the lifecycle's next actions: each records a typed
 // event in the phases listed and changes no phase except `withdraw` (WO-158),
@@ -592,6 +613,38 @@ const appendTransition = (action, event) => {
     );
   }
   return { record: recorded, ordinal };
+};
+
+/** Records the operator's lifecycle phrase as the acceptance of what the
+ * stop named, one event a metric, and returns the line that says so. The
+ * command runs with no actor flags, so it attests only what it observes. */
+const recordContinuation = (action, state, phrase, continuation) => {
+  const effort = CLAUDE_SELECTED_EFFORTS.includes(process.env.CLAUDE_EFFORT)
+    ? process.env.CLAUDE_EFFORT
+    : undefined;
+  const actor = {
+    harness: sessionHarness(),
+    harnessVersion: observedClaudeVersion(repoRoot) ?? "unknown",
+    model: "unknown",
+    effort: effort ?? "unknown",
+    source: effort ? "claude-session-readback" : "unobserved",
+  };
+  const { role } = recordingSession(repoRoot);
+  const recorded = continuation.ceilings.map(({ metric, ceiling }) => {
+    const { ordinal } = appendTransition(action, {
+      type: "DispatchBoundAccepted",
+      workOrderId: state.workOrderId,
+      phase: state.phase,
+      metric,
+      ceiling,
+      reason: `the operator sent ${phrase} again after the stop at the dispatch bound`,
+      phrase: continuation.phrase,
+      recordingSession: { role },
+      actor,
+    });
+    return `${metric}=${metric === "wallClockMs" ? formatDuration(ceiling) : ceiling} at ordinal ${ordinal}`;
+  });
+  return `The operator's ${phrase} answers the stop at the dispatch bound and is recorded as the acceptance: ${recorded.join("; ")}. The dispatch goes on from here; there is nothing to diagnose or accept first.\n`;
 };
 
 // The labels of the examples a document's code blocks hold, an example's
@@ -2280,7 +2333,37 @@ const run = async (argv) => {
       closeoutStanding = await closeoutStandingFor(repoRoot);
   }
 
-  switch (action) {
+  // A dispatch run again is admitted under its bound, or on the operator's
+  // phrase after a stop there, which is then on record before the dispatch
+  // goes on. `serialize` takes the lock for a command that runs without it,
+  // and the phrase is judged again inside, where no other run can answer it.
+  const admitRedispatch = async (serialize = (operation) => operation()) => {
+    const { phrase } = LIFECYCLE_ROUTES[action];
+    const judge = () =>
+      requireRedispatchBound(repoRoot, {
+        workOrder: state.workOrderId,
+        intent: phrase,
+      });
+    const standing = judge();
+    await reserveCodexDispatch();
+    if (!standing?.continuation) return "";
+    return serialize(() => {
+      const continuation = judge()?.continuation;
+      return continuation
+        ? recordContinuation(action, state, phrase, continuation)
+        : "";
+    });
+  };
+  // The phase's own dispatch, run again while its stop waits for the
+  // operator, is a dispatch of its own: it delivers the briefing the phase
+  // already holds and records no second request.
+  const stopWaits =
+    RECORDED_DISPATCHES[state.phase] === action &&
+    stoppedDispatch(state) === action;
+  switch (stopWaits ? "stopped-dispatch" : action) {
+    case "stopped-dispatch":
+      message = `${await admitRedispatch()}${recordedBriefings[state.phase](state)}`;
+      break;
     case "usage": {
       if (
         workOrder ||
@@ -2761,17 +2844,13 @@ const run = async (argv) => {
         )
       )
         requirePhase(state, orderEvents, "needs-fix");
-      requireRedispatchBound(repoRoot, {
-        workOrder: state.workOrderId,
-        intent: "resume: fix",
-      });
-      await reserveCodexDispatch();
+      const continued = await admitRedispatch();
       // The repair's record takes its number from the log with this
       // dispatch in it.
-      message = repairBriefing(state, [
+      message = `${continued}${repairBriefing(state, [
         ...orderEvents,
         { type: "RepairRequested" },
-      ]);
+      ])}`;
       appendTransition(action, {
         type: "RepairRequested",
         workOrderId: state.workOrderId,
@@ -3887,16 +3966,11 @@ const run = async (argv) => {
           );
         restricted = `\n${restrictedBeaconBriefing(repoRoot, state.workOrderId, args[1])}`;
       }
-      if (state.phase === "active") {
-        requireRedispatchBound(repoRoot, {
-          workOrder: state.workOrderId,
-          intent: "resume: next",
-        });
-        await reserveCodexDispatch();
-      }
+      const continued =
+        state.phase === "active" ? await admitRedispatch(underResumeLock) : "";
       message =
         state.phase === "active"
-          ? `${executionBriefing(state)}${restricted}`
+          ? `${continued}${executionBriefing(state)}${restricted}`
           : `Current work order ${state.workOrderId} is closed. ${openOrders(control).length ? `Other in-flight orders: ${openOrders(control).join(", ")}; inspect one with npm run resume -- status --work-order WO-NNN.` : "The repository is between work orders; start a valid next work order with npm run worktree -- start WO-NNN docs/work-orders/WO-NNN-name.md."}`;
       break;
     }
@@ -4081,6 +4155,15 @@ const run = async (argv) => {
   );
 };
 
+/** Serializes the selection and append with every lifecycle writer in this
+ * checkout. The kernel releases the lock if the writer exits. */
+async function underResumeLock(operation) {
+  const { withHostLock, hostStateRoot } =
+    await import("./lib/host-resources.mjs");
+  const key = createHash("sha256").update(realpathSync(repoRoot)).digest("hex");
+  return withHostLock(hostStateRoot(), `resume-${key}`, operation);
+}
+
 export const main = async (argv = process.argv.slice(2)) => {
   releaseRefusedDispatch = undefined;
   try {
@@ -4089,16 +4172,10 @@ export const main = async (argv = process.argv.slice(2)) => {
       (LEGAL_ACTIONS.includes(action) &&
         !["next", "release-close"].includes(action)) ||
       Object.hasOwn(OFF_RAMP_PHASES, action)
-    ) {
-      // Serialize the selection and append with every lifecycle writer in
-      // this checkout. The kernel releases the lock if the writer exits.
-      const { withHostLock, hostStateRoot } =
-        await import("./lib/host-resources.mjs");
-      const key = createHash("sha256")
-        .update(realpathSync(repoRoot))
-        .digest("hex");
-      await withHostLock(hostStateRoot(), `resume-${key}`, () => run(argv));
-    } else await run(argv);
+    )
+      await underResumeLock(() => run(argv));
+    // `next` takes the lock itself where it has an event to append.
+    else await run(argv);
   } catch (error) {
     releaseRefusedDispatch?.();
     throw error;

@@ -3302,7 +3302,7 @@ process.stdout.write("off-ramp fixtures passed\n");
       startedAt: new Date().toISOString(),
     }),
   );
-  refuseOn(id, /DOTLN_DISPATCH_BOUND.*analysis:.*accept-overrun/, ["next"]);
+  refuseOn(id, /DOTLN_DISPATCH_BOUND.*accept-overrun.*analysis:/, ["next"]);
   on(id)(
     [
       "accept-overrun",

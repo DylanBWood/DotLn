@@ -371,7 +371,11 @@ recorded passes without a transition and receives the same briefing and
 terminal receipt, projected read-only by `npm run resume -- briefing` from the
 current phase, so a session that resumes a recorded repair, verification or
 final review starts with the support list and intent instruction the recording
-session received. A lifecycle that cannot project that briefing accepts the
+session received. While such a phase waits at a stop of its dispatch bound,
+canonical status lists its own action again, and the phrase runs that command
+to continue it (§Operator recovery controls). The hook journals the phrase
+before it runs any command, so the command finds it. A lifecycle that cannot
+project that briefing accepts the
 prompt and supplies advisory context about the missing setup
 ([WO-130-D015](../evidence/WO-130/decisions.md#wo-130-d015)). A phrase that is
 not legal in the current phase is accepted with the lifecycle's legal actions
@@ -1417,6 +1421,12 @@ session hook a session's start. A message typed during the turn therefore
 reaches the session at its next call, joined to the control's own answer. A
 runtime that cannot load or fails its pins leaves that answer as it is
 ([decision](../evidence/WO-344/decisions.md#wo-344-d044--a-call-under-a-recovery-control-journals-and-hands-over "Core evidence")).
+The prompt hooks of Claude and Codex also journal a lifecycle phrase typed
+under a control, so it still continues a dispatch stopped at its bound once
+the session runs its command. In a session started inside a target's worktree
+the prompt hook records the controls alone, and the session records the
+operator's words with `accept-overrun`
+([decision](../evidence/WO-345/decisions.md#wo-345-d015--codexs-hook-journals-a-prompt-typed-under-a-recovery-control "Core evidence")).
 
 The override is the operator's last resort for pushing something through
 whatever state the repository is in, and no refusal names it as its route.
@@ -1511,6 +1521,36 @@ fold validates each event's shape; the route judges its legality.
   a stopped drive resume. A held order also offers `waive`, `withdraw`,
   `correct` and `override-record`. [WO-293-D004](../evidence/WO-293/decisions.md#wo-293-d004--one-completion-owns-the-count-the-returned-items-and-any-hold "Core evidence")
 
+  After a recorded stop, the phase's lifecycle phrase sent again is an
+  acceptance too. `next`, `fix`, `verify` and `final-review` then go on
+  instead of refusing when three things are on record:
+
+  - a stop at the bound for this attempt, in a journal of the phase's
+    sessions;
+  - the dispatch's own phrase, sent after that stop, in the journal of the
+    session that runs the command, alone or with the worker names and
+    direction that a dispatch line may carry;
+  - no acceptance since that stop of a metric it names.
+
+  The command appends one `DispatchBoundAccepted` for each metric the stop
+  names. Its ceiling is the metric's value plus the phase's base bound. In
+  place of a capture the event names the phrase's journal row by session
+  key, time and digest. A repair, a verification or a review under way
+  records no second request, and `status --json` lists its command among the
+  legal next actions only while the stop waits.
+
+  Nothing else continues a stopped dispatch. One reader,
+  `harnessPromptIntent`, says for the dispatch and for the journal where the
+  phrase ends, so a journal names every phrase a dispatch takes and no other
+  line ([WO-345-D014](../evidence/WO-345/decisions.md#wo-345-d014--one-reader-names-the-phrase-for-the-dispatch-and-for-every-journal "Core evidence")).
+  The prompt hook journals the phrase ahead of its command, so a phrase that
+  met the refusal precedes the stop it caused, and a session that runs the
+  command again is refused. A session with a driven context holds the
+  driver's phrase. A Codex thread with no order yet journals the phrase on
+  its prompt marker; where the project's prompt hook does not run, the
+  session records the operator's words with this route
+  ([WO-345-D003](../evidence/WO-345/decisions.md#wo-345-d003--the-hook-journals-the-phrase-before-the-command-it-asks-for "Core evidence")).
+
   Authorization comes from the operator's meaning in the conversation, with
   no required wording, command or prefix. "Continue", "go", "whatever" and
   "please proceed" can each authorize the pending continuation when context
@@ -1547,13 +1587,26 @@ fold validates each event's shape; the route judges its legality.
   phase median and 8 h 0 min. No local history uses 8 h 0 min. The original
   dispatch start is the history cutoff, so a running bound does not drift.
   The wall-clock ceiling bounds worked time: the time since the dispatch
-  began less every idle gap in the journals of the phase's sessions. A gap is
-  idle only when it begins at a turn's end row, is longer than the idle
-  interval (ten minutes, `IDLE_INTERVAL_MS`) and no tool call's start row and
-  end row lie on either side of it; a tool row names its call, so the two pair
-  exactly, and rows written before that pair by tool. Every other span is
-  worked, a phase whose host journals no tool call reads elapsed time, and
-  the standing reports the elapsed time since the dispatch beside the worked
+  began less every idle gap in the journals of the phase's sessions, read
+  together. A gap is idle, whatever row begins it, when it is longer than the
+  idle interval (ten minutes, `IDLE_INTERVAL_MS`) and no tool call's start row
+  and end row lie on either side of it. So the operator's wait is idle where a
+  helper's end follows the turn's, and so is a pause the host makes inside a
+  turn ([WO-345-D002](../evidence/WO-345/decisions.md#wo-345-d002--a-gap-is-idle-whatever-row-begins-it "Core evidence")).
+  A tool row names its call, so the two pair exactly, and rows written before
+  that pair by tool. A worker's rows name the worker, by a digest
+  ([WO-345-D011](../evidence/WO-345/decisions.md#wo-345-d011--a-workers-rows-name-the-worker-so-its-call-ends-by-its-own-next-step-or-end "Core evidence")). A call with
+  no end row counts from its start until a later row of its session shows that
+  it is over: the session starting anew, its thread's next step or its
+  thread's end, which is the turn's end or, for a worker's call, that
+  worker's. A refused call counts for nothing, and in a gap that begins at a
+  turn's end a start row alone proves nothing, so a call still running there
+  counts once its end row is written. The host writes no row when a call is
+  cancelled, interrupted or dies with its session, so a wait directly after
+  one reads as worked ([WO-345-D010](../evidence/WO-345/decisions.md#wo-345-d010--round-3-judged-a-call-with-no-end-row-counts-until-a-row-shows-that-it-is-over "Core evidence")).
+  A gap that begins at a row of a session whose journal shows no tool call is
+  worked too, so a phase whose host journals none reads elapsed time.
+  The standing reports the elapsed time since the dispatch beside the worked
   time. A dispatch whose line names no work order, such as a planning pass,
   starts at its own session: it takes neither a start nor a complete run from
   an earlier session on the same line, while an order's phase dispatched
@@ -1564,8 +1617,9 @@ fold validates each event's shape; the route judges its legality.
   The executor's `repair` object selects repair ceilings for `resume: fix`.
   `node scripts/harness.mjs usage <session>` prints the standing; Claude's Stop
   hook adds it at each turn end. Complete gates, bounded probes and same-phase
-  lifecycle redispatch refuse at an exhausted ceiling, naming `analysis:` and
-  this acceptance route. Claude also refuses the corresponding tool starts
+  lifecycle redispatch refuse at an exhausted ceiling, naming the operator's
+  two ways to continue and `analysis:` after them. Claude also refuses the
+  corresponding tool starts
   and worker launches; Codex and Copilot share the in-process checks. Lifecycle
   reads, listing and focused `--only` reproductions remain available. No watcher
   process judges progress or changes lifecycle state. A missing journal leaves
@@ -6603,8 +6657,9 @@ run. A recorded host refusal or an unrun host consumes none, including memory
 pressure and unavailable standing; older rows without admission evidence keep
 their historical interpretation. A focused `--only` selection does not. The bounded wrapper refuses a new
 probe at the same standing, preserving focused reproductions and listings for
-diagnosis. Every refusal names `analysis:` and the operator's `accept-overrun`
-route; an operator override suspends Claude's hook refusal.
+diagnosis. Every refusal names how the operator continues the dispatch, by
+saying so or, in a phase of an order, by its lifecycle phrase sent again, and
+`analysis:` after that; an operator override suspends Claude's hook refusal.
 
 Each order's **Preflight:** field names the suites its change touches, each
 as `npm test -- --only <suite>`, the spelling the handoff reads. The
@@ -6898,14 +6953,15 @@ uses `default` where they name none and asks where they fit no entry or
 several; `npm run worker -- show <name> [--provider <provider>] [--effort
 <level>]` prints this session's launch of it and the `--worker-type` a direct
 refutation receipt takes. No code matches a word loosely, and no dispatch
-line selects a worker: the session hook is given the table's names only so
-that a line which closes with them (`resume: next astra; keep it short`,
-`resume: verify fable 5.2`) still dispatches its phrase, while a line that
-closes with any other word stays prose. A kit launch names a worker or a
-model with `--model <name>` on `npm run worker -- review` and `npm run plan
--- refute`, with `--effort <level>` for that launch; without the flag it
-runs `default`, another provider's model is refused naming the host's own,
-and an unknown name is answered with every name the instance has.
+line selects a worker: each host's prompt hook is given the table's names
+only so that a line which closes with them (`resume: next astra; keep it
+short`, `resume: verify fable 5.2`) still dispatches its phrase and is
+journaled as that phrase, while a line that closes with any other word stays
+prose. A kit launch names a worker or a model with `--model <name>` on
+`npm run worker -- review` and `npm run plan -- refute`, with
+`--effort <level>` for that launch; without the flag it runs `default`,
+another provider's model is refused naming the host's own, and an unknown
+name is answered with every name the instance has.
 
 How a launch reaches its model is the provider's adapter's to say. The kit's
 command-line transports pass the exact id and effort. A Claude session
@@ -6978,9 +7034,10 @@ After a compaction a Codex session can answer an old message, drop a request
 the operator made mid-dispatch, such as to pause before the final gate, or
 reply and go idle. The generated prompt hook therefore journals each operator
 message of a dispatched session as `OperatorMessageObserved` (source
-`codex-prompt-hook`) with its form class, digest and byte count, and keeps the
-text, cut at 64 KiB, in the session's ignored `<key>.codex-messages.jsonl`
-beside the journal rather than in it, so the journal's rows stay metadata.
+`codex-prompt-hook`) with its form class, digest and byte count and, for a
+lifecycle phrase, the phrase, and keeps the text, cut at 64 KiB, in the
+session's ignored `<key>.codex-messages.jsonl` beside the journal rather than
+in it, so the journal's rows stay metadata.
 The compact `SessionStart` context restores, after the task sentence, every
 operator message since the dispatch began, verbatim and oldest first: each is
 bounded once, cut before a character that would not fit at 64 KiB when it is
@@ -6988,6 +7045,10 @@ captured, and nothing cuts it again, so no instruction is lost to the others'
 number or length; the context grows with what the operator said in the
 dispatch
 ([round 2](../evidence/WO-254/decisions.md#wo-254-d041--every-captured-message-is-restored-verbatim-with-no-cut-across-messages-round-2-c-f3)).
+A message typed while a recovery control is open is journaled and its text is
+not kept, so a compaction restores no instruction of a pause or an override
+that has ended
+([decision](../evidence/WO-345/decisions.md#wo-345-d015--codexs-hook-journals-a-prompt-typed-under-a-recovery-control "Core evidence")).
 The context says that a request among them still stands, that a question is
 answered and changes nothing by itself and that none is a new dispatch; the
 adapter interprets none of them. The first `Stop` after a compaction journals
