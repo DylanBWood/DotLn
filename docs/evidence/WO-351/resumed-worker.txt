@@ -1,0 +1,28 @@
+A worker resumed by message counted as no running task (WO-351-D008, WO-351-D009).
+
+What this session's journal held, with four resumed reviewers running:
+2026-12-21T23:23:48Z Stop tasksRunning 4 (the four launched)
+2026-12-21T23:52:56Z to 23:52:57Z PostToolUse SendMessage, four times, each with no task row
+2026-12-21T23:53:24Z Stop tasksRunning 0
+2026-12-21T23:53:29Z sessionPrune removed 8, retained 1
+
+The cases, before the fix:
+scripts/test-harness.mjs, a resumed worker counts as running until its resumed turn ends: FAIL
+  FAIL a turn that ends meanwhile keeps its input
+  FAIL the launch's notice delivered again ends nothing
+  FAIL its own notice opens a turn as the host's
+  pass its own notice ends it, and the input goes
+scripts/test-review-worker.mjs, a prepared review belongs to the session, not to its command: FAIL (the owner was the command's own process)
+
+Live, on Claude Code 2.1.354 with the hooks emitted from the fix, one worker launched and one resumed:
+2026-12-22T00:12:25Z SendMessage, a task row, dispatched
+2026-12-22T00:12:32Z Stop tasksRunning 2, no sessionPrune; the prepared input was still there
+2026-12-22T00:13:32Z the resumed worker's ending
+2026-12-22T00:13:45Z Stop tasksRunning 1 (the launched worker alone)
+The prepared review's owner was the session's host, pid for pid.
+
+Round 3's break, on the first version of the fix, scripts/test-observed-facts.mjs:
+  FAIL a resumed worker that ended stays ended through later reads (unknown where completed was expected)
+  FAIL a resumed turn that ends before its message is journaled still ends (dispatched where completed was expected)
+
+After it: every result above passes, with the 46 cases of scripts/test-observed-facts.mjs, the turn notices of WO-290 and WO-178's Stop case.

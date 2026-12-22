@@ -1,0 +1,81 @@
+FINAL-001's own readings on 2026-12-22 (UTC), at code identity cdc90c284e79, on Claude Code 2.1.354.
+Each probe ran alone. The scripts stayed in session scratch; nothing below was written into the candidate.
+
+1. Integration
+npm run worktree -- integrate WO-351
+  Integration took in nothing: the worktree is not behind main.
+git rev-parse HEAD origin/main main
+  68bba9d7f7f27d3803320b9978daea21d26d23fb, three times
+git ls-remote --tags origin 'v1.18*'
+  refs/tags/v1.18.0 alone, peeled to ba2a2e7aff2abfe34cb7d3258f44f40b5e1f0de9; no v1.18.1
+
+2. What the live forge keeps of a Release body (VER-001's first unread item)
+gh release view v1.18.0 --json body,name,isDraft,isPrerelease,tagName, once for core and once for the published starter.
+A scratch script compared each body with the text the kit expects on a retry.
+  core: 6,575 characters in 108 lines, 12 of them headings, 1 character outside ASCII, no carriage return
+  core: equal to the notes of the local v1.18.0 tag plus the closing line release close adds: true
+  starter: equal to the base's one sentence with its closing newline: true
+  starter: equal to that sentence without the newline: false
+The starter's new body is the same kind of text as core's (headings, list items, blank lines, one closing newline)
+and is created by the same gh release create --notes-file call.
+
+3. The guide's two lines on the published starter
+git clone --no-tags --filter=blob:none --no-checkout of the starter, its remote renamed upstream, then the two lines of
+docs/KIT.md, Take a starter update:
+  tags before the first line: 0
+  refs under refs/upstream-releases/ after it: 71; tags after it: 0
+  the second line printed:
+    Starter v1.18.0
+
+    Core commit: ba2a2e7aff2abfe34cb7d3258f44f40b5e1f0de9
+  the newest three names by --sort=-version:refname: v1.18.0, v1.17.0, v1.16.0
+v1.18.0 was published before the note, so its tag prints its name and core's commit alone, as the guide's third item says.
+
+4. Recorded journals through main's build and the candidate's
+observedFacts and taskOpenBefore of the harness snapshot the base's hooks name (19822490587525c6) and of the
+candidate's (8d49956194744395), over the session journals this worktree held before the live resume below:
+  journals 3, scopes with a background task 2, tasks 20, rows marked resumed 0
+  scopes whose tasks differ between the two builds: 0
+  taskOpenBefore over every task and every observation time, and one millisecond after each: 1,524 checks, 0 differ
+No recorded session held a resume journaled by the final version of the fix, so the next reading made one.
+
+5. A live resume, with the hooks emitted from the candidate (VER-001's second unread item, for Claude Code)
+One default worker (Agent, subagent_type dotln-worker) was launched for a read of two lines of docs/KIT.md, ended,
+and was resumed once with SendMessage. Rows of this session's journal, keys cut to eight characters:
+  03:35:21.413Z PostToolUse Agent        key 2957b982 invocation bd3bdc55 state dispatched
+  03:35:30.017Z task-notice              key 2957b982 turn bd3bdc55 state completed
+  03:35:42.349Z PostToolUse SendMessage  key 2957b982 invocation 9e8bcfaf resumed true state dispatched
+  03:35:48.603Z task-notice              key 2957b982 turn 9e8bcfaf state completed
+The host answered the message with resumedAgentId, and its notice for the resumed turn named the message's own call.
+observedFacts at 03:35:47Z, while the resumed turn ran:
+  candidate: state dispatched, dispatched 03:35:42.348Z
+  main's build, same rows: state completed, dispatched 03:35:21.413Z, observed 03:35:30.017Z
+observedFacts after the resumed turn's notice:
+  candidate: state completed, dispatched 03:35:42.348Z, observed 03:35:48.603Z, elapsed 6,255 ms
+The two notices were journaled under two event ids. node scripts/harness.mjs usage counted launched 1, re-tasked 1.
+sessionHostIdentity of the candidate's build, called from a command of this session:
+  its process id equals the CLAUDE_PID the host exports: true; it carries a birth time: true
+  it is the command's own process: false; it is the command's parent shell: false
+Not run here: npm run worker -- review --prepare in a live session, and any resume on Copilot.
+
+6. The cases, each alone under node scripts/harness.mjs bounded
+node --test --test-name-pattern 'WO-351 criterion 1' scripts/test-launchpad-update.mjs
+  tests 8, pass 8, fail 0, in 31 s: the case and its 7 subtests
+node --test --test-name-pattern 'WO-351 criterion 2' scripts/test-docs-check.mjs
+  tests 1, pass 1, fail 0
+bash scripts/test-release.sh --case starter_refresh
+  release case starter_refresh passed, in 37 s
+bash scripts/test-release.sh --case stale_compiler
+  release case stale_compiler passed, in 17 s; the starter's outcome was refreshed
+node --test --test-name-pattern '^a resumed' scripts/test-observed-facts.mjs
+  tests 2, pass 2, fail 0: the two cases WO-351-D009 added for round 3's blocking finding
+git diff --check
+  no output, exit 0
+The generated harness files against main, with hashes and snapshot names masked:
+  13 hook files: the lines that differ hold the snapshot's path or the hash of harness-host.js or observed-facts.js
+  .claude/harness-manifest.json: 42 hash lines and 3 snapshot lines differ, and no other line
+
+7. The host scratchpad
+This review's first redirect into the scratchpad Claude Code printed for the session was refused:
+  DOTLN_HARNESS_REFUSED: outside-project write ... lacks an equipped outside-write grant for role reviewer (WO-144)
+The same write into DotLn session scratch was admitted. WO-342-D029 holds the defect, and WO-348 is to repair it.

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "phase-result-v2",
+  "kind": "final-review",
+  "workOrderId": "WO-351",
+  "id": "FINAL-001",
+  "verdict": "pass",
+  "subject": {
+    "tree": "776364daf8bb93a4027d317ea2c4abe7fc47cee3",
+    "codeIdentity": "cdc90c284e794b382b0d22f954fd5f5aa5b6d237086966952dc087a9c25d3efe"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.354",
+    "model": "claude-fable-5-2",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 245754,
+    "handoff": 43661956,
+    "source": "claude-transcript-message-usage"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "Ran the criterion 1 case alone under the bounded wrapper: 8 of 8 tests pass at this tree, the case and its 7 subtests.",
+        "Read each of the 11 rows against its assertion in scripts/test-launchpad-update.mjs. The guide's lines are read from the clone's own docs/KIT.md.",
+        "Ran starter_refresh and stale_compiler of scripts/test-release.sh alone: both pass, so both routes of a close hand the note over.",
+        "The live forge returned core's 108-line v1.18.0 body and the starter's one-sentence body byte for byte as the kit expects (final-review-probes.txt)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "Ran the criterion 2 case of scripts/test-docs-check.mjs alone: 1 of 1 passes.",
+        "Read docs/KIT.md: the fragments stand at lines 4258 and 4259 after the paragraph, and at line 4587 in the named preview's block."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Read the guide's 4 changed passages, the operator page's step 5 and product 07's 2 passages as their readers. Each replaces text and links its decision.",
+        "docs/evidence/WO-351/decisions.md holds D001 to D014, and npm run meta lists the 14 in docs/lineage/decisions-index.md.",
+        "The release's Read before upgrading says a starter's tags carry the section from this release on (publication.upgrade)."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The passing npm test -- --review row of 2026-12-22T01:52:31Z stands at code identity cdc90c284e79, which the review left unchanged.",
+        "npm run test:docs passed for the verified tree at 2026-12-22T02:59:05Z. The row for this tree is run after this record, and completion consumes it.",
+        "git diff --check printed nothing and exited 0."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "new-scope",
+      "summary": "The outside-write hook refuses the scratchpad Claude Code 2.1.354 prints for the session, the defect WO-342-D029 holds (WO-351-D014).",
+      "reproduction": "docs/evidence/WO-351/final-review-probes.txt"
+    }
+  ],
+  "unread": [
+    {
+      "what": "A release close with a note against the live starter; v1.18.1's own close is the first.",
+      "risk": "A fault there leaves a wrong or missing note on a starter tag that is never rewritten."
+    },
+    {
+      "what": "A resumed worker on Copilot, or on any host that exports no process id.",
+      "risk": "There a turn's end can still remove a prepared review's input, as on main (WO-351-D009)."
+    },
+    {
+      "what": "An update's publish with every starter tag under refs/upstream-releases/ was read in code and not run.",
+      "risk": "Its verdict and its 2.5 s of added time rest on WO-351-D004's one measurement with 71 tags."
+    },
+    {
+      "what": "npm run worker -- review --prepare in a live session; only the owner function was called live.",
+      "risk": "A prepared input could get another owner than the suite's case shows and go at a turn's end."
+    },
+    {
+      "what": "The ladder's 9 review reports, which VER-001 read against WO-351-D006 to D009.",
+      "risk": "A finding the executor judged wrongly would pass unseen by this review."
+    }
+  ],
+  "report": "docs/final-reviews/WO-351/FINAL-001.md",
+  "publication": {
+    "title": ":sparkles: Carry a release's Read before upgrading on the starter's tag and Release",
+    "before": "The kit guide told an instance's owner to read a release's Read before upgrading, and only core's own GitHub Release held it; the starter's tag gave the release's name and core's commit alone.",
+    "now": "The starter's tag and Release for a release carry its Read before upgrading, and two lines in the kit guide print the newest release's note in an instance that holds no starter tag.",
+    "example": "In the release suite's starter, git for-each-ref --format='%(contents)' refs/tags/v0.2.1 prints Starter v0.2.1, the Core commit line and, under Read before upgrading, - Rename the widget folder.",
+    "maintainer": "Release close hands the starter refresh the note that core's notes print, where 6 of 11 rows failed at the base, and a resumed worker counts as running, where 4 of 5 cases failed before the fix.",
+    "upgrade": [
+      {
+        "what": "The starter's tags and Releases carry a release's Read before upgrading from this release on.",
+        "action": "Print it with the two lines under Take a starter update in the kit guide; for an earlier release, read core's Release."
+      }
+    ],
+    "check": [
+      {
+        "what": "The harness fix for resumed workers rides in this patch on a reading of the operator's message.",
+        "how": "Read WO-351-D012 and WO-351-D008 in docs/evidence/WO-351/decisions.md, and say at the pull request if the message asked for no fix here."
+      },
+      {
+        "what": "Release close writes the upgrade item into the starter's v1.18.1 tag, and a published tag is never rewritten.",
+        "how": "Read the Read before upgrading section of docs/final-reviews/WO-351/RELEASE-NOTES.md as an owner who holds the starter alone."
+      },
+      {
+        "what": "The kit guide's example of a named release names v1.18.1.",
+        "how": "Before the merge, git ls-remote --tags origin v1.18.1 prints nothing; a retime to another version changes the example by hand."
+      }
+    ],
+    "changed": [
+      {
+        "what": "Three pending follow-up rows are deferred again in docs/planning/followups.json.",
+        "why": "Each reopens when an order edits a file this order edits, and the edits change nothing the rows ask for (WO-351-D013)."
+      },
+      {
+        "what": "Decisions WO-351-D011 to D014 and final-review-probes.txt join the order's evidence.",
+        "why": "They hold the review's judgment, its live readings and a scratchpad refusal the review met."
+      }
+    ],
+    "open": [
+      {
+        "id": "WO-351-D010",
+        "what": "A worker whose end is journaled before its resume shows a negative elapsed time.",
+        "reopen": "A host recording shows an end before the recorded resume, or the task timing calculation changes."
+      }
+    ],
+    "substantive": [
+      {
+        "area": "Starter refresh",
+        "change": "The starter's tag message and Release body end with the release's Read before upgrading, each order's items and then the derived notices, and a live refresh handed no note is refused."
+      },
+      {
+        "area": "Retried refresh",
+        "change": "A retry rewrites neither the tag nor the Release, and it reports current a Release that was published with the earlier one-sentence body."
+      },
+      {
+        "area": "Kit guide",
+        "change": "Take a starter update gives two lines that fetch every starter tag under refs/upstream-releases/ and print the newest release's note, and the named preview prints its own release's note."
+      },
+      {
+        "area": "Operator page",
+        "change": "Step 5, Taking a release, opens with the block that prints the newest release's note."
+      },
+      {
+        "area": "Resumed workers",
+        "change": "A worker resumed by message counts as running until the notice that answers that message, so a turn's end no longer removes the input prepared for it."
+      },
+      {
+        "area": "Prepared reviews",
+        "change": "A review prepared for a session's workers belongs to the session's host process and stays until the dispatch ends."
+      }
+    ],
+    "polish": [
+      "The launchpad suite's starter refresh setup is one function, which the earlier case and the new case call.",
+      "The v0.81.0 update case reads the block after Preview the revision, since the section's first block now prints the note."
+    ]
+  }
+}

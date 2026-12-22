@@ -60889,6 +60889,14 @@
           "reopenWhen": "The order that next changes the commands page or the front page's first paragraph, or a complete run that fails on a case whose only changed input is a document.",
           "targets": [],
           "at": "2026-11-30T14:24:04.190Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Condition occurred: WO-351 changed the commands page's step 5, which gains the block that prints a release's Read before upgrading and a sentence that numbers its four blocks, through the kit guide's take-release marker. It changed none of the three facts the withdrawn case read: the front page's first paragraph, the guide's first paragraph and the terms block of step 1. [WO-351's final review (docs/final-reviews/WO-351/FINAL-001.md)]",
+          "reopenWhen": "The order that next changes the commands page or the front page's first paragraph, or a complete run that fails on a case whose only changed input is a document.",
+          "targets": [],
+          "at": "2026-12-22T03:48:31.465Z"
         }
       ]
     },
@@ -65507,6 +65515,20 @@
           "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
           "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
           "missing": false
+        },
+        {
+          "hash": "c5176800dbba8dee079c28c6a0fe2143b779c0bb491dd8e0bdf95787b929d7f6",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
+        },
+        {
+          "hash": "b9cef79ef2fa569fee4e74961e94210b18c728f231a27d50dde2cdb11ecaa62f",
+          "ref": "docs/evidence/WO-342/decisions.md#wo-342-d029",
+          "title": "WO-342-D029: Derive the host-scratchpad grant from the scratchpad Claude Code prints or exposes for the session, or say in the role text which host layouts it admits. On Claude Code 2.1.337 a…",
+          "summary": "{ \"id\": \"WO-342-D029\", \"date\": \"2026-12-04\", \"dispatch\": \"resume: verify\", \"decision\": \"Board a defect of the outside-write grant that this order neither made nor repairs: on Claude Code 2.1.337 the host-scratchpad grant names a path the host does not use for the session, so a write into the scratchpad the host prints is refused.\", \"evidence\": [ \"This verification's first write, a shell redirect into the scratchpad the host printed for the session, was refused with DOTLN_HARNESS_REFUSED as an outside-project write lacking an equipped outside-write grant for role verifier (WO-144).\", \"packages/skeleton/src/harness-host.ts, claudeHostScratchpad, identical on main: the grant's root is <tmp>/cla",
+          "missing": false
         }
       ],
       "dispositions": [
@@ -65965,6 +65987,14 @@
           "reopenWhen": "A real round loses a refused return's findings that the executor needs, or an order next edits the recorder's refusal path or scripts/test-review-worker.mjs.",
           "targets": [],
           "at": "2026-12-06T23:56:47.280Z"
+        },
+        {
+          "sourceRevision": 1,
+          "status": "deferred",
+          "reason": "Condition occurred: WO-351 added one case to scripts/test-review-worker.mjs, on who owns a prepared review, and left the C1 test's title and the recorder's refusal path as they were. In its second review round a turn's end removed the prepared input of four resumed reviewers, and the recorder refused their four returns for want of it. Each was filed from its worker's own bytes once the request was prepared again, so no finding was lost, and WO-351-D008 fixes the cause. [WO-351's final review (docs/final-reviews/WO-351/FINAL-001.md)]",
+          "reopenWhen": "A real round loses a refused return's findings that the executor needs, or an order next edits the recorder's refusal path or scripts/test-review-worker.mjs.",
+          "targets": [],
+          "at": "2026-12-22T03:48:31.480Z"
         }
       ]
     },
@@ -66051,6 +66081,14 @@
           "reopenWhen": "A first request cannot be replaced, a review worker reports harness drift from inside its pinned input as a finding, or an order next edits the recorder.",
           "targets": [],
           "at": "2026-12-15T00:05:22.331Z"
+        },
+        {
+          "sourceRevision": 3,
+          "status": "deferred",
+          "reason": "Condition occurred: WO-351 edited scripts/lib/review-worker.mjs, where a review prepared for a session's workers now belongs to the session's host and no longer to the command that prepared it (WO-351-D008). It changed none of the four points. The refusal 'this round already has a different prepared request' still names no remedy there or in scripts/lib/review-record.mjs, and scripts/worker.mjs and scripts/lib/review-record.mjs are not in the change. The final review wrote no source byte. [WO-351's final review (docs/final-reviews/WO-351/FINAL-001.md)]",
+          "reopenWhen": "A first request cannot be replaced, a review worker reports harness drift from inside its pinned input as a finding, or an order next edits the recorder.",
+          "targets": [],
+          "at": "2026-12-22T03:48:31.449Z"
         }
       ]
     },
@@ -69940,6 +69978,45 @@
           "at": "2026-12-21T21:40:34.770Z"
         }
       ]
+    },
+    {
+      "id": "FUP-03ebc7ff2d9755a7",
+      "key": "decision:docs/evidence/WO-351/decisions.md#wo-351-d008",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "a2cf5333eb5ade37f6e594b550640d2b831bf8f1e79cce994492db612ffabaae",
+          "ref": "docs/evidence/WO-351/decisions.md#wo-351-d008--a-resumed-reviewers-input-is-removed-at-the-turns-end",
+          "title": "WO-351-D008: Count a worker resumed by SendMessage as running until it ends, and keep a prepared review's directory until its result is recorded.",
+          "summary": "{ \"id\": \"WO-351-D008\", \"date\": \"2026-12-21\", \"dispatch\": \"resume: next\", \"decision\": \"Board a harness fault met in round 2: a worker resumed by message counts as no running task, so the turn's end removed the review inputs prepared for it. No result was lost.\", \"because\": \"The repair belongs to the hook's task count in the skeleton package, outside this order's files, and it needs its own cases and a harness emit.\", \"evidence\": [ \"The session journal shows Stop with tasksRunning 0 at 2026-12-21T23:53:24Z while four resumed reviewers ran, then sessionPrune removed 8 at 23:53:29Z.\", \"In round 1 the same four workers, launched fresh, counted: Stop showed tasksRunning 4 at 23:23:48Z and nothing ",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 1,
+          "status": "settled",
+          "reason": "WO-351-D008 records the fix, made in the same order. A worker resumed by message counts as running until that turn ends, and a prepared review belongs to the session.",
+          "reopenWhen": "A Stop row shows tasksRunning 0 while a resumed worker runs, or a prepared input is gone before its result is recorded.",
+          "targets": [],
+          "at": "2026-12-22T00:10:41.044Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-115f21484f12719b",
+      "key": "decision:docs/evidence/WO-351/decisions.md#wo-351-d010",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "b0c5f8df7016b200c6380dcf1963f2b1bcd53c6f0bfe10aea944c6afbf50ab97",
+          "ref": "docs/evidence/WO-351/decisions.md#wo-351-d010--a-resumed-worker-can-show-a-negative-elapsed-time",
+          "title": "WO-351-D010: Keep the completed state and show elapsed time as unknown when the end predates the recorded resume. Check both the task and its rendered duration in the early completion case.",
+          "summary": "{ \"id\": \"WO-351-D010\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: verify\", \"decision\": \"VER-001 records F1 as a follow-up for the elapsed time shown when a worker finishes before the hook records its resume.\", \"because\": \"The fixture supplies both timestamps by hand, the worker stays completed and no scenario in WO-351 judges that duration.\", \"evidence\": [ \"scripts/test-observed-facts.mjs:854-860 sets the end at 14:06:03Z and records the resume at 14:06:04Z on 2026-09-17.\", \"To reproduce in scratch, read f.task().elapsedMs beside the last state assertion in that case after the second f.run(rows).\", \"The bounded replay returned {\\\"state\\\":\\\"completed\\\",\\\"elapsedMs\\\":-1000} and renderObservedF",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }

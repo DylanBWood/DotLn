@@ -1,0 +1,37 @@
+Criterion 1's cases of scripts/test-launchpad-update.mjs, clean and then against one change at a time.
+Each run used a scratch copy of the tree, so no fault entered the candidate.
+
+Clean, the file run alone with --test-name-pattern 'WO-351 criterion 1': exit 0
+  pass the tag and the Release hold the item and the notice                (rows 1 to 4)
+  pass the guide's two lines print the newest release's note               (row 6)
+  pass a second refresh leaves the tag and the Release                     (rows 8 and 9)
+  pass the guide's named line prints that release's note alone             (row 7)
+  pass a release with nothing to note says None.                           (row 5)
+  pass a tag and a Release without a note stay as they are                 (rows 10 and 11, and a tag with the base's message)
+  pass a refresh handed no note is refused                                 (no row; a published tag is permanent)
+
+The base's starter-refresh.mjs and KIT.md under the final cases: exit 1
+  FAIL rows 1 to 4, row 6, row 7, row 5 and the refusal; pass rows 8 and 9, rows 10 and 11
+
+Row 3, the section replaces the opening: exit 1
+  FAIL rows 1 to 4: the message began "## Read before upgrading"; row 5 failed too, since it reads the same place
+Row 6, the second line reads refs/tags: exit 1
+  FAIL row 6: nothing was printed; row 7 failed too, since its case runs the same two lines first
+Row 7, the named line prints the newest note: exit 1
+  FAIL row 7: v10.10.0's message was printed for v10.9.0; every other case passed
+Row 8, an existing tag is compared with the message of the base: exit 1
+  FAIL rows 8 and 9: the second refresh was refused; every other case passed
+Row 9, an existing Release is compared with the base's body alone: exit 1
+  FAIL rows 8 and 9: the second refresh was refused; every other case passed
+Row 10, it is compared with the new body alone: exit 1
+  FAIL rows 10 and 11: the refresh was refused where "current" was expected; every other case passed
+Row 11, its body is rewritten to the new one: exit 1
+  FAIL rows 10 and 11: the body gained the section; every other case passed
+No guard, a refresh handed no note goes on: exit 1
+  FAIL the refusal; every other case passed
+
+The wiring from release close, scripts/test-release.sh, clean: starter_refresh pass, stale_compiler pass
+The published-release route hands over no note (starter_refresh): exit 1, the refresh was refused
+The note is read under one heading alone (starter_refresh): exit 1, WO-099's entry was missing
+The first-publish route hands over no note (stale_compiler): exit 1, the refresh was refused
+The note is the reviewer's items alone (stale_compiler): exit 1, the derived notice was missing

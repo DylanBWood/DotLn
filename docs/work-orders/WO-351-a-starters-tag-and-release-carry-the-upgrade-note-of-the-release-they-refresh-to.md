@@ -1,4 +1,4 @@
-# WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to (version assigned at activation)
+# WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to (v1.18.1)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

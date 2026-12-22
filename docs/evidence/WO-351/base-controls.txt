@@ -1,0 +1,39 @@
+Activation base 68bba9d7f7f27d3803320b9978daea21d26d23fb, before any source edit.
+A scratch probe drove refreshStarters on the launchpad suite's own fixture (scripts/lib/launchpad-fixture.mjs):
+a first export for v10.9.0 with one reviewer's item and one derived notice, then v10.10.0 with another item,
+then v10.11.0 with None. The base ignores the note it is handed.
+
+Row 1 alone, the order's first step:
+refresh v10.9.0: refreshed; tag published; Release created
+--- message of the starter's tag v10.9.0
+Starter v10.9.0
+
+Core commit: f74885eb8f69ef65ef439696100209810ee2d2dc
+
+--- body of the starter's Release v10.9.0
+Starter refresh to core's Release v10.9.0 (github.com/refresh-fixture/core); core commit f74885eb8f69ef65ef439696100209810ee2d2dc.
+---
+FAIL row 1: the tag's message holds the reviewer's item
+tests 1, pass 0, fail 1
+
+Every row, in a second run:
+refresh v10.9.0: refreshed; tag published; Release created
+refresh v10.9.0: current; tag current; Release current
+refresh v10.9.0: current; tag current; Release current
+refresh v10.10.0: refreshed; tag published; Release created
+refresh v10.11.0: refreshed; tag published; Release created
+FAIL row 1: the tag's message holds the reviewer's item
+FAIL row 2: the tag's message holds the derived notice
+pass row 3: the message opens with Starter and the tag, and has the Core commit line
+FAIL row 4: the Release's body holds the reviewer's item
+FAIL row 6: the guide's two lines print the reviewer's item
+pass rows 8 and 9: a second refresh reports both current and leaves the tag
+pass rows 10 and 11: a Release with the base's body is current and unchanged
+FAIL row 7: the guide's named line prints the older release's item alone
+FAIL row 5: a release whose section is None. writes None.
+tests 9, pass 3, fail 6
+
+Rows 6 and 7 ran the order's own lines, since docs/KIT.md at the base holds neither:
+false '+refs/tags/*:refs/upstream-releases/*'
+false --format='%(contents)' refs/upstream-releases
+false --format='%(contents)' refs/upstream-releases/v

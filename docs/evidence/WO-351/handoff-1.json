@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "implementation",
+  "workOrderId": "WO-351",
+  "id": "handoff-1",
+  "verdict": "ready",
+  "subject": {
+    "tree": "4e20926e14eef52278c5e8bc13c86578781e48bb",
+    "codeIdentity": "cdc90c284e794b382b0d22f954fd5f5aa5b6d237086966952dc087a9c25d3efe"
+  },
+  "actor": {
+    "harness": "claude-code",
+    "harnessVersion": "2.1.354",
+    "model": "claude-opus-5-6",
+    "effort": "max",
+    "source": "claude-session-readback"
+  },
+  "cost": {
+    "entry": 109958,
+    "handoff": 96231771,
+    "source": "claude-transcript-message-usage"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-launchpad-update.mjs, WO-351 criterion 1: 6 of its 7 cases cover the 11 rows on three real refreshes, and all pass in the complete run.",
+        "base-controls.txt: at 68bba9d7f rows 1, 2, 4, 5, 6 and 7 fail and rows 3 and 8 to 11 hold, before the first source edit.",
+        "planted-faults.txt: rows 3, 6, 7, 8, 9, 10 and 11 each fail under the fault the criterion names.",
+        "scripts/test-release.sh, starter_refresh and stale_compiler: the starter's tag and Release hold the note core's Release prints, on both routes of a close."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "scripts/test-docs-check.mjs, WO-351 criterion 2: the 3 rows pass in the document gate.",
+        "base-controls.txt: docs/KIT.md at 68bba9d7f holds none of the 3 fragments.",
+        "On a clone of the published starter the guide's two lines left 71 refs and no tag, and printed v1.18.0's message."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "docs/KIT.md: the paragraph before step 1, the operator's line beside it, the named preview and the decision's link. docs/OPERATOR.md is its rendering.",
+        "docs/product/07-execution-guide.md, Starter refresh: what the tag and the Release carry. docs/evidence/WO-351/decisions.md holds D001 to D009.",
+        "docs/lineage/decisions-index.md lists the nine, and npm run publication:check passes with both edition locks current."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "npm test -- --review --keep-going: exit 0, 44 groups and 121 tasks passed, 0 failed, 1 h 16 min, recorded 2026-12-22T01:52:31.489Z at code identity cdc90c284e79.",
+        "npm run test:docs -- --keep-going: exit 0, 27 groups passed, 0 failed, 3 min, recorded 2026-12-22T02:39:38.314Z at the same code identity. An earlier start stopped at the host check.",
+        "git diff --check printed nothing."
+      ],
+      "receipts": []
+    }
+  ],
+  "selfReview": {
+    "found": 15,
+    "fixed": 9,
+    "recorded": 6,
+    "rounds": 3,
+    "unreviewedLines": 930,
+    "reason": "Three rounds ended the ladder. The lines answer round 3's blocking finding: 158 written by hand, of which 115 are the fold in observed-facts.ts and its cases, and 772 generated. The executor judged them, and the complete run covers them."
+  },
+  "report": "docs/evidence/WO-351/handoff-1.md"
+}
