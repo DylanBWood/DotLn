@@ -2265,6 +2265,8 @@ const machineEvidence = (manifest) => {
     `- Distribution: ${manifest.release.distribution}`,
   ].join("\n");
 };
+/** The release's notes as its tag and Release print them, and the upgrade
+ * items and notices alone, which a starter's tag and Release carry. */
 const releaseEdition = (root, manifest) => {
   const entries = releaseNoteEntries(
     root,
@@ -2312,13 +2314,26 @@ const releaseEdition = (root, manifest) => {
   const evidence = roles.get("evidence") ?? releaseNoteHeadings[4];
   headings.add(upgrade);
   headings.add(evidence);
+  const notices = [
+    "",
+    "### Derived from the diff",
+    "",
+    "These notices are machine-classified from the release diff and follow the reviewer-authored items above.",
+    "",
+    ...manifest.notes.critical.map((item) => `- ${item}`),
+  ];
+  // Orders reviewed under two forms can name the upgrade section differently.
+  const upgradeHeading = ({ parts }) =>
+    parts?.find(({ id }) => id === "upgrade")?.heading ??
+    releaseNoteHeadings[1];
+  const upgradeItems = [];
   for (const heading of headings) {
     lines.push("", `## ${heading}`);
     for (const entry of entries) {
       if (!Object.hasOwn(entry.sections, heading)) continue;
       // Every section heading carries the identifier alone; the title is
       // named once, under the overview.
-      lines.push(
+      const section = [
         "",
         `### ${entry.id}`,
         ...(heading === Object.keys(entry.sections)[0]
@@ -2326,18 +2341,11 @@ const releaseEdition = (root, manifest) => {
           : []),
         "",
         absolute(entry.id, heading, entry.sections[heading]),
-      );
+      ];
+      lines.push(...section);
+      if (heading === upgradeHeading(entry)) upgradeItems.push(...section);
     }
-    if (heading === upgrade) {
-      lines.push(
-        "",
-        "### Derived from the diff",
-        "",
-        "These notices are machine-classified from the release diff and follow the reviewer-authored items above.",
-        "",
-        ...manifest.notes.critical.map((item) => `- ${item}`),
-      );
-    }
+    if (heading === upgrade) lines.push(...notices);
     if (heading === evidence) {
       lines.push(
         "",
@@ -2347,10 +2355,13 @@ const releaseEdition = (root, manifest) => {
       );
     }
   }
-  return lines.join("\n");
+  return {
+    humanLayer: lines.join("\n"),
+    upgradeNote: [...upgradeItems, ...notices].join("\n").trim(),
+  };
 };
 const tagMessage = (root, manifest) =>
-  `${releaseEdition(root, manifest)}\n\nDOTLN-MANIFEST-BEGIN\n${JSON.stringify(manifest, null, 2)}\nDOTLN-MANIFEST-END\n`;
+  `${releaseEdition(root, manifest).humanLayer}\n\nDOTLN-MANIFEST-BEGIN\n${JSON.stringify(manifest, null, 2)}\nDOTLN-MANIFEST-END\n`;
 /** The Release text of a published tag as a close would render it now, with
  * the commit range bound at the tag's own commit. */
 export function regeneratedReleaseText(root, tag) {
@@ -2358,7 +2369,7 @@ export function regeneratedReleaseText(root, tag) {
   const previous = sourceRevision;
   sourceRevision = manifest.release.commit;
   try {
-    return releaseEdition(root, manifest);
+    return releaseEdition(root, manifest).humanLayer;
   } finally {
     sourceRevision = previous;
   }
@@ -2488,7 +2499,7 @@ const ensureExistingRelease = (root, tag, head, local, remote, workOrderId) => {
         "foreign-tag",
         `${tag} annotation differs from its generated manifest and notes`,
       );
-    return { manifest, humanLayer: releaseEdition(root, manifest) };
+    return { manifest, ...releaseEdition(root, manifest) };
   } finally {
     sourceRevision = previousRevision;
   }
@@ -3252,6 +3263,7 @@ const refreshPublishedStarters = (
   workOrderId,
   dryRun,
   record,
+  upgradeNote,
 ) =>
   withReleaseStep(record, "starter-refresh", () =>
     refreshPublishedStartersOperation(
@@ -3261,6 +3273,7 @@ const refreshPublishedStarters = (
       workOrderId,
       dryRun,
       record,
+      upgradeNote,
     ),
   );
 const refreshPublishedStartersOperation = async (
@@ -3270,6 +3283,7 @@ const refreshPublishedStartersOperation = async (
   workOrderId,
   dryRun,
   record,
+  upgradeNote,
 ) => {
   try {
     if (!exportSiblings(readDeclaration(root)).length) return;
@@ -3279,6 +3293,7 @@ const refreshPublishedStartersOperation = async (
       head,
       tag,
       dryRun,
+      upgradeNote,
     });
   } catch (error) {
     record.starterRefresh = [
@@ -4111,6 +4126,7 @@ const close = async (root, workOrderId, parsed, record, context) => {
         workOrderId,
         false,
         record,
+        existing.upgradeNote,
       );
     }
     writeOutput(
@@ -4154,7 +4170,7 @@ const close = async (root, workOrderId, parsed, record, context) => {
       );
     return;
   }
-  const humanLayer = releaseEdition(root, manifest);
+  const { humanLayer, upgradeNote } = releaseEdition(root, manifest);
   const message = tagMessage(root, manifest);
   if (!publish) {
     record.publication.outcome = "prepared";
@@ -4193,6 +4209,7 @@ const close = async (root, workOrderId, parsed, record, context) => {
     workOrderId,
     false,
     record,
+    upgradeNote,
   );
   writeOutput(
     `Published annotated ${authority.version} (${tagObject}) for ${head}; GitHub Release ${projection}. ${mainStatus}\n`,

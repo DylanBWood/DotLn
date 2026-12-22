@@ -3566,6 +3566,14 @@ const prepared=rows.findIndex(row=>row.event==='build-finished');assert.ok(prepa
 const parentLoad=rows.findIndex(row=>row.event==='dist'&&row.pid!==rows[prepared].pid&&/\/scripts\/release\.mjs$/.test(row.main??''));assert.ok(parentLoad>prepared,'parent loads built code only after child preparation completes');
 console.log('WO239 runtime loading '+JSON.stringify({childBuildBeforeParentImport:true,starterOutcome:record.starterRefresh[0].outcome}));
 JS
+  # The starter's tag and Release end with the section core's Release prints.
+  "$node_bin" - "$gh_state" "$(git --git-dir="$starter_remote" for-each-ref --format='%(contents)' refs/tags/v0.2.1)" <<'JS'
+const assert=require('node:assert/strict'),fs=require('node:fs');const [state,tag]=process.argv.slice(2);
+const body=(directory)=>fs.readFileSync(`${directory}/v0.2.1.body`,'utf8');
+const section=/^## Read before upgrading\n[^]*?(?=\n\n## )/mu.exec(body(state))[0];
+assert.match(section,/### WO-099\n\nNone\.[^]*- Source-only release/u);
+for(const text of [tag,body(`${state}/github.com_dotln-fixture_starter-fixture`)])assert.ok(text.trimEnd().endsWith(`\n\n${section}`),text);
+JS
 }
 
 release_case_starter_refresh() {
@@ -3582,6 +3590,17 @@ release_case_starter_refresh() {
   git -C "$fixture/integrator" config user.email fixture@example.invalid
   git -C "$fixture/integrator" config user.name 'DotLn Fixture Integrator'
   git -C "$fixture/integrator" switch main >/dev/null 2>&1
+  # The release also ships an order whose form renamed the upgrade section.
+  "$node_bin" - "$fixture/integrator" <<'JS'
+const fs=require('node:fs'),p=require('node:path');const root=process.argv[2],id='WO-098',order=`docs/work-orders/${id}-fixture.md`;
+const put=(path,text)=>{fs.mkdirSync(p.dirname(p.join(root,path)),{recursive:true});fs.writeFileSync(p.join(root,path),text);};
+const parts=Object.entries({overview:'Release overview',upgrade:'Before the update',substantive:'Substantive changes',polish:'Progressive polish',evidence:'Evidence and compatibility'}).map(([part,heading])=>({id:part,heading}));
+put(order,`# ${id} — renamed section fixture\n\n**Objective:** Ship beside another order.\n\n**Non-goals:** None.\n`);
+put(`docs/final-reviews/${id}/RELEASE-NOTES.md`,parts.map((part)=>`## ${part.heading}\n\n${part.id==='upgrade'?'- Rename the widget folder.':'None.'}\n`).join('\n'));
+const review={finalReviewId:'FINAL-001',reportPath:`docs/final-reviews/${id}/FINAL-001.md`},check={verificationId:'VER-001',reportPath:`docs/verifications/${id}/VER-001.md`};
+const rows=[['WorkOrderActivated',{workOrderPath:order}],['ImplementationReady',{}],['VerificationRequested',check],['VerificationCompleted',{...check,verdict:'pass'}],['FinalReviewRequested',{...review,resultVersion:'phase-result-v2'}],['FinalReviewCompleted',{...review,verdict:'pass',publicationForms:{'Release notes':parts}}]];
+fs.appendFileSync(p.join(root,'docs/control/resume.jsonl'),rows.map(([type,fields])=>`${JSON.stringify({schemaVersion:1,type,workOrderId:id,...fields})}\n`).join(''));
+JS
   commit_candidate "$fixture/integrator" WO-099 v0.2.1
   git -C "$fixture/integrator" push origin main >/dev/null 2>&1
   local local_head merged_head output
@@ -3720,6 +3739,14 @@ JS
   printf 'nested Finder metadata\n' >"$starter/nested assets/.DS_Store"
   output="$(CODEX_THREAD_ID=fixture-close-session with_git_home "$fixture/refresh" release_close_summary WO-099 --publish)"
   grep -Fq 'Starter refresh starter-fixture: current' <<<"$output"
+  # The starter's tag gathers both orders' items, then the notices.
+  "$node_bin" - "$(git --git-dir="$starter_remote" for-each-ref --format='%(contents)' refs/tags/v0.2.1)" "$gh_state/v0.2.1.body" <<'JS'
+const assert=require('node:assert/strict');const [tag,body]=process.argv.slice(2),core=require('node:fs').readFileSync(body,'utf8');
+const items=['### WO-098\n\n- Rename the widget folder.','### WO-099\n\nNone.','### Derived from the diff\n\n'];
+assert.ok(tag.includes(`\n\n## Read before upgrading\n\n${items.join('\n\n')}`),tag);
+assert.match(tag,/\n- Source-only release: [^\n]+$/u);
+for(const item of items)assert.ok(core.includes(item),`${item}\n${core}`);
+JS
   test ! -e "$main/docs/control/local/harness/writer.json"
   test "$(git --git-dir="$starter_remote" rev-parse main)" = "$before"
   grep -Fxq 'Finder metadata' "$starter/.DS_Store"

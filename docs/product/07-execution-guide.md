@@ -3495,16 +3495,25 @@ cleanliness, remote binding and ancestry, then updates a disposable worktree
 bundle comparison, harness check, kit verify and exact staged-file check run
 before the hookless push. Before the branch push, an existing sibling tag must name the proposed
 refresh commit or a proven prior refresh of the same core release. GitHub
-availability and authentication precede the tag push. After the branch push,
-core's release tag name is pushed
-as an annotated tag onto the refresh commit through the same isolated lane
-and the sibling's GitHub Release is created pointing at it, with a one-line
-body naming core's Release, so a fork previews `--from vX.Y.Z`; a retry
-finds both and reports current. On an already-current sibling with a missing tag,
-the tag targets the earliest ancestor whose committed manifest names that exact
-core commit and release tag. The tag's name is core's. A fork configures
-`remote.upstream.tagOpt=--no-tags`, fetches with `--no-tags`, and previews a
-named starter release through a non-tag ref. Local instance release checks
+availability and authentication precede the tag push.
+
+After the branch push, core's release tag name is pushed as an annotated tag
+onto the refresh commit through the same isolated lane and the sibling's
+GitHub Release is created pointing at it, so a fork previews
+`--from vX.Y.Z`. The tag's message and the Release's body name core's release
+and commit and then carry its Read before upgrading, the reviewer's items and
+the derived notices as core's own notes print them, because an instance's
+owner may hold the starter alone. The kit guide's §Take a starter update
+prints it from the tag. A retry finds both and reports current; it rewrites
+neither, and admits a Release published with the one sentence that stood
+before the section
+([decision](../evidence/WO-351/decisions.md#wo-351-d003--a-starters-tag-and-release-carry-the-releases-upgrade-note)).
+On an already-current sibling with a missing tag, the tag targets the
+earliest ancestor whose committed manifest names that exact core commit and
+release tag. The tag's name is core's.
+
+A fork configures `remote.upstream.tagOpt=--no-tags`, fetches with
+`--no-tags`, and previews a named starter release through a non-tag ref. Local instance release checks
 exclude annotated tags whose message begins `Starter <tag>` and binds a
 `Core commit:`; ordinary tags reachable from the current `HEAD` still count.
 Both `check-surfaces --local` and `release prepare --local` use that ancestry
@@ -5238,7 +5247,8 @@ and generated evidence, including fixtures, manifests and installed guidance.
     it under its own command mode. One queued under no command mode is the
     host's where it names a background task whose dispatch this session's
     journal holds, and the journal holds no end of that task read from
-    before the notification was queued. Otherwise it is read as the
+    before the notification was queued. For a worker resumed by message, an
+    end from before the resume does not count. Otherwise it is read as the
     operator's message: it names a task the session did not start, or one
     whose end the journal already holds. Where the transcript holds no row
     for the prompt yet, its form decides, and that form is one whole
@@ -5260,7 +5270,11 @@ and generated evidence, including fixtures, manifests and installed guidance.
   durations, and usage counters with source and cutoff. Missing values remain
   `unknown` with a cause. Within a dispatch, the earliest terminal observation
   fixes a task's state and elapsed time; later statusless reads, errors or stops
-  cannot restart it. Claude's prompt hook reads native task notices directly
+  cannot restart it. A message that resumes a finished worker does: the worker
+  counts as running until a notice names that message as the call it answers,
+  and a repeat of an earlier notice ends nothing
+  ([decision](../evidence/WO-351/decisions.md#wo-351-d009--an-ending-belongs-to-the-message-it-answers)).
+  Claude's prompt hook reads native task notices directly
   when the transcript has not yet flushed them. Bounded terminal notice
   envelopes also journal as host messages and are excluded from operator
   intervention counts. A background worker's hand-back journals as the

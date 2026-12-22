@@ -4,7 +4,7 @@
 
 ## Proposed order
 
-- [ ] [WO-351] — A starter's tag and release carry the upgrade note of the release they refresh to · **queued**
+- [x] [WO-351] — A starter's tag and release carry the upgrade note of the release they refresh to · **final-reviewed**
 - [ ] [WO-345] — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped · **queued**
 - [ ] [WO-346] — Test files chained inside two suites run as gate rows of their own, and a failed source reader starts once more · **queued**
 - [ ] [WO-349] — A final review is told the gate run its pass binds and its publication reads · **queued**
@@ -49,23 +49,6 @@ None.
 None.
 
 ## Open
-
-### WO-351
-
-[WO-351 — A starter's tag and release carry the upgrade note of the release they refresh to (version assigned at activation)](WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md)
-
-- State: draft.
-- Application target: unassigned.
-- Dependencies: conservative token view; does not block.
-- References: none declared.
-- Verification: none recorded.
-- Final review: none recorded.
-- Release: none recorded.
-- Model: any capable model. State the model and effort actually run (07-execution-guide.md §Model-specific notes).
-- Effort: executor xhigh; verifier xhigh; reviewer high.
-- Track: delivery
-- Review ladder: paired
-- Authority: [docs/work-orders/WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md](WO-351-a-starters-tag-and-release-carry-the-upgrade-note-of-the-release-they-refresh-to.md)
 
 ### WO-345
 

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-351",
+  "id": "VER-001",
+  "verdict": "pass",
+  "subject": {
+    "tree": "4b3ebf22b00f0747aefd6b908e270182a12816eb",
+    "codeIdentity": "cdc90c284e794b382b0d22f954fd5f5aa5b6d237086966952dc087a9c25d3efe"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.179.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 64413,
+    "handoff": 10278623,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "The complete review includes launchpad. The bounded WO-351 criterion 1 case in scripts/test-launchpad-update.mjs passed all 7 subtests covering 11 rows.",
+        "The starter_refresh and stale_compiler cases of scripts/test-release.sh passed separately, including the two forms and the order of the derived notices.",
+        "A separate fixture compared full annotations and Release bodies, including bare None., checked isStarterTag, refused a changed body and blank note, and kept refs intact on retries.",
+        "A pair made by the starter writer at 68bba9d7f stayed current without edits under the candidate. The control outputs are in base-controls.txt and planted-faults.txt."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "met",
+      "evidence": [
+        "The WO-351 criterion 2 case in scripts/test-docs-check.mjs passed. All 3 fragments were absent from docs/KIT.md at 68bba9d7f.",
+        "The exported blocks selected the named note and sorted 3 releases by version from a no-tags clone with its own same-named tag. The v0.81.0 planning case passed."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "Read docs/KIT.md, product 07, the generated docs/OPERATOR.md and WO-351-D001 through D010. The operator rendering matched exactly and npm run meta indexed the decisions.",
+        "npm run publication:check passed both locks. The execution handoff supplies the upgrade item for final review under product 15."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "findGateCheck returned the standing npm test review row at 2026-12-22T01:52:31.489Z for this code identity, with 44 groups, 121 passing tasks and zero missing suites.",
+        "The 2026-12-22T02:39:38.314Z npm run test:docs row passed 27 groups and its structural companion passed 7. Completion consumes the new document check after VER-001.",
+        "git diff --check and npm run format:check passed. The 46 observed-facts tests, 17 selected harness tests and prepared review ownership case passed."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "follow-up",
+      "class": "escape",
+      "summary": "WO-351-D010 records a negative elapsed time for a completed worker when the fixture places the end before the resumed dispatch.",
+      "reproduction": "docs/evidence/WO-351/decisions.md"
+    }
+  ],
+  "unread": [
+    "GitHub publication was simulated. The live service could normalize Release bodies differently.",
+    "No live Claude Code or Copilot worker was launched. A host without a stable process identity may lose prepared input between turns.",
+    "Final integration and release text are pending. Check the named version and include the starter tag change in Read before upgrading."
+  ],
+  "report": "docs/verifications/WO-351/VER-001.md"
+}

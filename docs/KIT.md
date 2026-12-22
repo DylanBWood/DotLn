@@ -1334,7 +1334,8 @@ Three features have conditions of their own:
   no emit.
   - _When it asks._ A session dispatched to execute, repair, verify or
     review sometimes ends a turn with its dispatch unfinished. Where no
-    task of its own is running, and all you wrote in that turn was a
+    task of its own is running, a worker it resumed by message included,
+    and all you wrote in that turn was a
     question or a `conversation only:` message, or nothing, the hook asks
     the host to continue the turn. It asks once in a dispatch. A turn you
     wrote anything else in ends as before: you may have told the session
@@ -2766,7 +2767,9 @@ npm run worker -- record --request "$request_id" --from "$return_slot"
 ```
 
 Use the `requestId` and `returnSlot` printed for the batch as the two shell
-variables above. Give the worker its printed `prompt` and `inputDirectory`.
+variables above. Give the worker its printed `prompt` and `inputDirectory`,
+which stay until the session's dispatch ends, so a turn may end before the
+worker has read them.
 Save the complete worker JSON to the assigned slot before running `record`.
 Supply the `--host`, `--model`, `--effort`, `--duration-ms` and `--tokens`
 the host reports. The record files what the session attests: a value left
@@ -4245,8 +4248,27 @@ The update reaches the instance's `main` through its own update pull
 request, so a later order's pull request carries only that order's commits.
 The example names the starter remote `upstream`.
 
-Before step 1, read the release's Read before upgrading. An instance whose
-kit is older than v1.0.0 first does what
+Before step 1, read the release's Read before upgrading, which the starter's
+tag for that release carries. The first line below fetches every starter tag
+under `refs/upstream-releases/` and adds no tag to this instance; the second
+prints the newest release's note:
+
+<!-- operator-commands take-release -->
+```sh
+git fetch --no-tags upstream '+refs/tags/*:refs/upstream-releases/*'
+git for-each-ref --sort=-version:refname --count=1 --format='%(contents)' refs/upstream-releases
+```
+
+- An instance that skipped releases raises `--count` until the notes reach
+  the release `UPSTREAM.md` names, the one this instance holds.
+- An owner who takes a named release and not the newest reads that
+  release's note
+  ([Preview a named starter release](#preview-a-named-starter-release)).
+- A tag that prints only its name and core's commit was published before
+  the tags carried the note: read that release's note on core's GitHub
+  Release of the same name.
+
+An instance whose kit is older than v1.0.0 first does what
 [An instance older than v1.0.0](#an-instance-older-than-v100) lists as due
 before the release is taken.
 
@@ -4263,7 +4285,7 @@ opens the pull request without the publish
    of its export and refuses a manifest naming a later one; the incoming
    launchpad knows every path it ships.
 
-   <!-- operator-commands take-release: Take a release on your own word, never in a planning pass, and read its Read before upgrading first: tell a plain session in `main` to take the starter update, or type these lines yourself, one at a time. The first block previews the starter's revision and changes nothing: read its rows, above all each `both changed:` file and each `refused` kit file. The second takes the update on a `chore/` branch, regenerates what this instance generates and opens the update's pull request, which you merge with a merge commit; the third finishes in `main`. Stop after the `git merge` line. For each `both changed:` file, whether or not the merge stopped on it, run `git checkout main -- <path>` to keep this instance's bytes; where that checkout says the path did not match any file known to Git, this instance deleted the file, so run `git rm <path>` to keep it deleted. If the merge stops on `.claude/harness-manifest.json`, as it can where this instance has a host the starter lacks, run `git checkout main -- .claude/harness-manifest.json`, which the next line's emit rewrites. Then go on from the emit. Before publishing, write the body at `docs/control/local/plan/update-body.md` with the title as its opening level-one heading. If the publish refuses, the refusal says what to do; if the finish refuses, it names the fact, and past its time bound it prints the lines that finish by hand. -->
+   <!-- operator-commands take-release: Take a release on your own word, never in a planning pass, and read its Read before upgrading first: tell a plain session in `main` to take the starter update, or type these lines yourself, one at a time. The first block prints that note for the newest release. The second previews the starter's revision and changes nothing: read its rows, above all each `both changed:` file and each `refused` kit file. The third takes the update on a `chore/` branch, regenerates what this instance generates and opens the update's pull request, which you merge with a merge commit; the fourth finishes in `main`. Stop after the `git merge` line. For each `both changed:` file, whether or not the merge stopped on it, run `git checkout main -- <path>` to keep this instance's bytes; where that checkout says the path did not match any file known to Git, this instance deleted the file, so run `git rm <path>` to keep it deleted. If the merge stops on `.claude/harness-manifest.json`, as it can where this instance has a host the starter lacks, run `git checkout main -- .claude/harness-manifest.json`, which the next line's emit rewrites. Then go on from the emit. Before publishing, write the body at `docs/control/local/plan/update-body.md` with the title as its opening level-one heading. If the publish refuses, the refusal says what to do; if the finish refuses, it names the fact, and past its time bound it prints the lines that finish by hand. -->
    ```sh
    git config remote.upstream.tagOpt --no-tags
    git fetch --no-tags upstream
@@ -4388,6 +4410,7 @@ opens the pull request without the publish
   planning branch.
 
 Decisions:
+[a starter's tag and Release carry the release's note](evidence/WO-351/decisions.md#wo-351-d003--a-starters-tag-and-release-carry-the-releases-upgrade-note "Core evidence"),
 [the paths that keep an update from finishing](evidence/WO-316/decisions.md#wo-316-d002--show-gits-status-lines-in-the-update-refusal "Core evidence"),
 [passes take no update unasked, and the opt-out](evidence/WO-258/decisions.md#wo-258-d005),
 [a host's surfaces through an update](evidence/WO-258/decisions.md#wo-258-d004),
@@ -4555,13 +4578,15 @@ Decisions:
 
 To select one starter tag without adding it to the instance's tags, fetch
 it into a non-tag ref and use that ref for both the detached worktree and
-the preview revision:
+the preview revision. The second line prints that release's Read before
+upgrading, which the owner reads before the preview:
 
 <!-- operator-commands aside: a named starter release's preview, the alternative to the step's preview of the starter's main -->
 ```sh
-git fetch --no-tags upstream refs/tags/v0.85.0:refs/upstream-releases/v0.85.0
-git worktree add --detach .runtime/upstream-preview refs/upstream-releases/v0.85.0
-node .runtime/upstream-preview/scripts/launchpad.mjs preview --from refs/upstream-releases/v0.85.0
+git fetch --no-tags upstream refs/tags/v1.18.1:refs/upstream-releases/v1.18.1
+git for-each-ref --format='%(contents)' refs/upstream-releases/v1.18.1
+git worktree add --detach .runtime/upstream-preview refs/upstream-releases/v1.18.1
+node .runtime/upstream-preview/scripts/launchpad.mjs preview --from refs/upstream-releases/v1.18.1
 git worktree remove .runtime/upstream-preview
 ```
 

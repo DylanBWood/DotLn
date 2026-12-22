@@ -1,0 +1,45 @@
+What release close left on the fixture starter in the release suite's starter_refresh case.
+The release ships two orders; WO-098 was reviewed under a form that names the section "Before the update".
+
+git for-each-ref --format='%(contents)' refs/tags/v0.2.1
+---
+Starter v0.2.1
+
+Core commit: d6d7385341eba4c7d9d5c078045d8ba3983837f7
+
+## Read before upgrading
+
+### WO-098
+
+- Rename the widget folder.
+
+### WO-099
+
+None.
+
+### Derived from the diff
+
+These notices are machine-classified from the release diff and follow the reviewer-authored items above.
+
+- Source-only release: no package, binary, container, or hosted artifact is published.
+---
+The starter's Release body
+---
+Starter refresh to core's Release v0.2.1 (github.com/dotln-fixture/starter_refresh); core commit d6d7385341eba4c7d9d5c078045d8ba3983837f7.
+
+## Read before upgrading
+
+### WO-098
+
+- Rename the widget folder.
+
+### WO-099
+
+None.
+
+### Derived from the diff
+
+These notices are machine-classified from the release diff and follow the reviewer-authored items above.
+
+- Source-only release: no package, binary, container, or hosted artifact is published.
+---

@@ -114,7 +114,7 @@ const priorReleaseRefresh = (checkout, existing, commit, tag, head) => {
 };
 // Core's release tag name lands on the sibling's refresh commit. A retry
 // finds its tag and Release, while a tag without matching release provenance
-// refuses. The Release body names core's Release, not its changes.
+// refuses.
 const firstReleaseRefresh = (checkout, tip, tag, head) => {
   for (const commit of git(checkout, [
     "rev-list",
@@ -139,29 +139,36 @@ const checkSiblingTag = ({ checkout, url, commit, tag, head, origin, row }) => {
     );
   return existing;
 };
+// The tag and the Release carry the release's upgrade note, since an
+// instance's owner may hold the starter alone.
 const ensureSiblingRelease = (options) => {
-  const { checkout, url, commit, tag, head, origin, row } = options;
+  const { checkout, url, commit, tag, head, origin, row, upgradeNote } =
+    options;
   const forge = parseGitHubTarget(url);
   ensureGhFor(checkout, forge);
   const existing = checkSiblingTag(options);
+  const section = `## Read before upgrading\n\n${upgradeNote}`;
   if (!existing)
     pushAnnotatedTag(checkout, url, {
       sourceRef: commit,
       commit,
       tag,
-      message: `Starter ${tag}\n\nCore commit: ${head}`,
+      message: `Starter ${tag}\n\nCore commit: ${head}\n\n${section}`,
       tagger: git(checkout, ["var", "GIT_COMMITTER_IDENT"]),
     });
   const displayName = loadConfig(checkout).release.displayName;
+  const source = `Starter refresh to core's Release ${tag} (${origin.selector}); core commit ${head}.\n`;
+  const body = `${source}\n${section}\n`;
   const release = ensureRelease(
     checkout,
     forge,
     tag,
     `${displayName} ${tag}`,
-    `Starter refresh to core's Release ${tag} (${origin.selector}); core commit ${head}.\n`,
+    body,
     // The title carries the instance's display name, which it may rename
-    // later; the body binds core's Release and commit and must match.
-    { matchTitle: false },
+    // later; the body binds core's Release and commit and must match. A
+    // Release published before the note existed holds the sentence alone.
+    { matchTitle: false, admittedBodies: [body, source] },
   );
   row.siblingTag = { tag, outcome: existing ? "current" : "published" };
   row.siblingRelease = release === "existing" ? "current" : "created";
@@ -501,7 +508,10 @@ const finishCleanup = (main, sibling, { dryRun = false } = {}) => {
   }
 };
 
-const refreshOne = async ({ main, head, tag, dryRun }, sibling) => {
+const refreshOne = async (
+  { main, head, tag, dryRun, upgradeNote },
+  sibling,
+) => {
   const row = {
     sibling: sibling.id,
     outcome: "refused",
@@ -686,6 +696,7 @@ const refreshOne = async ({ main, head, tag, dryRun }, sibling) => {
         head,
         origin,
         row,
+        upgradeNote,
       });
       row.outcome = "current";
       row.reason = "starter already carries the released commit";
@@ -997,7 +1008,16 @@ const refreshOne = async ({ main, head, tag, dryRun }, sibling) => {
     git(checkout, ["update-ref", "refs/remotes/origin/main", commit, remote]);
     receipt();
     await timed("tag", () =>
-      ensureSiblingRelease({ checkout, url, commit, tag, head, origin, row }),
+      ensureSiblingRelease({
+        checkout,
+        url,
+        commit,
+        tag,
+        head,
+        origin,
+        row,
+        upgradeNote,
+      }),
     );
     row.outcome = "refreshed";
     row.reason = "verified starter commit published";
@@ -1038,6 +1058,11 @@ const refreshOne = async ({ main, head, tag, dryRun }, sibling) => {
 
 /** One independently recorded outcome per declared export sibling. */
 export async function refreshStarters(options) {
+  // A published tag is never rewritten, so a note left out stays left out.
+  if (!options.dryRun && !options.upgradeNote?.trim())
+    throw new Error(
+      "starter refresh has no upgrade note; pass the release's Read before upgrading text",
+    );
   const siblings = exportSiblings(readDeclaration(options.main));
   const rows = [];
   for (const sibling of siblings) rows.push(await refreshOne(options, sibling));

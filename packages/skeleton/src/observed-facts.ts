@@ -109,9 +109,27 @@ export function taskNotice(
     status: named("status"),
   };
 }
+/** Which of one task's observations are of its current turn: every one, or
+ * for a worker resumed by message, those of the turn its latest message
+ * began. A notice names the call whose turn it ends, so it is placed by that
+ * call; an observation that names none is placed by its time. */
+const currentTurn = (task: readonly Row[]) => {
+  const resumed = task
+    .filter((observation) => observation.resumed)
+    .sort((a, b) => Date.parse(a.dispatchedAt) - Date.parse(b.dispatchedAt))
+    .at(-1);
+  return (observation: Row): boolean =>
+    !resumed ||
+    observation.invocationKey === resumed.invocationKey ||
+    (observation.turn
+      ? observation.turn === resumed.invocationKey
+      : !(
+          Date.parse(observation.observedAt) < Date.parse(resumed.dispatchedAt)
+        ));
+};
 /** Whether a journal's rows hold the dispatch of the task under `key` and no
- * end of it observed before `before`, a time in milliseconds. An end whose
- * time cannot be read counts as an earlier one. */
+ * end of its current turn observed before `before`, a time in milliseconds.
+ * An end whose time cannot be read counts as an earlier one. */
 export function taskOpenBefore(
   rows: readonly Row[],
   key: string,
@@ -122,11 +140,13 @@ export function taskOpenBefore(
   );
   return (
     task.some((observation) => observation.dispatchedAt) &&
-    !task.some(
-      (observation) =>
-        terminalTaskState(observation.state) &&
-        !(Date.parse(observation.observedAt) >= before),
-    )
+    !task
+      .filter(currentTurn(task))
+      .some(
+        (observation) =>
+          terminalTaskState(observation.state) &&
+          !(Date.parse(observation.observedAt) >= before),
+      )
   );
 }
 
@@ -142,7 +162,12 @@ export function observeBackgroundTool(
   agentId?: string,
 ): Row | null {
   const task = output.task ?? output;
+  // A message to a finished worker resumes it, and the host answers with the
+  // worker's id; a message to a running one only waits for it.
+  const resumed =
+    tool === "SendMessage" && typeof output.resumedAgentId === "string";
   const id =
+    (resumed ? output.resumedAgentId : undefined) ??
     task.backgroundTaskId ??
     task.agentId ??
     task.agent_id ??
@@ -152,10 +177,12 @@ export function observeBackgroundTool(
     input.agent_id ??
     input.id;
   if (typeof id !== "string") return null;
-  const dispatch = ["Agent", "Task", "spawn_agent", "Bash"].includes(tool);
+  const dispatch =
+    resumed || ["Agent", "Task", "spawn_agent", "Bash"].includes(tool);
   if (
     dispatch &&
     !(
+      resumed ||
       input.run_in_background === true ||
       output.isAsync === true ||
       (tool === "Bash" && typeof task.backgroundTaskId === "string") ||
@@ -186,6 +213,7 @@ export function observeBackgroundTool(
       key: digest(id),
       ...(invocationId ? { invocationKey: digest(invocationId) } : {}),
       ...(tool === "spawn_agent" ? { reusable: true } : {}),
+      ...(resumed ? { resumed: true } : {}),
       state,
       ...(dispatch ? { dispatchedAt: at } : {}),
       ...(dispatch && agentId ? { startedBy: digest(agentId) } : {}),
@@ -200,11 +228,17 @@ export function observedFacts(
   now = new Date().toISOString(),
 ) {
   const journal = journalRows(root, scope);
-  const tasks = new Map<string, Row>();
+  const observations = new Map<string, Row[]>();
   for (const row of journal) {
     const task = row.backgroundTask;
     if (!taskInScope(row, scope) || !task || typeof task.key !== "string")
       continue;
+    observations.set(task.key, [...(observations.get(task.key) ?? []), task]);
+  }
+  const tasks = new Map<string, Row>();
+  for (const task of [...observations.values()].flatMap((all) =>
+    all.filter(currentTurn(all)),
+  )) {
     const previous = tasks.get(task.key);
     // Transcript reconstruction can append older observations after live hooks.
     // Ordinary tasks keep their earliest terminal evidence. Reusable agents
@@ -751,12 +785,18 @@ function transcriptTasks(
       !notice.endsWith("</task-notification>")
     )
       return;
-    const { key, status } = taskNotice(
-      notice,
-      (invocation) => invocations.get(invocation)?.key,
-    );
+    // A resumed worker ends once for each turn, and the notice names the call
+    // that began it, so a repeat of an earlier ending is told from a new one.
+    let turn: string | undefined;
+    let resumed = false;
+    const { key, status } = taskNotice(notice, (invocation) => {
+      const task = invocations.get(invocation);
+      if (task) turn = invocation;
+      resumed = task?.resumed === true;
+      return task?.key;
+    });
     if (!key || !status || !terminalStates.has(status)) return;
-    const eventId = `task-notice:${digest(`${key}:${status}`)}`;
+    const eventId = `task-notice:${digest(`${key}:${status}${resumed ? `:${turn}` : ""}`)}`;
     const previousAt = noticeTimes.get(eventId);
     // A prompt may arrive before its earlier transcript row is flushed. Append
     // that newly learned earlier observation once; duplicate/later delivery adds
@@ -767,7 +807,12 @@ function transcriptTasks(
       scope,
       {
         eventId,
-        backgroundTask: { key, state: status, observedAt: at },
+        backgroundTask: {
+          key,
+          state: status,
+          observedAt: at,
+          ...(turn ? { turn } : {}),
+        },
       },
       at,
     );

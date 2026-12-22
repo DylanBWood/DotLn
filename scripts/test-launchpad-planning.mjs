@@ -1411,7 +1411,7 @@ test("planning and release-close reads run in a fresh exported instance", async 
         [
           "--input-type=module",
           "-e",
-          `import {refreshStarters} from './scripts/lib/starter-refresh.mjs'; console.log('REFRESH '+JSON.stringify(await refreshStarters({main:process.cwd(),head:${JSON.stringify(sourceHead)},tag:'v10.1.0'})));`,
+          `import {refreshStarters} from './scripts/lib/starter-refresh.mjs'; console.log('REFRESH '+JSON.stringify(await refreshStarters({main:process.cwd(),head:${JSON.stringify(sourceHead)},tag:'v10.1.0',upgradeNote:'None.'})));`,
         ],
         refreshEnvironment,
       ),
@@ -2477,7 +2477,7 @@ test("an instance exported at v0.81.0 takes this release by the kit guide's proc
       [
         "--input-type=module",
         "-e",
-        `import {refreshStarters} from './scripts/lib/starter-refresh.mjs'; console.log('REFRESH '+JSON.stringify(await refreshStarters({main:process.cwd(),head:${JSON.stringify(head)},tag:'v0.82.0'})));`,
+        `import {refreshStarters} from './scripts/lib/starter-refresh.mjs'; console.log('REFRESH '+JSON.stringify(await refreshStarters({main:process.cwd(),head:${JSON.stringify(head)},tag:'v0.82.0',upgradeNote:'None.'})));`,
       ],
       "refresh the v0.81.0 starter",
     );
@@ -2638,7 +2638,7 @@ test("an instance exported at v0.81.0 takes this release by the kit guide's proc
     let preview;
     for (const [program, ...args] of documentedCommands(
       guide,
-      "Inside an instance, its own session takes a starter update",
+      "**Preview the revision.**",
     )) {
       assert.ok(["git", "node"].includes(program), program);
       const result = ok(
