@@ -58,6 +58,7 @@ import {
 } from "./lib/starter-seeds.mjs";
 
 import { markdownLinks } from "./docs-check.mjs";
+import { markdownCodeBlocks } from "./lib/markdown-links.mjs";
 import { suites } from "./test-runner.mjs";
 import { installLaunchpadForge } from "./test-target-publication-fixture.mjs";
 
@@ -4072,21 +4073,11 @@ test("export update preserves ownership, validates actions and keeps the exporte
   );
 });
 
-test("starter refresh publishes one verified commit and preserves every refusal boundary", async (t) => {
-  const { releaseCloseSummary } = await import("./release.mjs");
-  // Release close prints each refresh row through its summary line.
-  const printed = (row) =>
-    releaseCloseSummary({
-      workOrderId: "WO-001",
-      publication: { outcome: "no-release", tag: null },
-      starterRefresh: [row],
-      cleanup: { outcome: "clean", worktrees: [] },
-      blockers: [],
-      reportPath: "release-close.md",
-    })
-      .split("\n")
-      .find((line) => line.startsWith("Starter refresh "));
-  const root = join(scratch, "starter-refresh-fixture");
+// Core, a bare starter with its recorded checkout, and a forge double that
+// keeps the starter's Releases. `refresh` hands the refresh the upgrade note a
+// release close would.
+const starterRefreshFixture = (name) => {
+  const root = join(scratch, name);
   mkdirSync(root);
   const core = join(root, "core");
   git(scratch, [
@@ -4163,7 +4154,8 @@ test("starter refresh publishes one verified commit and preserves every refusal 
     `[url "${remote.slice(0, -4)}"]\n insteadOf = ${starterUrl.slice(0, -4)}\n[url "${source}"]\n insteadOf = ${coreUrl}\n[user]\n name = DotLn Fixture\n email = fixture@example.invalid\n[commit]\n gpgSign = false\n`,
   );
   // The sibling's Release goes through gh; this double records what the
-  // refresh creates and answers a later view with it (WO-221).
+  // refresh creates and answers a later view with it (WO-221). It takes an
+  // edit as the forge does, so a refresh that made one would show it.
   const bin = join(root, "bin");
   mkdirSync(bin);
   const ghState = join(root, "gh-state.json");
@@ -4191,6 +4183,12 @@ if (args[0] === "release" && args[1] === "create") {
   releases[args[2]] = { name: flag("--title"), body: readFileSync(flag("--notes-file"), "utf8"), repo: flag("--repo") };
   writeFileSync(state, JSON.stringify(releases));
   console.log("https://" + flag("--repo") + "/releases/tag/" + args[2]);
+  process.exit(0);
+}
+if (args[0] === "release" && args[1] === "edit") {
+  const releases = read();
+  releases[args[2]].body = readFileSync(flag("--notes-file"), "utf8");
+  writeFileSync(state, JSON.stringify(releases));
   process.exit(0);
 }
 process.exit(64);
@@ -4235,24 +4233,6 @@ process.exit(64);
     "-qm",
     "declare starter refresh",
   ]);
-  // Export an older long front page, then migrate it to today's frozen seed.
-  const incomingReadme = readFileSync(
-    join(core, "scripts/kit/README.client.md"),
-    "utf8",
-  );
-  writeFileSync(
-    join(core, "scripts/kit/README.client.md"),
-    readFileSync(join(core, "docs/KIT.md"), "utf8") +
-      "\n<!-- DOTLN-RELEASE-BEGIN -->\nThis source prepares DotLn-Enterprise-Starter `v0.1.0`.\n<!-- DOTLN-RELEASE-END -->\n",
-  );
-  git(core, ["add", "scripts/kit/README.client.md"]);
-  git(core, [
-    "-c",
-    "maintenance.auto=false",
-    "commit",
-    "-qm",
-    "seed historical long guide",
-  ]);
   const map = join(core, "docs/control/local/repository-clones.json");
   mkdirSync(dirname(map), { recursive: true });
   const mapCheckout = (value = checkout) =>
@@ -4263,10 +4243,10 @@ process.exit(64);
       cwd: core,
       env: fixtureEnv,
     });
-  const refresh = (tag, head, dryRun = false) => {
+  const refresh = (tag, head, dryRun = false, upgradeNote = "None.") => {
     const result = ok(
       runCore(
-        `import {refreshStarters} from './scripts/lib/starter-refresh.mjs'; console.log('REFRESH '+JSON.stringify(await refreshStarters({main:process.cwd(),tag:${JSON.stringify(tag)},head:${JSON.stringify(head)},dryRun:${dryRun}})));`,
+        `import {refreshStarters} from './scripts/lib/starter-refresh.mjs'; console.log('REFRESH '+JSON.stringify(await refreshStarters({main:process.cwd(),tag:${JSON.stringify(tag)},head:${JSON.stringify(head)},dryRun:${dryRun},upgradeNote:${JSON.stringify(upgradeNote)}})));`,
       ),
       "refresh driver",
     );
@@ -4317,6 +4297,97 @@ process.exit(64);
           .map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")))
       : [];
   };
+  return {
+    root,
+    core,
+    seed,
+    remote,
+    checkout,
+    initial,
+    initialConfiguration,
+    starterUrl,
+    global,
+    bin,
+    ghState,
+    ghAuthRefusal,
+    releases,
+    refreshTemp,
+    fixtureEnv,
+    sibling,
+    declaration,
+    map,
+    mapCheckout,
+    runCore,
+    refresh,
+    refs,
+    rewindRemoteMain,
+    remoteHead,
+    state,
+    worktrees,
+    pending,
+  };
+};
+
+test("starter refresh publishes one verified commit and preserves every refusal boundary", async (t) => {
+  const { releaseCloseSummary } = await import("./release.mjs");
+  // Release close prints each refresh row through its summary line.
+  const printed = (row) =>
+    releaseCloseSummary({
+      workOrderId: "WO-001",
+      publication: { outcome: "no-release", tag: null },
+      starterRefresh: [row],
+      cleanup: { outcome: "clean", worktrees: [] },
+      blockers: [],
+      reportPath: "release-close.md",
+    })
+      .split("\n")
+      .find((line) => line.startsWith("Starter refresh "));
+  const {
+    root,
+    core,
+    seed,
+    remote,
+    checkout,
+    initial,
+    initialConfiguration,
+    starterUrl,
+    global,
+    bin,
+    ghAuthRefusal,
+    releases,
+    refreshTemp,
+    fixtureEnv,
+    sibling,
+    declaration,
+    map,
+    mapCheckout,
+    runCore,
+    refresh,
+    refs,
+    rewindRemoteMain,
+    remoteHead,
+    state,
+    worktrees,
+    pending,
+  } = starterRefreshFixture("starter-refresh-fixture");
+  // Export an older long front page, then migrate it to today's frozen seed.
+  const incomingReadme = readFileSync(
+    join(core, "scripts/kit/README.client.md"),
+    "utf8",
+  );
+  writeFileSync(
+    join(core, "scripts/kit/README.client.md"),
+    readFileSync(join(core, "docs/KIT.md"), "utf8") +
+      "\n<!-- DOTLN-RELEASE-BEGIN -->\nThis source prepares DotLn-Enterprise-Starter `v0.1.0`.\n<!-- DOTLN-RELEASE-END -->\n",
+  );
+  git(core, ["add", "scripts/kit/README.client.md"]);
+  git(core, [
+    "-c",
+    "maintenance.auto=false",
+    "commit",
+    "-qm",
+    "seed historical long guide",
+  ]);
   const measured = (name, fn) => {
     const start = performance.now();
     try {
@@ -6039,6 +6110,127 @@ const result=spawnSync(real,args,{stdio:'inherit'});process.exit(result.status??
     /^100755 /u,
   );
   assert.equal(manifestOf(checkout).commit, head);
+});
+
+test("WO-351 criterion 1: a starter carries the upgrade note of the release it refreshes to", async (t) => {
+  const { root, core, remote, ghState, releases, fixtureEnv, refresh } =
+    starterRefreshFixture("upgrade-note");
+  const notice =
+    "- Source-only release: no package, binary, container, or hosted artifact is published.";
+  const noteOf = (item) =>
+    `### WO-999\n\n${item}\n\n### Derived from the diff\n\n${notice}`;
+  // Version order and name order differ for these two tags.
+  const older = {
+    tag: "v10.9.0",
+    item: "- **The widget folder moves.** Rename it before the update.",
+  };
+  const newer = {
+    tag: "v10.10.0",
+    item: "- **The index has two records.** Run it once after the update.",
+  };
+  const release = ({ tag, item }) => {
+    git(core, ["commit", "-q", "--allow-empty", "-m", `release ${tag}`]);
+    git(core, ["tag", tag]);
+    const head = git(core, ["rev-parse", "HEAD"]).stdout.trim();
+    const [row] = refresh(tag, head, false, noteOf(item));
+    assert.equal(row.outcome, "refreshed", JSON.stringify(row));
+    return head;
+  };
+  const messageOf = (tag) =>
+    git(remote, ["for-each-ref", "--format=%(contents)", `refs/tags/${tag}`])
+      .stdout;
+
+  const head = release(older);
+  await t.test("the tag and the Release hold the item and the notice", () => {
+    const message = messageOf(older.tag);
+    assert.ok(message.includes(older.item), message);
+    assert.ok(message.includes(notice), message);
+    assert.ok(message.startsWith(`Starter ${older.tag}\n\n`), message);
+    assert.ok(message.split("\n").includes(`Core commit: ${head}`), message);
+    assert.ok(releases()[older.tag].body.includes(older.item));
+  });
+
+  // An instance as the guide makes one: a clone with no tags, the starter
+  // kept as `upstream`. It runs the lines its own guide gives.
+  const instance = join(root, "instance");
+  git(root, ["clone", "--quiet", "--no-tags", remote, instance]);
+  git(instance, ["remote", "rename", "origin", "upstream"]);
+  const guide = readFileSync(join(instance, "docs/KIT.md"), "utf8");
+  const linesAfter = (words) => {
+    const from = guide.indexOf(words);
+    assert.ok(from >= 0, `the guide says: ${words}`);
+    return markdownCodeBlocks(guide)
+      .find(({ start }) => start > from)
+      .value.split("\n");
+  };
+  const type = (lines) =>
+    ok(
+      run("sh", ["-ec", lines.join("\n")], { cwd: instance, env: fixtureEnv }),
+      lines.join("; "),
+    ).stdout;
+  const newestNote = linesAfter("read the release's Read before upgrading");
+  await t.test("the guide's two lines print the newest release's note", () => {
+    assert.equal(newestNote.length, 2);
+    assert.ok(type(newestNote).includes(older.item));
+    assert.equal(git(instance, ["tag", "-l"]).stdout, "");
+  });
+
+  await t.test("a second refresh leaves the tag and the Release", () => {
+    const tagObject = git(remote, ["rev-parse", older.tag]).stdout;
+    const [row] = refresh(older.tag, head, false, noteOf(older.item));
+    assert.equal(row.outcome, "current", JSON.stringify(row));
+    assert.deepEqual(row.siblingTag, { tag: older.tag, outcome: "current" });
+    assert.equal(git(remote, ["rev-parse", older.tag]).stdout, tagObject);
+    assert.equal(row.siblingRelease, "current");
+  });
+
+  release(newer);
+  await t.test(
+    "the guide's named line prints that release's note alone",
+    () => {
+      assert.ok(type(newestNote).includes(newer.item));
+      const print = linesAfter("\n### Preview a named starter release\n").find(
+        (line) => line.startsWith("git for-each-ref "),
+      );
+      const printed = type([print.replace(/v\d+\.\d+\.\d+/u, older.tag)]);
+      assert.ok(printed.includes(older.item), printed);
+      assert.ok(!printed.includes(newer.item), printed);
+    },
+  );
+
+  const none = { tag: "v10.11.0", item: "None." };
+  const noneHead = release(none);
+  await t.test("a release with nothing to note says None.", () => {
+    assert.ok(
+      messageOf(none.tag).includes(
+        "\n\n## Read before upgrading\n\n### WO-999\n\nNone.\n\n",
+      ),
+      messageOf(none.tag),
+    );
+  });
+
+  await t.test("a tag and a Release without a note stay as they are", () => {
+    const message = `Starter ${none.tag}\n\nCore commit: ${noneHead}`;
+    const body = `Starter refresh to core's Release ${none.tag} (github.com/refresh-fixture/core); core commit ${noneHead}.\n`;
+    git(remote, ["tag", "-f", "-a", none.tag, "-m", message, "main"]);
+    const published = releases();
+    published[none.tag].body = body;
+    writeFileSync(ghState, JSON.stringify(published));
+    const [row] = refresh(none.tag, noneHead, false, noteOf(none.item));
+    assert.equal(row.outcome, "current", JSON.stringify(row));
+    assert.deepEqual(row.siblingTag, { tag: none.tag, outcome: "current" });
+    assert.equal(messageOf(none.tag).trimEnd(), message);
+    assert.equal(row.siblingRelease, "current");
+    assert.equal(releases()[none.tag].body, body);
+  });
+
+  await t.test("a refresh handed no note is refused", async () => {
+    const { refreshStarters } = await import("./lib/starter-refresh.mjs");
+    await assert.rejects(
+      refreshStarters({ main: core, tag: none.tag, head: noneHead }),
+      /starter refresh has no upgrade note/u,
+    );
+  });
 });
 
 test("WO-282: an update checks incoming and pending runtime additions before the harness, and admits an interrupted removal", () => {

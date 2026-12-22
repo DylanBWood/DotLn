@@ -62,6 +62,7 @@ import {
   withoutHomeDirectories,
 } from "./lib/private-paths.mjs";
 import { markdownHeadings, readDecisions } from "./lib/meta.mjs";
+import { markdownCodeBlocks } from "./lib/markdown-links.mjs";
 import {
   documentKinds,
   documentReport,
@@ -1071,6 +1072,20 @@ test("the kit guide explains when a queued message reaches the session", () => {
     /at the end of [^.]*tool call[^.]*hands [^.]*message [^.]*session/iu,
   );
   assert.match(prose, /previous prompt hook[^.]*wait[^.]*Claude Code/u);
+});
+
+test("WO-351 criterion 2: the kit guide gives the lines that print a release's upgrade note", () => {
+  const guide = readFileSync("docs/KIT.md", "utf8");
+  const blockAfter = (words) => {
+    const from = guide.indexOf(words);
+    assert.ok(from >= 0, words);
+    return markdownCodeBlocks(guide).find(({ start }) => start > from).value;
+  };
+  const newest = blockAfter("read the release's Read before upgrading");
+  assert.ok(newest.includes("'+refs/tags/*:refs/upstream-releases/*'"));
+  assert.ok(newest.includes("--format='%(contents)' refs/upstream-releases"));
+  const named = blockAfter("\n### Preview a named starter release\n");
+  assert.ok(named.includes("--format='%(contents)' refs/upstream-releases/v"));
 });
 
 test("WO-190 the roadmap leads with the work ahead: the index is the list of orders, pending rungs precede the closed ones, no pending rung heading names an order, and the generated release history is last", async (t) => {

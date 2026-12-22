@@ -3495,16 +3495,25 @@ cleanliness, remote binding and ancestry, then updates a disposable worktree
 bundle comparison, harness check, kit verify and exact staged-file check run
 before the hookless push. Before the branch push, an existing sibling tag must name the proposed
 refresh commit or a proven prior refresh of the same core release. GitHub
-availability and authentication precede the tag push. After the branch push,
-core's release tag name is pushed
-as an annotated tag onto the refresh commit through the same isolated lane
-and the sibling's GitHub Release is created pointing at it, with a one-line
-body naming core's Release, so a fork previews `--from vX.Y.Z`; a retry
-finds both and reports current. On an already-current sibling with a missing tag,
-the tag targets the earliest ancestor whose committed manifest names that exact
-core commit and release tag. The tag's name is core's. A fork configures
-`remote.upstream.tagOpt=--no-tags`, fetches with `--no-tags`, and previews a
-named starter release through a non-tag ref. Local instance release checks
+availability and authentication precede the tag push.
+
+After the branch push, core's release tag name is pushed as an annotated tag
+onto the refresh commit through the same isolated lane and the sibling's
+GitHub Release is created pointing at it, so a fork previews
+`--from vX.Y.Z`. The tag's message and the Release's body name core's release
+and commit and then carry its Read before upgrading, the reviewer's items and
+the derived notices as core's own notes print them, because an instance's
+owner may hold the starter alone. The kit guide's §Take a starter update
+prints it from the tag. A retry finds both and reports current; it rewrites
+neither, and admits a Release published with the one sentence that stood
+before the section
+([decision](../evidence/WO-351/decisions.md#wo-351-d003--a-starters-tag-and-release-carry-the-releases-upgrade-note)).
+On an already-current sibling with a missing tag, the tag targets the
+earliest ancestor whose committed manifest names that exact core commit and
+release tag. The tag's name is core's.
+
+A fork configures `remote.upstream.tagOpt=--no-tags`, fetches with
+`--no-tags`, and previews a named starter release through a non-tag ref. Local instance release checks
 exclude annotated tags whose message begins `Starter <tag>` and binds a
 `Core commit:`; ordinary tags reachable from the current `HEAD` still count.
 Both `check-surfaces --local` and `release prepare --local` use that ancestry
