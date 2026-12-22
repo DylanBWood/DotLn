@@ -4,6 +4,7 @@
 import {
   createFixtureRoot,
   excludeFixtureOwnership,
+  readTemporaryOwner,
   removeTemporaryPath as rmSync,
 } from "./lib/temporary-roots.mjs";
 import { runGit } from "./lib/git.mjs";
@@ -27,7 +28,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   capAnswer,
   recordAgentReview,
@@ -2112,6 +2113,23 @@ export async function reviewWorkerFixtures() {
         { write() {} },
       );
       assert.equal(recorded.report, `${ladder}/round-1-design.md`);
+    });
+
+    await test("a prepared review belongs to the session, not to its command", async () => {
+      const repo = orderRepository(parent);
+      const prepared = await runChangeReview(
+        repo,
+        ["--kind", "design", "--prepare"],
+        { write() {} },
+      );
+      const { owner } = readTemporaryOwner(
+        dirname(prepared.requests[0].inputDirectory),
+      );
+      assert.notEqual(owner.pid, process.pid);
+      const { sessionHostIdentity } =
+        await import("../packages/skeleton/dist/src/harness-host.js");
+      const host = sessionHostIdentity(repo);
+      assert.deepEqual([owner.pid, owner.birth], [host.pid, host.birth]);
     });
 
     await test("WO-276 criterion C1: every kind's round-one brief states what blocks and asks for the writer, a recheck's brief states what blocks beside its own rule, and a refused criteria report is kept under a name that marks it refused while the round records none", async () => {

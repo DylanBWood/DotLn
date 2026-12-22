@@ -39,7 +39,11 @@ import {
 } from "../../packages/skeleton/src/runtime-inputs.mjs";
 import { workingTree } from "./checkpoint.mjs";
 import { containedRegularFile, workOrderAuthorityPath } from "./paths.mjs";
-import { createScratchRoot, removeTemporaryPath } from "./temporary-roots.mjs";
+import {
+  createScratchRoot,
+  createTemporaryRoot,
+  removeTemporaryPath,
+} from "./temporary-roots.mjs";
 import { dispatchSession } from "./dispatch-bound.mjs";
 import {
   eventsForOrder,
@@ -2360,7 +2364,13 @@ export async function runChangeReview(
     ? join(tmpdir(), "dotln-review-preview")
     : (old?.value.scratch ??
       realpathSync(
-        createScratchRoot(join(tmpdir(), "dotln-review-allocation-")),
+        options.prepare
+          ? // The session's workers read it after this command has ended.
+            createTemporaryRoot(join(tmpdir(), "dotln-review-allocation-"), {
+              class: "session-scratch",
+              owner: (await skeleton("harness-host")).sessionHostIdentity(root),
+            })
+          : createScratchRoot(join(tmpdir(), "dotln-review-allocation-")),
       ));
   const common = {
     workOrder: resolved.workOrder,

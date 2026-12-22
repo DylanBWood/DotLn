@@ -810,6 +810,54 @@ test("Codex agent metadata follows reusable workers without retaining their pros
     /private|\/root|unrelated/,
   );
 });
+// A worker's launch and the message that resumes it, as the host's hook sees
+// them, and the notice it queues for each turn, naming the call that began it.
+const resumedWorker = (t) => {
+  const f = nativeNoticeFixture(t);
+  const at = (second) => `2026-09-17T14:06:${second}.000Z`;
+  const call = (tool, output, second, id) =>
+    appendObservation(
+      f.root,
+      f.scope,
+      observeBackgroundTool(tool, {}, output, at(second), id),
+      at(second),
+    );
+  const ended = (id, second) => ({
+    type: "queue-operation",
+    operation: "enqueue",
+    timestamp: at(second),
+    content: nativeNotice("reviewer", "completed", id),
+  });
+  const resume = (second) =>
+    call("SendMessage", { resumedAgentId: "reviewer" }, second, "resume");
+  call("Agent", { isAsync: true, agentId: "reviewer" }, "01", "launch");
+  return {
+    ...f,
+    call,
+    ended,
+    resume,
+    task: () => observedFacts(f.root, f.scope, now).tasks[0],
+  };
+};
+test("a resumed worker that ended stays ended through later reads", (t) => {
+  const f = resumedWorker(t);
+  f.run([f.ended("launch", "02")]);
+  f.resume("03");
+  assert.equal(f.task().state, "dispatched");
+  f.run([f.ended("launch", "02"), f.ended("resume", "05")]);
+  f.call("TaskStop", { task_id: "reviewer", error: "ended" }, "06", "stop");
+  f.call("TaskOutput", { task_id: "reviewer" }, "07", "read");
+  assert.equal(f.task().state, "completed");
+  assert.equal(f.task().elapsedMs, 2000);
+});
+test("a resumed turn that ends before its message is journaled still ends", (t) => {
+  const f = resumedWorker(t);
+  const rows = [f.ended("launch", "02"), f.ended("resume", "03")];
+  f.run(rows);
+  f.resume("04");
+  f.run(rows);
+  assert.equal(f.task().state, "completed");
+});
 test("F2 queue remove, stale timestamps and unrelated attachments establish no task", (t) => {
   const f = nativeNoticeFixture(t);
   f.run([

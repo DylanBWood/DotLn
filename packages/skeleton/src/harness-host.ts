@@ -7760,6 +7760,17 @@ const notOwnDirectory = (info: Stats): string | null =>
         ? "another user owns it"
         : null;
 
+/** The process whose life bounds what a session keeps between its turns: its
+ * host, never the command that ran, and none where no host is verified. */
+export function sessionHostIdentity(root: string) {
+  const host = process.env.CODEX_THREAD_ID
+    ? codexHostProcess()
+    : harnessHostProcess();
+  return host.pid
+    ? temporaryProcessIdentity(host.pid, root)
+    : { pid: null, birth: null };
+}
+
 /**
  * WO-168 (WO-166-D015): a printed scratch path exists. Every place that
  * prints or returns the path creates the directory first, mode 0700; an
@@ -7786,20 +7797,13 @@ export function ensureHarnessSessionScratch(
       info = lstatSync(path);
     }
     cause = notOwnDirectory(info);
-    if (!cause) {
-      const host = process.env.CODEX_THREAD_ID
-        ? codexHostProcess()
-        : harnessHostProcess();
-      const identity = host.pid
-        ? temporaryProcessIdentity(host.pid, root)
-        : { pid: null, birth: null };
+    if (!cause)
       ensureTemporaryRoot(path, {
         class: "session-scratch",
         repository: root,
         adoptExisting: true,
-        owner: { ...identity, session: digest(sessionId) },
+        owner: { ...sessionHostIdentity(root), session: digest(sessionId) },
       });
-    }
   } catch (error) {
     cause =
       errorCode(error) ??

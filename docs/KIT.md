@@ -1334,7 +1334,8 @@ Three features have conditions of their own:
   no emit.
   - _When it asks._ A session dispatched to execute, repair, verify or
     review sometimes ends a turn with its dispatch unfinished. Where no
-    task of its own is running, and all you wrote in that turn was a
+    task of its own is running, a worker it resumed by message included,
+    and all you wrote in that turn was a
     question or a `conversation only:` message, or nothing, the hook asks
     the host to continue the turn. It asks once in a dispatch. A turn you
     wrote anything else in ends as before: you may have told the session
@@ -2766,7 +2767,9 @@ npm run worker -- record --request "$request_id" --from "$return_slot"
 ```
 
 Use the `requestId` and `returnSlot` printed for the batch as the two shell
-variables above. Give the worker its printed `prompt` and `inputDirectory`.
+variables above. Give the worker its printed `prompt` and `inputDirectory`,
+which stay until the session's dispatch ends, so a turn may end before the
+worker has read them.
 Save the complete worker JSON to the assigned slot before running `record`.
 Supply the `--host`, `--model`, `--effort`, `--duration-ms` and `--tokens`
 the host reports. The record files what the session attests: a value left

@@ -4866,6 +4866,70 @@ test("a host's task notification that opens a turn is journaled as the host's (W
   );
 });
 
+test("a resumed worker counts as running until its resumed turn ends", async (t) => {
+  const f = unfinishedTurnFixture(t, { election: null });
+  const id = "resumed-worker";
+  // The host queues one notice for each turn of a worker, naming the call
+  // that began the turn: its launch, then each message that resumed it.
+  const notice = (call) =>
+    `<task-notification><task-id>reviewer</task-id><tool-use-id>${call}</tool-use-id><status>completed</status></task-notification>`;
+  const queued = (call) => {
+    pauseMs(5);
+    return {
+      type: "queue-operation",
+      operation: "enqueue",
+      timestamp: new Date().toISOString(),
+      sessionId: id,
+      content: notice(call),
+    };
+  };
+  const running = (...rows) => {
+    f.transcribe(id, ...rows);
+    const ended = f.stop(id, { transcript_path: f.transcript(id) });
+    f.release(id);
+    pruneCompletedHarnessSession(f.root, id);
+    return ended.row.tasksRunning;
+  };
+  f.prompt(id, "resume: next");
+  f.tool(id, {
+    tool_name: "Agent",
+    tool_use_id: "launch",
+    tool_input: { prompt: "Review", subagent_type: "dotln-worker" },
+    tool_response: { isAsync: true, agentId: "reviewer" },
+  });
+  const launched = queued("launch");
+  assert.equal(running(launched), 0, "given: the launched turn ended");
+  // The command that prepared a recheck's input has ended by now.
+  const input = ensureTemporaryRoot(join(f.root, "prepared-review"), {
+    class: "session-scratch",
+    repository: f.root,
+    owner: { session: sha256(id), pid: 999_999 },
+  });
+  f.tool(id, {
+    tool_name: "SendMessage",
+    tool_use_id: "resume",
+    tool_input: { to: "reviewer", message: "Recheck" },
+    tool_response: { success: true, resumedAgentId: "reviewer" },
+  });
+  await t.test("a turn that ends meanwhile keeps its input", () => {
+    assert.equal(running(launched), 1);
+    assert.ok(existsSync(input));
+  });
+  await t.test("the launch's notice delivered again ends nothing", () => {
+    assert.equal(running(launched, queued("launch")), 1);
+  });
+  const resumed = queued("resume");
+  await t.test("its own notice opens a turn as the host's", () => {
+    f.transcribe(id, launched, resumed);
+    f.prompt(id, resumed.content, { transcript_path: f.transcript(id) });
+    assert.equal(f.observed(id)?.source, "host-task-notification");
+  });
+  await t.test("its own notice ends it, and the input goes", () => {
+    assert.equal(running(launched, resumed), 0);
+    assert.equal(existsSync(input), false);
+  });
+});
+
 // Run the emitted finish hook and read its actual journal row.
 function assertStopSteering(root, id, expected, environment = {}) {
   const result = invoke(

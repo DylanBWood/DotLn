@@ -5247,7 +5247,8 @@ and generated evidence, including fixtures, manifests and installed guidance.
     it under its own command mode. One queued under no command mode is the
     host's where it names a background task whose dispatch this session's
     journal holds, and the journal holds no end of that task read from
-    before the notification was queued. Otherwise it is read as the
+    before the notification was queued. For a worker resumed by message, an
+    end from before the resume does not count. Otherwise it is read as the
     operator's message: it names a task the session did not start, or one
     whose end the journal already holds. Where the transcript holds no row
     for the prompt yet, its form decides, and that form is one whole
@@ -5269,7 +5270,11 @@ and generated evidence, including fixtures, manifests and installed guidance.
   durations, and usage counters with source and cutoff. Missing values remain
   `unknown` with a cause. Within a dispatch, the earliest terminal observation
   fixes a task's state and elapsed time; later statusless reads, errors or stops
-  cannot restart it. Claude's prompt hook reads native task notices directly
+  cannot restart it. A message that resumes a finished worker does: the worker
+  counts as running until a notice names that message as the call it answers,
+  and a repeat of an earlier notice ends nothing
+  ([decision](../evidence/WO-351/decisions.md#wo-351-d009--an-ending-belongs-to-the-message-it-answers)).
+  Claude's prompt hook reads native task notices directly
   when the transcript has not yet flushed them. Bounded terminal notice
   envelopes also journal as host messages and are excluded from operator
   intervention counts. A background worker's hand-back journals as the
