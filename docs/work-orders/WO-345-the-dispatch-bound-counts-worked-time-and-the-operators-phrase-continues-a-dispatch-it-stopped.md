@@ -1,4 +1,4 @@
-# WO-345 — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped (version assigned at activation)
+# WO-345 — The dispatch bound counts worked time, and the operator's phrase continues a dispatch it stopped (v1.19.0)
 
 **Model:** any capable model. State the model and effort actually run
 (07-execution-guide.md §Model-specific notes).

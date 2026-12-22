@@ -1384,11 +1384,14 @@ test("each stream protocol reduces to the same facts without a process", () => {
   assert.deepEqual(codex.usage, { input_tokens: 2 });
 });
 
-test("a lifecycle refusal names the dispatch bound and its way forward", () => {
-  assert.match(
-    lifecycleRefusal("DOTLN_DISPATCH_BOUND: wall clock=9 h 0 min"),
-    /accept-overrun/,
-  );
+test("WO-345 criterion 3, rows 4 to 6: a phase stopped at the dispatch bound names the operator's two acts, and where his phrase is sent", () => {
+  const line = lifecycleRefusal("DOTLN_DISPATCH_BOUND: wall clock=9 h 0 min");
+  const phrase = line.indexOf("the phase's lifecycle phrase");
+  assert.ok(phrase > 0);
+  assert.equal(line.slice(0, phrase).includes("analysis:"), false);
+  assert.ok(line.includes("in a session of the order's worktree"));
+  assert.match(line, /accept-overrun/);
+  assert.ok(line.indexOf("analysis:") > phrase);
   assert.match(lifecycleRefusal("not a legal dispatch"), /was refused/);
   assert.equal(lifecycleRefusal("an ordinary failure"), null);
 });

@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "phase-result-v1",
+  "kind": "verification",
+  "workOrderId": "WO-345",
+  "id": "VER-001",
+  "verdict": "fail",
+  "subject": {
+    "tree": "8cb1c3cd574f1958097bc5b9405563ff063a6d73",
+    "codeIdentity": "b979aa402e1c561a69c1add0dbfb1a673cad00c3aac54ad28132ad6cc6fbf3e7"
+  },
+  "actor": {
+    "harness": "codex-cli",
+    "harnessVersion": "0.179.0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "source": "codex-session-readback"
+  },
+  "cost": {
+    "entry": 35488,
+    "handoff": 22310752,
+    "source": "codex-transcript-counter"
+  },
+  "criteria": [
+    {
+      "id": "1",
+      "judgment": "met",
+      "evidence": [
+        "All 8 meter rows pass and 3,000 independent interval comparisons agree.",
+        "WO-345-D012 and VER-001-reproduction.txt replace the missing row 3 control with a fault that disables both open-call checks."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "2",
+      "judgment": "unmet",
+      "evidence": [
+        "The 15 listed rows pass, including refusal without a fresh operator phrase.",
+        "F1 and WO-345-D013 show that the installed Codex hook drops a documented lifecycle phrase after a real stop, so the command exits 1 with no acceptance."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "3",
+      "judgment": "met",
+      "evidence": [
+        "All 6 rows pass and the refusal and drive text still put both continuations before the pause when both metrics are exhausted."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "4",
+      "judgment": "met",
+      "evidence": [
+        "The guide, product 07, CLAUDE.md and its compiler source carry the rule, the harness check matches 37 surfaces and the decisions index includes D001 through D013."
+      ],
+      "receipts": []
+    },
+    {
+      "id": "5",
+      "judgment": "met",
+      "evidence": [
+        "The complete npm test -- --review row at 2026-12-22T08:55:57.526Z covers npm test and Preflight at this code identity with 123 passing tasks.",
+        "The handoff checked npm run test:docs at 2026-12-22T09:06:42.103Z and the completion checks the document row for this candidate and git diff --check."
+      ],
+      "receipts": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "route": "blocking",
+      "class": "escape",
+      "summary": "The Codex hook drops the phrase in resume: next astra after a recorded stop. Use the dispatch grammar and full prompt digest in both fresh and bound threads.",
+      "ground": {
+        "criterion": "2"
+      },
+      "reproduction": "docs/evidence/WO-345/VER-001-reproduction.txt"
+    }
+  ],
+  "unread": [
+    "The CLI fixture used an empty local response, so model behavior on a named phrase remains untested.",
+    "WO-345-D007 records the policy refusal that prevented a live Copilot run.",
+    "An interrupted call with no closing row may keep later waiting time counted as worked, as WO-345-D009 through D011 record.",
+    "Integration and the release upgrade wording remain for final review."
+  ],
+  "report": "docs/verifications/WO-345/VER-001.md"
+}

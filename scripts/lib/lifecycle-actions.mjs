@@ -12,6 +12,14 @@ export const LIFECYCLE_ROUTES = Object.freeze({
   "release-close": { role: "release-close", phrase: "resume: release close" },
 });
 
+/** The phases that a dispatch's own event opens, each with that dispatch's
+ * action. `next` records no event: its phase opens with the activation. */
+export const RECORDED_DISPATCHES = Object.freeze({
+  repairing: "fix",
+  verifying: "verify",
+  "final-review": "final-review",
+});
+
 /** The actions legal in a phase, whatever else the order's state holds. */
 export const PHASE_LEGAL_ACTIONS = Object.freeze({
   none: Object.freeze(["activate"]),

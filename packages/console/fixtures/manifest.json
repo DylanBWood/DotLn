@@ -82,9 +82,9 @@
     },
     "maturity": {
       "path": "packages/console/fixtures/inputs/selfhostMaturity.json",
-      "ref": "docs/evidence/WO-353/feedback-001/feedback.json",
+      "ref": "docs/evidence/WO-345/feedback-001/feedback.json",
       "format": "json",
-      "sha256": "480addd32eb8ab028724a093ab36b201854bcedc40bf01c811b310261599f56f"
+      "sha256": "5aba1b5dde62df5c02127ecbea5a4034b8c19cd72079636c2f64e098ad61720c"
     },
     "controlLog": {
       "path": "docs/control/orders/WO-031.jsonl",

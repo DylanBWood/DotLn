@@ -2,7 +2,11 @@ import { execFile, spawnSync } from "node:child_process";
 import { makeRepo, commit } from "./test-plan-order-fixture.mjs";
 import { installLaunchpadForge } from "./test-target-publication-fixture.mjs";
 import { runGit } from "./lib/git.mjs";
-import { harnessInstallation, preserveHarnessRuntime } from "./lib/harness.mjs";
+import {
+  emitHarness,
+  harnessInstallation,
+  preserveHarnessRuntime,
+} from "./lib/harness.mjs";
 import { admitCodexLaunch } from "./lib/review-worker.mjs";
 
 import {
@@ -19,18 +23,33 @@ import {
   seedHarnessWriter,
 } from "../packages/skeleton/dist/src/harness-host.js";
 import { operationalFailures, failureWindow } from "./lib/plan-failures.mjs";
+import {
+  harnessPromptIntent,
+  operatorMessageClass,
+} from "../packages/compiler/dist/src/index.js";
+import { fold } from "./lib/control.mjs";
+import { LIFECYCLE_ROUTES } from "./lib/lifecycle-actions.mjs";
+import { phaseEnvironment } from "./lib/drive-session.mjs";
+import { recordGateChecks } from "./lib/gate-evidence.mjs";
+import {
+  fixtureRegression,
+  phaseRecordFixture,
+} from "./lib/phase-result-fixture.mjs";
 import test from "./lib/test-shards.mjs";
 import assert from "node:assert/strict";
 import {
+  cpSync,
   readFileSync,
   statSync,
   realpathSync,
   renameSync,
   symlinkSync,
   appendFileSync,
+  mkdirSync,
   writeFileSync,
 } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import {
@@ -51,6 +70,7 @@ import {
   activationSubagentCap,
   dispatchSubagentCap,
   effectiveDispatchLimits,
+  idleTime,
 } from "./lib/dispatch-bound.mjs";
 import { readBudgets } from "./lib/process-budget.mjs";
 import { boundedCommand } from "./lib/bounded-command.mjs";
@@ -696,7 +716,7 @@ test("probe refusal precedes launching the command; an in-bound probe retains it
   );
   await assert.rejects(
     boundedCommand(["--", "nonexistent-dispatch-bound-probe"], root),
-    /DOTLN_DISPATCH_BOUND.*analysis:.*accept-overrun/u,
+    /DOTLN_DISPATCH_BOUND.*accept-overrun.*analysis:/u,
   );
   budgets.dispatches.executor.wallClockMs = 60000;
   budgets.dispatches.executor.completeRuns = 3;
@@ -1360,16 +1380,17 @@ test("a completion at the marked dispatch timestamp cannot reset its recovered a
 // A session journal's rows as the hooks write them: a tool call's rows, a
 // turn's end, at offsets in minutes from a start.
 const minutes = (count) => count * 60 * 1000;
-// An entry is an offset, an event, a tool and, where the row names its call
-// as the hooks now write it, the call.
+// An entry is an offset, an event, a tool, where the row names its call as the
+// hooks now write it the call, and whatever else the row holds.
 const journalLines = (startMs, entries) =>
   entries
-    .map(([offset, event, tool, call]) =>
+    .map(([offset, event, tool, call, extra]) =>
       JSON.stringify({
         recordedAt: new Date(startMs + minutes(offset)).toISOString(),
         event,
         ...(tool ? { tool } : {}),
         ...(call ? { call } : {}),
+        ...extra,
       }),
     )
     .join("\n") + "\n";
@@ -1645,15 +1666,17 @@ test("a host whose tool calls write no rows reads elapsed time, whatever turn's 
   assert.equal(read.state, "exceeded");
 });
 
-test("a phase with no journal rows, with one long turn whose rows are far apart, or on a host that writes no turn's end row reads elapsed time, as it did before worked time was read", (t) => {
-  // No rows at all: nothing shows a turn ended.
+test("a phase with no journal rows reads elapsed time, derived rows and a damaged line are passed over, and a wait inside one long turn is idle", (t) => {
+  // No rows at all: nothing shows that the phase waited.
   const none = workedFixture(t, null, 20);
   assert.equal(none.standing().workedMs, minutes(20 * 60));
   assert.equal(
     dispatchStandingLine(none.standing()),
     "dispatch standing: 20 h 0 min of 8 h 0 min; complete runs 0 of 3; exceeded",
   );
-  // One long turn: rows hours apart and no turn's end between them.
+  // One long turn: rows hours apart and no turn's end between them. What the
+  // host waited there is idle, as after a turn's end, and one minute of work
+  // led to it.
   const longTurn = workedFixture(
     t,
     [
@@ -1665,7 +1688,7 @@ test("a phase with no journal rows, with one long turn whose rows are far apart,
     ],
     20,
   );
-  assert.equal(longTurn.standing().workedMs, minutes(20 * 60));
+  assert.equal(longTurn.standing().workedMs, minutes(1));
   // Rows a hook derives while it handles a stop carry no event: they follow
   // the turn's end row and do not hide it.
   const derived = workedFixture(t, null, 20);
@@ -1674,8 +1697,7 @@ test("a phase with no journal rows, with one long turn whose rows are far apart,
     `docs/control/local/harness/${key}.jsonl`,
     journalLines(derived.startMs, [
       [0, "UserPromptSubmit"],
-      [1, "PreToolUse", "Read"],
-      [1, "PostToolUse", "Read"],
+      ...halfHourOfCalls(0),
       [30, "Stop"],
     ]) +
       JSON.stringify({
@@ -1693,8 +1715,7 @@ test("a phase with no journal rows, with one long turn whose rows are far apart,
     `docs/control/local/harness/${key}.jsonl`,
     journalLines(damaged.startMs, [
       [0, "UserPromptSubmit"],
-      [1, "PreToolUse", "Read"],
-      [1, "PostToolUse", "Read"],
+      ...halfHourOfCalls(0),
     ]) +
       '{"recordedAt":"20\n' +
       journalLines(damaged.startMs, [[30, "Stop"]]),
@@ -1705,12 +1726,7 @@ test("a phase with no journal rows, with one long turn whose rows are far apart,
 test("the sessions that hold one order's dispatch anchor are read together, so one session's stop while another works is no gap", (t) => {
   const { root, startMs, standing } = workedFixture(
     t,
-    [
-      [0, "UserPromptSubmit"],
-      [1, "PreToolUse", "Read"],
-      [1, "PostToolUse", "Read"],
-      [30, "Stop"],
-    ],
+    [[0, "UserPromptSubmit"], ...halfHourOfCalls(0), [30, "Stop"]],
     3,
   );
   const second = createHash("sha256").update("second-session").digest("hex");
@@ -1763,6 +1779,407 @@ test("the sessions that hold one order's dispatch anchor are read together, so o
     }),
   );
   assert.equal(standing().workedMs, minutes(30));
+});
+
+// The rows of one session's journal, as the hooks write them, at offsets in
+// minutes from the phase's start.
+const sessionRows = (...entries) =>
+  journalLines(Date.parse(start), entries).trim().split("\n").map(JSON.parse);
+const callRows = (from, to, call) => [
+  [from, "PreToolUse", "Bash", call],
+  [to, "PostToolUse", "Bash", call],
+];
+const idleMinutes = (journals, to) =>
+  idleTime(
+    journals,
+    Date.parse(start),
+    Date.parse(start) + minutes(to),
+    minutes(10),
+  ) / minutes(1);
+// A one-second call every five minutes between two rows five hours apart.
+const shortCalls = Array.from({ length: 59 }, (_, index) => 5 * (index + 1));
+for (const [title, journals, to, idle] of [
+  [
+    "1: a helper's end after the turn's own leaves the operator's wait idle",
+    [
+      sessionRows(
+        ...callRows(0, 1, "a"),
+        [2, "Stop"],
+        [5, "SubagentStop"],
+        [302, "UserPromptSubmit"],
+      ),
+    ],
+    302,
+    297,
+  ],
+  [
+    "2: a pause between two calls of one turn is idle",
+    [sessionRows(...callRows(0, 1, "a"), ...callRows(361, 362, "b"))],
+    362,
+    360,
+  ],
+  [
+    "3: a call open for forty minutes is worked",
+    [sessionRows(...callRows(0, 40, "a"))],
+    40,
+    0,
+  ],
+  [
+    "4: nine minutes between two calls are worked",
+    [sessionRows(...callRows(0, 1, "a"), ...callRows(10, 11, "b"))],
+    11,
+    0,
+  ],
+  [
+    "5: a session that shows no tool call has no idle time",
+    [
+      sessionRows(
+        [0, "UserPromptSubmit"],
+        [1, "Stop"],
+        [301, "UserPromptSubmit"],
+      ),
+    ],
+    301,
+    0,
+  ],
+  [
+    "6: a call another session holds open keeps the gap worked",
+    [
+      sessionRows(
+        ...callRows(0, 1, "a"),
+        [2, "Stop"],
+        [302, "UserPromptSubmit"],
+      ),
+      sessionRows(...callRows(1.5, 303, "b")),
+    ],
+    303,
+    0,
+  ],
+  [
+    "7: a turn's end and the next prompt leave the wait idle",
+    [
+      sessionRows(
+        ...callRows(0, 1, "a"),
+        [2, "Stop"],
+        [302, "UserPromptSubmit"],
+      ),
+    ],
+    302,
+    300,
+  ],
+  [
+    "8: another session's calls break one session's quiet span",
+    [
+      sessionRows(...callRows(-1, 0, "a"), [300, "UserPromptSubmit"]),
+      sessionRows(
+        ...shortCalls.flatMap((from) =>
+          callRows(from, from + 1 / 60, `short-${from}`),
+        ),
+      ),
+    ],
+    300,
+    0,
+  ],
+])
+  test(`WO-345 criterion 1, row ${title}`, () => {
+    assert.equal(idleMinutes(journals, to), idle);
+  });
+
+// A call has no end row while it runs, and a refused, interrupted or killed one
+// never gets it. Each history is read at its last minute.
+const workerRows = (from, to, call, worker) => [
+  [from, "PreToolUse", "Bash", call, { workerCall: true, worker }],
+  [to, "PostToolUse", "Bash", call, { worker }],
+];
+const opened = (at, call = "x", extra) => [
+  at,
+  "PreToolUse",
+  "Agent",
+  call,
+  extra,
+];
+for (const [title, journals, to, idle] of [
+  ["runs with nothing after its start", [sessionRows(opened(0))], 40, 0],
+  [
+    "runs while a helper of its session ends",
+    [sessionRows(opened(0), [1, "SubagentStop"])],
+    30,
+    0,
+  ],
+  [
+    "runs while its worker's own calls come and go",
+    [sessionRows(opened(0), ...workerRows(1, 2, "w"))],
+    17,
+    0,
+  ],
+  [
+    "runs after a call beside it has ended",
+    [sessionRows(opened(0), ...callRows(0.1, 0.2, "r"))],
+    40,
+    0,
+  ],
+  [
+    "runs while the operator types a message",
+    [sessionRows(opened(0), [15, "UserPromptSubmit"])],
+    40,
+    0,
+  ],
+  [
+    "runs in one session across the wait of another",
+    [
+      sessionRows(
+        ...callRows(0, 1, "a"),
+        [2, "SubagentStop"],
+        [302, "UserPromptSubmit"],
+      ),
+      sessionRows(opened(1.5)),
+    ],
+    303,
+    0,
+  ],
+  [
+    "is a worker's no row names, and outlives the turn that launched it",
+    [
+      sessionRows(
+        ...callRows(0, 1, "a"),
+        opened(3, "w", { workerCall: true }),
+        [4, "Stop"],
+        [5, "SubagentStop"],
+      ),
+    ],
+    35,
+    0,
+  ],
+  [
+    "is a worker's and is over, as that worker's next step shows",
+    [
+      sessionRows(
+        opened(1, "w", { workerCall: true, worker: "one" }),
+        ...workerRows(1, 2, "b", "one"),
+        ...workerRows(3, 4, "c", "one"),
+        [5, "Stop"],
+        [8, "SubagentStop", undefined, undefined, { worker: "two" }],
+        [308, "UserPromptSubmit"],
+      ),
+    ],
+    308,
+    300,
+  ],
+  [
+    "is a worker's and is over, as that worker's end shows",
+    [
+      sessionRows(
+        opened(1, "w", { workerCall: true, worker: "one" }),
+        [2, "Stop"],
+        [5, "SubagentStop", undefined, undefined, { worker: "one" }],
+        [305, "UserPromptSubmit"],
+      ),
+    ],
+    305,
+    300,
+  ],
+  [
+    "is a worker's and runs while another worker steps on and ends",
+    [
+      sessionRows(
+        opened(0, "w", { workerCall: true, worker: "one" }),
+        ...workerRows(1, 2, "b", "two"),
+        ...workerRows(3, 4, "c", "two"),
+        [5, "SubagentStop", undefined, undefined, { worker: "two" }],
+      ),
+    ],
+    35,
+    0,
+  ],
+  [
+    "was refused by a hook before a pause of the host's",
+    [
+      sessionRows(
+        opened(1),
+        opened(1, "x", { refusal: { reasonClass: "authority" } }),
+        opened(1),
+      ),
+    ],
+    361,
+    360,
+  ],
+  [
+    "is over, as its turn's next step shows, before a pause of the host's",
+    [
+      sessionRows(
+        opened(1),
+        ...callRows(2, 3, "b"),
+        ...callRows(4, 5, "c"),
+        ...callRows(365, 366, "d"),
+      ),
+    ],
+    366,
+    360,
+  ],
+  [
+    "may have run on beside one that ended, since no row before the next step says otherwise",
+    [
+      sessionRows(
+        opened(1),
+        ...callRows(2, 3, "b"),
+        ...callRows(363, 364, "c"),
+      ),
+    ],
+    364,
+    0,
+  ],
+  [
+    "was interrupted after a long run, as its turn's end shows",
+    [
+      sessionRows(
+        opened(1),
+        [42, "UserPromptSubmit"],
+        ...callRows(43, 44, "b"),
+        [45, "Stop"],
+      ),
+    ],
+    45,
+    0,
+  ],
+  [
+    "was interrupted after a long run, as its turn's next steps show",
+    [
+      sessionRows(
+        opened(1),
+        [42, "UserPromptSubmit"],
+        ...callRows(43, 44, "b"),
+        ...callRows(45, 46, "c"),
+      ),
+    ],
+    46,
+    0,
+  ],
+  [
+    "was interrupted after a long run beside a call that had ended",
+    [
+      sessionRows(
+        opened(1),
+        opened(1.01),
+        ...callRows(1, 2, "b"),
+        opened(1.02),
+        [42, "UserPromptSubmit"],
+        ...callRows(43, 44, "c"),
+        [45, "Stop"],
+      ),
+    ],
+    45,
+    0,
+  ],
+  [
+    "has one under another tool's name, as an earlier kit's Codex rows do",
+    [
+      sessionRows(
+        [1, "PreToolUse", "exec_command"],
+        [37, "PostToolUse", "Bash"],
+        [38, "Stop"],
+      ),
+    ],
+    38,
+    0,
+  ],
+  [
+    "never ended before its turn did",
+    [
+      sessionRows(
+        opened(0),
+        [2, "Stop"],
+        [5, "SubagentStop"],
+        [302, "UserPromptSubmit"],
+      ),
+    ],
+    302,
+    297,
+  ],
+  [
+    "runs through a compaction of its session",
+    [
+      sessionRows(
+        opened(0),
+        ...workerRows(1, 2, "w"),
+        [10, "SessionStart"],
+        [11, "SubagentStop"],
+      ),
+    ],
+    30,
+    0,
+  ],
+  [
+    "runs while another session of the phase starts",
+    [
+      sessionRows(opened(0)),
+      sessionRows(
+        [5, "SessionStart", undefined, undefined, { turnReset: true }],
+        ...callRows(6, 7, "b"),
+      ),
+    ],
+    22,
+    0,
+  ],
+  [
+    "is a worker's that died with its session, as that session starting anew shows",
+    [
+      sessionRows(
+        opened(1, "w", { workerCall: true }),
+        [41, "SessionStart", undefined, undefined, { turnReset: true }],
+        [42, "UserPromptSubmit"],
+        ...callRows(43, 44, "b"),
+        [45, "Stop"],
+        [48, "SubagentStop"],
+        [348, "UserPromptSubmit"],
+      ),
+    ],
+    348,
+    300,
+  ],
+  [
+    "died with its session while another took the phase up, which no row shows",
+    [
+      sessionRows(opened(1)),
+      sessionRows(
+        [301, "SessionStart", undefined, undefined, { turnReset: true }],
+        ...callRows(302, 303, "b"),
+        [304, "Stop"],
+        [604, "UserPromptSubmit"],
+      ),
+    ],
+    604,
+    300,
+  ],
+  [
+    "is open at a turn's end, after which its start alone proves nothing",
+    [
+      sessionRows(opened(0)),
+      sessionRows(
+        ...callRows(1, 2, "b"),
+        [3, "Stop"],
+        [303, "UserPromptSubmit"],
+      ),
+    ],
+    303,
+    300,
+  ],
+])
+  test(`a call with no end row ${title}: ${idle} min idle`, () => {
+    assert.equal(idleMinutes(journals, to), idle);
+  });
+
+test("a wait that no row ends yet is idle, as a dispatch sent after it reads the phase", () => {
+  for (const last of [
+    [],
+    [[2, "Stop"]],
+    [
+      [2, "Stop"],
+      [5, "SubagentStop"],
+    ],
+  ]) {
+    const journal = sessionRows(...callRows(0, 1, "a"), ...last);
+    assert.equal(idleMinutes([journal], 361), 361 - (last.at(-1)?.[0] ?? 1));
+  }
 });
 
 test("WO-276 criterion P7: a planner session starts at its own dispatch beside an earlier planner session's journal on the same dispatch line and counts none of its complete runs; an executor redispatched in one order's phase keeps the earlier start", (t) => {
@@ -1898,7 +2315,7 @@ test("WO-287 criterion A4: with the dispatch bound spent, the probe wrapper and 
   };
   const exits = [process.execPath, "-e", "process.exit(7)"];
   const refusal =
-    /DOTLN_DISPATCH_BOUND: wall clock=.*analysis:.*accept-overrun.* This is stop dispatch-bound, which protects a dispatch's wall clock and its number of complete runs\. Its level is this root's owner's to set: "stops": \{ "dispatch-bound": "advise" \} in dotln\.config\.json, then node scripts\/harness\.mjs emit; a session changes it only when its owner asks\.$/u;
+    /DOTLN_DISPATCH_BOUND: wall clock=.*accept-overrun.*analysis:.* This is stop dispatch-bound, which protects a dispatch's wall clock and its number of complete runs\. Its level is this root's owner's to set: "stops": \{ "dispatch-bound": "advise" \} in dotln\.config\.json, then node scripts\/harness\.mjs emit; a session changes it only when its owner asks\.$/u;
   // Core: the child is never started.
   await assert.rejects(run(exits), refusal);
   assert.throws(
@@ -1958,9 +2375,742 @@ test("WO-287 criterion A4: with the dispatch bound spent, the probe wrapper and 
   );
 });
 
+const sha = (value) => createHash("sha256").update(value).digest("hex");
+// A dispatch stopped at its bound, driven by the kit's own commands and its
+// installed hooks in a root of its own. A preload moves a process's clock
+// back, so each row and event is written by its own program at a true time.
+const hours = (count) => minutes(count * 60);
+const sentAs = {
+  claude: (session) => ({ CLAUDE_CODE_SESSION_ID: session }),
+  codex: (session) => ({ CODEX_THREAD_ID: session }),
+};
+const lifecycleActor = [
+  "--harness",
+  "codex-cli",
+  "--harness-version",
+  "fixture",
+  "--model",
+  "fixture",
+  "--effort",
+  "high",
+  "--source",
+  "self-reported",
+];
+// The root before any session: one filed order, bounds of an hour and three
+// complete runs for every role, and the hooks of Claude Code and Codex.
+function lifecycleRoot(t) {
+  const parent = realpathSync(
+    createFixtureRoot(join(tmpdir(), "dotln-stopped-")),
+  );
+  t.after(() => removeTemporaryPath(parent, { recursive: true, force: true }));
+  const root = join(parent, "root");
+  for (const name of ["compiler", "skeleton", "kernel"])
+    for (const path of ["dist/src", "package.json"])
+      cpSync(
+        join(source, `packages/${name}`, path),
+        join(root, `packages/${name}`, path),
+        { recursive: true },
+      );
+  cpSync(join(source, "packages/beacons"), join(root, "packages/beacons"), {
+    recursive: true,
+  });
+  for (const path of [
+    "node_modules",
+    "scripts/lib",
+    "scripts/resume.mjs",
+    "scripts/harness.mjs",
+    "scripts/work-orders.mjs",
+  ]) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    symlinkSync(join(source, path), join(root, path));
+  }
+  write(
+    root,
+    ".gitignore",
+    "/node_modules\n/packages\n/scripts\n/.runtime/\n/clock.mjs\ndocs/control/local/\ndocs/intake/\n",
+  );
+  write(root, "CLAUDE.md", "# Fixture\n");
+  write(
+    root,
+    "package.json",
+    JSON.stringify({
+      private: true,
+      scripts: { resume: "node scripts/resume.mjs" },
+    }),
+  );
+  write(
+    root,
+    "docs/work-orders/WO-999-fixture.md",
+    "# WO-999 — Fixture\n\n**Model:** any capable model.\n**Effort:** executor any; verifier any; reviewer any.\n\n**Objective:** Fixture.\n\n**Acceptance criteria (all required)**\n\n1. One.\n",
+  );
+  write(
+    root,
+    "docs/planning/sequence.md",
+    "<!-- dotln-work-order-sequence:start -->\n- WO-999 — Fixture\n<!-- dotln-work-order-sequence:end -->\n",
+  );
+  const budgets = JSON.parse(
+    readFileSync(join(source, "scripts/kit/budgets.template.json"), "utf8"),
+  );
+  const bound = { wallClockMs: hours(1), completeRuns: 3 };
+  Object.assign(budgets.dispatches.executor, bound);
+  Object.assign(budgets.dispatches.executor.repair, bound);
+  Object.assign(budgets.dispatches.verifier, bound);
+  Object.assign(budgets.dispatches.reviewer, bound);
+  write(root, "docs/control/budgets.json", JSON.stringify(budgets));
+  write(
+    root,
+    "dotln.config.json",
+    JSON.stringify({ version: 1, features: { "host-codex": true } }),
+  );
+  write(
+    root,
+    "clock.mjs",
+    `const back = Number(process.env.FIXTURE_CLOCK_BACK_MS ?? 0), Real = Date;
+  if (back)
+    globalThis.Date = class extends Real {
+      constructor(...args) { args.length ? super(...args) : super(Real.now() - back); }
+      static now() { return Real.now() - back; }
+    };
+  `,
+  );
+  runGit(root, ["init", "-q", "-b", "wo-999"]);
+  commit(root, "fixture");
+  emitHarness(root);
+  const inherited = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([name]) =>
+        !/^(?:CLAUDE|CODEX|COPILOT|DOTLN_DRIVEN|NODE_TEST_CONTEXT)/u.test(name),
+    ),
+  );
+  const run = (command, args, { back = 0, env = {}, input } = {}) =>
+    spawnSync(command, args, {
+      cwd: root,
+      encoding: "utf8",
+      input,
+      env: {
+        ...inherited,
+        DOTLN_LAUNCHPAD: root,
+        ...(back
+          ? {
+              FIXTURE_CLOCK_BACK_MS: String(back),
+              NODE_OPTIONS: `--import=${pathToFileURL(join(root, "clock.mjs"))}`,
+            }
+          : {}),
+        ...env,
+      },
+    });
+  const f = {
+    root,
+    /** `npm run resume -- <args>` as a session of a host types it. */
+    typed: (args, options = {}) =>
+      run("npm", ["run", "--silent", "resume", "--", ...args], options),
+    /** The same command without npm, for the steps that lead to a case. */
+    step: (args, options = {}) =>
+      run("node", ["scripts/resume.mjs", ...args], options),
+    /** A phase's completion, its record written first as a role writes it. */
+    complete(args, options = {}) {
+      const argv = [...args, ...lifecycleActor];
+      phaseRecordFixture(argv, {
+        resume: join(root, "scripts/resume.mjs"),
+        cwd: root,
+        env: { ...inherited, DOTLN_LAUNCHPAD: root },
+        choices: args[1] === "fail" ? fixtureRegression(root, "WO-999") : {},
+      });
+      return f.step(argv, options);
+    },
+    /** A message the operator types, through the host's installed hook. The
+     * hook's environment names no session, as the host may leave it. */
+    message(host, session, prompt, options = {}) {
+      const hook =
+        host === "codex"
+          ? ".codex/hooks/continuation.mjs"
+          : ".claude/hooks/session.mjs";
+      const result = run("node", [join(root, hook)], {
+        ...options,
+        input: JSON.stringify({
+          cwd: root,
+          session_id: session,
+          hook_event_name: "UserPromptSubmit",
+          prompt,
+        }),
+      });
+      assert.equal(result.status, 0, result.stderr);
+      return JSON.parse(result.stdout);
+    },
+    /** A probe the bound withholds, which records its stop. */
+    stopped(session, { host = "claude", ...options } = {}) {
+      const result = run(
+        "node",
+        ["scripts/harness.mjs", "bounded", "--", "node", "-e", "0"],
+        { ...options, env: sentAs[host](session) },
+      );
+      assert.notEqual(result.status, 0, "the probe is past the bound");
+      return result.stderr;
+    },
+    rows: (session) =>
+      readJournalRows(
+        join(root, `docs/control/local/harness/${sha(session)}.jsonl`),
+      ),
+    log: () => readJournalRows(join(root, "docs/control/orders/WO-999.jsonl")),
+    accepted: () =>
+      f.log().filter((event) => event.type === "DispatchBoundAccepted"),
+    status: () => JSON.parse(ok(f.step(["status", "--json"]))),
+  };
+  const activated = f.step(
+    ["activate", "WO-999", "docs/work-orders/WO-999-fixture.md"],
+    { back: hours(8) },
+  );
+  assert.equal(activated.status, 0, activated.stderr);
+  return f;
+}
+const ok = (result) => {
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+};
+const refusedAtBound = (result) => {
+  assert.notEqual(result.status, 0, result.stdout);
+  assert.match(result.stderr, /^error: DOTLN_DISPATCH_BOUND: /u);
+};
+/** An order dispatched two hours ago under a bound of one, whose session
+ * met the bound a minute ago. */
+function stoppedDispatch(t) {
+  const f = lifecycleRoot(t);
+  f.message("claude", "first", "resume: next", { back: hours(2) });
+  f.stopped("first", { back: minutes(1) });
+  return f;
+}
+/** The same, with a session that the operator then paused by `analysis:`. */
+function pausedAfterStop(t, host, session) {
+  const f = stoppedDispatch(t);
+  // The hooks keep a pause in the system's temporary directory, by session.
+  const env = { TMPDIR: join(f.root, "docs/control/local/tmp") };
+  const { message } = f;
+  f.message = (...sent) => message(...sent, { env });
+  f.message(host, session, "analysis: why did it stop?");
+  return f;
+}
+/** The same for a phase that a Codex thread dispatched itself, once `reach`
+ * has brought the order to it. */
+function codexStopped(t, action, reach) {
+  const f = lifecycleRoot(t);
+  reach(f, hours(3));
+  const back = hours(2);
+  f.message("codex", "thread", LIFECYCLE_ROUTES[action].phrase, { back });
+  ok(f.step([action], { env: sentAs.codex("thread"), back }));
+  f.stopped("thread", { host: "codex", back: minutes(1) });
+  return f;
+}
+
+test("WO-345 criterion 2, rows 1 to 5: the operator's phrase after a recorded stop continues the dispatch once, by one more allotment, and names its own journal row", (t) => {
+  const f = stoppedDispatch(t);
+  // A fresh Codex thread: its prompt hook journals the phrase and the session
+  // runs the command itself.
+  f.message("codex", "thread", "resume: next");
+  assert.equal(f.accepted().length, 0, "the hook runs no command");
+  const env = sentAs.codex("thread");
+  const [before, briefing, afterwards] = [
+    Date.now(),
+    ok(f.typed(["next"], { env })),
+    Date.now(),
+  ];
+  assert.match(
+    briefing,
+    /^The operator's resume: next answers the stop at the dispatch bound .*wallClockMs=3 h 0 min at ordinal 2\. The dispatch goes on/u,
+  );
+  assert.match(briefing, /\nExecute docs\/work-orders\/WO-999-fixture\.md\./u);
+  const [event, ...others] = f.accepted();
+  assert.equal(others.length, 0);
+  assert.equal(event.metric, "wallClockMs");
+  assert.equal(event.phase, "active");
+  // No session of the phase journaled a tool call, so its worked time is the
+  // time since the dispatch began.
+  const began = Date.parse(
+    dispatchJournals(f.root).find(({ key }) => key === sha("first")).journal
+      .startedAt,
+  );
+  const worked = event.ceiling - hours(1);
+  assert.ok(worked >= before - began && worked <= afterwards - began, worked);
+  const row = f.rows("thread").find(({ phrase }) => phrase === "resume: next");
+  assert.deepEqual(event.phrase, {
+    sessionKey: sha("thread"),
+    recordedAt: row.recordedAt,
+    digest: sha("resume: next"),
+  });
+  assert.equal(event.capture, undefined);
+  assert.equal(f.status().boundAcceptances[0].phrase.digest, row.digest);
+  ok(f.typed(["next"], { env }));
+  assert.equal(f.accepted().length, 1, "a second run records nothing");
+});
+
+test("WO-345: the installed Claude prompt hook journals the phrase before the command it runs, so the operator's phrase continues and the one that met the refusal never does", (t) => {
+  const f = lifecycleRoot(t);
+  f.message("claude", "first", "resume: next", { back: hours(2) });
+  // No stop is on record: the first phrase past the bound is refused, and the
+  // stop it records is what the operator is told.
+  const refused = f.message("claude", "fresh", "resume: next");
+  assert.match(
+    refused.systemMessage,
+    /dispatch next failed: .*DOTLN_DISPATCH_BOUND/u,
+  );
+  refusedAtBound(f.typed(["next"], { env: sentAs.claude("fresh") }));
+  assert.equal(f.accepted().length, 0, "the session's own run is no phrase");
+  // The next phrase continues, with direction attached or without.
+  const told = f.message("claude", "fresh", "resume: next; finish the tests");
+  assert.match(told.systemMessage, /recorded npm run resume -- next/u);
+  assert.match(
+    told.hookSpecificOutput.additionalContext,
+    /answers the stop at the dispatch bound/u,
+  );
+  const [event, ...others] = f.accepted();
+  assert.equal(others.length, 0);
+  const row = f
+    .rows("fresh")
+    .find(({ recordedAt }) => recordedAt === event.phrase.recordedAt);
+  assert.equal(row.phrase, "resume: next");
+  assert.equal(row.digest, sha("resume: next; finish the tests"));
+  // One message is one row of the operator's, which names the moment the
+  // phrase was journaled.
+  const messages = f
+    .rows("fresh")
+    .filter(({ typedEvent }) => typedEvent === "OperatorMessageObserved");
+  assert.equal(messages.length, 2);
+  assert.equal(messages.at(-1).phraseAt, row.recordedAt);
+});
+
+test("WO-345: the Codex thread that met the bound is continued by its phrase with direction attached", (t) => {
+  const f = lifecycleRoot(t);
+  const env = sentAs.codex("thread");
+  f.message("codex", "thread", "resume: next", { back: hours(2) });
+  ok(f.step(["next"], { env, back: hours(2) }));
+  f.stopped("thread", { host: "codex", back: minutes(1) });
+  refusedAtBound(f.typed(["next"], { env, back: minutes(0.5) }));
+  const words = "resume: next; finish the tests";
+  f.message("codex", "thread", words);
+  ok(f.typed(["next"], { env }));
+  assert.deepEqual(
+    f.accepted().map((event) => event.phrase.digest),
+    [sha(words)],
+  );
+});
+
+// The dispatch reader lets the instance's worker and model names close a phrase, and no other word.
+for (const { place, host, action, words, prose, stopped } of [
+  {
+    place: "a fresh Codex thread",
+    host: "codex",
+    action: "next",
+    words: "resume: next astra; keep it short",
+    prose: ["resume: next astra later", "resume: next gemini"],
+    stopped: stoppedDispatch,
+  },
+  {
+    place: "the Codex thread that stopped",
+    host: "codex",
+    action: "next",
+    words: "resume: next Fable 5.2 and opus",
+    prose: ["resume: next Fable 5.2 and"],
+    stopped: (t) => codexStopped(t, "next", () => {}),
+  },
+  {
+    place: "a Codex verification under way",
+    host: "codex",
+    action: "verify",
+    words: "resume: verify fable 5.2",
+    prose: ["resume: verify fable 5.2 again"],
+    stopped: (t) =>
+      codexStopped(t, "verify", (f, back) =>
+        ok(f.complete(["implementation-ready"], { back })),
+      ),
+  },
+  ...["codex", "claude"].map((host) => ({
+    place: `a ${host} session paused by analysis:`,
+    host,
+    action: "next",
+    words: "resume: next astra; keep it short",
+    prose: ["resume: next astra later"],
+    stopped: (t) => pausedAfterStop(t, host, "thread"),
+  })),
+])
+  test(`WO-345 criterion 2: only a line that dispatches continues ${place}`, (t) => {
+    const f = stopped(t);
+    const env = sentAs[host]("thread");
+    for (const line of prose) {
+      f.message(host, "thread", line);
+      refusedAtBound(f.typed([action], { env }));
+    }
+    assert.equal(f.accepted().length, 0);
+    f.message(host, "thread", words);
+    const row = f.rows("thread").at(-1);
+    ok(f.typed([action], { env }));
+    assert.equal(row.phrase, LIFECYCLE_ROUTES[action].phrase);
+    const { recordedAt } = row;
+    assert.deepEqual(
+      f.accepted().map((event) => [event.metric, event.phrase]),
+      [
+        [
+          "wallClockMs",
+          { sessionKey: sha("thread"), recordedAt, digest: sha(words) },
+        ],
+      ],
+    );
+    f.typed([action], { env });
+    assert.equal(f.accepted().length, 1, "a second run records nothing");
+  });
+
+test("WO-345 criterion 2: the message reader names a phrase when the dispatch reader takes it", () => {
+  const names = ["default", "fable", "night-review"];
+  const phrases = Object.values(LIFECYCLE_ROUTES).map(({ phrase }) => phrase);
+  assert.ok(phrases.length >= 5);
+  for (const phrase of phrases)
+    for (const [line, named] of [
+      [phrase, true],
+      [`${phrase}; and finish the tests`, true],
+      [`\n${phrase}\n\nThen finish the tests.`, true],
+      [`${phrase} night-review`, true],
+      [`${phrase} Fable 5.2 and default; keep it short`, true],
+      [`${phrase} please`, false],
+      [`${phrase} fable please`, false],
+    ]) {
+      const expected = named ? phrase : undefined;
+      assert.equal(operatorMessageClass(line, names).phrase, expected, line);
+      assert.equal(harnessPromptIntent(line, names) === phrase, named, line);
+    }
+  // With no names given, a name is a word like any other.
+  assert.equal(operatorMessageClass("resume: next fable").phrase, undefined);
+  for (const text of ["resume: status fable", "resume: times", "go on", ""])
+    assert.equal(operatorMessageClass(text, names).phrase, undefined, text);
+});
+
+test("WO-345: a phrase that an earlier kit journaled by its digest alone continues the dispatch", (t) => {
+  const f = stoppedDispatch(t);
+  recordOperatorMessage(f.root, {
+    cwd: f.root,
+    session_id: "earlier",
+    hook_event_name: "UserPromptSubmit",
+    prompt: "resume: next",
+  });
+  const file = join(
+    f.root,
+    `docs/control/local/harness/${sha("earlier")}.jsonl`,
+  );
+  const [{ phrase, ...row }] = f.rows("earlier");
+  assert.equal(phrase, "resume: next");
+  writeFileSync(file, JSON.stringify(row) + "\n");
+  ok(f.typed(["next"], { env: sentAs.claude("earlier") }));
+  assert.equal(f.accepted()[0].phrase.recordedAt, row.recordedAt);
+});
+
+test("WO-345 criterion 2, row 6: each metric the stop names is accepted, and no other", (t) => {
+  const f = lifecycleRoot(t);
+  const file = "docs/control/budgets.json";
+  const budgets = JSON.parse(readFileSync(join(f.root, file), "utf8"));
+  const bound = (executor) => {
+    Object.assign(budgets.dispatches.executor, executor);
+    write(f.root, file, JSON.stringify(budgets));
+  };
+  bound({ wallClockMs: null, completeRuns: 2 });
+  f.message("claude", "first", "resume: next", { back: hours(2) });
+  recordGateChecks(
+    f.root,
+    [1, 2].map((run) => ({
+      checkId: "npm test",
+      executed: true,
+      exitCode: 0,
+      gateSelection: "review",
+      treeHash: "a".repeat(40),
+      durationMs: 1,
+      recordedAt: new Date(Date.now() - minutes(20 + run)).toISOString(),
+    })),
+  );
+  assert.match(f.stopped("first", { back: minutes(1) }), /complete runs=2/u);
+  f.message("claude", "first", "resume: next");
+  assert.deepEqual(
+    f.accepted().map(({ metric, ceiling }) => [metric, ceiling]),
+    [["completeRuns", 4]],
+  );
+});
+
+// A repair, a verification and a review record their dispatch as an event, so
+// the phrase sent again finds the phase under way. Each reaches its phase by
+// the kit's commands, is stopped 90 minutes later and continued by its phrase:
+// a repair as typed, once the message is journaled, and the others by the hook.
+for (const { action, phrase, phase, request, reach } of [
+  {
+    action: "fix",
+    phrase: "resume: fix",
+    phase: "repairing",
+    request: "RepairRequested",
+    reach: (f, back) => {
+      ok(f.step(["verify"], { back }));
+      ok(f.complete(["verification-result", "fail"], { back }));
+    },
+  },
+  {
+    action: "verify",
+    phrase: "resume: verify",
+    phase: "verifying",
+    request: "VerificationRequested",
+    reach: () => {},
+  },
+  {
+    action: "final-review",
+    phrase: "resume: final review",
+    phase: "final-review",
+    request: "FinalReviewRequested",
+    reach: (f, back) => {
+      ok(f.step(["verify"], { back }));
+      ok(f.complete(["verification-result", "pass"], { back }));
+    },
+  },
+])
+  test(`WO-345 criterion 2, row 7: ${phrase} after a stop in ${phase} continues the phase and requests nothing twice`, (t) => {
+    const f = lifecycleRoot(t);
+    ok(f.complete(["implementation-ready"], { back: hours(4) }));
+    reach(f, hours(3));
+    const env = sentAs.claude("session");
+    const legal = () => f.status().legalNextActions.includes(action);
+    f.message("claude", "session", phrase, { back: hours(2) });
+    assert.equal(f.status().phase, phase);
+    assert.equal(legal(), false, "nothing waits for the operator yet");
+    f.stopped("session", { back: minutes(30) });
+    assert.equal(legal(), true);
+    refusedAtBound(f.typed([action], { env, back: minutes(20) }));
+    assert.equal(f.accepted().length, 0, "the session's own run is no phrase");
+    let briefing;
+    if (action === "fix") {
+      recordOperatorMessage(f.root, {
+        cwd: f.root,
+        session_id: "session",
+        hook_event_name: "UserPromptSubmit",
+        prompt: phrase,
+      });
+      briefing = ok(f.typed([action], { env }));
+    } else
+      briefing = f.message("claude", "session", phrase).hookSpecificOutput
+        .additionalContext;
+    assert.match(
+      briefing,
+      new RegExp(`(?:^|\\n)The operator's ${phrase} answers the stop`, "u"),
+    );
+    assert.deepEqual(
+      f.accepted().map((event) => [event.phase, event.metric]),
+      [[phase, "wallClockMs"]],
+    );
+    assert.equal(
+      f.log().filter((event) => event.type === request).length,
+      1,
+      "no second request",
+    );
+    assert.equal(f.status().phase, phase);
+    assert.equal(legal(), false);
+    // With no stop waiting, the command is what it was: not a legal dispatch.
+    const twice = f.typed([action], { env });
+    assert.match(twice.stderr, /cannot perform action in phase/u);
+    assert.equal(f.accepted().length, 1);
+  });
+
+for (const [row, title, steps] of [
+  [
+    8,
+    "no stop is on record for the attempt",
+    (f) => {
+      f.message("claude", "first", "resume: next", { back: hours(2) });
+      f.message("codex", "thread", "resume: next");
+    },
+  ],
+  [
+    9,
+    "the operator's phrase was recorded before the stop",
+    (f) => {
+      f.message("claude", "first", "resume: next", { back: hours(2) });
+      f.message("codex", "thread", "resume: next", { back: minutes(2) });
+      f.stopped("first", { back: minutes(1) });
+    },
+  ],
+  [
+    10,
+    "the only row after the stop is the host's task notification",
+    "<task-notification>\n<task-id>resume</task-id>\n<status>completed</status>\n<summary>resume: next</summary>\n</task-notification>",
+  ],
+  [
+    11,
+    "the only row after the stop is a worker's hand-back",
+    '<agent-message from="worker">\n[Subagent hand-back] The worker has finished.\n  resume: next\n</agent-message>',
+  ],
+  [
+    12,
+    "the only row after the stop is a message that is no lifecycle phrase",
+    "please go on with resume: next",
+  ],
+])
+  test(`WO-345 criterion 2, rows ${row} and 14: ${title}, and the stop stands`, (t) => {
+    const f = typeof steps === "string" ? stoppedDispatch(t) : lifecycleRoot(t);
+    if (typeof steps === "string") f.message("claude", "thread", steps);
+    else steps(f);
+    const host = typeof steps === "string" ? "claude" : "codex";
+    assert.ok(f.rows("thread").length, "the message is journaled");
+    refusedAtBound(f.typed(["next"], { env: sentAs[host]("thread") }));
+    assert.equal(f.accepted().length, 0);
+  });
+
+test("WO-345 criterion 2, rows 13 and 14: the phrase a drive launches its session with is the driver's, and the stop stands", (t) => {
+  const f = stoppedDispatch(t);
+  const directory = join(f.root, "docs/control/local/drives/WO-999");
+  write(
+    f.root,
+    "docs/control/local/drives/WO-999/context.json",
+    JSON.stringify({
+      schemaVersion: 1,
+      root: f.root,
+      directory,
+      session: "drive",
+      worker: "driven",
+      role: "executor",
+      workOrder: "WO-999",
+      cap: 20,
+      ceiling: 80,
+    }),
+  );
+  const { env } = phaseEnvironment({
+    contextEnv: {},
+    launchpad: f.root,
+    context: join(directory, "context.json"),
+    worker: "driven",
+    host: "claude",
+  });
+  const launched = f.message("claude", "driven", "resume: next", { env });
+  assert.match(launched.systemMessage, /DOTLN_DISPATCH_BOUND/u);
+  assert.ok(
+    f
+      .rows("driven")
+      .some(
+        (row) =>
+          row.typedEvent === "OperatorMessageObserved" &&
+          row.digest === sha("resume: next"),
+      ),
+    "its journal holds the launch's phrase",
+  );
+  refusedAtBound(f.typed(["next"], { env }));
+  assert.equal(f.accepted().length, 0);
+});
+
+test("WO-345 criterion 2, row 15: where the stop advises, the phrase records nothing and the dispatch goes on as before", (t) => {
+  const f = stoppedDispatch(t);
+  write(
+    f.root,
+    "dotln.config.json",
+    JSON.stringify({ version: 1, stops: { "dispatch-bound": "advise" } }),
+  );
+  f.message("codex", "thread", "resume: next");
+  const result = f.typed(["next"], { env: sentAs.codex("thread") });
+  assert.doesNotMatch(ok(result), /answers the stop/u);
+  assert.match(result.stderr, /Stop dispatch-bound advises in this root/u);
+  assert.equal(f.accepted().length, 0);
+});
+
+test("WO-345: a stop answered with a captured acceptance is no longer open, and the next stop waits for a phrase of its own", (t) => {
+  const f = lifecycleRoot(t);
+  f.message("claude", "first", "resume: next", { back: hours(2) });
+  f.stopped("first", { back: minutes(50) });
+  const words = "Go on for a while longer.\n";
+  write(f.root, "docs/intake/words.md", words);
+  ok(
+    f.step(
+      [
+        "accept-overrun",
+        "wallClockMs",
+        "--ceiling",
+        String(minutes(110)),
+        "--reason",
+        "the operator's words",
+        "--capture",
+        "docs/intake/words.md",
+        "--capture-hash",
+        `sha256:${sha(words)}`,
+        ...lifecycleActor,
+      ],
+      { env: sentAs.claude("first"), back: minutes(30) },
+    ),
+  );
+  // Past that ceiling with no new stop, the phrase is refused once.
+  const again = () => {
+    f.message("codex", "thread", "resume: next");
+    return f.typed(["next"], { env: sentAs.codex("thread") });
+  };
+  refusedAtBound(again());
+  assert.equal(f.accepted().length, 1);
+  ok(again());
+  assert.equal(f.accepted().length, 2);
+});
+
+test("WO-345: an acceptance names a captured message or a journaled phrase, never both and never a phrase for another metric", () => {
+  const phrase = {
+    sessionKey: "a".repeat(64),
+    recordedAt: start,
+    digest: "b".repeat(64),
+  };
+  const event = {
+    type: "DispatchBoundAccepted",
+    workOrderId: "WO-999",
+    phase: "active",
+    metric: "wallClockMs",
+    ceiling: 1,
+    reason: "fixture",
+    actor: {
+      harness: "claude-code",
+      harnessVersion: "unknown",
+      model: "unknown",
+      effort: "unknown",
+      source: "unobserved",
+    },
+    phrase,
+  };
+  const activation = {
+    type: "WorkOrderActivated",
+    workOrderId: "WO-999",
+    workOrderPath: "docs/work-orders/WO-999-fixture.md",
+  };
+  const folded = (change) => fold([activation, { ...event, ...change }]);
+  assert.deepEqual(folded({}).boundAcceptances[0].phrase, phrase);
+  for (const change of [
+    { phrase: undefined },
+    { phrase: null },
+    { phrase: { ...phrase, sessionKey: "short" } },
+    { phrase: { ...phrase, digest: `sha256:${"b".repeat(64)}` } },
+    { phrase: { ...phrase, recordedAt: "yesterday" } },
+    { metric: "subagentCap" },
+    {
+      capture: "docs/intake/words.md",
+      captureHash: `sha256:${"c".repeat(64)}`,
+    },
+  ])
+    assert.throws(
+      () => folded(change),
+      /invalid DispatchBoundAccepted (?:operator phrase|operator capture)/u,
+      JSON.stringify(change),
+    );
+});
+
+test("WO-345 criterion 3, rows 1 to 3: the stop names the continuation first, and a dispatch of no order is offered no phrase", (t) => {
+  const f = stoppedDispatch(t);
+  const refusal = f.stopped("first");
+  const phrase = refusal.indexOf("sending its lifecycle phrase again");
+  assert.ok(phrase > 0);
+  assert.equal(refusal.slice(0, phrase).includes("analysis:"), false);
+  assert.ok(refusal.includes("accept-overrun"));
+  assert.ok(refusal.indexOf("analysis:") > phrase);
+  const { root } = fixture(t);
+  const planner = dispatchStanding(root, {
+    journal: { role: "planner", intent: "planning: refute", startedAt: start },
+    events: [],
+    gates: [],
+  });
+  assert.doesNotMatch(planner.routes, /lifecycle phrase/u);
+  assert.match(planner.routes, /accept-overrun/u);
+});
+
 // The commands run in an isolated pass with no work order selected. Shells
 // see only the synthetic session and the review transport is always a fake.
-const sha = (value) => createHash("sha256").update(value).digest("hex");
 function planningFixture(t, extra = []) {
   const parent = realpathSync(
     createFixtureRoot(join(tmpdir(), "dotln-plan-cap-")),

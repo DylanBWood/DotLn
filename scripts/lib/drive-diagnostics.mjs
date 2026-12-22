@@ -461,7 +461,7 @@ export function diagnosticSignals(value) {
 // dispatch bound names its own way forward, which only the operator can take.
 export const lifecycleRefusal = (text) =>
   /DOTLN_DISPATCH_BOUND/.test(text)
-    ? "The dispatch bound stopped this phase. Use analysis: to diagnose, or authorize more in the conversation so the agent records npm run resume -- accept-overrun."
+    ? "The dispatch bound stopped this phase. The operator continues it by saying so in the conversation, which the session records with npm run resume -- accept-overrun, or by sending the phase's lifecycle phrase in a session of the order's worktree, which the kit records. The drive's own relaunch continues nothing. analysis: is a pause the operator may ask for."
     : /refused|not a legal dispatch|reserved by another/i.test(text)
       ? "The worker's lifecycle dispatch was refused; inspect the named dispatch or writer condition before re-entry."
       : null;

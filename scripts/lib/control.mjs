@@ -184,6 +184,21 @@ const offRampEvent = (event, at) => {
     if (!offRampText(event.capture) || !SHA256_DIGEST.test(event.captureHash))
       refuse("operator capture");
   };
+  // The lifecycle phrase that continues a stopped dispatch stands in the
+  // journal of the session it was sent in, named by that session's key, the
+  // row's time and the message's digest. It answers the bound alone.
+  const phrase = () => {
+    const { sessionKey, recordedAt, digest } = event.phrase ?? {};
+    if (
+      event.capture !== undefined ||
+      event.captureHash !== undefined ||
+      !["wallClockMs", "completeRuns"].includes(event.metric) ||
+      !HEX_64.test(sessionKey ?? "") ||
+      !HEX_64.test(digest ?? "") ||
+      !Number.isFinite(Date.parse(recordedAt ?? ""))
+    )
+      refuse("operator phrase");
+  };
   const earlierOrdinal = (ordinal) =>
     Number.isSafeInteger(ordinal) && ordinal >= 1 && ordinal < at;
   switch (event.type) {
@@ -217,7 +232,8 @@ const offRampEvent = (event, at) => {
           !/^(?:VER|FINAL)-\d{3,}$/u.test(event.hold ?? ""))
       )
         refuse("judgment hold");
-      capture();
+      if (event.phrase === undefined) capture();
+      else phrase();
       break;
     case "CriterionWaived":
       if (!CRITERION_ID.test(event.criterionId ?? "")) refuse("criterionId");
@@ -783,7 +799,9 @@ const scanControl = (events, visit) => {
             phase: event.phase,
             ordinal: index + 1,
             reason: event.reason,
-            captureHash: event.captureHash,
+            ...(event.phrase
+              ? { phrase: event.phrase }
+              : { captureHash: event.captureHash }),
             recordedAt: event.recordedAt,
           },
         ];

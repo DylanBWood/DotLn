@@ -730,6 +730,40 @@ test("Codex side questions do not replace unfinished work; analysis and override
     });
 });
 
+test("the Codex hook only journals a prompt when a recovery control is open", async () =>
+  fixture(async ({ root, directory, key, hook }) => {
+    const reserved = [];
+    const runtime = async () => ({
+      reserveCodexDispatchWriter: (...holder) => reserved.push(holder),
+    });
+    const told = async (prompt, extra) =>
+      assert.match(
+        (await hook("UserPromptSubmit", { prompt, ...extra }, runtime))
+          .systemMessage,
+        /operator-control analysis/u,
+      );
+    const prompts = ["analysis: why did it stop?", "resume: next; go on"];
+    for (const prompt of prompts) await told(prompt);
+    assert.deepEqual(
+      journalRows(join(directory, `${key}.jsonl`)).map((row) => [
+        row.typedEvent,
+        row.phrase,
+        row.digest,
+      ]),
+      [
+        ["OperatorMessageObserved", undefined, digest(prompts[0])],
+        ["OperatorMessageObserved", "resume: next", digest(prompts[1])],
+      ],
+    );
+    assert.deepEqual(reserved, []);
+    assert.equal(
+      existsSync(join(directory, `${key}.codex-messages.jsonl`)),
+      false,
+    );
+    // The control still answers where no journal can be found.
+    await told("resume: next", { cwd: join(root, "absent") });
+  }));
+
 test("Codex completed, foreign, absent and malformed task identities never request continuation", async () => {
   for (const change of [
     ({ state }) => {

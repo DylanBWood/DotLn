@@ -61,6 +61,13 @@ test("WO-276 a dispatch phrase ends where the instance's worker names begin, and
   // The names an emit writes into the session hook: the instance's workers
   // and models, one of its own among them.
   const names = ["default", "advanced", "fable", "astra", "night-shift"];
+  const lifecycle = [
+    "next",
+    "fix",
+    "verify",
+    "final review",
+    "release close",
+  ].map((phase) => `resume: ${phase}`);
   for (const [prompt, expected] of [
     ["resume: next astra; then part two", "resume: next"],
     ["resume: verify fable 5.2", "resume: verify"],
@@ -77,8 +84,15 @@ test("WO-276 a dispatch phrase ends where the instance's worker names begin, and
     ["resume: next 5.2", "resume: next 5.2"],
     ["resume: next fable and", "resume: next fable and"],
     ["resume: next gemini", "resume: next gemini"],
-  ] as const)
+  ] as const) {
     assert.equal(harnessPromptIntent(prompt, names), expected, prompt);
+    // A journal names the phrase of the lines that dispatch one.
+    assert.equal(
+      operatorMessageClass(prompt, names).phrase,
+      lifecycle.find((phrase) => phrase === expected),
+      prompt,
+    );
+  }
   // A name the hook was not given closes nothing: the recovery embedded in
   // every hook reads the phrase with none.
   assert.equal(harnessPromptIntent("resume: next astra"), "resume: next astra");
@@ -1169,6 +1183,21 @@ test("a Codex worker is a generated Codex custom agent and never a Claude agent 
     sessionHook(lower()),
   );
   assert.doesNotMatch(sessionHook(lower()) ?? "", /workerNames/u);
+  // Codex's prompt hook reads a line with the same names, and a program
+  // without them gives it none.
+  const codexHook = (workerNames?: readonly string[]) =>
+    lower(workerNames ? { ...program, workerNames } : program, feedback, {
+      ...codexProfile,
+      codexContinuation: { ...available, observedVersion: "0.0.0" },
+    }).files.find((file) => file.path === ".codex/hooks/continuation.mjs")
+      ?.contents ?? "";
+  assert.ok(
+    codexHook(["default", "fixture"]).includes(
+      '(prompt, ["default","fixture"])',
+    ),
+  );
+  assert.equal(codexHook([]), codexHook());
+  assert.ok(codexHook().includes("})(prompt)"));
   // The recovery embedded in a hook reads the phrase with the same names,
   // so a release-close line that closes on a worker's name is recovered as
   // it is on the session path; with no names its text is what it was.

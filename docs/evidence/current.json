@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "editions": {
     "authority": {
-      "workOrder": "WO-351",
-      "revision": "002"
+      "workOrder": "WO-345",
+      "revision": "005"
     },
     "artifact-identity": {
-      "workOrder": "WO-353",
+      "workOrder": "WO-345",
       "revision": "001"
     },
     "verification": {
-      "workOrder": "WO-353",
+      "workOrder": "WO-345",
       "revision": "001"
     },
     "feedback": {
-      "workOrder": "WO-353",
+      "workOrder": "WO-345",
       "revision": "001"
     }
   }

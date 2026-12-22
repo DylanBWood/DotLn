@@ -70017,6 +70017,175 @@
         }
       ],
       "dispositions": []
+    },
+    {
+      "id": "FUP-35517e2a69fd5d91",
+      "key": "decision:docs/evidence/WO-345/decisions.md#wo-345-d007",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "d42b0751bb67c79f3a7029d5d0385a155b3a34246be093c8f5234ae6f6168f13",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d007--a-recorded-session-of-claude-code-and-of-codex-goes-on-from-the-phrase-and-copilot-could-not-be-recorded",
+          "title": "WO-345-D007: Record one Copilot CLI session stopped at a fixture bound and sent its lifecycle phrase again, once the account's policy admits the CLI: its prompt hook is Claude's registration, and the…",
+          "summary": "{ \"id\": \"WO-345-D007\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: next\", \"decision\": \"The recordings stand as the evidence of what sessions do with the new text. On the second phrase Claude Code and Codex both went to the order's work, with no call spent on the bound.\", \"because\": \"The order asks for one recorded session of each host, and a fixture that calls the hooks itself cannot show whether a host runs them or what a session makes of the words.\", \"evidence\": [ \"recorded-sessions.txt: Claude Code's hook recorded the phrase and the session's 2 calls were both steps of the order. WO-301's session made 45 calls before it recorded an acceptance.\", \"recorded-sessions.txt: Codex ran the dispat",
+          "missing": false
+        },
+        {
+          "hash": "627fee5a92f7cb930c10042eab4bcc5297f816e9ee69b53c2525f303852be9a8",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d007--recorded-claude-code-and-codex-sessions-go-on-from-the-phrase-copilot-is-not-recorded",
+          "title": "WO-345-D007: Record one Copilot CLI session stopped at a fixture bound and sent its phrase again, once the account's policy admits the CLI. Its hook is Claude's registration, proven for this by…",
+          "summary": "{ \"id\": \"WO-345-D007\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: next\", \"decision\": \"The recordings stand as the evidence of what sessions do with the new text. On the second phrase Claude Code and Codex both went to the order's work, with no call spent on the bound.\", \"because\": \"The order asks for one recorded session of each host, and a fixture that calls the hooks itself cannot show whether a host runs them or what a session makes of the words.\", \"evidence\": [ \"recorded-sessions.txt: Claude Code's hook recorded the phrase and the session's 2 calls were both steps of the order. WO-301's session made 45 calls before it recorded an acceptance.\", \"recorded-sessions.txt: Codex ran the dispat",
+          "missing": false
+        },
+        {
+          "hash": "5fc19e009b58ed1ecf4010d556ae3072b2a6bcff799da8c968d01de211be9784",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d007--recorded-claude-code-and-codex-sessions-go-on-from-the-phrase-copilot-is-not-recorded",
+          "title": "WO-345-D007: Record one Copilot CLI session stopped at a fixture bound and sent its phrase again, once the account's policy admits the CLI. Its hook is Claude's registration, proven for this by…",
+          "summary": "{ \"id\": \"WO-345-D007\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: next\", \"decision\": \"The recordings stand as the evidence of what sessions do with the new text. On the second phrase Claude Code and Codex both went to the order's work, with no call spent on the bound.\", \"because\": \"The order asks for one recorded session of each host, and a fixture that calls the hooks itself cannot show whether a host runs them or what a session makes of the words.\", \"evidence\": [ \"recorded-sessions.txt: Claude Code's hook recorded the phrase and the session's 2 calls were both steps of the order. WO-301's session made 45 calls before it recorded an acceptance.\", \"recorded-sessions.txt: Codex ran the dispat",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-1af52589477eaeb1",
+      "key": "decision:docs/evidence/WO-345/decisions.md#wo-345-d009",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "eff7ef4f9aa935ecb42a274d3de6f03c9d8c0e48dad63a45b7802eed6d5fe0d9",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d009--round-2-judged-a-running-call-ends-only-by-its-own-sessions-rows",
+          "title": "WO-345-D009: The dispatch bound's meter cannot see that a call died with its session or with a stopped worker: 32 of 377 sessions that made calls end at a call's start row, and 1 of 1,121 worker…",
+          "summary": "{ \"id\": \"WO-345-D009\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: next; round 2 of the paired ladder\", \"decision\": \"Drop the rule that any later session start ends a call. A call with no end row is over by its refusal, by its own session starting anew and, for a call of the session's own thread, by its turn's end or its next step. The guide says so in those words.\", \"because\": \"Three readers found that the start row also comes with a compaction, that a second session can start while a call runs in the first, and that the rule reached back to gaps before that start. Main reads all three as worked.\", \"evidence\": [ \"Round 1's fixes held for all four readers.\", \"Kept journals hold 74 rows of a r",
+          "missing": false
+        },
+        {
+          "hash": "eb12afa92b7dd7cb43b878f6fec094a1f9ebbe3556a2b8883fb3c00f73842bba",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d009--round-2-judged-a-running-call-ends-only-by-its-own-sessions-rows",
+          "title": "WO-345-D009: The dispatch bound's meter cannot see that a call died with its session or with a stopped worker: 32 of 377 sessions that made calls end at a call's start row, and 1 of 1,121 worker…",
+          "summary": "{ \"id\": \"WO-345-D009\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: next; round 2 of the paired ladder\", \"decision\": \"Drop the rule that any later session start ends a call. A call with no end row is over by its refusal, by its own session starting anew and, for a call of the session's own thread, by its turn's end or its next step.\", \"because\": \"Three readers found that the start row also comes with a compaction, that a second session can start while a call runs in the first, and that the rule reached back to gaps before that start. Main reads all three as worked.\", \"evidence\": [ \"Round 1's fixes held for all four readers.\", \"Kept journals hold 74 rows of a real session start and 456 without ",
+          "missing": false
+        },
+        {
+          "hash": "661406951a1d9325f6fc66be1d1960deef65c79ed7cc885c03c13f8b147395ee",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d009--round-2-judged-a-running-call-ends-only-by-its-own-sessions-rows",
+          "title": "WO-345-D009: Let runningCalls in scripts/lib/dispatch-bound.mjs close a call that died with its session or a stopped worker: journal the host's session end, and the worker's identity on call and…",
+          "summary": "{ \"id\": \"WO-345-D009\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: next; round 2 of the paired ladder\", \"decision\": \"No other session's start ends a call. A call with no end row is over by its refusal, its own session starting anew and, in the session's own thread, its turn's end or its next step.\", \"because\": \"Three readers found that a compaction writes the start row too, that a second session can start while a call runs, and that the rule reached back to earlier gaps. Main reads all three as worked.\", \"evidence\": [ \"Round 1's fixes held for all four readers.\", \"Kept journals hold 74 rows of a real session start and 456 without that mark, 211 of them in the middle of a session.\", \"The meter",
+          "missing": false
+        },
+        {
+          "hash": "a05df250de882fe87fbac9c0e99aa659f877e186c6a2cf4f8d92b485e2a7120e",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d009--round-2-judged-a-running-call-ends-only-by-its-own-sessions-rows",
+          "title": "WO-345-D009: Let runningCalls in scripts/lib/dispatch-bound.mjs close a call that died with its session or with a worker cancelled in it: journal the host's session end and a worker's cancellation.",
+          "summary": "{ \"id\": \"WO-345-D009\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: next; round 2 of the paired ladder\", \"decision\": \"No other session's start ends a call. A call with no end row is over by its refusal, its own session starting anew and, in the session's own thread, its turn's end or its next step.\", \"because\": \"Three readers found that a compaction writes the start row too, that a second session can start while a call runs, and that the rule reached back to earlier gaps. Main reads all three as worked.\", \"evidence\": [ \"Round 1's fixes held for all four readers.\", \"Kept journals hold 74 rows of a real session start and 456 without that mark, 211 of them in the middle of a session.\", \"The meter",
+          "missing": false
+        },
+        {
+          "hash": "41b399c8f6390aab7d634f043b7e61a2eaeb18b2267dcdf682f2947fa0ad25db",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d009--round-2-judged-a-running-call-ends-only-by-its-own-sessions-rows",
+          "title": "WO-345-D009: Let runningCalls in scripts/lib/dispatch-bound.mjs close a call that died with its session or with a worker cancelled in it: journal the host's session end and a worker's cancellation.",
+          "summary": "{ \"id\": \"WO-345-D009\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: next; round 2 of the paired ladder\", \"decision\": \"No other session's start ends a call. A call with no end row is over by its refusal, its own session starting anew and, in the session's own thread, its turn's end or its next step.\", \"because\": \"Three readers found that a compaction writes the start row too, that a second session can start while a call runs, and that the rule reached back to earlier gaps. Main reads all three as worked.\", \"evidence\": [ \"Round 1's fixes held for all four readers.\", \"Kept journals hold 74 rows of a real session start and 456 without that mark, 211 of them in the middle of a session.\", \"The meter",
+          "missing": false
+        },
+        {
+          "hash": "4a152cf27c0d6974018f10307459d8163264dff8a26ae5f0da83cc0b28367602",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d009--round-2-judged-a-running-call-ends-only-by-its-own-sessions-rows",
+          "title": "WO-345-D009: Let runningCalls in scripts/lib/dispatch-bound.mjs close a call that died with its session or with a worker cancelled in it: journal the host's session end and a worker's cancellation.",
+          "summary": "{ \"id\": \"WO-345-D009\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: next; round 2 of the paired ladder\", \"decision\": \"No other session's start ends a call. A call with no end row is over by its refusal, its own session starting anew and, in the session's own thread, its turn's end or its next step.\", \"because\": \"Three readers found that a compaction writes the start row too, that a second session can start while a call runs, and that the rule reached back to earlier gaps. Main reads all three as worked.\", \"evidence\": [ \"Round 1's fixes held for all four readers.\", \"Kept journals hold 74 rows of a real session start and 456 without that mark, 211 of them in the middle of a session.\", \"The meter",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-6b45ac95b132bfcd",
+      "key": "decision:docs/evidence/WO-345/decisions.md#wo-345-d013",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "a19a0a4e4981366c086ef66606a091be7407a3dce77133a16bfaf55ac271b307",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d013--return-criterion-2-for-the-codex-prompt-that-names-a-worker",
+          "title": "WO-345-D013: In the WO-345 repair, use the instance’s dispatch grammar for fresh and bound Codex prompts and verify the full message digest and single acceptance in VER-001 F1.",
+          "summary": "{ \"id\": \"WO-345-D013\", \"date\": \"2026-12-22\", \"dispatch\": \"WO-345 verification VER-001\", \"decision\": \"Return F1 to this order’s repair because the Codex hook drops the lifecycle phrase when the prompt names a known worker.\", \"because\": \"The documented line dispatches its phrase, so an operator who sends it after a recorded stop is entitled to one continuation.\", \"evidence\": [ \"Product 07 lines 6945–6949 give the example and identify the names that end a dispatch line.\", \"VER-001-reproduction.txt records the installed hook, the stop, 2 named refusals and 1 acceptance with the name removed.\", \"The emitted Codex hook uses operatorMessageClass in packages/compiler/src/harness.ts, which misses the",
+          "missing": false
+        },
+        {
+          "hash": "22db7cb5fb08d2dcc6254a1c00e269d9f260b3254a6fda3319dd50e142a39017",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d013--return-criterion-2-for-the-codex-prompt-that-names-a-worker",
+          "title": "WO-345-D013: In the WO-345 repair, use the instance’s dispatch grammar for fresh and bound Codex prompts and verify the full message digest and single acceptance in VER-001 F1.",
+          "summary": "{ \"id\": \"WO-345-D013\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: verify\", \"decision\": \"Return F1 to this order’s repair because the Codex hook drops the lifecycle phrase when the prompt names a known worker.\", \"because\": \"The documented line dispatches its phrase, so an operator who sends it after a recorded stop is entitled to one continuation.\", \"evidence\": [ \"Product 07 lines 6945–6949 give the example and identify the names that end a dispatch line.\", \"VER-001-reproduction.txt records the installed hook, the stop, 2 named refusals and 1 acceptance with the name removed.\", \"The emitted Codex hook uses operatorMessageClass in packages/compiler/src/harness.ts, which misses the names that h",
+          "missing": false
+        }
+      ],
+      "dispositions": [
+        {
+          "sourceRevision": 2,
+          "status": "settled",
+          "reason": "WO-345-D014 records the fix, made in the repair that D013 asked for. Both Codex paths read the phrase by the dispatch's own reader and keep the digest of the whole message.",
+          "reopenWhen": "A hook journals a line without the phrase that the dispatch takes from it, or names a phrase on a line that dispatches none.",
+          "targets": [],
+          "at": "2026-12-22T15:46:24.237Z"
+        }
+      ]
+    },
+    {
+      "id": "FUP-8c1e7edee1e5f623",
+      "key": "decision:docs/evidence/WO-345/decisions.md#wo-345-d015",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "38c22b33166a6e9bcc4dd12d89cef66ea0e0a3e28adba1ee721820f0d5c4beed",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d015--codexs-hook-journals-a-prompt-typed-under-a-recovery-control",
+          "title": "WO-345-D015: Journal a lifecycle phrase in a session started inside a target's worktree, whose prompt hook records only the recovery controls. Until then that session records the operator's words.",
+          "summary": "{ \"id\": \"WO-345-D015\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: fix\", \"decision\": \"While `analysis:` or `operator override:` is open, Codex's prompt hook journals the message, as Claude's does, and gives the control's answer. It keeps no text and reserves no writer.\", \"because\": \"The stop offers `analysis:` as a pause. A phrase sent during it left no row in Codex, so the command refused it, where Claude went on from the bare phrase.\", \"evidence\": [ \"repair-1.txt: after a stop and `analysis:`, the code VER-001 judged continued Claude on `resume: next` alone. It refused Codex on every phrase, with nothing journaled.\", \"repair-1.txt: in one paused thread Codex CLI 0.179.0 journaled `analysis:",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-415e9eae08ff42f1",
+      "key": "decision:docs/evidence/WO-345/decisions.md#wo-345-d017",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "e10395bc2ead2d58c302bb78d2ac00ec4c6cb0c97087a93b7e52919e7452ec05",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d017--final-001-passes-and-the-actor-of-a-phrases-acceptance-is-a-follow-up",
+          "title": "WO-345-D017: In recordContinuation, take effort and the source claude-session-readback from CLAUDE_EFFORT only where sessionHarness is claude-code, with a case for a Codex thread that holds the…",
+          "summary": "{ \"id\": \"WO-345-D017\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: final review\", \"decision\": \"FINAL-001 passes the order. A phrase's acceptance attests a Claude readback for a Codex thread whose environment holds CLAUDE_EFFORT, and that is boarded as a follow-up.\", \"because\": \"No criterion names the acceptance's actor, main recorded no such event and the environment is the reviewer's composition, so product 14 section 3 makes it a follow-up.\", \"evidence\": [ \"FINAL-001-probes.txt, part 5: a Codex thread's acceptance holds effort unknown and source unobserved, and effort high with source claude-session-readback once CLAUDE_EFFORT=high is set.\", \"completionActor in scripts/resume.mjs refuses cl",
+          "missing": false
+        },
+        {
+          "hash": "be677c33810ccbcdd4c2bbbec34705c94b2e9a93ef68867346ecc254c22359b9",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d017--final-001-passes-and-the-actor-of-a-phrases-acceptance-is-a-follow-up",
+          "title": "WO-345-D017: In recordContinuation, take effort and the source claude-session-readback from CLAUDE_EFFORT only where sessionHarness is claude-code, with a case for a Codex thread that holds the…",
+          "summary": "{ \"id\": \"WO-345-D017\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: final review\", \"decision\": \"FINAL-001 passes the order, and a phrase's acceptance that attests a Claude readback for a Codex thread whose environment holds CLAUDE_EFFORT is boarded as a follow-up.\", \"because\": \"No criterion names the acceptance's actor, main recorded no such event and the environment is the reviewer's composition, so product 14 section 3 makes it a follow-up.\", \"evidence\": [ \"FINAL-001-probes.txt, part 5: a Codex thread's acceptance holds effort unknown and source unobserved, and effort high with source claude-session-readback once CLAUDE_EFFORT=high is set.\", \"completionActor in scripts/resume.mjs refuses cla",
+          "missing": false
+        }
+      ],
+      "dispositions": []
+    },
+    {
+      "id": "FUP-f2b7af4155df0e33",
+      "key": "decision:docs/evidence/WO-345/decisions.md#wo-345-d018",
+      "kind": "decision",
+      "revisions": [
+        {
+          "hash": "ea232818f2a1b85a0582526efc0331b86ad8a195d50b06cf7dc90b6482abdcaf",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d018--the-scratchpad-this-claude-code-session-printed-is-outside-the-kits-grant",
+          "title": "WO-345-D018: Let the host-scratchpad grant cover the scratchpad that Claude Code prints for a session in its current layout, read from a record of the host's and not from one observed path.",
+          "summary": "{ \"id\": \"WO-345-D018\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: final review\", \"decision\": \"The review keeps its scratch files in the kit's session scratch, and the refusal of the host's scratchpad, which the reviewer's role is granted, is boarded as a follow-up.\", \"because\": \"Claude Code 2.1.355 printed a scratchpad under /private/tmp/claude-<uid>/s/<id>/, where claudeHostScratchpad derives /tmp/claude-<uid>/<project>/<session>/scratchpad.\", \"evidence\": [ \"FINAL-001-probes.txt, part 7: the first write to the printed scratchpad was refused with DOTLN_HARNESS_REFUSED, naming no equipped outside-write grant for role reviewer.\", \"claudeHostScratchpad in packages/skeleton/src/harness-host.ts b",
+          "missing": false
+        },
+        {
+          "hash": "2d8d2eddcb225cfcfcaf20752407791ceb1c9e625fc4e8a120ca83813f09216b",
+          "ref": "docs/evidence/WO-345/decisions.md#wo-345-d018--the-scratchpad-this-claude-code-session-printed-is-outside-the-kits-grant",
+          "title": "WO-345-D018: Let the host-scratchpad grant cover the scratchpad that Claude Code prints for a session in its current layout, read from a record of the host's and not from one observed path.",
+          "summary": "{ \"id\": \"WO-345-D018\", \"date\": \"2026-12-22\", \"dispatch\": \"resume: final review\", \"decision\": \"The review keeps its scratch files in the kit's session scratch, and the refusal of the host's scratchpad, which the reviewer's role is granted, is boarded as a follow-up.\", \"because\": \"Claude Code 2.1.355 printed its scratchpad at <tmp>/claude-<uid>/s/<id>/scratchpad, and claudeHostScratchpad derives /tmp/claude-<uid>/<project key>/<session id>/scratchpad instead.\", \"evidence\": [ \"FINAL-001-probes.txt, part 7: the first write to the printed scratchpad was refused with DOTLN_HARNESS_REFUSED, naming no equipped outside-write grant for role reviewer.\", \"claudeHostScratchpad in packages/skeleton/src/ha",
+          "missing": false
+        }
+      ],
+      "dispositions": []
     }
   ]
 }

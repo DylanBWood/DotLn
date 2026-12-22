@@ -209,6 +209,8 @@ export const machinerySources = {
     "scripts/build.mjs",
     "scripts/lib/review-dependencies.mjs",
     "scripts/lib/planning-document.mjs",
+    // The bound's cases fold an acceptance that names a journaled phrase.
+    "scripts/lib/control.mjs",
     "scripts/lib/off-ramps.mjs",
     "scripts/lib/release-close-handoff.mjs",
     "scripts/test-dispatch-bound.mjs",

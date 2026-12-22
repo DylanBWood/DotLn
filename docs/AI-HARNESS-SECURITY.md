@@ -334,8 +334,12 @@ without the instance's `features.desktop-control` election; a test-runner
 gate started by a `dotln-worker` review or refutation worker; and a `gh pr` or
 `gh issue` command naming no repository in a clone whose `origin` and `upstream`
 differ and whose gh default is unset.
-The bound refusal reports the standing in hours and minutes and names
-`analysis:` and the operator-captured `resume accept-overrun` extension. Reads,
+The bound refusal reports the standing in hours and minutes and names the
+operator's two ways to continue: words captured with `resume accept-overrun`,
+or, in a phase of an order, the lifecycle phrase sent again, which the kit
+finds in the session's own prompt journal. That journal is a local file a
+session can write, so the phrase is evidence of what was sent and no
+protection against a session that forges it. Reads,
 listing and focused reproductions remain admitted, and `operator override:`
 suspends the hook refusal. Claude's Stop hook reports standing each turn;
 Codex and Copilot retain their turn-observation limits. The gate host task,

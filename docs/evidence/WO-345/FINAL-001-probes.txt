@@ -1,0 +1,97 @@
+WO-345 | FINAL-001 | 2026-12-22 UTC
+Code identity dff81d951fa4e6c7606200e10e07e92ecb24bc092a10268771599c1e33e7f620
+Activation base and origin/main 8bcfe62c37d6a1798d53acbd7ae8453e5e453654
+
+1. Integration
+
+npm run worktree -- integrate WO-345, 18:30 UTC, exit 0:
+  Integration took in nothing: the worktree is not behind main.
+The command fetched origin/main, which is the activation base. Tags: v1.18.1 is the latest on
+origin and at HEAD, and no v1.19.0 exists locally or on origin.
+
+2. The criteria's named cases, run by the reviewer
+
+Each command ran alone under node scripts/harness.mjs bounded, outside any gate.
+
+node --test --test-name-pattern 'WO-345' scripts/test-dispatch-bound.mjs, 18:35 UTC
+  tests 32, pass 32, fail 0, 1 min 29 s
+  criterion 1: rows 1 to 8, one case each
+  criterion 2: rows 1 to 5, row 6, row 7 (fix, verify and final review), rows 8 to 14, row 15,
+    and the 5 cases of a line that dispatches, in a fresh Codex thread, the Codex thread that
+    stopped, a Codex verification under way and a paused session of each host
+  criterion 3: rows 1 to 3
+
+node --test --test-name-pattern 'WO-345' scripts/test-drive.mjs, 18:37 UTC
+  tests 1, pass 1, fail 0: criterion 3, rows 4 to 6
+
+3. The kept reproduction of VER-001 F1
+
+The case of VER-001-reproduction.txt, "WO-345 F1: a known worker ends the dispatch line", was
+appended unchanged to a copy of scripts/test-dispatch-bound.mjs in session scratch. The copy
+imports this tree's modules by absolute path and changes nothing else.
+
+node --test --test-name-pattern 'WO-345 F1' <the copy>, 18:37 UTC
+  tests 1, pass 1, fail 0
+On the code VER-001 judged the same case failed at its exit assertion with DOTLN_DISPATCH_BOUND.
+
+4. Generated surfaces
+
+node scripts/harness.mjs check, 18:40 UTC, exit 0:
+  harness check: 37 generated surfaces; local-terms list: present
+packages/console/fixtures/inputs/selfhostMaturity.json and
+docs/evidence/WO-345/feedback-001/feedback.json are identical, sha256 5aba1b5dde62df5c..., the
+value packages/console/fixtures/manifest.json pins.
+
+5. F1 of this review | follow-up | the actor of a continuation recorded from a Codex thread
+
+recordContinuation in scripts/resume.mjs takes the actor's effort and source from CLAUDE_EFFORT
+whatever host runs the command. A completion refuses the source claude-session-readback for
+any harness but claude-code (completionActor in the same file).
+
+Probe, in a second scratch copy of the suite, with its own helpers. The environment of the
+second command is the reviewer's own composition: no kit command was seen to produce it.
+The hook, the stop, the journal rows and the events are the kit's own commands' writing.
+
+  const f = stoppedDispatch(t);
+  f.message("codex", "thread", "resume: next");
+  f.typed(["next"], { env: { CODEX_THREAD_ID: "thread" } });
+  const g = stoppedDispatch(t);
+  g.message("codex", "thread", "resume: next");
+  g.typed(["next"], { env: { CODEX_THREAD_ID: "thread", CLAUDE_EFFORT: "high" } });
+
+Both commands exit 0 and each log holds 1 DispatchBoundAccepted for wallClockMs. Their actors:
+
+  Codex thread alone
+    {"harness":"codex-cli","harnessVersion":"unknown","model":"unknown","effort":"unknown","source":"unobserved"}
+  Codex thread whose environment also holds CLAUDE_EFFORT=high
+    {"harness":"codex-cli","harnessVersion":"unknown","model":"unknown","effort":"high","source":"claude-session-readback"}
+
+Expected for the second: effort unknown and source unobserved, since the value is no readback
+of a Codex thread. The acceptance itself, its metric, ceiling and phrase are right in both.
+The kit's own launchers remove CLAUDE_EFFORT from the environment of a session they start
+(workerEnvironment in scripts/lib/drive-session.mjs), so the pairing needs a Codex session
+started by other means from a shell that holds the variable.
+
+6. Not run
+
+No gate ran in this review before the document gate. The complete review row of 17:16 UTC
+stands at the code identity above, and no source file changed after it.
+No live session of any host was started. The recordings of recorded-sessions.txt and part 4 of
+repair-1.txt were read.
+
+7. F2 of this review | follow-up | the scratchpad the host printed is outside the kit's grant
+
+Claude Code 2.1.355 printed this session's scratchpad as
+  /private/tmp/claude-<uid>/s/<id>/scratchpad
+The reviewer's first scratch file, a script that prints canonical status without its list of
+orders, was written there by a heredoc in one Bash call at 18:29 UTC. The hook answered:
+
+  PreToolUse:Bash hook error: DOTLN_HARNESS_REFUSED: outside-project write to
+  /private/tmp/claude-<uid>/s/<id>/scratchpad/status-top.mjs ... lacks an equipped outside-write
+  grant for role reviewer (WO-144). ... This is stop outside-write ...
+
+claudeHostScratchpad in packages/skeleton/src/harness-host.ts derives the granted path as
+  /tmp/claude-<uid>/<project>/<session>/scratchpad
+from the transcript's path, so the printed path lies outside it. The order's change holds no
+line of that function. The same call with the kit's session scratch as its directory ran with
+no refusal, and every later scratch file of this review is there.

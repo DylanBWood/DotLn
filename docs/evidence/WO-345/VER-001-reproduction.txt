@@ -1,0 +1,117 @@
+WO-345 | VER-001 | 2026-12-22 UTC
+Code identity b979aa402e1c561a69c1add0dbfb1a673cad00c3aac54ad28132ad6cc6fbf3e7
+Activation base 8bcfe62c37d6a1798d53acbd7ae8453e5e453654
+
+F1 | Criterion 2 | The installed Codex hook loses a named lifecycle phrase
+
+The first paragraph of criterion 2 covers a lifecycle phrase sent after a
+recorded stop. Product 07, lines 6945-6949, gives the longer named input
+below. The next input drops its direction. The last drops only the name
+from the published example. The instance lists astra. The WO-276 case in
+packages/compiler/test/harness.test.ts passes with this grammar.
+
+Recording | Codex CLI 0.179.0, Node v26.9.0, local fixture only
+
+1. Start with lifecycleRoot in scripts/test-dispatch-bound.mjs. Use the
+   caller's limits below before activation. Keep its WO-999 order and host
+   election. emitHarness supplies the hooks. The fixture checks its Codex
+   config, hooks.json and continuation.mjs byte for byte against this tree.
+   Run scripts/resume.mjs activate WO-999 docs/work-orders/WO-999-fixture.md
+   through Node. No clock offset, fabricated hook payload or journal edits.
+   {"wallClockMs":1000,"completeRuns":3}
+2. Submit each input below as the prompt of a fresh, read-only codex exec
+   --json turn in this fixture. Use startCodexEpisode with empty homes and
+   no authentication. Enable the reviewed project hooks for this process.
+   A local Responses stub holds the request until step 3 ends and emits
+   response.created and response.completed with empty output. The CLI
+   delivers UserPromptSubmit and Stop. No model executes the test.
+3. Use the CLI's thread.started id as CODEX_THREAD_ID in f.typed(["next"])
+   for npm run resume -- next. On the first turn only, wait past the limit
+   and run node scripts/harness.mjs bounded -- node -e 0 via f.stopped in
+   the same thread. The probe is refused and writes the stop. Let the CLI
+   finish before opening the next turn. No thread reports a writer conflict.
+4. Read the installed hook's marker in f.rows(id) and DispatchBoundAccepted
+   events in f.log(). Each line below is a projection of one turn. The
+   dispatch field comes from harnessPromptIntent with the emitted names,
+   hasDigest checks the complete input, exit is the lifecycle command's,
+   bound tests the first error prefix "error: DOTLN_DISPATCH_BOUND: ",
+   and acceptances is cumulative. Stop counts belong to the current thread.
+   The CLI completes all 4 turns and all 4 isolated homes are removed.
+
+{"input":"resume: next","markerAt":"2026-12-22T15:10:56.574Z","stopAt":"2026-12-22T15:10:59.028Z","dispatch":"resume: next","markers":1,"phrase":"resume: next","hasDigest":true,"exit":0,"bound":false,"busy":false,"acceptances":0,"probeStopped":true,"stops":1,"released":true,"turnExit":0,"turnComplete":true}
+{"input":"resume: next astra; keep it short","markerAt":"2026-12-22T15:11:01.312Z","dispatch":"resume: next","markers":1,"phrase":null,"hasDigest":false,"exit":1,"bound":true,"busy":false,"acceptances":0,"probeStopped":false,"stops":0,"released":false,"turnExit":0,"turnComplete":true}
+{"input":"resume: next astra","markerAt":"2026-12-22T15:11:03.401Z","dispatch":"resume: next","markers":1,"phrase":null,"hasDigest":false,"exit":1,"bound":true,"busy":false,"acceptances":0,"probeStopped":false,"stops":0,"released":false,"turnExit":0,"turnComplete":true}
+{"input":"resume: next; keep it short","markerAt":"2026-12-22T15:11:05.479Z","dispatch":"resume: next","markers":1,"phrase":"resume: next","hasDigest":true,"exit":0,"bound":false,"busy":false,"acceptances":1,"probeStopped":false,"stops":0,"released":true,"turnExit":0,"turnComplete":true}
+
+The first named prompt follows the actual stop with no intervening
+acceptance. It should yield exit 0 and 1 wallClockMs acceptance naming
+that marker and the digest of the full input. It yields exit 1 and 0.
+The shorter named prompt fails too. The last prompt succeeds.
+
+Why the command cannot find the phrase
+
+packages/compiler/src/harness.ts has 2 readers. harnessPromptIntent
+accepts a run of known names. operatorMessageClass recognizes the end
+of a line or the delimiter immediately after the phrase and spaces.
+The generated Codex hook uses the latter. For a fresh thread the marker
+in packages/compiler/src/codex-continuation.mjs omits source, phrase and
+digest when there is no classified phrase. On a thread with an order the
+digest of the longer message cannot match the bare phrase in holdsPhrase
+in scripts/lib/dispatch-bound.mjs. A fixture replay on that path also
+refused, while the installed Claude hook accepted the example once.
+
+Focused regression test | This shorter replay uses the existing fixture.
+The recording above establishes the host input under product 14 section 3.
+Run the following case with the helpers of scripts/test-dispatch-bound.mjs
+in an isolated test copy. The bounded Node test selected 1 and failed 1
+at the status assertion with DOTLN_DISPATCH_BOUND and 1 !== 0.
+
+test("WO-345 F1: a known worker ends the dispatch line", (t) => {
+  const f = stoppedDispatch(t);
+  const words = "resume: next astra; keep it short";
+  const env = sentAs.codex("fresh");
+  f.message("codex", "fresh", words);
+  const result = f.typed(["next"], { env });
+  assert.equal(result.status, 0, result.stderr);
+  const [accepted] = f.accepted();
+  assert.equal(accepted.metric, "wallClockMs");
+  assert.equal(accepted.phrase.digest, sha(words));
+  assert.equal(accepted.phrase.sessionKey, sha("fresh"));
+  ok(f.typed(["next"], { env }));
+  assert.equal(f.accepted().length, 1);
+});
+
+Keep the full input digest for known names in both Codex paths. A line
+ending in arbitrary prose, such as "resume: next astra later", must still
+be prose. Preserve the phase, source, time, driver and repeat checks.
+
+Criterion 1 | Independent replacement for the missing row 3 control
+
+planted-faults.txt lines 34-42 label row 3 but show row 3 passing and
+row 6 failing. The group exit cannot establish the named observation.
+The bounded scratch test ran the 8 criterion 1 cases from the same test
+file with the candidate idleTime first, then the activation base read by
+git show, then scratch copies of the candidate. For the third run replace
+calls.some(across(mark, next)) with false in the open-call check. For
+the last run also replace running.some(across(mark, next)) with false.
+Outputs in criterion order at 2026-12-22T15:01:14Z follow.
+
+{"variant":"candidate","minutes":[297,360,0,0,0,0,300,0],"failedRows":[]}
+{"variant":"activation base","minutes":[0,0,0,0,0,0,300,0],"failedRows":[1,2]}
+{"variant":"ignore paired spans","minutes":[297,360,0,0,0,300,300,0],"failedRows":[6]}
+{"variant":"ignore both checks","minutes":[297,360,40,0,0,300,300,0],"failedRows":[3,6]}
+
+Only the last fault removes both protections for the open call. The
+unmodified meter reads that span as worked. No product file changed.
+
+Probe exclusions
+
+Initial scratch extraction and import errors were corrected before tests.
+A live writer blocked the first cross-thread comparison. The separate
+writer test checked refusal before release and success after release.
+An early CLI test ended its local request in error. A later run completed
+the turns but failed the cleanup assertion and reported a surviving Git
+process. Both were excluded. The recording above uses completed turns and
+allows cleanup to settle. Its bounded run exited 0, with no survivor.
+The interrupted fixture left one temporary cache, identified by the
+episode's creation time and removed after checking its ownership.

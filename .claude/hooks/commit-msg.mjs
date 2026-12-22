@@ -1,23 +1,23 @@
 // Origin: {"ids":["no-attribution"],"loadoutId":"contributor","semanticHash":"fnv1a64:fdd350480c3d6b33"}
-const { runCommitMessageHook } = await import("../../.runtime/harness/8d49956194744395/packages/skeleton/dist/src/harness-host.js");
-const { feedbackBoundary } = await import("../../.runtime/harness/8d49956194744395/packages/skeleton/dist/src/feedback-boundary.js");
+const { runCommitMessageHook } = await import("../../.runtime/harness/e262925435befee2/packages/skeleton/dist/src/harness-host.js");
+const { feedbackBoundary } = await import("../../.runtime/harness/e262925435befee2/packages/skeleton/dist/src/feedback-boundary.js");
 await runCommitMessageHook({
-  "compilerPackageVersion": "0.49.0",
+  "compilerPackageVersion": "0.50.0",
   "runtime": {
-    "skeletonVersion": "0.47.0",
+    "skeletonVersion": "0.48.0",
     "boundaryContract": "feedback-v1",
     "files": [
       {
         "path": "packages/compiler/dist/src/artifact-identity.js",
-        "hash": "fnv1a64:9da24110c8a5006a"
+        "hash": "fnv1a64:fb4adbafa92529a4"
       },
       {
         "path": "packages/compiler/dist/src/harness.js",
-        "hash": "fnv1a64:0a2c15eeeefcd48d"
+        "hash": "fnv1a64:6d19e9bb630062ad"
       },
       {
         "path": "packages/compiler/dist/src/codex-continuation.mjs",
-        "hash": "fnv1a64:2900ded69fe2deb7"
+        "hash": "fnv1a64:67109adb884b2e26"
       },
       {
         "path": "packages/compiler/dist/src/feedback.js",
@@ -41,7 +41,7 @@ await runCommitMessageHook({
       },
       {
         "path": "packages/skeleton/dist/src/harness-host.js",
-        "hash": "fnv1a64:d7f2b56c9434c781"
+        "hash": "fnv1a64:a983dccf05ab5131"
       },
       {
         "path": "packages/skeleton/dist/src/subagent-budget.js",
@@ -65,7 +65,7 @@ await runCommitMessageHook({
       },
       {
         "path": "packages/skeleton/dist/src/version.js",
-        "hash": "fnv1a64:12dedc23a0640310"
+        "hash": "fnv1a64:a5037628a879db93"
       },
       {
         "path": "packages/skeleton/dist/src/harness-command.js",
@@ -180,11 +180,11 @@ await runCommitMessageHook({
         "hash": "fnv1a64:648734592818b19e"
       }
     ],
-    "snapshot": ".runtime/harness/8d49956194744395"
+    "snapshot": ".runtime/harness/e262925435befee2"
   },
   "policy": {
     "contractVersion": "feedback-v1",
-    "compilerPackageVersion": "0.49.0",
+    "compilerPackageVersion": "0.50.0",
     "units": [
       {
         "unitId": "no-attribution",
@@ -237,6 +237,6 @@ await runCommitMessageHook({
         "enforcement": "hard"
       }
     ],
-    "policyHash": "fnv1a64:e14aebc1646bc822"
+    "policyHash": "fnv1a64:c88afe893836f8c8"
   }
 }, feedbackBoundary);

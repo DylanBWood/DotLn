@@ -1,0 +1,74 @@
+The base's idleTime and the changed one over the retained journals of the two dispatches
+the order names. Only event names, times and durations were read. The changed figures were
+read with the first form of the rule for a call with no end row, and again with each later one,
+the last on 2026-12-22 after round 3. All readings agree.
+
+WO-299, session of 2026-12-09, from 16:32:15 UTC to 04:05 UTC the next day (11 h 32 min elapsed)
+  base worked 10 h 37 min, the figure WO-299-D022 records; now worked 3 h 37 min
+WO-301, two sessions of one attempt, from 2026-12-10T18:45:23Z to 2026-12-11T15:27:33Z (20 h 42 min elapsed)
+  base worked 20 h 42 min, the figure WO-301-D022 records; now worked 4 h 31 min
+  the difference is 16 h 11 min, the waiting that decision found counted as worked
+
+Every gap longer than ten minutes in WO-299's session:
+  19:05:32   19.8 min Stop -> UserPromptSubmit           idle at the base too
+  19:35:34   24.6 min Stop -> UserPromptSubmit           idle at the base too
+  20:05:52   10.6 min Stop -> SubagentStop               idle at the base too
+  20:16:29   49.3 min SubagentStop -> UserPromptSubmit   worked at the base
+  21:40:35   53.5 min SubagentStop -> UserPromptSubmit   worked at the base
+  22:43:00  317.3 min SubagentStop -> UserPromptSubmit   worked at the base, the gap WO-299-D022 names
+At the last of them the journal held 15 calls with a start row and no end row.
+
+Every journal kept on this machine, 636 files with 70,506 tool calls that name themselves:
+  398 calls have no end row; 337 of those were refused by a hook and 16 by the host
+Counted again during round 1, with this session's own journal, over 70,906 calls:
+  48 calls have neither an end row nor a recorded refusal; 45 of those stood in a turn that went
+  on to later calls
+  1 of 1,121 calls by workers has neither
+  32 of 377 sessions that made calls end at a call's start row
+SessionStart rows with a hook's timing: 74 mark a real start and 456 do not, 211 of them after a
+session's first rows, as a compaction writes them
+
+The idle time of every kept journal with at least two hook rows, copies left out, read after
+round 3 over 569 journals, each from its first row to its last:
+  the base                                              145 h 5 min
+  round 2's rule (a call shown to be over counts for nothing)   279 h 16 min
+  the final rule (it counts until the row that shows it)        278 h 40 min
+  No journal reads more worked time than at the base.
+  The two rules differ in one journal, a Codex session of 2026-09-12 written by an earlier kit:
+  a command of 35.8 min starts under the tool name exec_command and ends under the name Bash.
+  Round 2's rule read its run as idle. The base and the final rule read it as worked.
+In the 8 journals that mark a worker's calls, over the 2,712 calls of a session's own thread that
+have both rows: no turn's end and no session start stands inside one; 6 messages stand inside 3.
+The last start row that names no call is of 2026-12-06. A named call has 3 to 13 start rows.
+
+This dispatch's own journal, read at 07:38 UTC on 2026-12-22 after a complete run it waited for:
+  one gap over ten minutes, 59.1 min from a SubagentStop row at 06:38:37 to the next prompt, 3 min
+  after the turn's end. The base and the rule of round 3 both read it as worked: a call of one
+  reviewer, of 05:18:26, had no end row and no refusal, and its rows did not say whose it was.
+  From here on a worker's rows name the worker (WO-345-D011). Checked live at 07:47 UTC with one
+  worker of this session: the 38 rows of its 4 calls and its stop carry one name, and the session's
+  own rows of that time carry none.
+The next wait for a complete run, read from this session's rows since 07:46:55 alone, in which
+every worker is named: 63.9 min from a SubagentStop row at 07:52:06, 3 min after the turn's end, to
+the prompt at 08:55:59. Of those 69.3 min the base reads 0 as idle and the changed meter 63.9. Over
+the whole dispatch the call of 05:18 still stands open, since its rows were written without a name.
+Workers' calls by session, over the 8 journals that mark them: 115, 126, 8, 3, 5, 475, 4 and 449
+calls. One call has neither an end row nor a refusal, in the last of them, which is this session's.
+Phases by their sessions, over 351: 41 were taken up by a second session. In 2 an earlier session's
+last row is a call's start. In none does that call change the phase's reading.
+
+Random histories, not journals: 48,000 generated ones (4 seeds of 12,000), of one or two sessions
+with parallel calls, refusals, cancelled calls, interrupts with and without a message row, killed
+and restarted sessions, compactions, workers that outlive a turn and have refused and cancelled
+calls of their own, the row the host writes 3 min after a turn's end, pauses inside a turn, and
+readings taken at a random moment. The generator knows when each call truly ran.
+  gaps longer than ten minutes                                   203,527
+  gaps with a call running that read idle, though not at the base      0
+  gaps that read worked, though idle at the base                       0
+  waits, with no call running                                     59,442
+    of them read as worked at the base                            48,501
+    of them read as worked by the final rule                       5,656
+  Of the first seed's 14,775 waits, read as worked: 12,090 at the base, 4,080 by the final rule on
+  rows that name no worker, 1,400 with the names. Those 1,400 directly follow a call that was
+  cancelled, was interrupted or died with its session, or stand in a session with no call yet.
+  Control: round 2's rule reads 1,886 of that seed's 51,018 gaps as idle with a call running.

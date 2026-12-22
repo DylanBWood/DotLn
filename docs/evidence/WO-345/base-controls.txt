@@ -1,0 +1,35 @@
+Activation base 8bcfe62c37d6a1798d53acbd7ae8453e5e453654, before any source edit.
+A copy of that commit's tree, with its build, was kept outside the worktree. Every
+control below ran against that copy.
+
+Criterion 1, all eight rows given to the base's idleTime of scripts/lib/dispatch-bound.mjs:
+UNMET row 1 SubagentStop 3 min after a turn's end, prompt 5 h after it: idle 0 min, expected 297 min
+UNMET row 2 a call's end, the next call's start 6 h later: idle 0 min, expected 360 min
+met   row 3 one call open for 40 min: idle 0 min, expected 0 min
+met   row 4 nine minutes between two calls: idle 0 min, expected 0 min
+met   row 5 a session that shows no tool call: idle 0 min, expected 0 min
+met   row 6 another session holds a call open across the gap: idle 0 min, expected 0 min
+met   row 7 a turn's end and the next prompt 5 h later: idle 300 min, expected 300 min
+met   row 8 rows 5 h apart while another session calls every 5 min: idle 0 min, expected 0 min
+6 of 8 rows met
+
+Criterion 2, row 1. The fixture is a Git root with the base's scripts and its installed
+hooks. A clock preload ran the first steps two hours in the past, so each row and event
+was written by its own program. The bound is 1 h.
+
+1. npm run resume -- activate WO-999, two hours ago.
+2. resume: next through the installed prompt hook, two hours ago: the dispatch was recorded.
+3. node scripts/harness.mjs bounded -- node -e 0, one minute ago: exit 1, stop recorded.
+   {"at":"2026-12-22T04:34:26.379Z","source":"probe","phase":"active","exceeded":["wallClockMs"]}
+4. resume: next again through the hook:
+   DOTLN_HARNESS_REFUSED: dispatch next failed: error: DOTLN_DISPATCH_BOUND: wall clock=2 h 0 min,
+   bound=1 h 0 min. ... exceeded. Use analysis: to diagnose. ...
+5. npm run resume -- next, typed in the same session: exit 1
+   error: DOTLN_DISPATCH_BOUND: wall clock=2 h 0 min, bound=1 h 0 min. ... Use analysis: to diagnose. ...
+DispatchBoundAccepted events in the order's log: 0
+
+The rows the hook wrote for the prompt of step 4, in the order they stand in the journal:
+  04:35:26.987Z  the stop that the hook's own run of the command recorded, source redispatch
+  04:35:26.993Z  dispatch {"action":"next","recorded":false}
+  04:35:26.994Z  OperatorMessageObserved, source claude-prompt-hook
+The phrase's row is written after the command it asks for has run.
